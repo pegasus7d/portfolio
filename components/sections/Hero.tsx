@@ -80,7 +80,7 @@ export default function Hero() {
         />
         <Textify
           variant="stagger"
-          content="Backend and systems engineer. Building production analytics, agentic runtimes, data pipelines, and LLM integrations."
+          content="Backend engineer specializing in REST API design, distributed systems, and PostgreSQL-driven services."
           tag="p"
           className="mt-6 text-base text-[var(--text-muted)] sm:text-lg md:text-xl"
           delay={1.6}

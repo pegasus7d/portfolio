@@ -5,7 +5,7 @@ summary: "Compiler-style LLM execution control plane in Go"
 stack: ["Go", "PostgreSQL", "OpenAPI", "MCP", "LLM APIs"]
 date: "2026-02-01"
 status: "active"
-featured: true
+featured: false
 ---
 
 ## Problem

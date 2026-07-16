@@ -66,7 +66,7 @@ export const STORY_EDGES: [string, string][] = [
 export const DEFAULT_NARRATIVE = {
   title: "Career Progression",
   subtitle: "From IIT → Internships → Production Systems",
-  body: "Backend-focused engineer building analytics platforms, agentic runtimes, and infrastructure. Click any node to explore.",
+  body: "Backend engineer specializing in REST API design, distributed systems, and PostgreSQL-driven services. Click any node to explore.",
   /** Uppercase eyebrow in the panel */
   eyebrow: "FROM IIT → INTERNSHIPS → PRODUCTION SYSTEMS",
 };

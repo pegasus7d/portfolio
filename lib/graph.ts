@@ -11,6 +11,7 @@ const BADGE_RULES: Record<string, BadgeKind[]> = {
   "role:cimba":               ["production", "analytics"],
   "role:ittiam":              ["scale"],
   "project:usage-insights":   ["production", "analytics"],
+  "project:command-center":   ["production"],
   "project:intentflow":       ["production"],
   "project:distributed-encode": ["scale"],
 };
@@ -111,12 +112,13 @@ const IIT_NODE: GraphNode = {
   label: "IIT Kharagpur",
   type: "role",
   company: "IIT Kharagpur",
-  jobTitle: "B.Sc. (Hons.) Physics",
-  period: "2021 — 2025",
-  summary: "B.Sc. (Hons.) Physics — built engineering skills through internships, open-source, and coursework in systems and algorithms.",
+  jobTitle: "Bachelors Degree",
+  period: "Nov 2021 — Apr 2025",
+  summary:
+    "Bachelors Degree, Indian Institute of Technology, Kharagpur — built engineering skills through internships and production systems work.",
   impact: "Foundation in physics-driven problem solving and systems thinking.",
   highlights: [
-    "Coursework and self-study in systems, algorithms, and physics-driven modeling.",
+    "Bachelors Degree at IIT Kharagpur (Nov 2021 — Apr 2025).",
     "Internships at OneLot and Ittiam while completing the degree.",
     "Open-source and project work as the bridge into production engineering.",
   ],
@@ -133,15 +135,18 @@ const ROLES: RoleEntry[] = [
     jobTitle: "Software Engineer",
     period: "May 2025 — Present",
     summary:
-      "Led Usage Insights platform, shipped agentic runtimes, MCP OAuth, Redis caching, and re-architected LLM test infrastructure.",
-    impact: "Built production analytics serving all agent metrics; 40% faster test cycles.",
+      "REST analytics APIs, OAuth 2.0 + Redis caching, Enrich ingestion, Azure AI Search migration, and modular Java LLM test infrastructure.",
+    impact:
+      "Production React/ECharts analytics with CSV export; 71% less test config duplication across five LLM providers.",
     highlights: [
-      "Led the Usage Insights platform and analytics serving agent metrics across the product.",
-      "Shipped agentic runtimes, MCP OAuth flows, and Redis-backed caching layers.",
-      "Re-architected LLM test infrastructure for faster, more reliable release cycles.",
+      "Designed REST dispatcher and analytics endpoints (latency, tokens, failures, users, tasks) powering a production React/ECharts dashboard with CSV export.",
+      "Built OAuth 2.0 entity-sharing and refresh-token flows, Redis caching, and a Google Sheets–to–DuckDB ingestion pipeline.",
+      "Shipped Enrich for JSON/CSV/XLSX ingestion with async processing and agent-builder table APIs.",
+      "Migrated search from Pinecone to Azure AI Search; built a Java agent runtime with async knowledge-base indexing at zero downtime.",
+      "Refactored a 700-line Python LLM test suite into modular Java — 71% less config duplication and CI/CD alerts across five providers.",
     ],
-    skills: ["Java", "PostgreSQL", "Redis", "React", "MCP", "LLM APIs"],
-    projects: ["usage-insights", "intentflow"],
+    skills: ["Java", "React", "ECharts", "Redis", "DuckDB", "Azure AI Search"],
+    projects: ["usage-insights"],
     logo: "/logos/cimba-logo.png",
   },
   {
@@ -151,14 +156,14 @@ const ROLES: RoleEntry[] = [
     jobTitle: "Software Engineer Intern",
     period: "Jun 2024 — Jul 2024",
     summary:
-      "Built Kubernetes dev stack, distributed encode pipeline with KEDA autoscaling, and fixed A/V sync in video pipelines.",
-    impact: "Autoscaling pipeline reduced idle compute by ~60%.",
+      "Fixed A/V sync in production video pipelines, built a KEDA-scaled distributed encode stack, and stood up a Minikube Kubernetes dev environment.",
+    impact: "Queue-depth autoscaling for encode workers; repeatable K8s integration tests.",
     highlights: [
-      "Kubernetes-based dev stack and distributed video encode pipelines.",
-      "KEDA autoscaling to cut idle compute while keeping throughput predictable.",
-      "A/V sync fixes and hardening across media processing paths.",
+      "Resolved A/V sync issues in the production video pipeline with FFmpeg split-and-stitch over chunked media.",
+      "Designed a 3-tier distributed encode pipeline: NFS shared storage, KEDA autoscaling, Redis/BullMQ workers on queue depth.",
+      "Established a 3-component Minikube Kubernetes stack and Docker images for repeatable integration tests.",
     ],
-    skills: ["kubernetes", "docker", "redis", "ffmpeg", "keda"],
+    skills: ["FFmpeg", "Kubernetes", "Docker", "Redis", "KEDA", "BullMQ"],
     projects: ["distributed-encode"],
     context: "During IIT Kharagpur",
     logo: "/logos/ittiam-logo.png",
@@ -170,14 +175,14 @@ const ROLES: RoleEntry[] = [
     jobTitle: "Software Engineer Intern",
     period: "Dec 2023 — Apr 2024",
     summary:
-      "Shipped Next.js server/client refactors, built forms and custom hooks, integrated Slack for team workflows.",
-    impact: "Refactored core pages to SSR; shipped production forms end-to-end.",
+      "Built a 5-step React onboarding flow with KYC verification screens and 10 Node.js endpoints for persistence and validation.",
+    impact: "End-to-end onboarding and identity verification with server-side validation.",
     highlights: [
-      "Next.js SSR refactors and client/server boundary cleanup.",
-      "Production forms, custom hooks, and Slack integrations for team workflows.",
-      "End-to-end ownership from UI through API integration.",
+      "Designed a 5-step React onboarding flow with progress indicator, per-field validation, and state persistence across navigation.",
+      "Built KYC/identity verification screens for ID upload, selfie capture, and document submission.",
+      "Created 10 Node.js endpoints to persist onboarding data with server-side validation and error handling.",
     ],
-    skills: ["Next.js", "React", "Node.js"],
+    skills: ["React", "Node.js"],
     projects: [],
     context: "During IIT Kharagpur",
     logo: "/logos/onelot-logo.png",
@@ -254,6 +259,28 @@ export function buildOverviewGraph(): GraphData {
         nodeMap.set(skillId, { id: skillId, label: skill, type: "skill" });
       }
       links.push({ source: role.id, target: skillId });
+    }
+  }
+
+  // Featured personal projects (not tied to a role) still appear in overview
+  for (const proj of allProjects) {
+    if (!proj.featured) continue;
+    const projId = `project:${proj.slug}`;
+    if (nodeMap.has(projId)) continue;
+    nodeMap.set(
+      projId,
+      assignMeta({
+        id: projId,
+        label: proj.title,
+        type: "project",
+        url: `/projects/${proj.slug}`,
+        summary: proj.summary,
+        techs: proj.stack,
+      }),
+    );
+    // Anchor featured personal work near current role for the story path
+    if (nodeMap.has("role:cimba")) {
+      links.push({ source: "role:cimba", target: projId });
     }
   }
 

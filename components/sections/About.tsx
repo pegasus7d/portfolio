@@ -480,9 +480,8 @@ export default function About({ overviewData }: AboutProps) {
             About
           </h2>
           <p className="text-[var(--text-muted)] leading-relaxed max-w-2xl">
-            Software engineer from IIT Kharagpur focused on backend systems,
-            infrastructure, and developer tooling. I build production analytics
-            platforms, agentic services, and LLM integrations.
+            Backend engineer from IIT Kharagpur specializing in REST API design,
+            distributed systems, and PostgreSQL-driven services.
           </p>
           <p className="mt-3 text-sm text-[var(--text-muted)]/70">
             Interactive graph disabled for reduced-motion preference.

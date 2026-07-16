@@ -2,7 +2,7 @@
 title: "Usage Insights"
 slug: "usage-insights"
 summary: "Production analytics platform for AI agent metrics at Cimba.ai"
-stack: ["Java", "PostgreSQL", "React", "ECharts", "Redis"]
+stack: ["Java", "React", "ECharts", "Redis", "DuckDB", "Azure AI Search"]
 date: "2025-08-01"
 status: "active"
 featured: true
@@ -14,18 +14,19 @@ Cimba.ai had no unified way to track KPIs across its AI agent platform — laten
 
 ## Approach
 
-Led the Usage Insights product track end to end:
+Designed REST analytics and platform services end to end:
 
-- **Unified POST dispatcher** replacing per-endpoint analytics calls
-- **KPI and trend APIs** for latency, tokens, failures, users, and tasks
-- **Server-side pagination** and **presigned CSV export** for large datasets
-- **React + ECharts** dashboards in production
-- Consolidated analytics response models into a single module
+- **REST dispatcher and analytics endpoints** for latency, token usage, failures, users, and tasks
+- **Production React/ECharts dashboard** with CSV export
+- **OAuth 2.0** entity-sharing and refresh-token flows with Redis caching
+- **Google Sheets–to–DuckDB** ingestion pipeline
+- **Enrich** for JSON/CSV/XLSX ingestion with async processing and agent-builder table APIs
+- **Azure AI Search** migration from Pinecone plus a Java agent runtime with async knowledge-base indexing
 
 ## Stack
 
-Java (backend APIs), PostgreSQL, React, ECharts, Redis (caching)
+Java, React, ECharts, OAuth 2.0, Redis, DuckDB, WebSocket, Azure AI Search
 
 ## Outcome
 
-Shipped as the largest product track at Cimba.ai. Gave the team real-time visibility into agent performance across all providers.
+Shipped as a core production analytics track at Cimba.ai — unified agent KPIs, searchable knowledge bases, and automated LLM regression CI across five providers.

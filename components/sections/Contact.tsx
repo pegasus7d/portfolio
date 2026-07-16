@@ -223,7 +223,7 @@ export default function Contact() {
           data-contact-subtitle
           className="relative z-10 mt-4 text-[var(--text-muted)]"
         >
-          Open to backend, systems, and infrastructure roles. Let&apos;s talk.
+          Open to backend roles — REST APIs, distributed systems, PostgreSQL-driven services. Let&apos;s talk.
         </p>
 
         {/* Divider */}

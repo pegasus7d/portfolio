@@ -9,28 +9,37 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const SKILL_GROUPS = [
   {
-    label: "Backend & Systems",
-    items: ["Java", "Go", "OpenAPI", "REST", "Distributed Systems", "Event-Driven Workers", "WebSockets"],
+    label: "Programming Languages",
+    items: ["Java", "Python", "Go", "TypeScript", "JavaScript", "Scala", "C", "C++"],
   },
   {
-    label: "Data & Search",
-    items: ["PostgreSQL", "Redis", "DuckDB", "Azure AI Search", "NFS"],
+    label: "Frameworks & Libraries",
+    items: [
+      "REST APIs",
+      "Microservices",
+      "Distributed Systems",
+      "System Design",
+      "Event-Driven Workers",
+      "WebSockets",
+    ],
   },
   {
-    label: "Infra & Delivery",
-    items: ["Docker", "Linux", "Kubernetes", "KEDA", "BullMQ", "FFmpeg", "CI/CD", "DataDog"],
+    label: "Databases",
+    items: ["PostgreSQL", "Redis", "SQL", "DuckDB", "MongoDB"],
   },
   {
-    label: "Languages",
-    items: ["Scala", "Python", "JavaScript", "TypeScript", "C/C++"],
-  },
-  {
-    label: "Frontend",
-    items: ["React", "Next.js", "Node", "ECharts"],
-  },
-  {
-    label: "Security & AI",
-    items: ["JWT", "RBAC", "MCP", "LLM APIs"],
+    label: "Tools & Platforms",
+    items: [
+      "AWS",
+      "Azure",
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Git",
+      "Linux",
+      "Agile/Scrum",
+      "DataDog",
+    ],
   },
 ] as const;
 

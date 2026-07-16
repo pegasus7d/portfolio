@@ -11,12 +11,12 @@ export const metadata: Metadata = {
     template: "%s | Debayan Biswas",
   },
   description:
-    "Backend and systems engineer. Production analytics, agentic runtimes, data pipelines, LLM and MCP integrations.",
+    "Backend engineer specializing in REST API design, distributed systems, and PostgreSQL-driven services.",
   metadataBase: siteUrlObject,
   openGraph: {
     title: "Debayan Biswas — Software Engineer",
     description:
-      "Backend and systems engineer. Production analytics, agentic runtimes, data pipelines, LLM and MCP integrations.",
+      "Backend engineer specializing in REST API design, distributed systems, and PostgreSQL-driven services.",
     url: siteUrl,
     siteName: "Debayan Biswas",
     locale: "en_US",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Debayan Biswas — Software Engineer",
     description:
-      "Backend and systems engineer. Production analytics, agentic runtimes, data pipelines, LLM and MCP integrations.",
+      "Backend engineer specializing in REST API design, distributed systems, and PostgreSQL-driven services.",
   },
   robots: {
     index: true,
