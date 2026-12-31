@@ -34,6 +34,7 @@ const CASES = [
   ["declarative-dom", "d83a3b9", "components/journey/Guide.tsx", "Trip marked on the page by hand"],
   ["scene-cleanup", "d83a3b9", "components/harbour/harbour.ts", "Textures and shadows never given back"],
   ["shared-colour", "d83a3b9", "components/journey/ChapterTitle.tsx", "Gold typed by hand"],
+  ["scene-keeps-up", "283af3d", "components/sections/Hero.tsx", "The first words stayed on top of the career map", "added", "today"],
   ["image-size", "5e215b6", "components/play/Highlights.tsx", "Logos without a size", "added", "today"],
 ];
 
@@ -57,6 +58,7 @@ const SMALL = [
   ["layers", "components/graph/view.tsx", 1, "'use client'; import { buildOverviewGraph } from '@/lib/graph';", "'use client'; import type { GraphData } from '@/lib/graph-types'; import { shortDate } from '@/lib/date';", "89d70c3"],
   ["layers", "components/x/engine.ts", 2, "import { useState } from 'react'; import Voyage from '@/components/play/Voyage';", "import type { RefObject } from 'react'; import { runScene } from '@/lib/scene';", "d83a3b9"],
   ["motion-gate", "gate.tsx", 3, "import { gsap } from 'gsap'; const q = `(prefers-reduced-motion: ${x})`; ScrollTrigger.create({});", "import { gsap, whenMotionAllowed } from '@/lib/gsap'; whenMotionAllowed(el, () => { gsap.to(el, {}); });"],
+  ["scene-keeps-up", "scene.tsx", 2, "function A() { useLayoutEffect(() => whenMotionAllowed(el, () => { gsap.timeline({ scrollTrigger: { scrub: 0.6 } }).to('.a', { y: 1 }); }), []); const b = useCallback((el) => { gsap.to(el, { scrollTrigger: { scrub: true } }); }, []); }", "function A() { useLayoutEffect(() => whenMotionAllowed(el, () => { gsap.to('.a', { y: 1, scrollTrigger: { scrub: 0.6 } }); })); useLayoutEffect(() => whenMotionAllowed(el, () => { gsap.to('.b', { scrollTrigger: { once: true } }); }), []); }"],
   ["gentle-video", "film.tsx", 2, "const a = <video autoPlay={isLight()} preload='none' />; const b = <video src='a.mp4' />;", "const a = <video autoPlay={!isLight()} preload='none' />; const b = <video autoPlay={false} preload='none' />;"],
   ["named-events", "events.tsx", 2, "new CustomEvent(`star-${a}`); el.addEventListener('star-found', f);", "new CustomEvent(STAR_FOUND); el.addEventListener('pointermove', f); document.addEventListener('DOMContentLoaded', f);"],
   ["keep-the-role", "map.tsx", 1, "const a = <button type='button' role='img' onClick={f} />;", "const a = <button type='button' aria-label='Map' onClick={f} />;"],

@@ -8,8 +8,8 @@ export const ROLES: { name: string; needs: string[] }[] = [
 
 /** The picture on a crate. Skills with no logo get a short word instead. */
 export const FACES: Partial<Record<string, string>> = {
-  Java: "java", Python: "python", Go: "go", TypeScript: "typescript", React: "react", "Node.js": "nodejs", ECharts: "apacheecharts", PostgreSQL: "postgresql",
-  Redis: "redis", DuckDB: "duckdb", Azure: "microsoftazure", Docker: "docker", Kubernetes: "kubernetes", "Tailwind CSS": "tailwindcss", "CI/CD": "githubactions",
+  Java: "java-2", Python: "python", Go: "go-2", TypeScript: "typescript", React: "react", "Node.js": "nodejs", ECharts: "apacheecharts", PostgreSQL: "postgresql-2",
+  Redis: "redis", DuckDB: "duckdb", Azure: "microsoftazure", Docker: "docker", Kubernetes: "kubernetes-2", "Tailwind CSS": "tailwindcss", "CI/CD": "githubactions-2",
 };
 export const SHORT: Partial<Record<string, string>> = {
   "REST APIs": "API", SQL: "SQL", "Distributed Systems": "Many", "System Design": "Plan", "Event-Driven Workers": "Queue", BullMQ: "Queue",

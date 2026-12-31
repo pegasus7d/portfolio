@@ -4,9 +4,9 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { STAR_FOUND } from "@/components/lighthouse/lantern";
 import "./highlights.css";
 
-const CIMBA = { name: "Cimba.ai", logo: "/logos/cimba.svg", size: [264, 100] };
-const ITTIAM = { name: "Ittiam", logo: "/logos/ittiam-white.webp", size: [400, 142] };
-const ONELOT = { name: "OneLot", logo: "/logos/onelot.webp", size: [400, 141] };
+const CIMBA = { name: "Cimba.ai", logo: "/logos/cimba-2.svg", size: [264, 100] };
+const ITTIAM = { name: "Ittiam", logo: "/logos/ittiam-white-276.webp", size: [276, 98] };
+const ONELOT = { name: "OneLot", logo: "/logos/onelot-295.webp", size: [295, 104] };
 
 /** Real results. `at` is the stop, then where in that view on a wide screen and on a phone (-1 to 1). */
 const HIGHLIGHTS = [

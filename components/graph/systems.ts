@@ -12,9 +12,9 @@ export const SYSTEMS: System[] = [
     slug: "integrations", name: "Answer a question", send: "Ask the question",
     stops: [
       { name: "Question", glyph: "ask", note: "Plain English" },
-      { name: "Cimba", logos: [["java", "Java"]], note: "Java, AI" },
+      { name: "Cimba", logos: [["java-2", "Java"]], note: "Java, AI" },
       { name: "Permission", glyph: "shield", note: "Set by an admin" },
-      { name: "Your apps", logos: [["apps/shopify", "Shopify"], ["apps/googleads", "Google Ads"]], note: "OAuth 2.0 sign-in" },
+      { name: "Your apps", logos: [["apps/shopify-2", "Shopify"], ["apps/googleads-2", "Google Ads"]], note: "OAuth 2.0 sign-in" },
       { name: "Answer", glyph: "done", note: "One reply" },
     ],
     run: [
@@ -37,7 +37,7 @@ export const SYSTEMS: System[] = [
       { name: "Video", glyph: "film", note: "Arrives" },
       { name: "Pieces", glyph: "pieces", note: "Shared storage" },
       { name: "Queue", logos: [["redis", "Redis"]], note: "Redis, BullMQ" },
-      { name: "Workers", logos: [["kubernetes", "Kubernetes"], ["ffmpeg", "FFmpeg"]], note: "Kubernetes, KEDA" },
+      { name: "Workers", logos: [["kubernetes-2", "Kubernetes"], ["ffmpeg", "FFmpeg"]], note: "Kubernetes, KEDA" },
       { name: "Ready", glyph: "done", note: "To watch" },
     ],
     run: [
@@ -59,9 +59,9 @@ export const SYSTEMS: System[] = [
     slug: "intentflow", name: "Run a request", send: "Send the request",
     stops: [
       { name: "Request", glyph: "ask", note: "One sentence" },
-      { name: "Planner", logos: [["chatgpt", "OpenAI"], ["googlegemini", "Gemini"]], note: "AI, used once" },
+      { name: "Planner", logos: [["chatgpt-2", "OpenAI"], ["googlegemini", "Gemini"]], note: "AI, used once" },
       { name: "Your yes", glyph: "yes", note: "Always asked" },
-      { name: "Local run", logos: [["go", "Go"], ["modelcontextprotocol", "MCP"]], note: "Go, MCP, no AI" },
+      { name: "Local run", logos: [["go-2", "Go"], ["modelcontextprotocol", "MCP"]], note: "Go, MCP, no AI" },
       { name: "Done", glyph: "done", note: "Every step kept" },
     ],
     run: [
@@ -82,9 +82,9 @@ export const SYSTEMS: System[] = [
     slug: "ask-cimba-tests", name: "Test the AI", send: "Send a test question",
     stops: [
       { name: "Question", glyph: "ask", note: "With the right answer" },
-      { name: "Cimba", logos: [["java", "Java"]], note: "Answers for real" },
+      { name: "Cimba", logos: [["java-2", "Java"]], note: "Answers for real" },
       { name: "AI judge", glyph: "judge", note: "A second AI" },
-      { name: "Report", logos: [["githubactions", "GitHub Actions"]], note: "GitHub Actions" },
+      { name: "Report", logos: [["githubactions-2", "GitHub Actions"]], note: "GitHub Actions" },
       { name: "Team", logos: [["slack", "Slack"]], note: "Slack" },
     ],
     run: [
