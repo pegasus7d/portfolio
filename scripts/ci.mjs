@@ -3,27 +3,30 @@
  * Stops at the first failure and shows what that check said. `git push` runs this too (.githooks/pre-push).
  */
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { createServer } from "node:net";
+import { readFileSync, rmSync } from "node:fs";
+import { freePort } from "./health/port.mjs";
+import { BROKEN, tests } from "./health/read.mjs";
+import { print, save } from "./health/saved.mjs";
 
 const { packageManager } = JSON.parse(readFileSync("package.json", "utf8"));
+/** Where the tests and the build write down which lines ran, for `coverage` at the end */
+const RAN = "node_modules/.cache/ran";
 /** Checks on one line run side by side, never more than two: other work goes on at the same time on this computer. */
 const STEPS = [
   ["install --frozen-lockfile"],
-  ["run lint:proof", "run test"],
-  // Starts with `check`: types, rules and the resume
-  ["run build"],
+  // `check` and `next build` are the two halves of `bun run build`
+  ["run check", "run lint:proof"],
+  ["run next build", `run test --coverage --coverage-reporter=lcov --coverage-dir=${RAN}`],
   // A forgotten test.only would skip all the other tests without a word
   ["run test:e2e --forbid-only"],
+  // May not fall. See scripts/health/coverage.mjs
+  ["run coverage"],
 ];
-
-/** A port nobody uses, so the browser tests never look at another server */
-const freePort = () => new Promise((done, fail) => {
-  const server = createServer().once("error", fail).listen(0, () => { const { port } = server.address(); server.close(() => done(port)); });
-});
+rmSync(RAN, { recursive: true, force: true });
 
 // BUILT: test the build made here instead of making a second one
-const env = { ...process.env, CI: "1", BUILT: "1", NEXT_TELEMETRY_DISABLED: "1", PORT: String(await freePort()) };
+// COVERAGE: also write down which lines ran
+const env = { ...process.env, CI: "1", COVERAGE: "1", HEALTH_PRINT: print(), BUILT: "1", NEXT_TELEMETRY_DISABLED: "1", PORT: String(await freePort()) };
 delete env.PWDEBUG; // It would open a browser window
 
 const running = new Set(), began = Date.now();
@@ -39,13 +42,16 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => s
 const run = (args) => new Promise((done) => {
   const name = args.replace("run ", "").split(" ")[0], start = Date.now();
   let said = "";
-  const child = spawn("bun", args.split(" "), { env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn("bun", args.split(" "), { env: name === "next" ? { ...env, NODE_V8_COVERAGE: RAN } : env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
   running.add(child);
   child.stdout.on("data", (text) => { said += text; });
   child.stderr.on("data", (text) => { said += text; });
   child.on("error", (error) => { said += error.message; });
   child.on("close", (code) => {
     running.delete(child);
+    // `bun run health` shows the last result of the slow checks
+    if (!stopped && name === "test:e2e") save("browser", tests(code === 0, said, "bun run test:e2e"), env.HEALTH_PRINT);
+    if (!stopped && name === "next" && code) save("browser", { word: BROKEN, says: "the site could not be built", fix: "Run `bun run build` and read the first message.", numbers: {} }, env.HEALTH_PRINT);
     if (code === 0) console.log(`ok    ${name}  ${seconds(start)}`);
     else if (!stopped) {
       console.error(`\n${said.trim()}\n\nFAIL  ${name}  ${seconds(start)}`);

@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Only for a test run that counts which lines ran, never on the real site. See scripts/health/ran.mjs
+  productionBrowserSourceMaps: process.env.COVERAGE === "1",
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
