@@ -186,7 +186,8 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
       renderer.setPixelRatio(ratio);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      tall = w < 640;
+      // Tall until the screen is 768 wide, like harbour.css; the page keeps 24 free on each side
+      tall = w < 720;
       camera.fov = tall ? 48 : 30.5;
       stand();
       send();

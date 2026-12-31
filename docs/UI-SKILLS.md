@@ -116,17 +116,24 @@ Visitors never see that button.
 | 1 Jan 2027 | A new icon for tabs and home screens: the lighthouse and its beam, in the shared colours. The tab showed a tiny blue letter, and `favicon.ico` was still the Next.js triangle. The small size is its own drawing on a 16 px grid, not a shrunk one. `bun run icons` writes every size. The browser bar now has the colour of the sky | `frontend-atlas` (colours come from the shared set), `emil-design-eng` (fewer parts, judged at real size, no movement) | `scripts/icons.mjs`, `app/icon.svg`, `app/manifest.ts` |
 | 1 Jan 2027 | Lighter pictures that look the same. Film stills and posters are WebP (quality 80) instead of JPEG, four logos are no bigger than a 3x screen shows them, and 19 SVG logos lost editor data and extra decimals. Picture downloads fell by 24% on the home page, 40% on AI Video Studio and 25% on Integrations. A changed picture has a new name (`-2`, or its width), because browsers keep the old one for a day. No AVIF: it saved about 10 KB more on one page, not worth a second format. Compared with the old build at 1x, 2x and 3x | `frontend-atlas` (performance, checks in a real browser) | `public/`, `components/demos/apps.ts`, `components/harbour/cargo.ts`, `components/graph/systems.ts` |
 | 1 Jan 2027 | The first words can no longer stay on top of the career map. The animation held on to elements that a live edit had replaced, so it faded the old ones. Now the scroll writes numbers on the section and the styles read them, with the same look and timing. The film story had the same weakness and is built again after each render. A new check finds scroll scenes that can fall behind | `gsap-scrolltrigger`, `gsap-react` | `components/lighthouse/flight.ts`, `components/sections/hero.css`, `components/story/FilmStory.tsx`, `eslint-rules/` |
+| 1 Jan 2027 | One set of names for colours, text, corners, space, times, layers, shadows and screen widths, for style files and classes alike. Checks read the names from `app/globals.css` and find a value typed by hand, a name that does not exist and a name nobody uses. Nearly equal shades and times became one. The light in the Architecture map is gold again. Compared picture by picture with the version before | None: written from the project's own styles | `app/globals.css`, `eslint-rules/names.mjs`, `eslint-rules/index.mjs`, all style files |
 
 ## The design rules
 
 | What | Rule |
 | --- | --- |
-| Text sizes and line heights | 12/16, 14/24, 16/24, 20/32, 24/32, 32/40, 40/48, 56/64 |
-| Weight | 400 for reading, 600 up to size 20, 700 from size 24 |
-| Spacing | Steps of 8, with 4 for small gaps |
-| Corners | 8 small things, 16 inner boxes, 24 cards, 32 big stages, fully round for buttons |
+| Where | All names are defined once in `app/globals.css`. A style file writes `var(--radius-card)`, a component writes `rounded-card` |
+| Text sizes and line heights | 12/16 `text-xs`, 14/24 `text-sm`, 16/24 `text-base`, 20/32 `text-xl`, 24/32 `text-2xl`, 32/40 `text-3xl`, 40/48 `text-4xl`, 56/64 `text-5xl`, and 96/104 `text-6xl` for the name on the first screen. In a style file: `--text-sm` with `--text-sm--line-height`, always both |
+| Weight | 400 `--font-weight-normal` for reading, 600 `semibold` up to size 20, 700 `bold` from size 24 |
+| Spacing | Steps of 8, with 4 and 12 for small things. The number counts in fours: `--spacing-4` is 16, and so is `p-4` |
+| Corners | 8 `--radius-small`, 16 `--radius-box` inside a card, 24 `--radius-card`, 32 `--radius-stage`, fully round `--radius-full` for buttons |
+| Times | 200 `--time-fast` colours and presses, 300 `--time-normal` small things that arrive, 400 `--time-slow` boxes that move, 700 `--time-long` journeys. Loops, waits and anything over a second keep their own |
+| Easings | `--ease-out-strong` to arrive, `--ease-in-out-strong` to go from one place to another |
+| Layers | `--layer-sky`, `--layer-bar`, `--layer-guide`, `--layer-menu`, `--layer-skip`. Inside one component, numbers up to 10 |
+| Shadows | `--shadow-edge`, `--shadow-edge-gold`, `--shadow-edge-gold-soft` thin lines, `--shadow-shine` upper rim, `--shadow-card`, `--shadow-button`, `--shadow-glass`, `--shadow-float` above the page, `--shadow-glow` chosen |
+| Screen widths | 360, 640, 768, 1024, 1280. Typed as numbers, because a media query cannot read a variable |
 | Height | Buttons 48, small choices 40 |
-| Colour | Night blue behind, gold for the chosen or guiding thing, blue for the main action, green good, red bad |
+| Colour | Night blue behind, gold for the chosen or guiding thing, blue for the main action, green good, red bad. Words: `--text-primary`, `--text-soft`, `--text-quiet`, `--text-muted`, from strong to weak. Light demo screens use the `--paper` colours |
 | Dates | 1 Mar 2026, and "May 2025 to now" |
 | Words | Short, and clear to someone who does not write code |
 

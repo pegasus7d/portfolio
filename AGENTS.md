@@ -61,8 +61,22 @@ through another file. Read the data in a page or a server section and pass it do
 **Links and words.** Link to a section as `/#about`, never `#about`. The words in `content/` are checked too.
 Write "Select" or "Pick", not "Click" or "Hover".
 
-**Colours.** Use the shared variables in `:root` in `app/globals.css`, in style files and in components.
-`bun run lint:fix` replaces a hand-typed colour that matches, or in style files nearly matches, one of them.
+**One set of names.** Every colour, text size, corner, space, time, layer and shadow is defined once, in
+`app/globals.css`. A style file writes the variable, and a component writes the class with the same word:
+`var(--panel)` is `bg-panel`, `var(--spacing-4)` is `p-4`, `var(--radius-card)` is `rounded-card`. There are three layers,
+and no more: the scale, names by use, and a component's own variables where it really has a setting.
+
+```css
+/* Good */
+.note { padding: var(--spacing-4); border-radius: var(--radius-box); color: var(--text-soft); font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
+/* Bad: nothing here follows when the site changes */
+.note { padding: 16px; border-radius: 12px; color: rgba(235, 235, 245, .8); font-size: 14px; }
+```
+
+By hand is right for 0, 1px lines, percentages, widths and heights, loops, waits, and a negative margin that centres
+something. A part of a colour is `color-mix(in srgb, var(--gold) 30%, transparent)`. Another value in a drawing needs a reason
+above it: `/* by hand: the paint of the lighthouse */`. Media queries cannot read variables: use 360, 640, 768, 1024 or
+1280, and one less for `max-width`. `bun run lint:fix` writes the names for you.
 
 When the same kind of error keeps coming back in one file, do not patch it a third time. Ask whether
 the code is in the wrong kind of file.

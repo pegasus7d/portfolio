@@ -160,7 +160,8 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
       setTouring(false);
       halt.current?.();
     } else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-    const box = e.currentTarget.getBoundingClientRect(), chart = box.width < 640 ? TALL : WIDE;
+    // The styles show the tall map until the screen is 768 wide, and the page keeps 24 free on each side
+    const box = e.currentTarget.getBoundingClientRect(), chart = box.width < 720 ? TALL : WIDE;
     const x = ((e.clientX - box.left) / box.width) * chart.w, y = ((e.clientY - box.top) / box.height) * chart.h;
     let best = 0, near = Infinity;
     for (let i = 0; i <= last * 40; i++) {
