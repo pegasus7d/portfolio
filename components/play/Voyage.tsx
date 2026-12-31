@@ -10,6 +10,8 @@ import { useReading } from "@/components/world/useWorldMode";
 import { TALL, WIDE, along, legs, shown, type Chart, type Point } from "./chart";
 import { glide } from "./glide";
 import JobDemo from "./JobDemos";
+import Lit from "@/components/world/Lit";
+import "@/components/world/boxes.css";
 import "@/components/world/scene.css";
 import "./play.css";
 import "./voyage.css";
@@ -188,9 +190,10 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
       </div>
       </div>
 
-      <div className="vy-jobs" data-rest="" role="group" aria-label="What I did at each port" onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)}>
+      <div className="vy-jobs box" data-rest="" role="group" aria-label="What I did at each port" onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)}>
+        <Lit fit={at} />
         {jobs.map((job, i) => (
-          <article key={job.id} data-on={i === at || undefined} inert={i !== at}>
+          <article key={job.id} className="box-each" data-on={i === at || undefined} inert={i !== at}>
             <header>
               {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
               <img src={job.logo} alt="" width={64} height={40} loading="lazy" />

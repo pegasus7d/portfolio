@@ -4,8 +4,8 @@
   flex-direction: column;
   padding: var(--spacing-6);
   border-radius: var(--radius-card);
-  background: radial-gradient(80% 90% at 50% 0%, var(--accent-glow), transparent 70%), var(--panel);
-  box-shadow: var(--shadow-edge);
+  background: var(--pane);
+  box-shadow: var(--shadow-pane);
 }
 .sd-step { display: flex; flex-direction: column; align-items: stretch; }
 .sd-nodes { display: grid; gap: var(--spacing-2); }

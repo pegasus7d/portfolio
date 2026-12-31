@@ -48,6 +48,22 @@ const mixed = (a: Pose, b: Pose, f: number): Pose => {
 };
 const down = MathUtils.radToDeg, up = MathUtils.degToRad;
 
+/** What a box in this place would be lit by. Everything runs from 0 to 1 unless it says otherwise. */
+export interface Light {
+  dawn: number;
+  storm: number;
+  flash: number;
+  /** Where the moon or the sun stands: -1 left of the viewer, 1 right */
+  side: number;
+  /** How the nearest of the two beams passes the viewer: 0 straight at them, -90 far left, 90 far right, in degrees */
+  passing: number;
+  /** 1 when the viewer looks straight down on the map. There the beam lies in the picture like the hand of a clock. */
+  above: number;
+  /** Where the lamp is in the frame, and which way each beam points there, as shares of the frame */
+  lamp: { x: number; y: number };
+  hands: { x: number; y: number }[];
+}
+
 /** What has to be seen at a rest, in degrees from the middle of the camera's view: left, right, top and bottom */
 type Subject = [number, number, number, number];
 /** The lens and the place in the frame that put a subject exactly in the free part of the picture, as large as fits */
@@ -101,6 +117,8 @@ export interface World {
   busy(): boolean;
   /** Where the beam crosses the frame, 0 left to 1 right */
   beamX(): number;
+  /** The light of this moment, for the boxes in front of the world. Read after render(). */
+  light(): Light;
   dispose(): void;
 }
 
@@ -317,7 +335,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   const settle = () => {
     places = spots.map((s) => { pose(s.stop); camera.lookAt(target); return pointAt(s.x, s.y, new Vector3()); });
   };
-  const look = new Vector3();
+  const look = new Vector3(), shine = new Vector3(), far = new Vector3();
 
   const world: World = {
     found: [],
@@ -472,6 +490,18 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       const nearest = toCamera.dot(u.uBeamA.value) > toCamera.dot(u.uBeamB.value) ? u.uBeamA.value : u.uBeamB.value;
       v.copy(u.uLamp.value).addScaledVector(nearest, 42).project(camera);
       return v.z > 1 ? -2 : MathUtils.clamp(v.x * 0.5 + 0.5, -2, 3);
+    },
+    light() {
+      const flat = (v: Vector3) => { shine.copy(v).project(camera); return { x: shine.x * 0.5 + 0.5, y: 0.5 - shine.y * 0.5 }; };
+      const lamp = flat(u.uLamp.value), above = smooth(0.7, 0.95, toCamera.y);
+      // The two beams point opposite ways, so half a turn is the same light again
+      const off = down(Math.atan2(u.uBeamA.value.x, u.uBeamA.value.z) - Math.atan2(toCamera.x, toCamera.z));
+      const hands = above > 0 ? [u.uBeamA.value, u.uBeamB.value].map((b) => { const tip = flat(far.copy(u.uLamp.value).addScaledVector(b, 30)); return { x: tip.x - lamp.x, y: tip.y - lamp.y }; }) : [];
+      return {
+        dawn: u.uDawn.value, storm: u.uStorm.value, flash: u.uFlash.value, above, lamp, hands,
+        side: shine.setFromMatrixColumn(camera.matrixWorld, 0).dot(u.uSun.value),
+        passing: off - 180 * Math.round(off / 180),
+      };
     },
     dispose() {
       night?.harbour.dispose();

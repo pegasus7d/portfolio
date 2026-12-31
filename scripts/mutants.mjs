@@ -14,6 +14,11 @@ import path from "node:path";
 
 /** `test` is "logic", or the title of a browser test. `from` must be in the file exactly once. */
 const MISTAKES = [
+  { name: "two career cards are visible at once", file: "components/world/boxes.css", from: "opacity var(--time-fast) ease var(--time-out), visibility 0s var(--time-out); }\n.box-one", to: "opacity var(--time-fast) ease, visibility 0s; }\n.box-one", test: "one content at a time in the box: career card" },
+  { name: "new words come before the old ones have left", file: "hooks/useTurn.ts", from: "return { shown, leaving: shown !== wanted };", to: "return { shown: wanted, leaving: false };", test: "one content at a time in the box: ranked card" },
+  { name: "a box keeps the size of its tallest content", file: "components/world/Lit.tsx", from: "style={high ? { height: high } : undefined}", to: "style={high ? { minHeight: high } : undefined}", test: "the career card is only as tall as its words" },
+  { name: "the glass is too clear to read on", file: "components/world/boxes.css", from: "background: linear-gradient(180deg, var(--glass-deep-high), var(--glass-deep-low));", to: "background: none;", test: "words on night glass can always be read" },
+  { name: "the beam stays on a box when the world is gone", file: "components/lighthouse/lantern.ts", from: "    boxes.stop();\n", to: "", test: "the real light moves over a box" },
   { name: "ships may pass through each other", file: "components/harbour/traffic.ts", from: "const CLEAR = 12.2;", to: "const CLEAR = 5;", test: "logic" },
   { name: "ships ignore who is already in a berth", file: "components/harbour/traffic.ts", from: "return false; return true; });", to: "return true; return true; });", test: "logic" },
   { name: "ships only look at where others were", file: "components/harbour/traffic.ts", from: "Math.max(0, Math.min(1, -(px * vx + pz * vz) / s))", to: "0", test: "logic" },

@@ -5,6 +5,7 @@ import { wantsCalm } from "@/lib/motion";
 import type { World } from "./world/world";
 import { TALL, along, shown } from "@/components/play/chart";
 import { plotCourse } from "@/components/world/course";
+import { lightBoxes } from "@/components/world/boxes";
 import { orders, told, type WorldMode } from "@/components/world/orders";
 
 /** Sent on the scene's parent when the visitor's light opens a star. `detail` is which one. */
@@ -35,7 +36,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
    * with its top at the top of the screen, so a place inside that section is a place in this picture.
    */
   const mark = document.querySelector<HTMLElement>("[data-landing]"), map = mark?.closest("section");
-  const course = plotCourse();
+  const course = plotCourse(), boxes = lightBoxes();
   let fleet: typeof orders.ships | undefined;
   let place = -1, before = 0, clock = 3, pace = 1, quiet = 0, scrolled = -1, heard = -1, asked = false, gone = false;
   /** Where the button over the chest stands now, in pixels */
@@ -100,6 +101,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       const dock = place > 1 && place < 3 ? document.querySelector<HTMLElement>("[data-stage]")?.getBoundingClientRect() : undefined;
       // The ships ride with their part of the page, so they never pass under its title
       if (dock?.height) world.window = { x: (dock.left + dock.width / 2) / width, y: Math.min(1.15, Math.max(0.2, (dock.top + dock.height / 2) / height)), high: dock.height / height, tall: window.innerWidth < 768 };
+      boxes.find(width, height);
       world.place = place;
       world.project = orders.project;
       world.mood = orders.mood;
@@ -109,6 +111,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       const harbour = world.night()?.harbour;
       if (harbour && orders.ships.length) { if (fleet !== orders.ships) { fleet = orders.ships; harbour.load(fleet); } harbour.choose(orders.chosen); }
       world.render(clock);
+      boxes.light(world.light());
       if (harbour?.group.visible) orders.names?.(harbour);
       // The button lies over the chest it opens
       const button = document.querySelector<HTMLElement>("[data-chest]"), at = world.chestAt, seen = place > 3.3 && at.seen;
@@ -173,6 +176,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     clearTimeout(letGo);
     gone = true;
     course.stop();
+    boxes.stop();
     scene.stop();
   };
 }

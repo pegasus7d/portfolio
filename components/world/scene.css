@@ -51,6 +51,12 @@
       & .sw [data-view]:empty { grid-area: 3 / 1; }
       & .sw article { grid-area: 1 / 2 / 4 / 3; grid-template-columns: minmax(0, 1fr); align-self: start; min-height: 0; }
     }
+    /* Everything else I built is part of the first view, under the picture. On a low window the card needs that room. */
+    @media (min-width: 1024px) and (min-height: 800px) {
+      & #projects { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--spacing-3); }
+      & .sw { grid-column: 1 / -1; min-height: calc(var(--scene) - var(--spacing-16)); }
+      & #projects .more-work { margin-top: var(--spacing-4); } & #projects .more-work[open] { grid-column: 1 / -1; }
+    }
     /* On a narrow one the picture comes first. The buttons wait above the bar until their card comes up, and go on with it:
        what they change is always beside them. A high card slides under them, like the page under the menu. */
     @media (max-width: 1023px) {
@@ -81,6 +87,11 @@
     }
     @media (max-width: 767px) { & .fl-tabs { position: sticky; z-index: 2; bottom: var(--bar-room); } & .fl .scene { padding-bottom: var(--spacing-28); } & .fl-tabs button { padding: 0 var(--spacing-2); } & #graph > [data-view]:empty { display: block; height: 32svh; } }
 
+    /* The words after the box stand in its shadow, or the moonlit waves would run through them */
+    & .fl-card { position: relative; isolation: isolate; }
+    & .fl-card::before { content: ""; position: absolute; z-index: -1; inset: 45% -10% -72px -20%; background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 84%, transparent) 45%, transparent); pointer-events: none; }
+    & .fl-do button:disabled { opacity: 1; background: var(--raised); color: var(--text-quiet); }
+
     /* An upright tablet has room for it below the buttons */
     @media (min-width: 768px) and (orientation: portrait) {
       & .fl { display: flex; flex-direction: column; view-timeline: --scene-in; }
@@ -94,8 +105,8 @@
     & #contact .scene { min-height: calc(100svh - var(--menu-room)); }
     /* by hand: the height of the footer, in one row and in three */
     @media (orientation: landscape) { & #contact .scene { padding-bottom: 208px; } }
-    /* by hand: the footer on a phone */
-    @media (orientation: portrait) { & #contact .scene { padding-bottom: 304px; } & #contact [data-view]:empty { min-height: 44svh; } }
+    /* by hand: the footer on a phone. The page ends on the shore alone: the picture is as high as the screen, so the panel is gone by then and not cut by the menu */
+    @media (orientation: portrait) { & #contact .scene { padding-bottom: 304px; } & #contact [data-view]:empty { min-height: calc(100svh - var(--menu-room) - 304px); } }
     @media (orientation: landscape) { & #contact [data-view]:empty { position: absolute; inset: 0 0 128px 52%; min-height: 0; } }
   }
 

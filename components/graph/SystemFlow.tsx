@@ -5,6 +5,9 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { orders, tell } from "@/components/world/orders";
 import { SYSTEMS, type Beat, type Glyph } from "./systems";
+import Lit from "@/components/world/Lit";
+import { useTurn } from "@/hooks/useTurn";
+import "@/components/world/boxes.css";
 import "@/components/world/world.css";
 import "@/components/world/scene.css";
 import "./flow.css";
@@ -25,7 +28,7 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
   const [beat, setBeat] = useState<Beat | null>(null);
   const [seen, setSeen] = useState<number[]>([]);
   const [playing, setPlaying] = useState<"run" | "twist" | null>(null);
-  const system = SYSTEMS[which];
+  const system = SYSTEMS[which], turn = useTurn(which);
 
   const play = useCallback((n: number, kind: "run" | "twist") => {
     clearTimeout(timer.current);
@@ -79,12 +82,13 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
         {SYSTEMS.map((s, i) => <button key={s.slug} type="button" aria-pressed={i === which} onClick={() => pick(i)}>{s.name}</button>)}
       </div>
       <div ref={box} className="fl-card" data-rest="">
-      <div className="fl-sky" data-mood={beat?.mood} style={{ "--at": at } as CSSProperties}>
+      <div className="fl-sky box" data-mood={beat?.mood} style={{ "--at": at } as CSSProperties}>
+        <Lit />
         <i className="fl-line" aria-hidden="true" />
         <i className="fl-done" aria-hidden="true" />
         {beat && <span key={which} className="fl-light" aria-hidden="true"><i /></span>}
-        <ol>
-          {system.stops.map((stop, i) => (
+        <ol className="box-one" data-leaving={turn.leaving || undefined}>
+          {SYSTEMS[turn.shown].stops.map((stop, i) => (
             <li key={stop.name} data-here={(beat && at === i) || undefined} data-seen={seen.includes(i) || undefined}>
               <button type="button" onClick={() => show(i)} aria-label={`${stop.name}: ${stop.note}`} aria-current={beat && at === i ? "step" : undefined}>
                 <span className="fl-icon">

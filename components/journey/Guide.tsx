@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { CHAPTERS, scrollToSectionId } from "@/lib/journey";
 import { offerTrip, startTrip, whereabouts } from "./trip";
+import Lit from "@/components/world/Lit";
+import "@/components/world/boxes.css";
 import "./guide.css";
 
 /**
@@ -42,7 +44,8 @@ export default function Guide() {
 
   if (!home) return null;
   return (
-    <aside className="gu" aria-label="Your guide through this page" data-trip-on={trip || undefined} data-arming={arming || undefined} data-start={(at === 0 && !trip) || undefined} data-end={!next || undefined} style={{ "--n": CHAPTERS.length, "--at": along } as CSSProperties}>
+    <aside className="gu box" aria-label="Your guide through this page" data-trip-on={trip || undefined} data-arming={arming || undefined} data-start={(at === 0 && !trip) || undefined} data-end={!next || undefined} style={{ "--n": CHAPTERS.length, "--at": along } as CSSProperties}>
+      <Lit over />
       <div className="gu-line" aria-hidden="true">
         <i className="gu-done" />
         {CHAPTERS.map((c, i) => <i key={c.id} className="gu-stop" data-past={i <= at || undefined} style={{ "--i": i } as CSSProperties} />)}
