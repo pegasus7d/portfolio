@@ -30,11 +30,11 @@ export function tests(ok, said, command) {
 /** Dead code, and code that is there twice: both count things to clean up. Nothing breaks, so they ask you to look. */
 const cleanUp = (heading, good, what, command) => (ok, said) => {
   const count = number(said, new RegExp(`${heading}: (\\d+)`));
-  if (ok) return { word: GOOD, says: good, numbers: { things: 0 } };
+  if (ok) return { word: GOOD, says: good(said), numbers: { things: 0 } };
   return { word: count ? LOOK : BROKEN, says: count ? `${many(count, "thing")} ${what}` : "it could not run", fix: `Run \`${command}\`. It lists each one and what to do.`, numbers: { things: count || undefined } };
 };
-export const dead = cleanUp("Dead code", "nothing unused", "nobody uses", "bun run dead");
-export const twice = cleanUp("Twice", "nothing, everything is shared", "to repair", "bun run twice");
+export const dead = cleanUp("Dead code", () => "nothing unused", "nobody uses", "bun run dead");
+export const twice = cleanUp("Twice", (said) => { const known = number(said, /\((\d+) known/); return known ? `nothing new, ${known} known with a reason` : "nothing"; }, "to repair", "bun run twice");
 
 /** `said` is what `bun audit --json` prints: a list of problems for each package. Undefined when there was no answer. */
 export function packages(said) {

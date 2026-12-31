@@ -12,6 +12,7 @@ test("a check that could not run is broken, never good", () => {
 });
 test("things to clean up are counted, and a search that crashed is broken", () => {
   expect(twice(false, "Twice: 3 things to repair.")).toMatchObject({ word: "Look at this", says: "3 things to repair" });
+  expect(twice(true, "Clean: nothing is written twice. (10 known, each with its reason)").says).toBe("nothing new, 10 known with a reason");
   expect(twice(false, "TypeError").word).toBe("Broken");
 });
 test("the number of tests is read from both test programs", () => {
