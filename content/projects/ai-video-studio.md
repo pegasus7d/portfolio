@@ -7,7 +7,7 @@ outcome: "A crashed render picks up where it stopped, and changing one shot redo
 repo: "https://github.com/pegasus7d/ai-video-studio"
 video:
   src: "/videos/lighthouse.mp4"
-  poster: "/videos/lighthouse.jpg"
+  poster: "/videos/lighthouse.webp"
   caption: "The whole film, 39 seconds, with sound"
 story:
   - "A render fails halfway, and you start all over."

@@ -55,7 +55,7 @@ export default function Showcase({ projects }: { projects: ProjectMeta[] }) {
       <article key={now.slug}>
         <div className="sw-film" aria-hidden="true">{near && (now.slug === "ai-video-studio"
           // The film itself says more than its steps
-          ? <video src="/videos/lighthouse-loop.mp4" poster="/videos/lighthouse-loop.jpg" autoPlay={!isLight()} preload={isLight() ? "none" : "auto"} muted loop playsInline />
+          ? <video src="/videos/lighthouse-loop.mp4" poster="/videos/lighthouse-loop.webp" autoPlay={!isLight()} preload={isLight() ? "none" : "auto"} muted loop playsInline />
           : <ProjectScene slug={now.slug} />)}</div>
         <div className="sw-words">
           <h3>{now.title}</h3>

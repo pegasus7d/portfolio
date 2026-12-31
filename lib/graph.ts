@@ -148,7 +148,7 @@ const ROLES: RoleEntry[] = [
     ],
     skills: ["Java", "React", "ECharts", "Redis", "DuckDB", "WebSocket", "Azure AI Search", "S3"],
     projects: ["usage-insights"],
-    logo: "/logos/cimba.svg",
+    logo: "/logos/cimba-2.svg",
   },
   {
     id: "role:ittiam",
@@ -170,7 +170,7 @@ const ROLES: RoleEntry[] = [
     skills: ["FFmpeg", "NFS", "KEDA", "Redis", "BullMQ", "Docker", "Kubernetes"],
     projects: ["distributed-encode"],
     context: "During IIT Kharagpur",
-    logo: "/logos/ittiam-white.webp",
+    logo: "/logos/ittiam-white-276.webp",
   },
   {
     id: "role:onelot",
@@ -190,7 +190,7 @@ const ROLES: RoleEntry[] = [
     skills: ["React", "Node.js"],
     projects: [],
     context: "During IIT Kharagpur",
-    logo: "/logos/onelot.webp",
+    logo: "/logos/onelot-295.webp",
   },
 ];
 

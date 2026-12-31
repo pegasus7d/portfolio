@@ -68,7 +68,7 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
           ref={picture}
           className={`h-60 overflow-hidden rounded-t-3xl bg-[var(--panel)] bg-cover bg-center ${lead ? "md:h-80" : ""}`}
           // Something to see before the animation has loaded
-          style={project.video ? { backgroundImage: "url(/videos/lighthouse-loop.jpg)" } : undefined}
+          style={project.video ? { backgroundImage: "url(/videos/lighthouse-loop.webp)" } : undefined}
           aria-hidden="true"
         >
           {near && <ProjectScene slug={project.slug} />}

@@ -2,8 +2,8 @@ import "./preview.css";
 
 /** Each app once: logo, centre, and size. Nearer ones are larger. */
 const PLUGS: [string, number, number, number][] = [
-  ["bigquery", 58, 92, 36], ["slack", 100, 38, 48], ["quickbooks", 138, 100, 36], ["shopify", 178, 44, 56],
-  ["salesforce", 238, 88, 40], ["googleads", 278, 34, 48], ["snowflake", 318, 98, 36], ["zendesk", 364, 50, 44],
+  ["bigquery", 58, 92, 36], ["slack", 100, 38, 48], ["quickbooks", 138, 100, 36], ["shopify-2", 178, 44, 56],
+  ["salesforce-2", 238, 88, 40], ["googleads-2", 278, 34, 48], ["snowflake-2", 318, 98, 36], ["zendesk-2", 364, 50, 44],
 ];
 const HUB = { x: 210, y: 176 };
 

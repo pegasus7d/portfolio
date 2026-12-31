@@ -12,7 +12,7 @@ const STEPS = [
   { name: "Send", todo: "Switch off server A while it is sending.", built: "I built delivery that survives a crash: another server carries on, in order, with no message sent twice." },
   { name: "Results", todo: "Refresh the dashboard.", built: "I built dashboards that refresh from live business data without paying for the AI again." },
 ];
-const APPS = [["shopify", "Shopify", "Orders and customers"], ["quickbooks", "QuickBooks", "Payments"], ["whatsapp", "WhatsApp", "Messages to customers"]];
+const APPS = [["shopify-2", "Shopify", "Orders and customers"], ["quickbooks", "QuickBooks", "Payments"], ["whatsapp", "WhatsApp", "Messages to customers"]];
 const PEOPLE = ["Asha", "Ben", "Carla", "Dev", "Elena", "Farid"];
 const QUESTIONS = [
   { ask: "Which regulars have not ordered this month?", say: "Six regulars have not ordered this month. Together they usually spend $540.", bars: [["Asha", 120], ["Ben", 105], ["Carla", 95], ["Dev", 85], ["Elena", 75], ["Farid", 60]] },
