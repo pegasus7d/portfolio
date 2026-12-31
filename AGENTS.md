@@ -32,6 +32,7 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | --- | --- |
 | `lib/scene.ts` | Every 3D scene: loading, pausing, sharpness, giving up politely |
 | `components/lighthouse/lantern.ts` | The one 3D world behind the home page: reads the page, moves the world, rests when nothing happens |
+| `components/world/boxes.ts` | The light of the world on the boxes: the moon or sun on their edge, the passing beam, storm and sunrise |
 | `components/world/course.ts` | Which chapter the world shows at each place of the scroll |
 | `components/lighthouse/flight.ts` | The opening: the camera, and what is visible at each place of the scroll |
 | `components/lighthouse/flat.ts` | The flat lighthouse for weak devices |
@@ -57,6 +58,12 @@ moving the old ones after React has swapped them. Write numbers on the section a
 one lap around the lighthouse; places are in `components/lighthouse/world/places.ts`. A section never draws in 3D itself: it says what
 the visitor chose with `tell({ … })` from `components/world/orders.ts`. `useWorldMode()` says whether the world is there; on "flat" the
 page has to be complete without it. Everything after the map loads later, in `world/night.ts`: keep it out of `world/world.ts`.
+
+**Boxes are night glass.** A new box on the home page gets the class `box` and `<Lit />` from `components/world/Lit.tsx` as its first child, and no
+background, line or shadow of its own. `over` is for a box that lies on other words, `fit` for one whose content changes height. Small things, such as tabs, take
+`var(--glass-chip)` with `var(--shadow-chip)`; pages without the world take `var(--pane)` with `var(--shadow-pane)`. No `backdrop-filter` over the
+world: it moves on every frame. The resume stays paper. When a box changes its content, the old words go first: `box-each` when every content is
+in the page, or `box-one` with `useTurn()` when it is replaced.
 
 **Server and browser.** A file with `"use client"` may not reach `lib/content.ts`, not even
 through another file. Read the data in a page or a server section and pass it down.

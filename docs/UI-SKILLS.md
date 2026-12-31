@@ -11,7 +11,7 @@ Update this file whenever a skill is added, dropped or used in a new way.
 | 2 | `cinematic-scroll-websites` | AI Video Studio scroll story | [Motionsites-AI/cinematic-scroll](https://github.com/Motionsites-AI/cinematic-scroll) |
 | 3 | `animated-svg` | "How it works" diagrams | [omkamal/animated-diagrams-skill](https://github.com/omkamal/animated-diagrams-skill) |
 | 4 | `apple-design-glass` | Fonts, colours, spacing, glass | [bowen31337/apple-design](https://github.com/bowen31337/apple-design) (no license) |
-| 5 | `glassmorphism` | Glass menu and Contact panel | [iart-ai/web-animation-skills](https://github.com/iart-ai/web-animation-skills) |
+| 5 | `glassmorphism` | Night glass, the material of every box: tint, rim, light edge, solid version | [iart-ai/web-animation-skills](https://github.com/iart-ai/web-animation-skills) |
 | 6 | `emil-design-eng` | When to animate, and how fast | [emilkowalski/skills](https://github.com/emilkowalski/skills) |
 | 7 | `choreograph` | The order things appear in | emilkowalski/skills |
 | 8 | `improve-animations` | Removed movement that was not needed | emilkowalski/skills |
@@ -54,7 +54,7 @@ Visitors never see that button.
 ## House rules for the site
 
 - 8-point spacing grid, and one font size for each kind of text.
-- Glass only on the menu and the Contact panel.
+- Every box is night glass, from `components/world/boxes.css`. The resume is paper.
 - Real facts only, from the resume and repos. No invented numbers.
 
 ## Change log
@@ -125,6 +125,7 @@ Visitors never see that button.
 | 1 Jan 2027 | One command, `bun run ci`, runs every check on this computer. Git runs the quick ones before a commit and all of them before a push, once `bun run hooks` has turned that on. The bun and Node.js versions are fixed, and two clean builds without a network gave the same pages | None | `scripts/ci.mjs`, `.githooks/`, `package.json` |
 | 1 Jan 2027 | The resume opens inside the world: the page steps back, the sea and sky of that chapter stay, and the real lighthouse stands beside the paper and lights it. What plays by itself waits until it is closed. Printing gives the whole resume on two sheets; it used to print its first screen again and again. The storm has rain, a dark sky and a flash far away, once every few seconds at most. The studio's film plays on the sail | `3d-website-builder` (one light), `accessible-animation` (one soft flash, never a flicker), `choreograph` (the beam leads, the paper follows) | `components/resume/`, `components/lighthouse/world/` |
 | 1 Jan 2027 | The resume is a treasure: one old sea chest on the shore at sunrise, closed, with a little gold light at its lid and a sign. Pressing it, or Resume in the menu from any chapter, opens it, and the paper rises out of it. Afterwards it stays ajar. Worn oak and iron with the same paint as the boats; nothing of the resume loads before the press | `3d-website-builder` (one object, lit well), `choreograph` (lid, light, paper, one after another in half a second), `emil-design-eng` (never a wait), `accessible-animation` (without the world the sheet simply opens) | `components/lighthouse/world/chest.ts`, `components/resume/` |
+| 1 Jan 2027 | The boxes belong to the world. Every box is a pane of night glass in the colour of the hour: blue at night, grey in the storm, plum at sunrise. The moon or the sun lights its real side, and the beam runs along the edge as it passes. When a box changes its content the old words leave before the new ones come, the box stays in its place, and it is only as tall as its words. Weak devices, less transparency, more contrast and the other pages get the same glass, solid. The blur behind the menu is gone. Small words in three project films are stronger. The lowest contrast is measured on the real picture | `glassmorphism` (four parts of glass, a solid version), `apple-design-glass` (light on the upper rim), `emil-design-eng` and `choreograph` (one goes, then the other comes, and the box holds still), `accessible-animation` (calm versions), `frontend-atlas` (surfaces), `agentation-self-driving` for the review | `components/world/boxes.css`, `components/world/boxes.ts`, `components/world/Lit.tsx`, `hooks/useTurn.ts`, `app/globals.css` |
 
 ## The design rules
 
@@ -138,7 +139,7 @@ Visitors never see that button.
 | Times | 200 `--time-fast` colours and presses, 300 `--time-normal` small things that arrive, 400 `--time-slow` boxes that move, 700 `--time-long` journeys. Loops, waits and anything over a second keep their own |
 | Easings | `--ease-out-strong` to arrive, `--ease-in-out-strong` to go from one place to another |
 | Layers | `--layer-sky`, `--layer-bar`, `--layer-guide`, `--layer-menu`, `--layer-skip`. Inside one component, numbers up to 10 |
-| Shadows | `--shadow-edge`, `--shadow-edge-gold`, `--shadow-edge-gold-soft` thin lines, `--shadow-shine` upper rim, `--shadow-card`, `--shadow-button`, `--shadow-glass`, `--shadow-float` above the page, `--shadow-glow` chosen |
+| Shadows | `--shadow-edge`, `--shadow-edge-gold`, `--shadow-edge-gold-soft` thin lines, `--shadow-shine` upper rim, `--shadow-card`, `--shadow-button`, `--shadow-pane` the rim of a solid pane, `--shadow-chip` small glass on open water, `--shadow-float` above the page, `--shadow-glow` chosen |
 | Screen widths | 360, 640, 768, 1024, 1280. Typed as numbers, because a media query cannot read a variable |
 | Height | Buttons 48, small choices 40 |
 | Colour | Night blue behind, gold for the chosen or guiding thing, blue for the main action, green good, red bad. Words: `--text-primary`, `--text-soft`, `--text-quiet`, `--text-muted`, from strong to weak. Light demo screens use the `--paper` colours |
