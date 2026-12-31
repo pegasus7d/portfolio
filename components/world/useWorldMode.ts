@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from "react";
-import { watchWorldMode, worldMode, type WorldMode } from "./orders";
+import { orders, watchWorld, worldMode, type WorldMode } from "./orders";
 
 const before = (): WorldMode => "waiting";
 /** Is the 3D world there, or does this visitor get the plain page? */
-export const useWorldMode = () => useSyncExternalStore(watchWorldMode, worldMode, before);
+export const useWorldMode = () => useSyncExternalStore(watchWorld, worldMode, before);
+
+/** True while the resume lies over the page. What plays by itself waits, so the reader comes back to what they left. */
+export const useReading = () => useSyncExternalStore(watchWorld, () => orders.reading, () => false);

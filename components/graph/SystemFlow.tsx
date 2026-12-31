@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { tell } from "@/components/world/orders";
+import { orders, tell } from "@/components/world/orders";
 import { SYSTEMS, type Beat, type Glyph } from "./systems";
 import "@/components/world/world.css";
 import "./flow.css";
@@ -34,9 +34,11 @@ export default function SystemFlow() {
     const next = (i: number) => {
       setBeat(beats[i]);
       setSeen((all) => [...all, beats[i].at]);
-      if (i + 1 < beats.length) timer.current = setTimeout(() => next(i + 1), STEP);
+      if (i + 1 < beats.length) timer.current = setTimeout(() => later(i + 1), STEP);
       else setPlaying(null);
     };
+    // While the resume is open the system waits, and so does its weather
+    const later = (i: number) => { if (orders.reading) timer.current = setTimeout(() => later(i), 300); else next(i); };
     next(0);
   }, []);
   const pick = (n: number) => { setWhich(n); play(n, "run"); };

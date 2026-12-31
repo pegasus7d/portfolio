@@ -11,7 +11,7 @@
 .rs .btn-primary { white-space: nowrap; } .rs :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .rs-paper :focus-visible { outline-color: var(--paper-blue); } .rs .rs-paper:focus { outline: none; }
 
 /* The paper, a little warmer where the light falls */
-.rs-paper { position: relative; z-index: 1; max-width: 800px; margin: var(--spacing-6) auto max(var(--spacing-12), env(safe-area-inset-bottom)); padding: var(--spacing-14); border-radius: var(--radius-box); font-size: var(--text-base); line-height: var(--text-base--line-height); color: var(--paper-ink); background: radial-gradient(120% 640px at 0 0, var(--gold-bright), transparent) var(--paper); box-shadow: 0 0 0 1px var(--gold-line), 0 0 96px -16px var(--gold-line); overflow-wrap: break-word; }
+.rs-paper { --lamp-x: 0%; position: relative; z-index: 1; max-width: 800px; margin: var(--spacing-6) auto max(var(--spacing-12), env(safe-area-inset-bottom)); padding: var(--spacing-14); border-radius: var(--radius-box); font-size: var(--text-base); line-height: var(--text-base--line-height); color: var(--paper-ink); background-color: var(--paper); background-image: radial-gradient(60% 640px at 50% 0, var(--gold-bright), transparent); background-size: 200% 100%; background-position: calc(100% - var(--lamp-x)) 0; box-shadow: 0 0 0 1px var(--gold-line), 0 0 96px -16px var(--gold-line); overflow-wrap: break-word; }
 .rs-paper h3 { font-size: var(--text-3xl); line-height: var(--text-3xl--line-height); font-weight: var(--font-weight-bold); letter-spacing: -.02em; } .rs-paper header p { margin-top: var(--spacing-2); }
 .rs-paper header ul { display: flex; flex-wrap: wrap; column-gap: var(--spacing-6); margin-top: var(--spacing-2); font-size: var(--text-sm); line-height: var(--text-sm--line-height); } .rs-paper header li { display: flex; align-items: center; min-height: 40px; } .rs-paper header a { display: flex; align-items: center; min-height: 40px; }
 .rs-paper a:not(.btn-primary) { color: var(--paper-blue); text-decoration: underline; text-underline-offset: 4px; }
@@ -28,6 +28,12 @@
 .rs-rock { fill: #1b2740; } .rs-tower { fill: #e9e2d3; } .rs-band { fill: #b5483a; } .rs-shade { fill: color-mix(in srgb, var(--bg) 34%, transparent); } .rs-iron { fill: var(--raised); } .rs-lamp { fill: var(--gold); } .rs-window { fill: var(--gold); }
 @media (min-width: 1280px) { .rs-house { display: block; position: fixed; left: calc((100vw - 800px) / 4 - 80px); bottom: 14vh; } }
 
+/* On the home page the world itself is behind it: the same sea, sky and hour, with the page's own words out of the way */
+.rs[data-at-sea] { background: transparent; } .rs[data-at-sea]::before { content: none; }
+.rs[data-at-sea] .rs-bar { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+#main-content section, #main-content ~ :is(footer, aside), body > header { transition: opacity var(--time-fast) ease; }
+body:has(.rs[data-at-sea][open]) :is(#main-content section, #main-content ~ :is(footer, aside), body > header) { opacity: 0; }
+
 /* On a phone everything stands in one column */
 @media (max-width: 767px) {
   .rs-paper { margin: var(--spacing-4) var(--spacing-2) max(var(--spacing-6), env(safe-area-inset-bottom)); padding: var(--spacing-6) var(--spacing-4); } .rs-paper header ul { column-gap: var(--spacing-4); } .rs-paper header li, .rs-paper header a { min-height: 48px; }
@@ -42,3 +48,9 @@
 }
 @media (prefers-contrast: more) { .rs-paper { background: var(--paper); } }
 @media (max-width: 359px) { .rs-bar .btn-primary { padding: 0 var(--spacing-4); } }
+/* On paper only the paper: from its first line to its last, without the page behind it. It used to print the first screen on every sheet. */
+@media print {
+  body:has(.rs[open]) > :not(.rs) { display: none; }
+  .rs[open] { position: absolute; inset: 0 auto auto 0; height: auto; overflow: visible; background: none; } .rs[open]::before, .rs-house, .rs-bar, .rs-end { display: none; }
+  .rs[open] .rs-paper { max-width: none; margin: 0; padding: 0; background: none; box-shadow: none; transform: none; zoom: .84; } .rs-head, .rs-entry li, .rs-paper dl > div { break-inside: avoid; } .rs-paper h4 { break-after: avoid; }
+}

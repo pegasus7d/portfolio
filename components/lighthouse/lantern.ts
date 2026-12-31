@@ -77,7 +77,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       const still = y === scrolled && heard === told() && place === goal && !world.busy();
       scrolled = y; heard = told();
       quiet = still ? quiet + step : 0;
-      const alive = place === 0 && world.progress < 0.95 || place > 3.95;
+      const alive = !orders.reading && (place === 0 && world.progress < 0.95 || place > 3.95);
       pace += ((alive || quiet < QUIET ? 1 : 0) - pace) * (1 - Math.exp(-step * (quiet < QUIET ? 6 : 1.2)));
       if (pace < 0.02 && quiet > QUIET) { world.rest(); return; }
       clock += step * pace;
@@ -102,10 +102,17 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       world.tail = course.tail();
       world.project = orders.project;
       world.mood = orders.mood;
+      const lit = orders.reading ? 1 : 0;
+      world.reading = Math.abs(lit - world.reading) < 0.004 ? lit : world.reading + (lit - world.reading) * (1 - Math.exp(-step * 7));
       const harbour = world.night()?.harbour;
       if (harbour && orders.ships.length) { if (fleet !== orders.ships) { fleet = orders.ships; harbour.load(fleet); } harbour.choose(orders.chosen); }
       world.render(clock);
       if (harbour?.group.visible) orders.names?.(harbour);
+      // The light falls on the paper from where the lamp stands
+      if (orders.reading) {
+        const paper = document.querySelector<HTMLElement>("[data-paper]"), box = paper?.getBoundingClientRect();
+        if (paper && box?.width) paper.style.setProperty("--lamp-x", `${Math.round(Math.min(100, Math.max(0, ((world.lampX() * width - box.left) / box.width) * 100)))}%`);
+      }
       name?.style.setProperty("--beam-x", world.beamX().toFixed(3));
       stars.forEach((el, i) => {
         const spot = world.found[i];
@@ -125,7 +132,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
   let letGo: ReturnType<typeof setTimeout> | undefined;
   const steer = (e: PointerEvent) => {
     const world = scene.picture();
-    if (!world || !scene.visible() || wantsCalm() || (place > 0.02 && place < 3.9)) return;
+    if (!world || !scene.visible() || wantsCalm() || orders.reading || (place > 0.02 && place < 3.9)) return;
     if (e.type === "pointermove" && e.pointerType !== "mouse") return;
     if (e.pointerType === "mouse") {
       world.pointer.x = e.clientX / window.innerWidth - 0.5;
