@@ -12,7 +12,6 @@ words are the comment above each function. Something shared that is missing here
 | `AboutChunkFallback` | Lies over the end of the flight like the real one, or the page would jump a whole screen when that arrives | `components/ui/ChunkFallbacks.tsx` |
 | `GraphChunkFallback` |  | `components/ui/ChunkFallbacks.tsx` |
 | `ContactChunkFallback` |  | `components/ui/ChunkFallbacks.tsx` |
-| `LiquidGlass` | Glass background layer. | `components/ui/LiquidGlass.tsx` |
 | `MotionProvider` | Makes every Framer Motion animation follow the system reduced-motion setting. | `components/ui/MotionProvider.tsx` |
 | `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |
 | `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |
@@ -22,6 +21,8 @@ words are the comment above each function. Something shared that is missing here
 | `useReducedMotion` | Follows the system setting live. | `hooks/useReducedMotion.ts` |
 | `useScroll` | Calls `onMove` once at the start, and then whenever the page scrolls or the window changes size. | `hooks/useScroll.ts` |
 | `useTimer` | One repeating timer, for a press or for an effect. | `hooks/useTimer.ts` |
+| `OUT` | As long as --time-out in app/globals.css: the old words are gone, then the new ones come | `hooks/useTurn.ts` |
+| `useTurn` | For a box whose content is too heavy to keep twice: the old content stays until it has faded out, then the new one takes its place | `hooks/useTurn.ts` |
 | `useWidth` | The width of an element, also after it changes. | `hooks/useWidth.ts` |
 | `getAllProjects` | Every project, the newest first | `lib/content.ts` |
 | `getProjectBySlug` | One project with its text as HTML, or null | `lib/content.ts` |
@@ -62,12 +63,14 @@ The steps and the data that tests share. What a test expects stays in the test i
 
 | Name | What it does | File |
 | --- | --- | --- |
+| `lowest` | The weakest contrast of any words inside a box, measured on the picture itself: the words are hidden for a moment, so what lies behind them can be seen. | `tests/e2e/contrast.ts` |
 | `noteWhatRan` | With COVERAGE=1, writes down which lines of our code ran in the browser during one test. | `tests/e2e/ran.ts` |
 | `PROJECTS` | The address of every project page | `tests/e2e/site.ts` |
 | `POSTS` | The address of every blog post | `tests/e2e/site.ts` |
 | `PAGES` | The address of every page | `tests/e2e/site.ts` |
 | `MENU` | The links in the menu, each with the section it leads to | `tests/e2e/site.ts` |
 | `test` | Every test uses this one. | `tests/e2e/site.ts` |
+| `needsChip` | Skips a test about the 3D world on a machine without a graphics chip | `tests/e2e/site.ts` |
 | `landsOn` | Waits until a section has been at the top of the screen, below the menu, for half a second. | `tests/e2e/site.ts` |
 | `jumpTo` | Puts a part of the page on screen at once, without the smooth scroll | `tests/e2e/site.ts` |
 | `playUntil` | Lets the page's own clock run fast until something is true, for parts that play for a long time. | `tests/e2e/site.ts` |

@@ -46,11 +46,6 @@ export default defineConfig([
     rules: on(testRules, "tests"),
   },
   {
-    // Still being written on the branches scroll and panels (1 Jan 2027). Delete this part when those are merged, and repair what it then says
-    files: ["tests/e2e/3d.e2e.ts"],
-    rules: { "tests/test-finds": "off", "tests/test-waits": "off", "tests/test-names": "off" },
-  },
-  {
     files: ["**/*.css"],
     language: "css/css",
     languageOptions: { tolerant: true },
