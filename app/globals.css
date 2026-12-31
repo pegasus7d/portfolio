@@ -51,33 +51,42 @@
   --font-mono: var(--font-mono);
 }
 
-/* Type scale: line heights sit on the 8-point grid.
-   Section titles 3xl/4xl, card titles xl, body base, secondary sm, chips and meta xs. */
-@theme {
-  --text-xs: 0.75rem;
-  --text-xs--line-height: 1rem;
-  --text-sm: 0.875rem;
-  --text-sm--line-height: 1.5rem;
-  --text-base: 1rem;
-  --text-base--line-height: 1.5rem;
-  --text-xl: 1.25rem;
-  --text-xl--line-height: 2rem;
-  --text-3xl: 2rem;
-  --text-3xl--line-height: 2.5rem;
-  --text-4xl: 2.5rem;
-  --text-4xl--line-height: 3rem;
-  --text-5xl: 3.5rem;
-  --text-5xl--line-height: 4rem;
-  --text-6xl: 4.5rem;
-  --text-6xl--line-height: 5rem;
+/* ── The scales ─────────────────────────────────────────────── */
+/* Each step has one name, for a style file and for a class: var(--text-sm) is text-sm.
+   "static" keeps every name in the page, because Tailwind does not look inside the other style files. */
 
-  /* Tracking tightens as type grows and opens up as it shrinks */
+/* Text. A size and its line height always go together: text-sm, or both variables. */
+@theme static {
+  --text-*: initial;
+  --text-xs: 0.75rem; /* 12, on lines of 16 */
+  --text-xs--line-height: 1rem;
   --text-xs--letter-spacing: 0.01em;
+  --text-sm: 0.875rem; /* 14, 24 */
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1rem; /* 16, 24 */
+  --text-base--line-height: 1.5rem;
+  --text-xl: 1.25rem; /* 20, 32 */
+  --text-xl--line-height: 2rem;
   --text-xl--letter-spacing: -0.014em;
+  --text-2xl: 1.5rem; /* 24, 32 */
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 2rem; /* 32, 40 */
+  --text-3xl--line-height: 2.5rem;
   --text-3xl--letter-spacing: -0.022em;
+  --text-4xl: 2.5rem; /* 40, 48 */
+  --text-4xl--line-height: 3rem;
   --text-4xl--letter-spacing: -0.022em;
+  --text-5xl: 3.5rem; /* 56, 64 */
+  --text-5xl--line-height: 4rem;
   --text-5xl--letter-spacing: -0.022em;
+  --text-6xl: 6rem; /* 96, 104: only the name on the first screen */
+  --text-6xl--line-height: 6.5rem;
   --text-6xl--letter-spacing: -0.022em;
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400; /* reading */
+  --font-weight-semibold: 600; /* up to size 20 */
+  --font-weight-bold: 700; /* from size 24 */
 }
 
 *,
@@ -132,8 +141,8 @@ body {
   background: var(--accent);
   color: white;
   border-radius: 0 0 8px 8px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-sm); line-height: var(--text-sm--line-height);
+  font-weight: var(--font-weight-semibold);
   transition: transform 0.2s;
 }
 
@@ -280,9 +289,9 @@ h1, h2, h3 { text-wrap: balance; }
   gap: 0.5rem;
   min-height: 3rem;
   padding: 0.5rem 1.5rem;
-  font-size: 0.875rem;
-  line-height: 1.5rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: var(--font-weight-semibold);
   border-radius: 40px;
 }
 
@@ -415,25 +424,25 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
 
 /* ── Prose styling for rendered markdown ────────────────────── */
 .prose-custom {
-  line-height: 1.5rem;
+  line-height: var(--text-base--line-height);
   color: var(--text-primary);
   overflow-wrap: break-word;
   word-break: break-word;
 }
 
 .prose-custom h2 {
-  font-size: 1.5rem;
-  line-height: 2rem;
-  font-weight: 700;
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+  font-weight: var(--font-weight-bold);
   margin-top: 2rem;
   margin-bottom: 1rem;
   letter-spacing: -0.02em;
 }
 
 .prose-custom h3 {
-  font-size: 1.25rem;
-  line-height: 2rem;
-  font-weight: 600;
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  font-weight: var(--font-weight-semibold);
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
 }
@@ -460,7 +469,7 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
 
 .prose-custom strong {
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .prose-custom code {
@@ -519,22 +528,21 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
 /* The way back: a small bar that stays under the menu */
 .pb { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; padding: 4px; border-radius: 28px; background: rgba(17, 26, 44, .86); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); box-shadow: inset 0 0 0 1px var(--fill), 0 12px 32px -12px rgba(0, 0, 0, .7); }
 .pb { transition: transform 320ms var(--ease-out-strong), opacity 200ms ease; } .pb[data-hidden]:not(:focus-within) { transform: translateY(-64px); opacity: 0; pointer-events: none; }
-.pb a { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; border-radius: 24px; font-size: 14px; font-weight: 600; transition: background-color 160ms ease, transform 160ms var(--ease-out-strong); }
+.pb a { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; border-radius: 24px; font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); transition: background-color 160ms ease, transform 160ms var(--ease-out-strong); }
 .pb a:active { transform: scale(.96); }
 .pb-back { padding-right: 16px; } .pb-back span { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -8px; transition: transform 240ms var(--ease-out-strong); }
 @media (hover: hover) { .pb a:hover { background: var(--fill-strong); } .pb-back:hover span { transform: translateX(-3px); } }
 .pb > div { display: flex; border-left: 1px solid var(--fill-strong); padding-left: 8px; }
-.pb b { line-height: 24px; max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 400; color: var(--text-muted); opacity: 0; transition: max-width 420ms var(--ease-out-strong), opacity 240ms ease; } .pb[data-away] b { max-width: 40vw; opacity: 1; padding-right: 8px; }
+.pb b { line-height: var(--text-sm--line-height); max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-sm); font-weight: var(--font-weight-normal); color: var(--text-muted); opacity: 0; transition: max-width 420ms var(--ease-out-strong), opacity 240ms ease; } .pb[data-away] b { max-width: 40vw; opacity: 1; padding-right: 8px; }
 
 /* The point of a project, for someone who does not write code */
-.why { padding-left: 16px; border-left: 2px solid var(--gold); } .why b { display: block; font-size: 14px; line-height: 24px; font-weight: 600; color: var(--gold); }
+.why { padding-left: 16px; border-left: 2px solid var(--gold); } .why b { display: block; font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); color: var(--gold); }
 
 /* Pause button on a card's film */
 .film-pause { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; color: rgba(255,255,255,.8); cursor: pointer; } .film-pause svg { box-sizing: content-box; padding: 8px; border-radius: 16px; background: rgba(38,50,76,.92); } .film-pause:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; } @media (hover: hover) { .film-pause:hover { color: #fff; } } @media (prefers-reduced-motion: reduce) { .film-pause { display: none; } }
 
 /* Buttons use the same line heights as the text around them */
-@layer base { button, .btn-primary, .btn-secondary { line-height: 24px; } b, strong { font-weight: 600; } input[type="range"] { accent-color: var(--gold); } }
-.skip-to-content, .pb a { line-height: 24px; }
+@layer base { button, .btn-primary, .btn-secondary { line-height: var(--text-base--line-height); } b, strong { font-weight: var(--font-weight-semibold); } input[type="range"] { accent-color: var(--gold); } }
 
 /* While a demo plays by itself, its caption takes the place of the back bar */
 body:has(.gd-bar[data-playing]) .pb { transform: translateY(-64px); opacity: 0; pointer-events: none; }

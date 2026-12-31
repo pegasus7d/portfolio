@@ -10,8 +10,8 @@
 
 .pj {
   .pj-label {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
     color: var(--ss-text);
     white-space: nowrap;
   }
@@ -50,8 +50,8 @@
     align-items: center;
     gap: 8px;
     height: 24px;
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
     color: var(--ss-text-strong);
   }
   .pj-session__name { flex: 1; }
@@ -72,7 +72,7 @@
   }
 
   /* One button: the word changes in place once it is pressed */
-  .pj-send { display: flex; align-items: center; gap: 8px; height: 32px; font-size: 12px; line-height: 16px; color: var(--ss-text-strong); }
+  .pj-send { display: flex; align-items: center; gap: 8px; height: 32px; font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: var(--ss-text-strong); }
   .pj-approve {
     display: grid;
     will-change: transform;
@@ -80,7 +80,7 @@
     border-radius: 6px;
     background: var(--ss-accent);
     color: #fff;
-    font-weight: 500;
+    font-weight: var(--font-weight-semibold);
     text-align: center;
     transition: background-color 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   }
@@ -124,13 +124,13 @@
     justify-content: space-between;
     padding: 12px 16px;
   }
-  .pj-title { font-size: 14px; font-weight: 600; line-height: 24px; color: var(--ss-text-strong); }
+  .pj-title { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); line-height: var(--text-sm--line-height); color: var(--ss-text-strong); }
   .pj-export {
     padding: 4px 8px;
     border-radius: 6px;
     background: var(--ss-ink-3);
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
     color: var(--ss-text-strong);
   }
   .pj-tabs { padding: 0 16px; }
@@ -243,7 +243,7 @@
     padding: 0 12px;
     border-radius: 6px;
     background: var(--ss-ink-1);
-    font: 12px/16px var(--ss-mono);
+    font: var(--text-xs)/var(--text-xs--line-height) var(--ss-mono);
     color: var(--ss-text-faint);
     transition: color 200ms ease;
   }

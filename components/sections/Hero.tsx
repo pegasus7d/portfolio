@@ -45,7 +45,7 @@ export default function Hero() {
 
         <div data-intro className="relative mx-auto w-full max-w-5xl">
           <h1
-            className="rise beam-text w-fit text-5xl font-bold lg:text-[6rem] lg:leading-[6.5rem]"
+            className="rise beam-text w-fit text-5xl font-bold lg:text-6xl"
             style={{ "--rise-from": "16px" } as CSSProperties}
           >
             Debayan
