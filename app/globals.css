@@ -436,6 +436,10 @@ h1, h2, h3 { text-wrap: balance; }
   color: var(--text-muted);
 }
 
+.prose-custom ul { list-style: disc; }
+.prose-custom ol { list-style: decimal; }
+.prose-custom li::marker { color: var(--accent); }
+
 .prose-custom li {
   margin-bottom: 0.5rem;
 }

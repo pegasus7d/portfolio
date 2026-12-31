@@ -84,7 +84,7 @@ export default function FilmStory() {
         .to(".fs-shot img", { autoAlpha: 1, scale: 1, stagger: 0.12, duration: 0.45 }, 4)
         .to(".fs-shot p", { autoAlpha: 0, duration: 0.2 }, 4)
         // 5 film: the middle frame opens to fill the stage
-        .to(".fs-shots", { autoAlpha: 0, duration: 0.3 }, 5)
+        .to(".fs-shots, .fs-skip", { autoAlpha: 0, duration: 0.3 }, 5)
         .to(".fs-film", { autoAlpha: 1, duration: 0.15 }, 4.95)
         .to(".fs-film", { scale: 1, duration: 0.6, ease: "power3.inOut" }, 4.95)
         .to({}, { duration: 0.6 });
@@ -96,6 +96,9 @@ export default function FilmStory() {
   return (
     <section ref={root} className="fs" aria-label="How the studio makes a film">
       <div className="fs-stage">
+        <a href="#film" className="fs-skip btn-secondary">
+          Skip to the film
+        </a>
         <div className="fs-titles">
           {SCENES.map((scene) => (
             <div key={scene.title} className="fs-scene">

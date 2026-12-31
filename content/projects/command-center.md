@@ -15,6 +15,10 @@ status: "active"
 featured: true
 ---
 
+## Results
+
+One page for running and following Claude Code work, with live cost and progress for every session. A single gate script runs the backend, frontend, engine and docs checks, and a commit is refused until it passes.
+
 ## Problem
 
 Running several Claude Code sessions means the important things are scattered: what each session is doing, what it costs, which pull requests need review, and what is failing in CI.
@@ -34,11 +38,3 @@ Built a local command center that shows it all on one page and can start work fr
 - Interactive worker sessions with live terminals
 - Isolated fleets of agents with an orchestrator
 - A code knowledge graph, with a 3D view of the whole repo
-
-## Stack
-
-Rust, axum, Next.js, TypeScript, Python, server-sent events
-
-## Outcome
-
-One page for running and following Claude Code work, with live cost and progress for every session. A single gate script runs the backend, frontend, engine and docs checks, and a commit is refused until it passes.

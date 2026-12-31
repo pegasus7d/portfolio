@@ -7,7 +7,7 @@ import Link from "next/link";
 import SystemDiagram from "@/components/projects/SystemDiagram";
 import LazyScene from "@/components/stageshow/LazyScene";
 import FilmStory from "@/components/story/FilmStory";
-import { getProjectBySlug, getProjectSlugs } from "@/lib/content";
+import { getAllProjects, getProjectBySlug, getProjectSlugs } from "@/lib/content";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -33,6 +33,9 @@ export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
+
+  const all = getAllProjects();
+  const next = all[(all.findIndex((p) => p.slug === slug) + 1) % all.length];
 
   return (
     <article className="py-20 sm:py-24 md:py-32">
@@ -72,7 +75,8 @@ export default async function ProjectPage({ params }: Props) {
         )}
       </header>
 
-      {!project.video && (
+      {/* The encode diagram already shows the queue and its workers */}
+      {!project.video && slug !== "distributed-encode" && (
         <div className="mt-10">
           <LazyScene slug={project.slug} />
         </div>
@@ -90,7 +94,7 @@ export default async function ProjectPage({ params }: Props) {
 
       <div className="mx-auto w-full min-w-0 max-w-3xl px-4 sm:px-6">
       {project.video && (
-        <figure className="mt-10">
+        <figure id="film" className="mt-10 scroll-mt-24">
           <video
             controls
             preload="none"
@@ -109,6 +113,20 @@ export default async function ProjectPage({ params }: Props) {
         className="prose-custom mt-10"
         dangerouslySetInnerHTML={{ __html: project.html }}
       />
+
+      <Link
+        href={`/projects/${next.slug}`}
+        className="pressable card-glow group mt-16 flex items-center justify-between gap-6 rounded-3xl p-6"
+      >
+        <span className="min-w-0">
+          <span className="block text-sm text-[var(--text-muted)]">Next project</span>
+          <span className="mt-1 block text-xl font-semibold">{next.title}</span>
+          <span className="mt-1 block text-sm text-foreground/65">{next.summary}</span>
+        </span>
+        <span className="card-arrow text-blue-400" aria-hidden="true">
+          &rarr;
+        </span>
+      </Link>
       </div>
     </article>
   );

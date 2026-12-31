@@ -72,11 +72,13 @@
   .fs-voice { align-self: center; }
 }
 
+.fs-skip { position: absolute; z-index: 1; bottom: 2rem; left: 50%; translate: -50% 0; }
+
 /* Reduced motion: no scroll story, just its first and last frame */
 @media (prefers-reduced-motion: reduce) {
   .fs { height: auto; }
   .fs-stage { position: static; height: auto; padding: 2rem 1.5rem; }
-  .fs-scene:not(:last-child), .fs-topic, .fs-lines, .fs-voice, .fs-film { display: none; }
+  .fs-scene:not(:last-child), .fs-topic, .fs-lines, .fs-voice, .fs-film, .fs-skip { display: none; }
 }
 
 /* The first frame, before the script takes over: only the first scene shows */

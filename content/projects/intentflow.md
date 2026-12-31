@@ -15,6 +15,10 @@ status: "active"
 featured: false
 ---
 
+## Results
+
+A working alternative to open-loop agent frameworks: every run is predictable, and every step can be checked afterwards. Built over 24 merged pull requests, with lint, tests and builds in CI.
+
 ## Problem
 
 Most LLM agent frameworks run open-ended loops with no user confirmation before execution. This makes them unreliable for real workflows where deterministic behavior and auditability matter.
@@ -29,11 +33,3 @@ Designed IntentFlow as a Go CLI and OpenAPI control plane implementing a compile
 - **MCP orchestration**: TUI and API with per-user isolation, automatic token refresh, and workspace-aware injection for planning
 - **DAG runtime**: Parallel step execution with `depends_on` references and output piping between steps
 - **Auth**: Postgres-backed JWT + RBAC with automatic refresh token rotation
-
-## Stack
-
-Go, PostgreSQL, OpenAPI, MCP protocol, GitHub Actions, golangci-lint, Docker, teatest + Expect E2E
-
-## Outcome
-
-~73 commits, merged PRs, full CI/CD pipeline. A working alternative to open-loop agent frameworks that provides predictable, auditable execution.

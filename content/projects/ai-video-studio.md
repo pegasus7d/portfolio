@@ -7,12 +7,16 @@ repo: "https://github.com/pegasus7d/ai-video-studio"
 video:
   src: "/videos/lighthouse.mp4"
   poster: "/videos/lighthouse.jpg"
-  caption: "How a lighthouse works: script, voice, pictures and captions made by the studio"
+  caption: "The whole film, 39 seconds, with sound"
 stack: ["Bun", "TypeScript", "Python", "React", "Hono", "SQLite", "ffmpeg", "Whisper", "FLUX", "Ollama"]
 date: "2026-12-01"
 status: "active"
 featured: true
 ---
+
+## Results
+
+A finished narrated video from one page of notes, with no API keys and no per-minute cost. The editing agent only ships when it passes every test in its evaluation set.
 
 ## Problem
 
@@ -30,11 +34,3 @@ Built as a solo project (Dec 2026 — Present):
 ### The seven stages
 
 `script → beats → tts → stt → image → compose → render`
-
-## Stack
-
-Bun, TypeScript, Python, React, Hono, SQLite, ffmpeg, Whisper, FLUX, Ollama
-
-## Outcome
-
-A finished narrated video from one page of notes, with no API keys and no per-minute cost. The editing agent only ships when it passes every test in its evaluation set.

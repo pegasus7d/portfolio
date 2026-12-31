@@ -14,6 +14,13 @@ status: "archived"
 featured: false
 ---
 
+## Results
+
+- Distributed 10–20 concurrent encode jobs across worker instances
+- Scaled workers from 1 to 5 on queue depth, reducing idle worker time by 35%
+- Eliminated A/V sync failures across 20+ production videos
+- Halved environment setup time with a 5-service Kubernetes dev stack
+
 ## Problem
 
 Video encoding at Ittiam Systems ran on static fleet sizes. Scaling was manual and wasteful — idle workers during low traffic, bottlenecks during spikes.
@@ -28,14 +35,3 @@ Built an event-driven encode pipeline on Minikube:
 - **Docker images** and a full K8s dev stack (Ingress, metrics server, registry) for repeatable integration tests
 
 Also fixed A/V sync issues in a production video pipeline using FFmpeg split-and-stitch over chunked media.
-
-## Stack
-
-Kubernetes (Minikube), Docker, Redis, BullMQ, NFS, KEDA, FFmpeg
-
-## Outcome
-
-- Distributed 10–20 concurrent encode jobs across worker instances
-- Scaled workers from 1 to 5 on queue depth, reducing idle worker time by 35%
-- Eliminated A/V sync failures across 20+ production videos
-- Halved environment setup time with a 5-service Kubernetes dev stack
