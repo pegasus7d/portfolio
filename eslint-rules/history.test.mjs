@@ -34,7 +34,7 @@ const CASES = [
   ["house-words", "5df54c2", "content/projects/ai-video-studio.md", "A wrong story about the laptop"],
   ["house-words", "cd89a05", "components/sections/About.tsx", "\"Click a node\" on phones"],
   ["house-words", "d57f059", "components/sections/Contact.tsx", "\"Open to backend roles\""],
-  ["house-words", "d7a7292", "content/blog/building-intentflow.md", "Long dashes, as if a machine wrote it"],
+  ["house-words", "d80db2b", "content/blog/building-intentflow.md", "Long dashes, as if a machine wrote it"],
   ["section-links", "1358a62", "components/layout/Navbar.tsx", "Menu dead on project pages"],
   ["keys-reach-it", "a4d2b25", "components/demos/Compile.tsx", "y and n keys did nothing", "before", "today"],
   ["engine-in-view", "d83a3b9", "components/journey/Guide.tsx", "The trip ran inside its component"],
@@ -142,4 +142,42 @@ for (const name of new Set([...Object.keys(code), ...Object.keys(cssRules)])) if
 // The rules for tests must also be switched on, together with the one that finds a forgotten await
 const { rules: on } = await new ESLint().calculateConfigForFile("tests/e2e/pages.e2e.ts");
 for (const name of [...Object.keys(testRules).map((n) => `tests/${n}`), "@typescript-eslint/no-floating-promises"]) if (on[name]?.[0] !== 2) { bad++; console.log(`OFF     ${name} is not switched on for tests/. See eslint.config.mjs`); }
+
+/**
+ * Types that cannot lie: [rule or setting of TypeScript, wrong, right]. Checked with the real settings of this project, so a
+ * rule that is switched off, or a file that is left out, shows here as well.
+ */
+const outside = "const outside: unknown = JSON.parse(\"{}\");";
+const TYPES = [
+  ["no-unsafe-type-assertion", `${outside} export const a = outside as { b: string };`, `${outside} export const a = typeof outside === "string" ? outside : "";`],
+  ["no-unsafe-type-assertion", "export const a = 1 as unknown as string;", "export const a = String(1);"],
+  ["no-unnecessary-condition", "export const a = (b: { c: string }) => b?.c;", "export const a = (b?: { c: string }) => b?.c;"],
+  ["prefer-nullish-coalescing", "export const a = (b?: number) => b || 8;", "export const a = (b?: number, on?: boolean) => [b ?? 8, on || undefined];"],
+  ["prefer-optional-chain", "export const a = (b?: { c: string }) => b && b.c === \"d\";", "export const a = (b?: { c: string }) => b?.c === \"d\";"],
+  ["consistent-type-definitions", "export type A = { b: string };", "export interface A { b: string }"],
+  ["no-unsafe-member-access", "export const a: unknown = JSON.parse(\"{}\").b;", outside],
+  ["no-unsafe-assignment", "export const a = JSON.parse(\"{}\");", outside],
+  ["no-unsafe-argument", "export const a = Number.parseInt(JSON.parse(\"1\"));", "export const a = Number.parseInt(\"1\");"],
+  ["no-unsafe-return", "export const a = () => JSON.parse(\"1\");", "export const a = (): unknown => JSON.parse(\"1\");"],
+  ["no-unsafe-call", "JSON.parse(\"1\")();", "String(1);"],
+  ["only-throw-error", "export const a = () => { throw \"no\"; };", "export const a = () => { throw new Error(\"no\"); };"],
+  ["use-unknown-in-catch-callback-variable", "void Promise.resolve().catch((e) => { console.error(e); });", "void Promise.resolve().catch((e: unknown) => { console.error(e); });"],
+  ["no-non-null-assertion", "export const a = (b?: string) => b!.length;", "export const a = (b?: string) => b?.length;"],
+  ["ban-ts-comment", "// @ts-nocheck -- a reason\nexport const a = 1;", "export const a = 1;"],
+  ["ban-ts-comment", "// @ts-ignore -- a reason\nexport const a = 1;", "export const a = 1;"],
+  ["ban-ts-comment", "// @ts-expect-error -- a reason\nexport const a: string = 1;", "export const a = 1;"],
+];
+const real = new ESLint(), OWN = "lib/date.ts", KIT = "components/stageshow/kit/ease.ts";
+const found = async (name, file, text) => (await real.lintText(text, { filePath: file }))[0].messages.filter((m) => m.ruleId === `@typescript-eslint/${name}`).length;
+for (const [name, wrong, right] of TYPES) for (const file of name === "ban-ts-comment" ? [OWN, KIT] : [OWN]) {
+  const old = await found(name, file, wrong), now = await found(name, file, right);
+  tell(old > 0 && now === 0, name, "types", old, now, file);
+}
+/** The two settings of tsconfig.json that find a missing item, and an option that was given nothing */
+const { options } = ts.parseJsonConfigFileContent(ts.readConfigFile("tsconfig.json", ts.sys.readFile).config, ts.sys, process.cwd());
+const errors = (text) => { const file = `${process.cwd()}/lib/proof.ts`, host = ts.createCompilerHost(options), tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), get = host.getSourceFile.bind(host); return ts.createProgram([file], { ...options, incremental: false, types: [] }, { ...host, getSourceFile: (name, ...rest) => (name === file ? tree : get(name, ...rest)) }).getSemanticDiagnostics(tree).length; };
+for (const [name, wrong, right] of [
+  ["noUncheckedIndexedAccess", "export const a = (list: string[]) => list[0].length;", "export const a = (list: string[]) => list[0]?.length;"],
+  ["exactOptionalPropertyTypes", "export const a: { b?: string } = { b: undefined };", "export const a: { b?: string } = {};"],
+]) { const old = errors(wrong), now = errors(right); tell(old === 1 && now === 0, name, "types", old, now, "tsconfig.json"); }
 process.exit(bad ? 1 : 0);

@@ -112,6 +112,13 @@ server log, marked `[problem]`. For something that must always be true, use `hol
 from `lib/invariant.ts`: it stops in development and in tests, and only reports for a visitor. Use it where a mistake
 would pass in silence, not everywhere. Never put what a visitor typed into a message.
 
+**Types that cannot lie.** `as` only for `as const`. Data from outside is `unknown` until one check says what it is: `agreed()` and
+`isGroup()` in `lib/contract.ts`. `list[2]` may be missing, and TypeScript says so. A list that is never empty is `Filled<T>` from
+`lib/list.ts`, and `itemAt(list, place)` then always gives an item; walk with `for (const [i, item] of list.entries())` and not by number.
+A CSS variable in `style`, our own events and what only some browsers know stand in `lib/dom.d.ts`, so nobody has to claim them. An option
+that may be given nothing says it: `next?: Stop | undefined`. In three.js ask for `getAttribute("position")`. After an `await`, ask again
+through a small function, like `stopped()`: TypeScript thinks a value cannot have changed in the meantime.
+
 **Content.** `lib/contract.ts` checks the top part of every file in `content/` during the build. A new field goes into
 `lib/types.ts` and into the contract; TypeScript complains if you forget the second.
 
