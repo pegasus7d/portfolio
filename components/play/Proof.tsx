@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
+import { useWhileInView } from "@/hooks/useInView";
 import type { ProofItem } from "@/lib/types";
 import "./play.css";
 
@@ -10,16 +11,10 @@ export default function Proof({ items }: { items: ProofItem[] }) {
   const [after, setAfter] = useState(false);
   const touched = useRef(false);
 
-  useEffect(() => {
-    let wait: ReturnType<typeof setTimeout>;
-    const seen = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      seen.disconnect();
-      wait = setTimeout(() => { if (!touched.current) setAfter(true); }, 900);
-    }, { threshold: 0.6 });
-    if (root.current) seen.observe(root.current);
-    return () => { seen.disconnect(); clearTimeout(wait); };
-  }, []);
+  useWhileInView(root, () => {
+    const wait = setTimeout(() => { if (!touched.current) setAfter(true); }, 900);
+    return () => clearTimeout(wait);
+  }, { threshold: 0.6, once: true });
   const flip = (to: boolean) => { touched.current = true; setAfter(to); };
 
   return (
