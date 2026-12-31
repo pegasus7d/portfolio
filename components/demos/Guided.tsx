@@ -44,7 +44,7 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
   };
 
   return (
-    <div className="gd" ref={root} onPointerDownCapture={(e) => { if (playing && !(e.target as Element).closest(".gd-bar")) stop(); }}>
+    <div className="gd" ref={root} onPointerDownCapture={(e) => { if (playing && !(e.target instanceof Element && e.target.closest(".gd-bar"))) stop(); }}>
       <div className="gd-bar" data-on={at !== null || undefined} data-playing={playing || undefined}>
         <p aria-live="polite" data-end={at === "end" || undefined}>
           <span key={String(at)}>{at === null ? "Try it yourself, or just watch." : at === "end" ? <><b>What this means</b>{meaning}</> : moments[at]?.say}</span>

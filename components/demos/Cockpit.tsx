@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Filled } from "@/lib/list";
 import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
 
 interface Job { id: number; name: string; at: number; rate: number }
-const IDEAS = ["Fix the login redirect", "Write tests for search", "Update the setup guide"];
+const IDEAS: Filled<string> = ["Fix the login redirect", "Write tests for search", "Update the setup guide"];
 const CHECKS = ["Backend", "Screens", "Engine", "Docs"];
 
 /** Start work, watch it and its cost, and decide what goes out. */

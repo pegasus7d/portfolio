@@ -42,8 +42,8 @@ export default function Week() {
   const [touched, setTouched] = useState(false);
   const [armed, setArmed] = useState(false);
   const [seen, setSeen] = useState(false);
-  const points = shape(key);
-  const line = points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
+  const points = shape(key), [x, y] = points[at] ?? [0, H], now = DATA[at];
+  const line = points.map(([px, py], i) => `${i ? "L" : "M"}${px.toFixed(1)} ${py.toFixed(1)}`).join("");
   const found = Math.abs(at - BAD) <= 2;
   const hour = (at % PER_DAY) * 2;
   const when = `${DAYS[Math.floor(at / PER_DAY)]}, ${hour % 12 || 12} ${hour < 12 ? "am" : "pm"}`;
@@ -59,7 +59,7 @@ export default function Week() {
         {METRICS.map((m) => (
           <button key={m.key} type="button" aria-pressed={key === m.key} onClick={() => setKey(m.key)}>
             <span>{m.name}</span>
-            <b>{m.show(DATA[at][m.key])}</b>
+            <b>{now && m.show(now[m.key])}</b>
           </button>
         ))}
       </div>
@@ -71,7 +71,7 @@ export default function Week() {
               <stop offset="0" stopColor="currentColor" stopOpacity=".32" />
               <stop offset="1" stopColor="currentColor" stopOpacity="0" />
             </linearGradient>
-            <clipPath id="wk-seen"><rect width={points[at][0]} height={H} /></clipPath>
+            <clipPath id="wk-seen"><rect width={x} height={H} /></clipPath>
           </defs>
           <path d={line} className="wk-rest" />
           <g clipPath="url(#wk-seen)">
@@ -79,8 +79,8 @@ export default function Week() {
             <path d={line} className="wk-line" />
           </g>
         </svg>
-        <span className="wk-at" style={{ left: `${(points[at][0] / W) * 100}%` }} aria-hidden="true" />
-        <span className="wk-dot" data-hint={!touched || undefined} style={{ left: `${(points[at][0] / W) * 100}%`, top: `${(points[at][1] / H) * 100}%` }} aria-hidden="true" />
+        <span className="wk-at" style={{ left: `${(x / W) * 100}%` }} aria-hidden="true" />
+        <span className="wk-dot" data-hint={!touched || undefined} style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` }} aria-hidden="true" />
         <input
           type="range" min={0} max={N - 1} value={at}
           onChange={(e) => { const to = Number(e.target.value); setAt(to); setTouched(true); if (Math.abs(to - BAD) <= 2) setSeen(true); }}

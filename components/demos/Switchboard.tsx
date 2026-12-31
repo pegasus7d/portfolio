@@ -89,13 +89,13 @@ export default function Switchboard() {
       <div className="sb-hub" ref={hub} data-used={plugged.length > 0 || undefined} data-on={(plugged.length > 0 && ready) || undefined}>
         <ol className="sb-steps" aria-label={newest ? `Connecting ${newest.name}` : "Connection steps"}>
           {STEPS.map((name, i) => (
-            <li key={name} data-done={(newest && i <= step) || undefined}>{name}</li>
+            <li key={name} data-done={(newest !== undefined && i <= step) || undefined}>{name}</li>
           ))}
         </ol>
         <p className="sb-ask" aria-live="polite">
           {!newest ? "Nothing plugged in yet" : !ready ? `Connecting ${newest.name}…`
             : tried ? (may.change ? `Here is the change for ${newest.name}. Waiting for your yes.` : `I am not allowed to change ${newest.name}. Ask an admin.`)
-            : may.read ? question(plugged) : `I cannot see ${newest.name}. An admin switched that off.`}
+            : may.read ? question(newest, plugged.slice(0, -1)) : `I cannot see ${newest.name}. An admin switched that off.`}
         </p>
         {newest && ready && (
           <div className="pm">

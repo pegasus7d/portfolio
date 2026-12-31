@@ -1,12 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { useWhileInView } from "@/hooks/useInView";
 import { useTimer } from "@/hooks/useTimer";
 import { wantsCalm } from "@/lib/motion";
 import "./play.css";
 
-const CHAPTERS = [
+const CHAPTERS: Filled<{ when: string; name: string; items: string[] }> = [
   { when: "May to Dec 2025", name: "Learning the product", items: ["The first Usage Insights page", "Google Sheets connector", "Scheduled workflows, screen and server", "Live updates while the AI works", "Caching that made the chat app faster", "Browser tests"] },
   { when: "Jan to Jun 2026", name: "Rebuilding the foundations", items: ["File uploads rebuilt on S3 and DuckDB", "Vector search moved off Pinecone", "Files attached right in the chat", "Checks that catch wrong SQL", "Sign-in and sharing for connected tools", "Usage Insights, second version"] },
   { when: "Jun to Dec 2026", name: "Owning whole products", items: ["Integrations pages for every role", "Review before the AI changes anything", "Dashboards on live business data", "The online shop workspace", "WhatsApp delivery and analytics", "Claude Code skills the team shares"] },
@@ -25,7 +27,7 @@ export default function Chapters() {
     return timer.stop;
   }, { threshold: 0.5 });
 
-  const now = CHAPTERS[at];
+  const now = itemAt(CHAPTERS, at);
   return (
     <div className="ch" ref={root}>
       <div className="ch-line" role="group" aria-label="Chapters">

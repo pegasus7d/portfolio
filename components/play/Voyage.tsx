@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent, ReactNode } from "react";
+import { itemAt } from "@/lib/list";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { wantsCalm } from "@/lib/motion";
@@ -33,7 +34,13 @@ function coast([x, y]: Point, r: number, seed: number) {
 const started = (period: string) => `${period.slice(0, 3)} ${period.match(/20\d\d/)?.[0] ?? ""}`;
 /** How long the boat waits at each port, long enough to watch what happens there */
 const STAY = 7000;
-const line = (l: Point[]) => `M${l[0]}C${l[1]} ${l[2]} ${l[3]}`;
+const line = (l: ReturnType<typeof legs>[number]) => `M${l[0]}C${l[1]} ${l[2]} ${l[3]}`;
+
+/** Where a port lies on both charts, as shares of their size. The styles choose the chart that is shown. */
+function lies(port: number) {
+  const [wx, wy] = itemAt(WIDE.ports, port), [tx, ty] = itemAt(TALL.ports, port);
+  return { "--wx": wx / WIDE.w, "--wy": wy / WIDE.h, "--tx": tx / TALL.w, "--ty": ty / TALL.h };
+}
 
 function Sea({ chart, p, at }: { chart: Chart; p: number; at: number }) {
   const { w, h, ports, size } = chart;
@@ -108,7 +115,7 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
   const begun = useRef(false);
   const [touring, setTouring] = useState(true);
   const reading = useReading();
-  const at = Math.round(p);
+  const at = Math.round(p), here = jobs[at];
 
   const set = useCallback((to: number) => { now.current = to; setP(to); }, []);
   const sail = useCallback((to: number, perLeg = 700) => {
@@ -139,7 +146,7 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
 
   const drag = (e: PointerEvent<HTMLDivElement>) => {
     if (e.type === "pointerdown") {
-      if ((e.target as Element).closest("button")) return;
+      if (e.target instanceof Element && e.target.closest("button")) return;
       e.currentTarget.setPointerCapture(e.pointerId);
       setTouring(false);
       halt.current?.();
@@ -165,11 +172,11 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
         <div className="vy-wide"><Sea chart={WIDE} p={p} at={at} /></div>
         <div className="vy-tall"><Sea chart={TALL} p={p} at={at} /></div>
         {/* The lighthouse island comes down here at the end of the flight */}
-        <i className="vy-landing" data-landing="" aria-hidden="true" style={{ "--wx": WIDE.ports[0][0] / WIDE.w, "--wy": WIDE.ports[0][1] / WIDE.h, "--tx": TALL.ports[0][0] / TALL.w, "--ty": TALL.ports[0][1] / TALL.h } as React.CSSProperties} />
+        <i className="vy-landing" data-landing="" aria-hidden="true" style={lies(0)} />
         {jobs.map((job, i) => (
           <button
             key={job.id} type="button" className="vy-port" aria-pressed={i === at} onClick={() => { setTouring(false); sail(i); }}
-            style={{ "--wx": WIDE.ports[i][0] / WIDE.w, "--wy": WIDE.ports[i][1] / WIDE.h, "--tx": TALL.ports[i][0] / TALL.w, "--ty": TALL.ports[i][1] / TALL.h } as React.CSSProperties}
+            style={lies(i)}
           >
             <Mark src={job.logo} round={i === 0} />
             <b>{job.company.replace(" Systems", "")}</b><span>{started(job.period)}</span>
@@ -180,7 +187,7 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
         <button type="button" onClick={() => { halt.current?.(); if (touring) sail(Math.round(now.current), 400); setTouring(!touring); }} aria-label={touring ? "Pause the voyage" : "Play the voyage"}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{touring ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}</svg>
         </button>
-        <input type="range" min={0} max={last} step={0.01} value={p} onChange={(e) => { setTouring(false); halt.current?.(); set(Number(e.target.value)); }} onPointerUp={() => sail(Math.round(now.current), 500)} aria-label="Sail through my career" style={{ "--sailed": p / last } as React.CSSProperties} aria-valuetext={`${jobs[at].company}, ${jobs[at].period}`} />
+        <input type="range" min={0} max={last} step={0.01} value={p} onChange={(e) => { setTouring(false); halt.current?.(); set(Number(e.target.value)); }} onPointerUp={() => sail(Math.round(now.current), 500)} aria-label="Sail through my career" style={{ "--sailed": p / last }} aria-valuetext={here && `${here.company}, ${here.period}`} />
       </div>
       </div>
 

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { useTimer } from "@/hooks/useTimer";
 import { wantsCalm } from "@/lib/motion";
 import "./play.css";
@@ -83,7 +85,7 @@ function Scale({ auto }: DemoProps) {
 }
 
 /** Checks as you type, and keeps what you typed */
-const TYPED = ["9", "98", "987", "9876", "9876x", "9876x", "9876x", "9876", "98765", "987650", "9876501", "98765012", "987650123", "9876501234"];
+const TYPED: Filled<string> = ["9", "98", "987", "9876", "9876x", "9876x", "9876x", "9876", "98765", "987650", "9876501", "98765012", "987650123", "9876501234"];
 function Check({ auto }: DemoProps) {
   const [value, setValue] = useState("");
   const timer = useTimer();
@@ -91,7 +93,7 @@ function Check({ auto }: DemoProps) {
     // Types a made-up number, with one slip on the way
     let i = 0;
     timer.start(260, () => {
-      setValue(TYPED[i++]);
+      setValue(itemAt(TYPED, i++));
       if (i >= TYPED.length) timer.stop();
     });
     return timer.stop;

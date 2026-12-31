@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
 
-const SKILLS: { name: string; who: string; does: string; lines: string[] }[] = [
+const SKILLS: Filled<{ name: string; who: string; does: string; lines: string[] }> = [
   { name: "Ask the product", who: "For the team", does: "Asks our AI a question on the test site, without opening it.", lines: ["> ask \"What sold best last week?\"", "Signing in to the test site", "Sending the question", "Candles sold best, with 48 orders.", "Ask a follow-up, or attach a file"] },
   { name: "Ship a change", who: "For the team", does: "Branch, commit, push and pull request, in one go.", lines: ["> git \"fix the export button\"", "New branch: fix-export-button", "Commit: Fix the export button", "Pushed", "Pull request opened, ready to review"] },
   { name: "Fast restart", who: "Started by a teammate, made faster by me", does: "Builds once and starts every service together.", lines: ["> restart services", "Building once, for all of them", "Starting everything together", "Ready in about 50 seconds. It used to take 121."] },
@@ -19,13 +21,14 @@ export default function ClaudeSkills() {
   const [at, setAt] = useState(0);
   const [shown, setShown] = useState(1);
   const timer = useTimer();
-  const skill = SKILLS[at];
+  const skill = itemAt(SKILLS, at);
   const run = (i: number) => {
+    const { lines } = itemAt(SKILLS, i);
     setAt(i); setShown(1);
     let n = 1;
     timer.start(620, () => {
       setShown(++n);
-      if (n >= SKILLS[i].lines.length) timer.stop();
+      if (n >= lines.length) timer.stop();
     });
   };
   return (
