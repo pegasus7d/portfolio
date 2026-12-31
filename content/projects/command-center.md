@@ -1,31 +1,39 @@
 ---
 title: "Command Center"
 slug: "command-center"
-summary: "Cross-platform AI workspace that orchestrates 5+ coding agents with concurrent sessions"
-outcome: "10+ concurrent AI sessions, with ~40% fewer manual workflow interruptions"
-stack: ["Electron", "React", "TypeScript", "Node.js", "Vite", "Tailwind CSS"]
-date: "2026-02-01"
+summary: "Local browser cockpit for Claude Code: work, sessions, cost, models and memory in one place"
+outcome: "Every session's cost and progress streams live, and nothing is sent out without a click"
+repo: "https://github.com/pegasus7d/Command-Center"
+stack: ["Rust", "axum", "Next.js", "TypeScript", "Python", "SSE"]
+date: "2026-07-12"
 status: "active"
 featured: true
 ---
 
 ## Problem
 
-Developers juggling multiple AI coding agents lose context switching between tools, sessions, and models — with no unified place to run concurrent agents, queue prompts, or persist work.
+Running several Claude Code sessions means the important things are scattered: what each session is doing, what it costs, which pull requests need review, and what is failing in CI.
 
 ## Approach
 
-Built a cross-platform **AI Command Center** as Lead Developer (Feb 2026 — Present):
+Built a local command center that shows it all on one page and can start work from it:
 
-- **Unified workspace** orchestrating 5+ AI coding agents to cut context switching in development workflows
-- **Electron + React + TypeScript** app with real-time streaming, project management, and 10+ concurrent AI sessions
-- **Concurrent execution**: prompt queuing, session persistence, and dynamic model switching — reducing manual workflow interruptions by ~40%
-- **Desktop-native capabilities**: local filesystem access, terminal/process management, and frontend–backend messaging supporting 100+ file operations and command executions per session
+- **Rust + axum API** that serves one typed page of data and streams live status over **server-sent events**, with no polling
+- **Durable job queue** for flows started from the page, including headless Claude Code runs from a prompt bar
+- **Next.js server-rendered UI** for work, sessions, cost, models and skills, with a drill-down for each session
+- **Python engine** that collects the data and is never changed by the app
+- **Human approval** on anything outbound: nothing sends without a click
+
+### Beyond the first version
+
+- Interactive worker sessions with live terminals
+- Isolated fleets of agents with an orchestrator
+- A code knowledge graph, with a 3D view of the whole repo
 
 ## Stack
 
-Electron, React, TypeScript, Node.js, Vite, Tailwind CSS, Electron Builder, Git
+Rust, axum, Next.js, TypeScript, Python, server-sent events
 
 ## Outcome
 
-A single desktop workspace for multi-agent coding — concurrent sessions, secure local tooling, and less interruption between prompts and models.
+One page for running and following Claude Code work, with live cost and progress for every session. A single gate script runs the backend, frontend, engine and docs checks, and a commit is refused until it passes.

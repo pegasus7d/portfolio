@@ -12,6 +12,8 @@ export function getPersonSchema() {
       name: "Indian Institute of Technology Kharagpur",
     },
     knowsAbout: [
+      "AI Systems",
+      "LLM Integrations",
       "REST API Design",
       "Distributed Systems",
       "PostgreSQL",
@@ -23,7 +25,7 @@ export function getPersonSchema() {
     ],
     sameAs: [
       "https://www.linkedin.com/in/debayan-biswas",
-      "https://github.com/debayan",
+      "https://github.com/pegasus7d",
     ],
   };
 }

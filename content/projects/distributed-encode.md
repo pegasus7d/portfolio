@@ -2,7 +2,7 @@
 title: "Distributed Encode Pipeline"
 slug: "distributed-encode"
 summary: "KEDA-driven autoscaling video encode on Kubernetes"
-outcome: "Replaced static fleet sizing with autoscaling driven by queue depth"
+outcome: "Scales workers from 1 to 5 on queue depth, cutting idle worker time by 35%"
 stack: ["Kubernetes", "Docker", "Redis", "BullMQ", "NFS", "KEDA", "FFmpeg"]
 date: "2024-07-01"
 status: "archived"
@@ -30,4 +30,7 @@ Kubernetes (Minikube), Docker, Redis, BullMQ, NFS, KEDA, FFmpeg
 
 ## Outcome
 
-Replaced static fleet sizing with demand-driven autoscaling. Gave the team a repeatable Kubernetes environment for testing encode pipelines.
+- Distributed 10–20 concurrent encode jobs across worker instances
+- Scaled workers from 1 to 5 on queue depth, reducing idle worker time by 35%
+- Eliminated A/V sync failures across 20+ production videos
+- Halved environment setup time with a 5-service Kubernetes dev stack

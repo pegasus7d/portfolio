@@ -2,7 +2,7 @@
 title: "Usage Insights"
 slug: "usage-insights"
 summary: "Production analytics platform for AI agent metrics at Cimba.ai"
-outcome: "Latency, token usage, failures and active users in one production dashboard"
+outcome: "First-time visibility into agent latency, failures and LLM spend for 10 enterprise customers"
 stack: ["Java", "React", "ECharts", "Redis", "DuckDB", "Azure AI Search"]
 date: "2025-08-01"
 status: "active"
@@ -30,4 +30,7 @@ Java, React, ECharts, OAuth 2.0, Redis, DuckDB, WebSocket, Azure AI Search
 
 ## Outcome
 
-Shipped as a core production analytics track at Cimba.ai — unified agent KPIs, searchable knowledge bases, and automated LLM regression CI across five providers.
+- Gave 10 enterprise customers first-time visibility into agent latency, failures, and LLM spend
+- Cut p99 user-lookup latency from 210 to 55 ms by removing a redundant service hop
+- Moved vector search from Pinecone to Azure AI Search with zero downtime for all 10 customers
+- Raised analytics backend test coverage from 10% to 80%, then refactored with zero regressions

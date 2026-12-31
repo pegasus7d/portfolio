@@ -1,3 +1,6 @@
+/// <reference types="react/canary" />
+import { ViewTransition } from "react";
+import { GithubIcon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -37,7 +40,9 @@ export default async function ProjectPage({ params }: Props) {
       </Link>
 
       <header className="mt-6">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{project.title}</h1>
+        <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
+          <h1 className="w-fit text-3xl font-bold sm:text-4xl">{project.title}</h1>
+        </ViewTransition>
         <p className="mt-2 text-[var(--text-muted)]">{project.summary}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {project.stack.map((tech) => (
@@ -49,6 +54,17 @@ export default async function ProjectPage({ params }: Props) {
             </span>
           ))}
         </div>
+        {project.repo && (
+          <a
+            href={project.repo}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary mt-6"
+          >
+            <GithubIcon size={16} />
+            View on GitHub
+          </a>
+        )}
       </header>
 
       <div

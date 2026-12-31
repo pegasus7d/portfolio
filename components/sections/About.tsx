@@ -12,6 +12,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import Experience from "@/components/sections/Experience";
 import GraphErrorBoundary from "@/components/graph/GraphErrorBoundary";
 import { SectionContinue } from "@/components/journey";
 import {
@@ -149,7 +150,7 @@ function NarrativePanel({ node, compact }: NarrativePanelProps) {
         </h3>
         {node.company && (
           <p
-            className={`font-bold tracking-tight text-white ${compact ? "text-base" : "text-xl"}`}
+            className={`font-bold text-white ${compact ? "text-base" : "text-xl"}`}
           >
             {node.company}
           </p>
@@ -460,10 +461,10 @@ export default function About({ overviewData }: AboutProps) {
   useLayoutEffect(() => {
     if (reduced || !sectionRef.current) return;
     const targets = sectionRef.current.querySelectorAll("[data-anim]");
-    gsap.set(targets, { opacity: 0, y: 30, filter: "blur(3px)" });
+    gsap.set(targets, { opacity: 0, y: 24 });
     const tw = gsap.to(targets, {
-      opacity: 1, y: 0, filter: "blur(0px)",
-      duration: 0.7, stagger: 0.1, ease: "power3.out",
+      opacity: 1, y: 0,
+      duration: 0.6, stagger: 0.08, ease: "power3.out",
       scrollTrigger: { trigger: sectionRef.current, start: "top 80%", once: true },
     });
     return () => {
@@ -476,17 +477,18 @@ export default function About({ overviewData }: AboutProps) {
     return (
       <section id="about" className="px-4 py-16 sm:px-6 sm:py-20 md:px-8">
         <div className="mx-auto max-w-[1400px]">
-          <h2 className="mb-4 text-3xl font-bold tracking-tight text-white text-gradient sm:text-4xl">
+          <h2 className="mb-4 text-3xl font-bold text-white text-gradient sm:text-4xl">
             About
           </h2>
           <p className="text-[var(--text-muted)] max-w-2xl">
-            Backend engineer from IIT Kharagpur specializing in REST API design,
-            distributed systems, and PostgreSQL-driven services.
+            Backend engineer from IIT Kharagpur specialized in AI systems and
+            integrations.
           </p>
           <p className="mt-4 text-sm text-[var(--text-muted)]/70">
             Interactive graph disabled for reduced-motion preference.
           </p>
-          <SectionContinue cta="See projects I built ↓" toId="projects" />
+          <Experience nodes={overviewData.nodes} />
+          <SectionContinue cta="See projects I built" toId="projects" />
         </div>
       </section>
     );
@@ -504,9 +506,9 @@ export default function About({ overviewData }: AboutProps) {
         aria-hidden
       />
 
-      <div className="relative mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10">
+      <div className="relative mx-auto w-full max-w-5xl px-4 sm:px-6">
         <div data-anim className="mb-6 sm:mb-10">
-          <h2 className="text-3xl font-bold tracking-tight text-gradient sm:text-4xl">
+          <h2 className="text-3xl font-bold text-gradient sm:text-4xl">
             About
           </h2>
           <p className="mt-2 max-w-2xl text-base text-[var(--text-muted)]">
@@ -534,7 +536,7 @@ export default function About({ overviewData }: AboutProps) {
       {/* Centerpiece: graph + glowing spine + panel share one card height (lg+) */}
       <div
         data-anim
-        className="relative mx-auto w-full max-w-[1600px] px-4 sm:px-4 lg:px-8 xl:px-10"
+        className="relative mx-auto w-full max-w-5xl px-4 sm:px-6"
       >
         <div className="flex flex-col gap-4 sm:gap-6 lg:gap-0">
           <div
@@ -647,15 +649,16 @@ export default function About({ overviewData }: AboutProps) {
       </div>
 
       {selected && (
-        <div className="mx-auto mt-4 w-full max-w-[1600px] px-4 sm:mt-6 sm:px-6 lg:hidden">
+        <div className="mx-auto mt-4 w-full max-w-5xl px-4 sm:mt-6 sm:px-6 lg:hidden">
           <div className="max-h-[min(70dvh,560px)] overflow-y-auto overscroll-contain rounded-xl border border-white/10 border-l-2 border-l-cyan-400/55 bg-black/40 px-4 py-4 shadow-[0_0_40px_-14px_rgba(34,211,238,0.15)] backdrop-blur-xl sm:rounded-2xl sm:px-6 sm:py-4">
             <NarrativePanel key={selected.id} node={selected} compact />
           </div>
         </div>
       )}
 
-      <div className="relative mx-auto w-full max-w-[1600px] px-4 sm:px-6">
-        <SectionContinue cta="See projects I built ↓" toId="projects" />
+      <div className="relative mx-auto w-full max-w-5xl px-4 sm:px-6">
+        <Experience nodes={overviewData.nodes} />
+        <SectionContinue cta="See projects I built" toId="projects" />
       </div>
     </section>
   );
