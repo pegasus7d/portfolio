@@ -32,6 +32,7 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | --- | --- |
 | `lib/scene.ts` | Every 3D scene: loading, pausing, sharpness, giving up politely |
 | `components/lighthouse/lantern.ts` | The steered light and the stars |
+| `components/lighthouse/flight.ts` | The opening: the camera, and what is visible at each place of the scroll |
 | `components/lighthouse/flat.ts` | The flat lighthouse for weak devices |
 | `components/harbour/pier.ts` | The ships and their names |
 | `components/demos/player.ts` | "Play it for me" |
@@ -45,6 +46,11 @@ that uses React is a hook: name it `use….ts`. A component may not have a loop 
 **What starts must stop.** Keep every timer, observer and listener in a variable or a ref, and undo that
 same one in the function the effect returns. This is also true for a timer that starts in a click handler.
 Every 3D scene ends with `clear(scene)` and then `renderer.dispose()`.
+
+**Scroll scenes.** What is visible follows from where the page is. An animation that holds on to elements goes on
+moving the old ones after React has swapped them. Write numbers on the section and let the styles read them, like
+`components/lighthouse/flight.ts` and `components/sections/hero.css`. In such a number write `visible`, never
+`inherit`: that word empties a CSS variable. In development a live edit does not start effects with a `[]` list again.
 
 **Server and browser.** A file with `"use client"` may not reach `lib/content.ts` or `lib/graph.ts`, not even
 through another file. Read the data in a page or a server section and pass it down.

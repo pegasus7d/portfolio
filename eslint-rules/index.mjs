@@ -227,6 +227,17 @@ export const rules = {
     };
   }),
 
+  "scene-keeps-up": rule({
+    kept: say("This scroll scene is built once and then holds on to its elements.", "When React swaps an element for a new one, gsap goes on moving the old one and the new one stays as it was. After a live edit the first words stood on top of the career map until a reload.", "If the component has no state and draws once, leave out the list at the end of the effect, so the scene is built again after each render, like components/story/FilmStory.tsx. Otherwise write numbers on the section and let the styles read them, like components/lighthouse/flight.ts."),
+  }, (context) => ({
+    Property(node) {
+      if (nameOf(node.key) !== "scrub") return;
+      for (let n = node.parent; n; n = n.parent) {
+        if (n.type === "CallExpression" && ["useEffect", "useLayoutEffect", "useCallback"].includes(nameOf(n.callee)) && n.arguments.length > 1) return context.report({ node, messageId: "kept" });
+      }
+    },
+  })),
+
   "same-markup": rule({
     date: say("This date can read differently on the server and in the browser.", "They may be in different time zones, and then React throws the page away and builds it again. Dates also came in three styles until 386a0bc.", "Use shortDate() from @/lib/date."),
     chance: say("{{what}} gives another value on the server than in the browser.", "The two versions of the page do not match, which showed up as \"1 Issue\" (fixed in 64cc694).", "Use whole-number maths from the index, or call it inside an effect or a handler."),
