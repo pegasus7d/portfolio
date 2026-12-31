@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { holds } from "@/lib/invariant";
 import { runScene } from "@/lib/scene";
 import { wantsCalm } from "@/lib/motion";
 import type { World } from "./world/world";
@@ -40,7 +41,9 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, { daw
       world.progress = flight?.current ?? 0;
       // Read the size before writing any style: a read after a write makes the browser lay the page out again
       const width = host.clientWidth, height = host.clientHeight;
-      if (flight && mark && map && world.progress > 0.7) {
+      const landing = Boolean(flight) && world.progress > 0.7;
+      if (landing) holds(mark && map && mark.offsetWidth > 0, "The island has nowhere to land: Voyage.tsx needs an element with data-landing and a width");
+      if (landing && mark && map) {
         const { x, y: rest } = within(mark, map);
         // The island rides with the map for the last stretch, so it is on its mark wherever a link stops the page
         const y = rest + Math.min(160, Math.max(0, map.getBoundingClientRect().top));

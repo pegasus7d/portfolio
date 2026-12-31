@@ -61,6 +61,16 @@ through another file. Read the data in a page or a server section and pass it do
 **Links and words.** Link to a section as `/#about`, never `#about`. The words in `content/` are checked too.
 Write "Select" or "Pick", not "Click" or "Hover".
 
+**When something breaks.** Put `<Safe>` from `components/ui/Safe.tsx` around anything that loads later or draws in 3D,
+so it fails alone. With `say` the reader gets a sentence in its place; without it a picture just stays away.
+In a `catch` that hides one of our own mistakes, call `report(error)` from `lib/report.ts`: it writes one line to the
+server log, marked `[problem]`. For something that must always be true, use `holds(ok, "what is wrong and where to fix it")`
+from `lib/invariant.ts`: it stops in development and in tests, and only reports for a visitor. Use it where a mistake
+would pass in silence, not everywhere. Never put what a visitor typed into a message.
+
+**Content.** `lib/contract.ts` checks the top part of every file in `content/` during the build. A new field goes into
+`lib/types.ts` and into the contract; TypeScript complains if you forget the second.
+
 **Colours.** Use the shared variables in `:root` in `app/globals.css`, in style files and in components.
 `bun run lint:fix` replaces a hand-typed colour that matches, or in style files nearly matches, one of them.
 

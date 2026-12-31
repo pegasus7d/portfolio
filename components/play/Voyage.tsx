@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { wantsCalm } from "@/lib/motion";
 import { onTrip } from "@/components/journey/trip";
+import Safe from "@/components/ui/Safe";
 import type { GraphNode } from "@/lib/graph-types";
 import { glide } from "./glide";
 import JobDemo from "./JobDemos";
@@ -209,7 +210,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
             </header>
             <div>
               <p className="vy-impact">{job.impact}</p>
-              <JobDemo id={job.id} auto={inView && i === at} />
+              <Safe><JobDemo id={job.id} auto={inView && i === at} /></Safe>
               <details>
                 <summary>{Math.min(4, job.highlights?.length ?? 0)} things I did there</summary>
                 <ul>{job.highlights?.slice(0, 4).map((h) => <li key={h}>{h}</li>)}</ul>

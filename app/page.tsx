@@ -8,6 +8,7 @@ import {
   ContactChunkFallback,
   GraphChunkFallback,
 } from "@/components/ui/ChunkFallbacks";
+import Safe from "@/components/ui/Safe";
 import { getAllProjects } from "@/lib/content";
 import { buildOverviewGraph } from "@/lib/graph";
 import { getPersonSchema } from "@/lib/jsonld";
@@ -36,11 +37,11 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero />
-      <About overviewData={overviewData} />
-      <Projects projects={projects} />
-      <Skills />
-      <GraphSection />
-      <Contact />
+      <Safe id="about" say="The chart of my career did not load"><About overviewData={overviewData} /></Safe>
+      <Safe id="projects" say="My projects did not load"><Projects projects={projects} /></Safe>
+      <Safe id="skills" say="The harbour of skills did not load"><Skills /></Safe>
+      <Safe id="graph" say="The systems did not load"><GraphSection /></Safe>
+      <Safe id="contact" say="You can still write to me at debayan.iitkgp@gmail.com"><Contact /></Safe>
     </>
   );
 }
