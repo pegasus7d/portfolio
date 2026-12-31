@@ -129,7 +129,7 @@ a type, then a lint rule whose message names what to use, then a test, and a sen
 | Words can be read, nothing lies on top of them, one content at a time in a box | `3d.e2e.ts`, `scroll.e2e.ts`, `boxes.e2e.ts`, `bun run scroll` |
 | The words of every page are as agreed | `calm.e2e.ts` |
 | Tests look at a result, wait for the thing itself and all run | `eslint-rules/tests.mjs` |
-| Tests notice a break | `bun run test:mutants`, before a release |
+| Tests notice a break | `bun run test:mutants`, before a release; that each mistake still fits the code, a quick test |
 
 **Held by nobody.** You have to think of these yourself, and look:
 
@@ -273,7 +273,7 @@ test("the highlights button opens the list, and Escape closes it", async ({ page
 - `test.skip` needs a condition and a sentence. `test.only` never.
 - Share the steps (open, scroll, press, wait) and the data, and look in `docs/SHARED.md` first. But every test must be readable alone: its name and
   what it expects stay in the test. Two short lines that look alike are better than a clever helper.
-- Then break the code on purpose and see the test fail. For something important, add that mistake to `scripts/mutants.mjs`.
+- Then break the code on purpose and see the test fail. For something important, add that mistake to `scripts/mutants/mistakes.mjs`.
 
 The rules cannot see if a test checks the right thing, or a class in a list of names that is used later. Read it once more as the owner would.
 

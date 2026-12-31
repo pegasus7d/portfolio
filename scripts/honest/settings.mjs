@@ -5,6 +5,7 @@ import { ESLint } from "eslint";
 import ts from "typescript";
 import { EXCEPTIONS } from "../dead/exceptions.mjs";
 import { LEFT_OUT } from "../health/ours.mjs";
+import { MISTAKES } from "../mutants/mistakes.mjs";
 import { LEAST, LEAST_SHARED } from "../twice/find.mjs";
 import { KNOWN } from "../twice/known.mjs";
 
@@ -58,7 +59,7 @@ export async function settings(files, cheats) {
     strict: Object.fromEntries(STRICT.map((name) => [name, options[name] ?? (options.strict && ts.getStrictOptionValue?.(options, name)) ?? false])),
     gates: gates(),
     // Named by what may not happen to them
-    mayNotFall: { "coverage, in percent": limits.coverage, "mistakes on purpose": (read("scripts/mutants.mjs").match(/^ {2}\{ name: /gm) ?? []).length },
+    mayNotFall: { "coverage, in percent": limits.coverage, "mistakes on purpose": MISTAKES.length },
     mayNotRise: { "home page, in KB": limits.homeKB, ...Object.fromEntries(Object.entries({ LEAST, LEAST_SHARED }).flatMap(([name, sizes]) => Object.entries(sizes).map(([k, n]) => [`bun run twice, ${name}.${k}`, n]))) },
   };
 }
