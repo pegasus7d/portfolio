@@ -29,7 +29,13 @@ export function holdPlace() {
     window.scrollTo({ top: y, behavior: "instant" });
   };
   // Once now, and once more when the parts of the page have found their new size
-  const resized = () => { goBack(); clearTimeout(later); later = setTimeout(goBack, 250); };
+  const resized = () => {
+    goBack();
+    const y = window.scrollY;
+    clearTimeout(later);
+    // Not if the reader has scrolled on in the meantime: that would pull them back
+    later = setTimeout(() => { if (Math.abs(window.scrollY - y) < 2) goBack(); }, 250);
+  };
   remember();
   window.addEventListener("scroll", remember, { passive: true });
   window.addEventListener("resize", resized);
