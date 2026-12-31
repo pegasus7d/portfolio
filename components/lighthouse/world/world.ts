@@ -244,7 +244,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       // On a phone the tower and the boat share one picture. On a wide screen the tower is beside the title, and from
       // higher up the boat is seen far below it, under the panel.
       const small = tall || width < 768, room = rooms[STORM] ?? MIDDLE;
-      return { angle: 250, far: 190, yaw: 250, high: small ? 9 : 25, pitch: -4, ...fit(small ? [-10, 20, 20, -9] : [-7, 7, 12, 0], room, width, height) };
+      return { angle: 250, far: 190, yaw: 250, high: small ? 9 : 25, pitch: -4, ...fit(small ? [-10, 20, 20, -9] : [-7, 7, 12, 0], room, width, height, small ? 78 : undefined) };
     }
     // The same picture as at the top of the page, on the other side of the night
     const shot = SHOTS[0], k = tall ? 1.28 : 1, [x, z] = [shot.from[0] * k, shot.from[2] * k], high = shot.to[1] + (shot.from[1] - shot.to[1]) * k, far = Math.hypot(x, z), angle = 360 + down(Math.atan2(x, z));

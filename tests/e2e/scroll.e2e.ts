@@ -24,11 +24,14 @@ for (const [i, [width, height, name]] of SIZES.entries()) {
         await jumpTo(page, `#${id}`);
         await afloat(page);
         // The world sails there first, and the lamp turns. A word under the bar or over another one never becomes right.
+        // Words fade in when they arrive. A screen without words would have nothing wrong either, so first they have to be there.
+        await expect.poll(() => readable(page), `Nothing can be read at #${id}`).toBeGreaterThan(4);
         await expect.poll(async () => (await look(page, { rest: true })).wrong.map((w) => w.filter(Boolean).join(" | ")), { message: `At #${id} these words cannot be read well on ${name}. See components/world/scene.css for places and rest() in components/lighthouse/world/world.ts for the camera.`, intervals: [300, 700, 1000] }).toEqual([]);
         await expect.poll(() => lookAtParts(page, pairs, id, { rest: true }), { message: `At #${id} a logo, a picture or a button is covered on ${name}.`, intervals: [300, 700, 1000] }).toEqual([]);
         // The second stop of the trip: the card, where it does not fit on the first screen
         await page.locator(`#${id}`).evaluate((el) => { const card = el.querySelector("[data-rest]"), r = card?.getBoundingClientRect(), before = card?.previousElementSibling; if (r && r.bottom > window.innerHeight - 80) window.scrollBy(0, r.top - (before?.role === "group" ? before.clientHeight + 16 : 0) - 80); });
-        await expect.poll(async () => { await lookAtParts(page, pairs, `${id}, the card`); return page.locator(".world").getAttribute("data-world"); }).toBe("afloat");
+        await expect.poll(() => readable(page), `Nothing can be read at the card of #${id}`).toBeGreaterThan(2);
+        await lookAtParts(page, pairs, `${id}, the card`);
       }
       // A phone turned sideways is too low for some cards, and shows them in two turns
       if (height >= 500) expect(apart(pairs), "The map and its card, or the buttons and what they change, are not whole on the screen together. See components/world/scene.css.").toEqual([]);

@@ -74,7 +74,7 @@ function parts(pairs) {
   }
   const whole = (s) => { const el = document.querySelector(s), r = el?.getBoundingClientRect(); return r?.height ? { is: seen(el) && r.top >= -1 && r.bottom <= H + 1 && over.every(([, b]) => under(r, b) < 0.01), high: r.height } : null; };
   const room = (over.find(([n]) => n === "bar")?.[1].top ?? H) - (over.find(([n]) => n === "menu")?.[1].bottom ?? 0);
-  const sets = pairs.map(([, a, , b]) => { const p = whole(a), q = whole(b); return p && q && { both: p.is && q.is, second: q.is, first: p.is, fits: (W >= 768 && H >= 600) || p.high + q.high + 24 <= room }; });
+  const sets = pairs.map(([, a, , b]) => { const p = whole(a), q = whole(b); return p && q && { both: p.is && q.is, second: q.is, first: p.is, high: [p.high > room, q.high > room], fits: (W >= 768 && H >= 600) || p.high + q.high + 24 <= room }; });
   return { wrong, covered: found, sets };
 }
 
@@ -83,7 +83,7 @@ export async function lookAtParts(page, memory, at, { rest = false } = {}) {
   const { wrong, covered, sets } = await page.evaluate(parts, PAIRS);
   sets.forEach((set, i) => {
     if (!set) return;
-    const now = (memory[i] ??= { together: false, fits: set.fits, first: false, second: false });
+    const now = (memory[i] ??= { together: false, fits: set.fits, first: false, second: false, high: set.high });
     now.together ||= set.both; now.first ||= set.first; now.second ||= set.second;
     // The best place for the second part: what of the first is hidden there?
     if (set.second && !set.first && !now.at) Object.assign(now, { at, hidden: covered.map(([by, , what]) => `${what} under the ${by}`).join(", ") });
@@ -95,7 +95,8 @@ export const apart = (memory) => PAIRS.flatMap(([a, , b], i) => {
   const now = memory[i];
   if (!now || now.together) return [];
   if (now.fits) return [["never whole on the screen together", "pair", `${a} and ${b}${now.at ? `. Where ${b} is whole (${now.at}): ${now.hidden || `${a} is off the screen`}` : ""}`, ""]];
-  return [[now.first, a], [now.second, b]].filter(([ok]) => !ok).map(([, what]) => ["never whole on the screen", "pair", what, ""]);
+  // What is higher than the screen cannot be whole, only read from top to bottom
+  return [[now.first || now.high[0], a], [now.second || now.high[1], b]].filter(([ok]) => !ok).map(([, what]) => ["never whole on the screen", "pair", what, ""]);
 });
 
 const PART = Array.from({ length: 256 }, (_, v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });

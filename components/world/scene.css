@@ -85,7 +85,8 @@
     & .hb-stage { flex: 1; height: auto; min-height: 240px; max-height: 640px; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 
     /* The smallest and the shortest phones: a phone browser shows its own bars as well */
-    @media (max-width: 359px), (max-width: 767px) and (max-height: 719px) { & .hb-roles { gap: var(--spacing-1) var(--spacing-2); margin-top: var(--spacing-3); } & .hb-roles button { min-height: 40px; } & .hb-stage { min-height: 200px; } }
+    @media (max-width: 359px), (max-width: 767px) and (max-height: 719px) { & .hb-roles { gap: var(--spacing-1) var(--spacing-2); margin-top: var(--spacing-3); } & .hb-roles button { min-height: 40px; } & .hb-stage { min-height: 200px; } & .fl-sky { --row: 56px; } & .fl-icon { width: 48px; min-width: 48px; height: 48px; } }
+    @media (max-width: 359px) { & .fl .fl-tabs button { font-size: var(--text-xs); line-height: var(--text-xs--line-height); } & .sw .sw-tabs button { min-width: min-content; padding: 0 var(--spacing-1); } }
 
     /* What if things go wrong? The picture is beside the title on a wide screen, and between the title and the buttons on a phone */
     & #graph .scene { position: relative; }
