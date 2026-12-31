@@ -52,6 +52,15 @@ test("the real light moves over a box, and a box goes calm when the world gives 
   await expect.poll(() => light("dawn"), "It is morning in the world but not on the box. See lightBoxes() in components/world/boxes.ts.").toBeGreaterThan(0.95);
   const places = new Set<string>();
   await expect.poll(async () => { places.add(await page.locator("#contact .box [data-part='rim']").evaluate((el: HTMLElement) => el.style.transform)); return places.size; }, "The beam does not run along the edge of the box.").toBeGreaterThan(3);
+  const pane = () => page.locator("#contact .box > .lit").evaluate((el) => getComputedStyle(el).backgroundImage + getComputedStyle(el, "::before").content);
+  expect(await pane(), "With the world behind it a box lets some of it through").toContain("rgba(");
+  await page.emulateMedia({ contrast: "more" });
+  await expect.poll(pane, "Someone who asks for more contrast still gets see-through glass. A rule in components/world/boxes.css is stronger than the calm version.").toBe("nonenone");
+  await page.emulateMedia({ contrast: "no-preference" });
+  const transparency = await page.context().newCDPSession(page);
+  await transparency.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] });
+  await expect.poll(pane, "Someone who asks for less transparency still gets see-through glass").not.toContain("rgba(");
+  await transparency.send("Emulation.setEmulatedMedia", { features: [] });
   await page.locator(".world canvas").evaluate((el) => el.dispatchEvent(new Event("webglcontextlost", { cancelable: true })));
   await expect(page.locator(".world")).toHaveAttribute("data-world", "flat");
   await expect.poll(() => light("gleam"), "The world is gone and its beam still lies on the box. See stop() in components/world/boxes.ts.").toBe(0);
