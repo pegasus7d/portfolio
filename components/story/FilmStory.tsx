@@ -30,6 +30,8 @@ export default function FilmStory() {
   const root = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
 
+  // No list at the end: the scene holds on to its elements, so it is built again whenever React may have swapped them.
+  // Visitors never see that happen, because this part has no state and is drawn once.
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -89,8 +91,7 @@ export default function FilmStory() {
         .to(".fs-film", { scale: 1, duration: 0.6, ease: "power3.inOut" }, 4.95)
         .to({}, { duration: 0.6 });
     });
-
-  }, []);
+  });
 
   return (
     <section ref={root} className="fs" aria-label="How the studio makes a film">
