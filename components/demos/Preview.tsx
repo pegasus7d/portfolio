@@ -1,20 +1,36 @@
-import { APPS } from "./apps";
 import "./preview.css";
 
-const LOGOS = APPS.filter((a) => a.logo);
+/** Each app once: logo, centre, and size. Nearer ones are larger. */
+const PLUGS: [string, number, number, number][] = [
+  ["bigquery", 58, 92, 36], ["slack", 100, 38, 48], ["quickbooks", 138, 100, 36], ["shopify", 178, 44, 56],
+  ["salesforce", 238, 88, 40], ["googleads", 278, 34, 48], ["snowflake", 318, 98, 36], ["zendesk", 364, 50, 44],
+];
+const HUB = { x: 210, y: 176 };
 
-/** The project card's picture for the switchboard: apps drifting past, all feeding one line */
+/** The project card's picture for the switchboard: different apps, one question */
 function Apps() {
   return (
-    <div className="pv pv-apps">
-      {[0, 1, 2].map((row) => (
-        <div key={row} className="pv-row" data-back={row === 1 || undefined}>
-          {[...LOGOS, ...LOGOS].map((a, i) => (
-            // eslint-disable-next-line @next/next/no-img-element -- small local SVG
-            <span key={i}><img src={`/icons/apps/${LOGOS[(i + row * 5) % LOGOS.length].logo}.svg`} alt="" width={24} height={24} loading="lazy" /></span>
-          ))}
-        </div>
-      ))}
+    <div className="pv">
+      <svg viewBox="0 0 420 240" preserveAspectRatio="xMidYMid meet" className="pv-board">
+        {PLUGS.map(([logo, x, y, size], i) => {
+          const end = HUB.x + (i - (PLUGS.length - 1) / 2) * 20;
+          const d = `M${x} ${y + size / 2}C${x} ${y + 72} ${end} ${HUB.y - 48} ${end} ${HUB.y}`;
+          return (
+            <g key={logo}>
+              <path d={d} className="pv-cable" />
+              <path d={d} className="pv-data" style={{ animationDelay: `${i * -0.7}s` }} />
+            </g>
+          );
+        })}
+        {PLUGS.map(([logo, x, y, size]) => (
+          <g key={logo}>
+            <rect x={x - size / 2} y={y - size / 2} width={size} height={size} rx={size * 0.3} fill="#f4f5f7" />
+            <image href={`/icons/apps/${logo}.svg`} x={x - size / 4} y={y - size / 4} width={size / 2} height={size / 2} />
+          </g>
+        ))}
+        <rect x={74} y={HUB.y} width={272} height={44} rx={16} className="pv-hub" />
+        <text x={HUB.x} y={HUB.y + 27} textAnchor="middle" className="pv-ask">Did the ads pay for themselves?</text>
+      </svg>
     </div>
   );
 }
