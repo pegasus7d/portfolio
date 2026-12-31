@@ -9,14 +9,17 @@
 /* A phone turned sideways: the bar lies in the menu, see guide.css */
 @media (max-height: 499px) and (max-width: 1023px) and (orientation: landscape) { :root { --bar-room: 16px; } }
 
-/* Only where there is a world to see. The plain page keeps its simple rows. */
+/* The plain page keeps its simple rows, with a little room below the title */
+.scene > header { margin-bottom: var(--spacing-8); }
+
+/* Only where there is a world to see */
 @media (prefers-reduced-motion: no-preference) {
   body:has(.world:not([data-world="flat"])) {
     /* Room to travel between two chapters. Never a whole screen, or there is only water. */
     & :is(#projects, #skills, #graph, #contact) { margin-top: 48svh; }
     @media (max-width: 767px) { & :is(#projects, #skills, #graph, #contact) { margin-top: 32svh; } }
     & :is(#about, #projects, #skills, #graph, #contact) { padding-top: 0; }
-    & :is(.vy, .sw, .hb, .fl) { margin-top: 0; }
+    & .scene > header { margin-bottom: 0; }
     & .scene { display: flex; flex-direction: column; min-height: var(--scene); }
     /* What follows begins at the very foot of the screen: its edge can be seen beside the bar, its words not yet */
     & :is(.scene + :is(.vy-jobs, .hb-card, .hb-none, article, .fl-card), .sw + .more-work) { margin-top: var(--spacing-20); }

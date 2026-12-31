@@ -27,3 +27,7 @@ body:has(.world:not([data-world="flat"])) header.on-sea::before { inset: -56px -
 body:has(#contact) { position: relative; }
 /* by hand: morning mist in the light of the sunrise. It is at its full before the first word, so dark words can be read on any part of the shore */
 body:has(#contact) footer { --text-soft: var(--paper-ink); --text-primary: var(--paper-ink); position: absolute; inset: auto 0 0; padding-top: var(--spacing-14); background: linear-gradient(transparent, rgba(255, 222, 196, .5) 40px, rgba(255, 222, 196, .82) 84px); }
+/* by hand: the height of the footer, which lies on the end of this section. With the world, scene.css makes this room */
+#contact { padding-bottom: 256px; }
+/* by hand: on a phone its words stand below each other */
+@media (max-width: 639px) { #contact { padding-bottom: 304px; } }
