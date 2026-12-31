@@ -14,3 +14,6 @@ export const siteUrl: string = (() => {
 })();
 
 export const siteUrlObject = new URL(siteUrl);
+
+/** --bg from app/globals.css, for the places that cannot read a style: the browser bar and the manifest */
+export const nightBlue = "#070d19";
