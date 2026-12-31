@@ -1,8 +1,8 @@
-import { TOURS } from "@/components/demos/tours";
+import { isTour, TOURS } from "@/components/demos/tours";
 import type { TourName } from "@/components/demos/tours";
 import { bringUp, demoOn, expect, playUntil, POSTS, PROJECTS, test } from "./site";
 
-const tours = Object.keys(TOURS) as TourName[];
+const tours = Object.keys(TOURS).filter(isTour);
 /** The page a demo lives on. "skills" is the second demo on the AI Workspace page. */
 const home = (tour: TourName) => (tour === "skills" ? "/projects/cimba" : [...PROJECTS, ...POSTS].find((p) => p.endsWith(`/${tour}`)));
 

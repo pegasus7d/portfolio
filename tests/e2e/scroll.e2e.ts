@@ -63,12 +63,12 @@ test("the Next button stops where the links stop", async ({ page }) => {
 
 test("a window that changes size keeps the reader in the same place", async ({ page }) => {
   await open(page);
-  const past = () => page.locator("#skills").evaluate((el) => (80 - el.getBoundingClientRect().top) / (el as HTMLElement).offsetHeight);
+  const past = () => page.locator("#skills").evaluate((el: HTMLElement) => (80 - el.getBoundingClientRect().top) / el.offsetHeight);
   for (const deep of [0, 0.4]) {
     await page.setViewportSize({ width: 390, height: 844 });
-    await scrollToY(page, await page.locator("#skills").evaluate((el, k) => el.getBoundingClientRect().top + window.scrollY - 80 + k * (el as HTMLElement).offsetHeight, deep));
+    await scrollToY(page, await page.locator("#skills").evaluate((el: HTMLElement, k) => el.getBoundingClientRect().top + window.scrollY - 80 + k * el.offsetHeight, deep));
     await expect.poll(past).toBeCloseTo(deep, 1);
-    for (const [width, height] of [[844, 390], [390, 844], [1300, 700]]) {
+    for (const [width, height] of [[844, 390], [390, 844], [1300, 700]] as const) {
       await page.setViewportSize({ width, height });
       await expect.poll(past, "The page got another height and took the reader to another chapter. See components/journey/hold.ts.").toBeCloseTo(deep, 1);
     }

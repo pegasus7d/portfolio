@@ -40,11 +40,11 @@ test("a demo still plays to its end", async ({ page }) => {
 for (const path of PAGES) {
   test(`the words and structure of ${path} are as agreed`, async ({ page }) => {
     // A demo that counts by itself, like the render farm, is read at its beginning, also on a slow computer
-    await page.addInitScript(() => { window.setInterval = (() => 0) as unknown as typeof window.setInterval; });
+    await page.addInitScript(() => { Object.assign(window, { setInterval: () => 0 }); });
     await page.goto(path);
     // Everything that is folded away on a page belongs to it too. The demos on the home page have their own tests.
     // by class: only the folds with more to read, and not the ones that belong to a demo
-    await page.locator("details.full-story, details.hb-more").evaluateAll((all) => { for (const d of all) (d as HTMLDetailsElement).open = true; });
+    await page.locator("details.full-story, details.hb-more").evaluateAll((all) => { for (const d of all) d.setAttribute("open", ""); });
     // The menu and the footer are the same everywhere, so only the home page keeps them
     const part = page.locator(path === "/" ? "body" : "main");
     let words = "";

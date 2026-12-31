@@ -123,7 +123,7 @@ test("no light falls on a box before React has it", async ({ page }) => {
     const late = document.createElement("div");
     late.id = "late";
     late.style.cssText = "position: fixed; inset: 120px";
-    const copy = glass.cloneNode(true) as Element;
+    const copy = document.importNode(glass, true);
     copy.querySelectorAll("[data-part]").forEach((part) => part.removeAttribute("style"));
     late.append(copy);
     document.body.append(late);

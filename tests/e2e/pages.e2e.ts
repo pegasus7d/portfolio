@@ -18,7 +18,7 @@ for (const path of PAGES) {
     await page.goto(path);
     await expect(page.locator("h1").first()).toBeVisible();
     await readDown(page);
-    const broken = () => page.locator("img").evaluateAll((all) => (all as HTMLImageElement[]).filter((i) => i.checkVisibility() && !(i.complete && i.naturalWidth)).map((i) => i.src));
+    const broken = () => page.locator("img").evaluateAll((all) => all.flatMap((i) => (i instanceof HTMLImageElement && i.checkVisibility() && !(i.complete && i.naturalWidth) ? [i.src] : [])));
     await expect.poll(broken, "These pictures never arrived").toEqual([]);
     await expect.poll(files, "These files never arrived").toEqual([]);
   });
@@ -33,7 +33,7 @@ test("every link to a page or a section of this site leads somewhere", async ({ 
   expect(links.size).toBeGreaterThan(PAGES.length);
   const lost: string[] = [], pages = new Map<string, string>();
   for (const [href, from] of links) {
-    const [path, id] = href.split("#");
+    const [path = "", id] = href.split("#");
     if (!pages.has(path)) { const answer = await request.get(path); pages.set(path, answer.ok() ? await answer.text() : ""); }
     const text = pages.get(path);
     if (!text || (id && !text.includes(`id="${id}"`))) lost.push(`${href}, linked from ${from}`);
