@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { inter, jetbrainsMono } from "@/lib/fonts";
-import { siteUrl, siteUrlObject } from "@/lib/site";
+import { nightBlue, siteUrl, siteUrlObject } from "@/lib/site";
 // Straight from their own files: the index files also bring in GSAP, which most pages never use
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -40,10 +40,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-    { media: "(prefers-color-scheme: light)", color: "#000000" },
-  ],
+  themeColor: nightBlue,
   colorScheme: "dark",
 };
 

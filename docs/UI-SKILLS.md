@@ -113,6 +113,7 @@ Visitors never see that button.
 | 1 Jan 2027 | Removed what no page uses: the old career graph and system map, particle backgrounds, text effects, six old logos and two packages. They are still in the git history | None | `components/`, `lib/`, `public/logos/` |
 | 1 Jan 2027 | The lighthouse world becomes the map. After the last result the camera climbs until the island is a mark on the sea, and lands exactly on the first port of the career chart, which is now drawn on the same living water. Scenes dissolve into the page instead of ending in a line | `frontend-atlas` (scroll scenes, native scroll timelines), `accessible-animation` | `components/lighthouse/`, `components/sections/Hero.tsx`, `components/play/voyage.css` |
 | 1 Jan 2027 | Tested with real finger swipes and touch mode, which showed the name sitting too high in the phone menu bar. Test phone sizes in touch mode, not only at a small width | None | `components/layout/Navbar.tsx`, `components/demos/demos.css` |
+| 1 Jan 2027 | A new icon for tabs and home screens: the lighthouse and its beam, in the shared colours. The tab showed a tiny blue letter, and `favicon.ico` was still the Next.js triangle. The small size is its own drawing on a 16 px grid, not a shrunk one. `bun run icons` writes every size. The browser bar now has the colour of the sky | `frontend-atlas` (colours come from the shared set), `emil-design-eng` (fewer parts, judged at real size, no movement) | `scripts/icons.mjs`, `app/icon.svg`, `app/manifest.ts` |
 
 ## The design rules
 

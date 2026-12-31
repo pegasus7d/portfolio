@@ -10,6 +10,7 @@
     "lint:fix": "eslint --fix",
     "lint:proof": "node eslint-rules/history.test.mjs",
     "resume": "node scripts/resume.mjs",
+    "icons": "node scripts/icons.mjs",
     "check": "tsc --noEmit && eslint --max-warnings 0 && node scripts/resume.mjs --check"
   },
   "dependencies": {
