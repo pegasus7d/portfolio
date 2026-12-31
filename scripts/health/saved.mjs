@@ -22,7 +22,7 @@ export function print() {
 }
 
 export function load(name) {
-  try { return JSON.parse(readFileSync(path.join(DIR, `${name}.json`), "utf8")); } catch { return undefined; }
+  try { return JSON.parse(readFileSync(path.join(DIR, `${name}.json`), "utf8")); } catch { return undefined; /* never run here: the health page says so */ }
 }
 
 /** `numbers` are the ones worth following over time, like { "% of lines": 88.8 } */
