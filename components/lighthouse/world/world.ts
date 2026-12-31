@@ -299,7 +299,10 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     // From above the angle of a boat close to the island means little, so the first leg starts from the chart's last port
     const here = MathUtils.lerp(STATIONS[k], STATIONS[k + 1], station - k);
     const round = (p: Vector3): [number, number] => [(down(Math.atan2(p.x, p.z)) + 360) % 360, Math.hypot(p.x, p.z)];
-    const stops = [[102, 335] as [number, number], round(seenFrom(here, LOOKOUT.far, here + LOOKOUT.turned, 46, -2, end)), [191, 166] as [number, number], round(seenFrom(250, 190, 250, 42, 7, end)), [347.3, 54.3] as [number, number]];
+    // In harbour it waits beside the picture: cut in half by the edge it looked like a mistake. At sunrise it lies on
+    // the open water left of the island, away from the footer's words.
+    const dawn = rest(SUNRISE);
+    const stops = [[102, 335] as [number, number], round(seenFrom(here, LOOKOUT.far, here + LOOKOUT.turned, 46, -2, end)), [182, 162] as [number, number], round(seenFrom(250, 190, 250, 42, 7, end)), round(seenFrom(dawn.angle, dawn.far, dawn.yaw, 125, -74, end))];
     const [a, b] = [stops[i], stops[i + 1]];
     spot(MathUtils.lerp(a[0], b[0], f), MathUtils.lerp(a[1], b[1], f), 0, next);
     if (i === MAP) next.lerp(end.set(home.x, 0, home.z), 1 - f);
@@ -308,7 +311,9 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     berth.copy(next);
     const g = ship.group, under = Math.max(speed, place > 0.4 && place < 1.6 ? 2.4 : place > 2.6 && place < 3.6 ? 3 : 0);
     g.position.copy(berth);
-    const along = up(MathUtils.lerp(a[0], b[0], f) + 90), chart = world.route.turn;
+    const chart = world.route.turn;
+    // It follows the circle around the lighthouse. On the last leg it turns in towards the island first, then comes home bow first.
+    const along = up(i === STORM ? MathUtils.lerp(a[0] + 90, 438, smooth(0, 0.45, f)) : MathUtils.lerp(a[0], b[0], f) + 90);
     g.rotation.y = i === MAP ? chart + Math.atan2(Math.sin(along - chart), Math.cos(along - chart)) * f : along;
     // Seen from high above it has to be bigger to be seen at all
     g.scale.setScalar(MathUtils.lerp(2.6, i === SUNRISE - 1 ? MathUtils.lerp(1, 0.75, f) : 1, i === MAP ? smooth(0.1, 0.8, place) : 1));
