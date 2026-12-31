@@ -1,0 +1,64 @@
+# UI skills
+
+Which AI design skills are used on [debayan.vercel.app](https://debayan.vercel.app), what each one does, and how changes are checked.
+Update this file whenever a skill is added, dropped or used in a new way.
+
+## Skills used on the site (17)
+
+| # | Skill | What it did | From |
+|---|---|---|---|
+| 1 | `stageshow` | Product demos with a clicking cursor | [benjitaylor/skills](https://github.com/benjitaylor/skills) |
+| 2 | `cinematic-scroll-websites` | AI Video Studio scroll story | [Motionsites-AI/cinematic-scroll](https://github.com/Motionsites-AI/cinematic-scroll) |
+| 3 | `animated-svg` | "How it works" diagrams | [omkamal/animated-diagrams-skill](https://github.com/omkamal/animated-diagrams-skill) |
+| 4 | `apple-design-glass` | Fonts, colours, spacing, glass | [bowen31337/apple-design](https://github.com/bowen31337/apple-design) (no license) |
+| 5 | `glassmorphism` | Glass menu and Contact panel | [iart-ai/web-animation-skills](https://github.com/iart-ai/web-animation-skills) |
+| 6 | `emil-design-eng` | When to animate, and how fast | [emilkowalski/skills](https://github.com/emilkowalski/skills) |
+| 7 | `choreograph` | The order things appear in | emilkowalski/skills |
+| 8 | `improve-animations` | Removed movement that was not needed | emilkowalski/skills |
+| 9 | `mobile-native` | Better fit on phones | emilkowalski/skills |
+| 10 | `micro-interaction` | Button presses, small details | iart-ai/web-animation-skills |
+| 11 | `page-transition-animation` | Titles gliding into project pages | iart-ai/web-animation-skills |
+| 12 | `60fps-animation` | Smooth movement | iart-ai/web-animation-skills |
+| 13 | `accessible-animation` | Respects reduced motion | iart-ai/web-animation-skills |
+| 14 | `gsap-scrolltrigger` | Animation tied to scrolling | [greensock/gsap-skills](https://github.com/greensock/gsap-skills) |
+| 15 | `gsap-react` | Runs GSAP safely in React | greensock/gsap-skills |
+| 16 | `taste-copywriting` | Plain, natural wording | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) |
+| 17 | `agentation-self-driving` | Pins design notes on the page | [benjitaylor/agentation](https://github.com/benjitaylor/agentation) |
+
+The main Taste Skill was used as a checklist only. It is not installed, because it adds a script that runs after every reply.
+
+## How each change is checked
+
+1. **Look:** screenshots with `agent-browser`, on desktop and phone sizes.
+2. **Pin notes:** Agentation, in the same window. Fix every note.
+3. **Check motion:** Stageshow's filming tool, for the product demos only.
+4. **Measure:** Lighthouse, for speed and accessibility. Aim for 100.
+5. **Check code:** production build and type check.
+
+## Reviewing by hand
+
+1. Run `npm run dev` and open http://localhost:3000.
+2. Click the round button at the bottom right, click anything, write a note.
+3. Press copy and paste it to the coding agent.
+
+Visitors never see that button.
+
+## For later
+
+- [product-launch-motion](https://github.com/AbubakrChan/product-launch-motion): a short promo video from the website link.
+- [cinetic](https://github.com/Leonxlnx/cinetic): another option for a promo film.
+
+## House rules for the site
+
+- 8-point spacing grid, and one font size for each kind of text.
+- Glass only on the menu and the Contact panel.
+- Real facts only, from the resume and repos. No invented numbers.
+
+## Change log
+
+| Date | What changed | Skills | Main files |
+|---|---|---|---|
+| 31 Dec 2026 | Glass menu, Apple type and colours, calmer motion, page transitions | `apple-design-glass`, `glassmorphism`, `emil-design-eng`, `choreograph`, `improve-animations`, `micro-interaction`, `page-transition-animation` | `app/globals.css`, `components/layout/Navbar.tsx`, `components/ui/LiquidGlass.tsx` |
+| 31 Dec 2026 | Animated pictures for each project | `stageshow` | `components/stageshow/` |
+| 31 Dec 2026 | Two design reviews, nine notes fixed | `agentation-self-driving` | `components/sections/` |
+| 31 Dec 2026 | Scroll story, system diagrams, share image, cursor demos (built, not live yet) | `cinematic-scroll-websites`, `gsap-scrolltrigger`, `gsap-react`, `animated-svg`, `stageshow`, `taste-copywriting` | `components/story/`, `components/projects/SystemDiagram.tsx`, `app/opengraph-image.tsx` |
