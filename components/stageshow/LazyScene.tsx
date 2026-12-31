@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Safe from "@/components/ui/Safe";
 
 const ProjectScene = dynamic(() => import("./ProjectScene"), { ssr: false });
 
@@ -8,7 +9,7 @@ const ProjectScene = dynamic(() => import("./ProjectScene"), { ssr: false });
 export default function LazyScene({ slug }: { slug: string }) {
   return (
     <div className="h-60 overflow-hidden rounded-3xl bg-[#0b0b0d]" aria-hidden="true">
-      <ProjectScene slug={slug} />
+      <Safe><ProjectScene slug={slug} /></Safe>
     </div>
   );
 }

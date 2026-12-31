@@ -158,6 +158,8 @@ export const rules = {
       if (loop?.type === "CallExpression" && nameOf(loop.callee) === "forEach") names.push(text(loop.callee.object));
       return names;
     };
+    /** Next.js runs this one file once per page. What it listens for outside any function lasts as long as the page, on purpose. */
+    const forLife = (node) => /(^|\/)instrumentation-client\.ts$/.test(context.filename) && !around(node);
     return {
       NewExpression(node) { if (/Observer$/.test(nameOf(node.callee) ?? "")) starts.push({ node, kind: "disconnect", what: nameOf(node.callee), kept: keptIn(node) }); },
       CallExpression(node) {
@@ -174,7 +176,7 @@ export const rules = {
           if (!type || !handler) return;
           const key = [on, text(type), text(handler)].join(" "), once = options && /\b(once|signal)\b/.test(text(options));
           if (f === "removeEventListener") stops.push({ node, kind: f, names: [key] });
-          else if (!once) starts.push({ node, kind: "removeEventListener", what: `listener for ${text(type)}`, kept: isFunction(handler) ? null : key, on, type: text(type), handler: text(handler) });
+          else if (!once && !forLife(node)) starts.push({ node, kind: "removeEventListener", what: `listener for ${text(type)}`, kept: isFunction(handler) ? null : key, on, type: text(type), handler: text(handler) });
         } else if (f === "forEach") for (const a of node.arguments) if (Object.values(UNDO).includes(nameOf(a))) stops.push({ node, kind: nameOf(a), names: [on] });
       },
       "Program:exit"() {

@@ -5,6 +5,7 @@ import { SectionWrapper } from "@/components/layout";
 import { ChapterTitle } from "@/components/journey";
 import Showcase from "@/components/play/Showcase";
 import ProjectCard from "@/components/projects/ProjectCard";
+import Safe from "@/components/ui/Safe";
 import { useInView } from "@/hooks/useInView";
 import type { ProjectMeta } from "@/lib/types";
 
@@ -40,7 +41,7 @@ export default function Projects({ projects }: ProjectsSectionProps) {
       </details>
       <details className="more-work" ref={demos}>
         <summary>Play with all nine demos here</summary>
-        {nearDemos && <Playground />}
+        {nearDemos && <Safe say="The demos did not load"><Playground /></Safe>}
       </details>
     </SectionWrapper>
   );
