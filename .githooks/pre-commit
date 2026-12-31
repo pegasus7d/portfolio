@@ -1,0 +1,35 @@
+#!/bin/sh
+# Quick checks on what is in this commit. Turn on once with: bun run hooks
+# The full set runs before a push. To commit anyway: git commit --no-verify
+. .githooks/tools.sh
+
+files() { git diff --cached --name-only -z --diff-filter=ACMR -- "$@"; }
+changed() { ! git diff --cached --quiet -- "$@"; }
+code="*.ts *.tsx *.js *.mjs *.css content/*.md"
+set -f # keep the * for git
+
+changed $code '*.json' public/assets/resume-new.pdf || exit 0
+
+if [ ! -x node_modules/.bin/eslint ]; then
+  echo "Commit stopped: the packages are not installed, so nothing could be checked."
+  echo "    Fix: run \`bun install\`, then commit again."
+  exit 1
+fi
+
+half=$(files $code | xargs -0 sh -c '[ $# = 0 ] || git diff --name-only -- "$@"' sh)
+[ -z "$half" ] || printf 'Note: these files also have changes that are not in this commit. The check reads the whole file:\n%s\n' "$half"
+
+# Types need the whole project, but remember the last run. They run beside the rules.
+types=
+if changed '*.ts' '*.tsx' '*.json'; then node_modules/.bin/tsc --noEmit & types=$!; fi
+
+failed=
+files $code | xargs -0 sh -c '[ $# = 0 ] || node_modules/.bin/eslint --max-warnings 0 --no-warn-ignored -- "$@"' sh || failed=1
+if changed public/assets/resume-new.pdf components/resume/resume.json; then node scripts/resume.mjs --check || failed=1; fi
+[ -z "$types" ] || wait "$types" || failed=1
+[ -z "$failed" ] && exit 0
+
+echo "Commit stopped: see the problems above."
+echo "    Why: Vercel publishes every push to main, so a mistake is quickly on the real site."
+echo "    Fix: repair them (\`bun run lint:fix\` does some), \`git add\` the files, then commit again."
+exit 1

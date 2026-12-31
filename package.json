@@ -2,6 +2,10 @@
   "name": "portfolio",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "bun@1.3.14",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "eslint --max-warnings 0 && next build",
@@ -11,7 +15,9 @@
     "lint:proof": "node eslint-rules/history.test.mjs",
     "resume": "node scripts/resume.mjs",
     "icons": "node scripts/icons.mjs",
-    "check": "tsc --noEmit && eslint --max-warnings 0 && node scripts/resume.mjs --check"
+    "check": "tsc --noEmit && eslint --max-warnings 0 && node scripts/resume.mjs --check",
+    "ci": "node scripts/ci.mjs",
+    "hooks": "git config core.hooksPath .githooks && echo 'Quick checks now run before a commit, and all checks before a push.'"
   },
   "dependencies": {
     "framer-motion": "^12.38.0",

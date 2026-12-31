@@ -58,6 +58,12 @@ Write "Select" or "Pick", not "Click" or "Hover".
 **Colours.** Use the shared variables in `:root` in `app/globals.css`, in style files and in components.
 `bun run lint:fix` replaces a hand-typed colour that matches, or in style files nearly matches, one of them.
 
+**Checks that run by themselves.** `bun run ci` runs everything on this computer and stops at the first failure:
+`check`, `lint:proof`, `test`, `build`, `test:e2e`. `bun run hooks` turns on two git hooks, once per clone:
+a commit checks the changed files, a push runs `bun run ci` on the exact commit. Vercel publishes a push to main
+at once, so that push hook is the gate. Never use `--no-verify` on your own; it is for the owner, in an emergency.
+The bun and Node.js versions are set in `package.json` only. A build must work without a network.
+
 When the same kind of error keeps coming back in one file, do not patch it a third time. Ask whether
 the code is in the wrong kind of file.
 
