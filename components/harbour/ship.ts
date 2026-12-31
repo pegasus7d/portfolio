@@ -139,7 +139,7 @@ function fittings() {
 }
 
 /** Paint that has been at sea: seams, streaks of rust, and a dark wet line. Worked out on the ship itself, so it moves with it. */
-const WORN = /* glsl */ `
+export const WORN = /* glsl */ `
   float fine=fbm3(Q*5.5), broad=fbm3(Q*vec3(1.1,.6,1.1)+4.);
   float run=vn(vec2(Q.z*4.6+Q.x*1.3, Q.y*.55)), spot=smoothstep(.60,.84,broad*.55+run*.55);
   diffuseColor.rgb*=.80+.18*fine+.22*broad;
@@ -148,7 +148,7 @@ const WORN = /* glsl */ `
   float skin=step(Q.y,1.7); diffuseColor.rgb*=1.-.28*max(seam,plate)*skin;
   diffuseColor.rgb*=mix(.42,1.,smoothstep(-.05,.42,Q.y+(fine-.5)*.3));
   bumpH=broad*.02+fine*.006-max(seam,plate)*.014*skin-spot*.008;`;
-const PLANKS = /* glsl */ `
+export const PLANKS = /* glsl */ `
   float grain=fbm2(vec2(Q.x*26.,Q.z*1.7)), gap=1.-smoothstep(.0,.07,abs(fract(Q.x*3.1)-.5)), butt=1.-smoothstep(.0,.02,abs(fract(Q.z*.31+floor(Q.x*3.1+.5)*.37)-.5));
   diffuseColor.rgb*=.62+.62*grain; diffuseColor.rgb*=1.-.62*max(gap,butt);
   diffuseColor.rgb=mix(diffuseColor.rgb, diffuseColor.rgb*.5, smoothstep(.52,.75,fbm2(Q.xz*.8+3.)));

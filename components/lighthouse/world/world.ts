@@ -71,6 +71,10 @@ export interface World {
   /** Where the harbour's window is on screen: its middle, and its height, as shares of the frame */
   window: { x: number; y: number; high: number; tall: boolean };
   mood?: "good" | "bad";
+  /** The chest that holds the resume: is it open now, and has it been found before? */
+  chest: { open: boolean; found: boolean };
+  /** Where the chest is in the frame, 0 to 1, how wide it is there, and whether it can be seen */
+  chestAt: { x: number; y: number; wide: number; seen: boolean };
   /** 0 to 1 while the resume lies open: darker, calmer, and the beam rests on the paper */
   reading: number;
   /** Where the lamp is across the frame, 0 left to 1 right. Beyond that it is out of the picture. */
@@ -247,8 +251,26 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     camera.updateProjectionMatrix();
     end.copy(u.uLamp.value).project(camera);
     if (end.z > 1) return;
-    const x = end.x * 0.5 + 0.5, y = 0.5 - end.y * 0.5, f = smooth(0, 1, much);
+    const x = end.x * 0.5 + 0.5, y = 0.5 - end.y * 0.5, f = smooth(0.72, 1, much);
     camera.setViewOffset(width, height, view.offsetX - ((x < 0.5 ? margin : 1 - margin) - x) * width * f, view.offsetY - (MathUtils.clamp(y, 0.24, 0.5) - y) * height * f, width, height);
+  };
+  /** The chest is placed by what the viewer sees at sunrise: this far right and down from the middle of their view, and this far away */
+  const CHEST = { right: -4.8, down: 7.7, away: 15 };
+  const showChest = ({ treasure, chest }: Night) => {
+    const p = rest(SUNRISE), yaw = up(p.yaw - CHEST.right), pitch = up(p.pitch - CHEST.down), flat = Math.cos(pitch) * CHEST.away;
+    spot(p.angle, p.far, p.high, treasure.position);
+    treasure.position.x -= Math.sin(yaw) * flat;
+    treasure.position.z -= Math.cos(yaw) * flat;
+    treasure.position.y += Math.sin(pitch) * CHEST.away;
+    // Turned a little, so its side shows as well
+    treasure.rotation.y = yaw + 0.42;
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+    end.copy(treasure.position).setY(treasure.position.y + chest.mouth).project(camera);
+    const at = world.chestAt;
+    at.x = end.x * 0.5 + 0.5; at.y = 0.5 - end.y * 0.5;
+    at.wide = 1.5 / (2 * Math.tan(up(camera.fov / 2)) * camera.position.distanceTo(treasure.position) * (width / height));
+    at.seen = end.z < 1 && at.x > 0.03 && at.x < 0.97 && at.y > 0.08 && at.y < 0.97;
   };
   const lightning = buildLightning();
   /** The one boat: on the map, past the three lights, into harbour, through the storm and home */
@@ -304,6 +326,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     place: 0,
     project: 0,
     reading: 0,
+    chest: { open: false, found: false },
+    chestAt: { x: 0.5, y: 1.1, wide: 0, seen: false },
     lampX: () => { const v = u.uLamp.value.clone().project(camera); return v.z > 1 ? 0.5 : v.x * 0.5 + 0.5; },
     route: { x: 0, z: 0, turn: 0 },
     window: { x: 0.5, y: 0.5, high: 0.5, tall: false },
@@ -315,7 +339,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       scene.add(made.group);
       night = made;
     },
-    busy: () => Math.abs(world.project - station) > 0.01 || speed > 0.4 || (world.place > 1.4 && world.place < 2.6 && Boolean(night?.harbour.busy())),
+    busy: () => Math.abs(world.project - station) > 0.01 || speed > 0.4 || Boolean(night?.chest.moving(world.chest.open, world.chest.found)) || (world.place > 1.4 && world.place < 2.6 && Boolean(night?.harbour.busy())),
     landing: null,
     pointer: { x: 0, y: 0 },
     steer: null,
@@ -418,6 +442,10 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
         night.lights.forEach((l) => { l.visible = place > 0.25 && place < 1.9; });
         night.film.show(place > 0.4 && place < 1.6 && station > 1.1);
         night.rain.visible = storm > 0.02;
+        night.treasure.visible = place > SUNRISE - 0.75;
+        // Its lid moves wherever the visitor is, so it is already ajar when they come by later
+        night.chest.update(step, seconds, world.chest.open, world.chest.found, lit);
+        if (night.treasure.visible) showChest(night);
         night.harbour.group.visible = place > 1.25 && place < 2.85;
         if (night.harbour.group.visible) { camera.updateMatrixWorld(); camera.updateProjectionMatrix(); night.harbour.setTall(world.window.tall); night.harbour.update(seconds, step, camera); }
       }

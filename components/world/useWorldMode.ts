@@ -7,3 +7,6 @@ export const useWorldMode = () => useSyncExternalStore(watchWorld, worldMode, be
 
 /** True while the resume lies over the page. What plays by itself waits, so the reader comes back to what they left. */
 export const useReading = () => useSyncExternalStore(watchWorld, () => orders.reading, () => false);
+
+/** Has the chest with the resume been opened, from the chest itself or from the menu? Its lid stays ajar from then on. */
+export const useFound = () => useSyncExternalStore(watchWorld, () => orders.chest.found, () => false);

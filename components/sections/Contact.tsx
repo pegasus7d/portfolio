@@ -5,6 +5,7 @@ import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import LiquidGlass from "@/components/ui/LiquidGlass";
 import { useWorldMode } from "@/components/world/useWorldMode";
+import Chest from "@/components/resume/Chest";
 import "@/components/world/scene.css";
 import Safe from "@/components/ui/Safe";
 import type { ComponentType, SVGProps } from "react";
@@ -49,6 +50,7 @@ export default function Contact() {
       id="contact"
       className="relative flex min-h-[150svh] items-start overflow-hidden px-4 py-24 sm:px-6 md:min-h-[100svh] md:items-center"
     >
+      <Safe><Chest /></Safe>
       {flat && <Safe><FlatScene dawn={1} /></Safe>}
       <div className="scene relative mx-auto w-full max-w-5xl">
       <div className="relative isolate max-w-md px-6 py-10 sm:px-10">
