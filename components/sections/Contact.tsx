@@ -6,6 +6,7 @@ import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import Lit from "@/components/world/Lit";
 import { useWorldMode } from "@/components/world/useWorldMode";
 import "@/components/world/scene.css";
+import Chest from "@/components/resume/Chest";
 import Safe from "@/components/ui/Safe";
 import type { ComponentType, SVGProps } from "react";
 
@@ -49,6 +50,7 @@ export default function Contact() {
       id="contact"
       className="relative flex min-h-[150svh] items-start overflow-hidden px-4 py-24 sm:px-6 md:min-h-[100svh] md:items-center"
     >
+      <Safe><Chest /></Safe>
       {flat && <Safe><FlatScene dawn={1} /></Safe>}
       <div className="scene relative mx-auto w-full max-w-5xl">
       <div className="box max-w-md px-6 py-10 sm:px-10">

@@ -4,7 +4,9 @@ import { shipyard } from "@/components/harbour/ship";
 import { buildHarbour } from "@/components/harbour/harbour";
 import { buildCottage } from "./island";
 import { halo } from "./life";
+import { buildChest } from "./chest";
 import { PLAIN, ROCK, surface } from "./materials";
+import { ridged } from "./noise";
 import { LOOKOUT, STATIONS, seenFrom } from "./places";
 import { buildRain } from "./weather";
 import type { Breathe } from "./breathe";
@@ -16,13 +18,15 @@ import type { Shared } from "./glsl";
  */
 
 /** A low rock out at sea, a different one for each seed */
-function rock(u: Shared, wide: number, high: number, seed: number) {
-  const g = new IcosahedronGeometry(1, 10), p = g.attributes.position, v = new Vector3();
+function rock(u: Shared, wide: number, high: number, seed: number, detail = 10, foot = 1) {
+  const g = new IcosahedronGeometry(1, detail), p = g.attributes.position, v = new Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
-    const k = 1 + 0.16 * Math.sin(v.x * 5 + seed) * Math.sin(v.z * 4.3 + seed) + 0.09 * Math.sin(v.x * 11 + v.y * 9) * Math.sin(v.z * 12 + seed);
-    // Flat on top, so something can stand there
-    p.setXYZ(i, v.x * wide * k, Math.min(v.y * high * k * 1.5, high + 0.12 * Math.sin(v.x * 9) * Math.sin(v.z * 8)), v.z * wide * 0.8 * k);
+    const k = 1 + 0.16 * Math.sin(v.x * 5 + seed) * Math.sin(v.z * 4.3 + seed) + 0.09 * Math.sin(v.x * 11 + v.y * 9) * Math.sin(v.z * 12 + seed)
+      + (detail > 10 ? 0.16 * (ridged(v.x * 2.2 + seed, v.y * 3.4, v.z * 2.2, 3) - 0.5) : 0);
+    // Flat on top, so something can stand there, and `foot` times as wide near the water
+    const spread = foot + (1 - foot) * Math.max(0, Math.min(1, v.y * 1.5)) ** 0.7;
+    p.setXYZ(i, v.x * wide * k * spread, Math.min(v.y * high * k * 1.5, high + 0.12 * Math.sin(v.x * 9) * Math.sin(v.z * 8) * Math.min(1, 6 / detail)), v.z * wide * 0.8 * k * spread);
   }
   g.computeVertexNormals();
   const mesh = new Mesh(g, surface(u, "rock", { roughness: 0.95 }, ROCK));
@@ -113,6 +117,8 @@ function buildFilm(sail: Mesh) {
   };
 }
 
+/** How high the ledge is, most of it under water */
+const LEDGE = 4;
 export async function buildNight(u: Shared, map: Texture, slugs: string[], breathe: Breathe) {
   // The lamp is far away here, so the light it throws on a ship is soft
   const soft = { ...u, uWarm: { value: u.uWarm.value.clone().multiplyScalar(0.16) } } as Shared;
@@ -125,7 +131,16 @@ export async function buildNight(u: Shared, map: Texture, slugs: string[], breat
   await breathe();
   const harbour = await buildHarbour(build, map, slugs, breathe), rain = buildRain(u), group = new Group();
   group.add(boat.group, ...lights, harbour.group, rain);
+  // The chest stands on a ledge close to the viewer at sunrise. world.ts knows where that is.
+  const chest = buildChest(soft, map), ledge = rock(soft, 1.45, LEDGE, 3, 26, 2.5), treasure = new Group();
+  ledge.position.y = -LEDGE;
+  chest.group.position.y = -0.05;
+  treasure.add(chest.group, ledge);
+  // Boulders that have come off it, so it grows out of the shore
+  for (const [x, z, size] of [[-3.1, 0.9, 1.5], [2.9, 1.4, 1.2], [1.7, 2.6, 0.7], [-1.9, 2.7, 0.8]] as const) { const stone = rock(soft, size, size * 0.8, 5 + x, 14); stone.position.set(x, -LEDGE + 0.7, z); treasure.add(stone); }
+  treasure.visible = false;
+  group.add(treasure);
   const sail = lights[2].getObjectByName("sail");
-  return { group, boat, lights, harbour, rain, film: buildFilm(sail as Mesh) };
+  return { group, boat, lights, harbour, rain, chest, treasure, film: buildFilm(sail as Mesh) };
 }
 export type Night = Awaited<ReturnType<typeof buildNight>>;
