@@ -160,6 +160,10 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   let turn = 0.9, before = -1, hold = 0;
 
   const end = new Vector3();
+  /** On a short phone the words take more of the screen, so the viewer stands further back and the tower goes up, away from them */
+  const short = () => (width < height ? Math.max(0, 740 / height - 1) : 0);
+  /** Where the middle of a shot sits in the frame */
+  const placed = (shot: Shot): [number, number] => (width < height ? [shot.phone[0], shot.phone[1] + short() * (shot === SHOTS[0] ? -0.3 : 0.4)] : shot.shift);
   /** The climb: 0 at the last shot, 1 straight above the island, with the island on its mark */
   const climb = (part: number) => {
     const f = smooth(0, 1, part), mark = world.landing ?? { x: 0.5, y: 0.45, wide: 0.2 };
@@ -169,7 +173,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     const from = camera.position;
     from.set(MathUtils.lerp(from.x, end.x, f), from.y * (end.y / from.y) ** f, MathUtils.lerp(from.z, end.z, f));
     target.multiplyScalar(1 - f);
-    const last = SHOTS[SHOTS.length - 1], [x, y] = width < height ? last.phone : last.shift;
+    const last = SHOTS[SHOTS.length - 1], [x, y] = placed(last);
     camera.fov = MathUtils.lerp(last.lens, lens, f);
     camera.setViewOffset(width, height, -MathUtils.lerp(x, mark.x - 0.5, f) * width, MathUtils.lerp(y, 0.5 - mark.y, f) * height, width, height);
   };
@@ -185,9 +189,9 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     const tall = width < height, paths = tall ? upright : wide;
     paths.from.getPoint(k, camera.position);
     paths.to.getPoint(k, target);
-    if (tall) camera.position.sub(target).multiplyScalar(1.28).add(target);
+    if (tall) camera.position.sub(target).multiplyScalar(1.28 * (1 + short())).add(target);
     const a = SHOTS[i], b = SHOTS[i + 1];
-    const [ax, ay] = tall ? a.phone : a.shift, [bx, by] = tall ? b.phone : b.shift;
+    const [ax, ay] = placed(a), [bx, by] = placed(b);
     camera.fov = MathUtils.lerp(a.lens, b.lens, f);
     camera.setViewOffset(width, height, -MathUtils.lerp(ax, bx, f) * width, MathUtils.lerp(ay, by, f) * height, width, height);
   };
