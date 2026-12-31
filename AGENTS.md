@@ -32,15 +32,34 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | --- | --- |
 | `lib/scene.ts` | Every 3D scene: loading, pausing, sharpness, giving up politely |
 | `components/lighthouse/lantern.ts` | The steered light and the stars |
+| `components/lighthouse/flat.ts` | The flat lighthouse for weak devices |
 | `components/harbour/pier.ts` | The ships and their names |
 | `components/demos/player.ts` | "Play it for me" |
 | `components/journey/trip.ts` | The guided trip through the page |
+| `components/play/glide.ts` | The boat sailing from port to port |
 
-**Colours.** Use the shared variables in `:root` in `app/globals.css`. `bun run lint:fix` replaces a
-hand-typed colour that matches, or nearly matches, one of them.
+An engine may use types from React, but not React itself, Framer Motion or a component. A `.ts` file
+that uses React is a hook: name it `use….ts`. A component may not have a loop that asks for the next frame.
+
+**What starts must stop.** Keep every timer, observer and listener in a variable or a ref, and undo that
+same one in the function the effect returns. This is also true for a timer that starts in a click handler.
+Every 3D scene ends with `clear(scene)` and then `renderer.dispose()`.
+
+**Server and browser.** A file with `"use client"` may not reach `lib/content.ts` or `lib/graph.ts`, not even
+through another file. Read the data in a page or a server section and pass it down.
+
+**Styles.** Import the style file of every class you use, in the file that uses it. Give each `<img>` its real
+`width` and `height`, and each `<video>` a `preload`.
+
+**Links and words.** Link to a section as `/#about`, never `#about`. The words in `content/` are checked too.
+Write "Select" or "Pick", not "Click" or "Hover".
+
+**Colours.** Use the shared variables in `:root` in `app/globals.css`, in style files and in components.
+`bun run lint:fix` replaces a hand-typed colour that matches, or in style files nearly matches, one of them.
 
 When the same kind of error keeps coming back in one file, do not patch it a third time. Ask whether
 the code is in the wrong kind of file.
 
 After a new bug, add a rule for it and a case to `eslint-rules/history.test.mjs`, then run
-`bun run lint:proof`, which checks every rule against the real broken code from history.
+`bun run lint:proof`. It checks every rule against broken code, most of it real code from history, and
+against good code that must stay quiet. A rule without a case fails.

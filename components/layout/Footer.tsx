@@ -47,7 +47,7 @@ export default function Footer() {
         className="absolute inset-x-0 top-0 h-px opacity-40"
         aria-hidden="true"
         style={{
-          background: "linear-gradient(90deg, transparent 20%, rgba(59,130,246,0.12) 40%, rgba(167,139,250,0.08) 60%, transparent 80%)",
+          background: "linear-gradient(90deg, transparent 20%, var(--accent-glow) 40%, rgba(167,139,250,0.08) 60%, transparent 80%)",
           filter: "blur(0.5px)",
         }}
       />

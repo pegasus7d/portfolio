@@ -20,13 +20,13 @@ interface ProjectsSectionProps {
 
 export default function Projects({ projects }: ProjectsSectionProps) {
   const [highlightSlugs, setHighlightSlugs] = useState<string[]>([]);
-  const all = useRef<HTMLDetailsElement>(null);
+  const [open, setOpen] = useState(false);
   const clearTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     const arm = (slugs: string[]) => {
       if (clearTimer.current) clearTimeout(clearTimer.current);
-      if (all.current) all.current.open = true;
+      setOpen(true);
       setHighlightSlugs(slugs);
       clearTimer.current = setTimeout(() => setHighlightSlugs([]), 5000);
     };
@@ -52,7 +52,7 @@ export default function Projects({ projects }: ProjectsSectionProps) {
       <ChapterTitle id="projects">Three to remember. They turn by themselves, or pick one.</ChapterTitle>
       <Showcase projects={projects} />
 
-      <details className="more-work" ref={all}>
+      <details className="more-work" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary>See all {projects.length} projects</summary>
         <div className="mt-6 grid min-w-0 gap-6 md:grid-cols-2">
           {projects.map((project, i) => (

@@ -1,6 +1,6 @@
 import {
   AdditiveBlending, BackSide, ConeGeometry, DataTexture, FloatType, Group, Mesh, NearestFilter, PlaneGeometry,
-  Quaternion, RedFormat, RepeatWrapping, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, CanvasTexture, Vector3,
+  type Quaternion, RedFormat, RepeatWrapping, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, CanvasTexture, Vector3,
 } from "three";
 import { COMMON, type Shared } from "./glsl";
 

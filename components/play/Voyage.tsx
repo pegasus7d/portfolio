@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from "rea
 import { wantsCalm } from "@/lib/motion";
 import { onTrip } from "@/components/journey/trip";
 import type { GraphNode } from "@/lib/graph-types";
+import { glide } from "./glide";
 import JobDemo from "./JobDemos";
 import "./play.css";
 import "./voyage.css";
@@ -50,7 +51,7 @@ function Sea({ chart, p, at }: { chart: Chart; p: number; at: number }) {
   return (
     <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
       <defs>
-        <radialGradient id={`vy-beam-${w}`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="120"><stop offset="0" stopColor="#fff0cf" stopOpacity=".75" /><stop offset="1" stopColor="#ffd79a" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`vy-beam-${w}`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="120"><stop offset="0" stopColor="#fff0cf" stopOpacity=".75" /><stop offset="1" stopColor="var(--gold)" stopOpacity="0" /></radialGradient>
       </defs>
       <g className="vy-grid">
         {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${(i + 1) * step} 0V${h}`} />)}
@@ -105,7 +106,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
   const [p, setP] = useState(last);
   const root = useRef<HTMLDivElement>(null);
   const now = useRef(last);
-  const frame = useRef(0);
+  const halt = useRef<() => void>(undefined);
   const begun = useRef(false);
   const [inView, setInView] = useState(false);
   const [touring, setTouring] = useState(true);
@@ -113,15 +114,10 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
 
   const set = useCallback((to: number) => { now.current = to; setP(to); }, []);
   const sail = useCallback((to: number, perLeg = 700) => {
-    cancelAnimationFrame(frame.current);
+    halt.current?.();
     if (wantsCalm()) { set(to); return; }
-    const from = now.current, start = performance.now(), ms = Math.max(400, Math.abs(to - from) * perLeg);
-    const tick = (t: number) => {
-      const k = Math.min(1, (t - start) / ms), e = k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
-      set(from + (to - from) * e);
-      if (k < 1) frame.current = requestAnimationFrame(tick);
-    };
-    frame.current = requestAnimationFrame(tick);
+    const from = now.current;
+    halt.current = glide(from, to, Math.max(400, Math.abs(to - from) * perLeg), set);
   }, [set]);
 
   // While the chart is on screen the boat sails from port to port, until someone takes over
@@ -130,7 +126,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
     if (!el || wantsCalm()) return;
     const near = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: "-25% 0px -25% 0px" });
     near.observe(el);
-    return () => { near.disconnect(); cancelAnimationFrame(frame.current); };
+    return () => { near.disconnect(); halt.current?.(); };
   }, []);
   useEffect(() => {
     if (!inView || !touring) return;
@@ -153,7 +149,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
       if ((e.target as Element).closest("button")) return;
       e.currentTarget.setPointerCapture(e.pointerId);
       setTouring(false);
-      cancelAnimationFrame(frame.current);
+      halt.current?.();
     } else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const box = e.currentTarget.getBoundingClientRect(), chart = box.width < 640 ? TALL : WIDE;
     const x = ((e.clientX - box.left) / box.width) * chart.w, y = ((e.clientY - box.top) / box.height) * chart.h;
@@ -184,13 +180,13 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
         ))}
       </div>
       <div className="vy-slider">
-        <button type="button" onClick={() => { cancelAnimationFrame(frame.current); if (touring) sail(Math.round(now.current), 400); setTouring(!touring); }} aria-label={touring ? "Pause the voyage" : "Play the voyage"}>
+        <button type="button" onClick={() => { halt.current?.(); if (touring) sail(Math.round(now.current), 400); setTouring(!touring); }} aria-label={touring ? "Pause the voyage" : "Play the voyage"}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{touring ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}</svg>
         </button>
-        <input type="range" min={0} max={last} step={0.01} value={p} onChange={(e) => { setTouring(false); cancelAnimationFrame(frame.current); set(Number(e.target.value)); }} onPointerUp={() => sail(Math.round(now.current), 500)} aria-label="Sail through my career" style={{ "--fill": p / last } as React.CSSProperties} aria-valuetext={`${jobs[at].company}, ${jobs[at].period}`} />
+        <input type="range" min={0} max={last} step={0.01} value={p} onChange={(e) => { setTouring(false); halt.current?.(); set(Number(e.target.value)); }} onPointerUp={() => sail(Math.round(now.current), 500)} aria-label="Sail through my career" style={{ "--fill": p / last } as React.CSSProperties} aria-valuetext={`${jobs[at].company}, ${jobs[at].period}`} />
       </div>
 
-      <div className="vy-jobs" onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)}>
+      <div className="vy-jobs" role="group" aria-label="What I did at each port" onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)}>
         {jobs.map((job, i) => (
           <article key={job.id} data-on={i === at || undefined} inert={i !== at}>
             <header>
