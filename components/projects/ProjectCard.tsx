@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ViewTransition, type PointerEvent } from "react";
 import { motion, useMotionTemplate, useSpring } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { hasDemo } from "@/components/demos/slugs";
 import type { ProjectMeta } from "@/lib/types";
 
 interface ProjectCardProps {
@@ -104,7 +105,7 @@ export default function ProjectCard({ project, highlighted, lead }: ProjectCardP
         </div>
 
         <div className="mt-auto flex items-center gap-1 pt-6 text-sm text-blue-400">
-          <span>Read case study</span>
+          <span>{hasDemo(project.slug) ? "Try the demo" : "Read case study"}</span>
           <span aria-hidden="true" className="card-arrow">
             &rarr;
           </span>

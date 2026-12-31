@@ -1,5 +1,6 @@
 "use client";
 
+import { PREVIEWS } from "@/components/demos/Preview";
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Stage } from "./kit/stage";
 import type { Act } from "./kit/act";
@@ -288,6 +289,7 @@ const SCENES: Record<string, () => ReactNode> = {
   intentflow: IntentFlow,
   "usage-insights": UsageInsights,
   "distributed-encode": EncodePipeline,
+  ...PREVIEWS,
 };
 
 export default function ProjectScene({ slug }: { slug: string }) {

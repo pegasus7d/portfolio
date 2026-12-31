@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import SystemDiagram from "@/components/projects/SystemDiagram";
+import Demo from "@/components/demos";
+import { hasDemo } from "@/components/demos/slugs";
 import LazyScene from "@/components/stageshow/LazyScene";
 import FilmStory from "@/components/story/FilmStory";
 import { getAllProjects, getProjectBySlug, getProjectSlugs } from "@/lib/content";
@@ -76,11 +78,20 @@ export default async function ProjectPage({ params }: Props) {
       </header>
 
       {/* The encode diagram already shows the queue and its workers */}
-      {!project.video && slug !== "distributed-encode" && (
+      {!project.video && !hasDemo(slug) && slug !== "distributed-encode" && (
         <div className="mt-10">
           <LazyScene slug={project.slug} />
         </div>
       )}
+      </div>
+
+      {hasDemo(slug) && (
+        <section aria-label={`Try ${project.title}`} className="mx-auto mt-10 w-full max-w-5xl px-4 sm:px-6">
+          <Demo slug={slug} />
+        </section>
+      )}
+
+      <div className="mx-auto w-full min-w-0 max-w-3xl px-4 sm:px-6">
 
       {project.diagram && (
         <section className="mt-10">

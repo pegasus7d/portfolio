@@ -1,0 +1,147 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+type Verdict = "pass" | "warn" | "fail";
+const LABEL: Record<Verdict, string> = { pass: "Passed", warn: "Warned", fail: "Failed" };
+const ROUNDS: { ask: string; expected: string; answer: string; verdict: Verdict; why: string }[] = [
+  {
+    ask: "What was our revenue in March?",
+    expected: "$48,200",
+    answer: "March revenue came to about 48.2 thousand dollars.",
+    verdict: "pass",
+    why: "Same number, different words. A word-for-word test would have failed this.",
+  },
+  {
+    ask: "Which region grew fastest? Leave out returns.",
+    expected: "West, up 18%, with returns removed",
+    answer: "West grew fastest, up 18%. Returns are included in this figure.",
+    verdict: "warn",
+    why: "The answer is right, but one of the steps was skipped. Worth a look, not a failure.",
+  },
+  {
+    ask: "How many customers left in the second quarter?",
+    expected: "42",
+    answer: "Great question! Only 12 customers left in the second quarter.",
+    verdict: "fail",
+    why: "It sounds sure of itself, and it is wrong.",
+  },
+];
+
+const TOTAL = 45;
+const BATCH = 10;
+const ODD: Record<number, Verdict> = { 6: "warn", 13: "fail", 21: "warn", 28: "warn", 34: "fail", 41: "warn" };
+const result = (i: number): Verdict => ODD[i] ?? "pass";
+
+/** The visitor marks three answers, then watches the AI judge do a whole suite. */
+export default function Judge() {
+  const [round, setRound] = useState(0);
+  const [mark, setMark] = useState<Verdict | null>(null);
+  const [score, setScore] = useState(0);
+  const [done, setDone] = useState(0);
+  const [rerun, setRerun] = useState(false);
+  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
+  useEffect(() => () => clearInterval(timer.current), []);
+
+  const suite = round >= ROUNDS.length;
+  const now = ROUNDS[Math.min(round, ROUNDS.length - 1)];
+
+  const choose = (v: Verdict) => {
+    if (mark) return;
+    setMark(v);
+    if (v === now.verdict) setScore(score + 1);
+  };
+  const next = () => {
+    setMark(null);
+    setRound(round + 1);
+    if (round + 1 < ROUNDS.length) return;
+    // Five batches side by side, so each tick finishes one test in every batch
+    let tick = 0;
+    timer.current = setInterval(() => {
+      setDone(++tick);
+      if (tick >= BATCH) clearInterval(timer.current);
+    }, 260);
+  };
+  const again = () => {
+    clearInterval(timer.current);
+    setRound(0); setMark(null); setScore(0); setDone(0); setRerun(false);
+  };
+
+  const seen = Array.from({ length: TOTAL }, (_, i) => i % BATCH < done);
+  const verdictOf = (i: number): Verdict => (rerun && result(i) === "fail" ? "pass" : result(i));
+  const tally = (v: Verdict) => seen.filter((s, i) => s && verdictOf(i) === v).length;
+
+  return (
+    <div className="demo">
+      <div className="demo-bar">
+        <p className="demo-hint">
+          {suite ? `You agreed with the judge on ${score} of ${ROUNDS.length}. Now it marks all ${TOTAL}.` : "You be the judge. Is the AI's answer right?"}
+        </p>
+        <p className="demo-count">{suite ? "Full run" : `${round + 1} of ${ROUNDS.length}`}</p>
+      </div>
+
+      {!suite ? (
+        <div className="jd" key={round}>
+          <p className="jd-ask">{now.ask}</p>
+          <div className="jd-pair">
+            <div><span>Expected</span><p>{now.expected}</p></div>
+            <div><span>The AI said</span><p>{now.answer}</p></div>
+          </div>
+          <div className="jd-marks" role="group" aria-label="Your verdict">
+            {(["pass", "warn", "fail"] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                data-v={v}
+                aria-pressed={mark === v}
+                data-right={(mark && now.verdict === v) || undefined}
+                aria-disabled={mark ? true : undefined}
+                onClick={() => choose(v)}
+              >
+                {v === "pass" ? "Right" : v === "warn" ? "Mostly right" : "Wrong"}
+              </button>
+            ))}
+          </div>
+          <div className="jd-why" aria-live="polite" data-on={mark ? true : undefined}>
+            {mark && (
+              <>
+                <p><b data-v={now.verdict}>Judge: {LABEL[now.verdict]}</b> {now.why}</p>
+                <button type="button" className="btn-secondary" onClick={next}>
+                  {round + 1 < ROUNDS.length ? "Next answer" : "Run the full suite"}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="jd">
+          <div className="jd-batches" aria-hidden="true">
+            {Array.from({ length: Math.ceil(TOTAL / BATCH) }, (_, b) => (
+              <div key={b}>
+                <span>Batch {b + 1}</span>
+                <div>
+                  {Array.from({ length: Math.min(BATCH, TOTAL - b * BATCH) }, (_, k) => {
+                    const i = b * BATCH + k;
+                    return <i key={i} data-v={seen[i] ? verdictOf(i) : undefined} />;
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+          <dl className="jd-tally" aria-live="polite">
+            {(["pass", "warn", "fail"] as const).map((v) => (
+              <div key={v} data-v={v}><dd>{tally(v)}</dd><dt>{LABEL[v]}</dt></div>
+            ))}
+          </dl>
+          <div className="jd-end" data-on={done >= BATCH || undefined}>
+            <button type="button" className="btn-primary" disabled={done < BATCH || rerun} onClick={() => setRerun(true)}>
+              {rerun ? "Both passed this time" : "Run only the failed ones"}
+            </button>
+            <button type="button" className="btn-secondary" disabled={done < BATCH} onClick={again}>Start again</button>
+          </div>
+        </div>
+      )}
+      <p className="demo-foot">Sample questions and sample results, not Cimba&apos;s.</p>
+    </div>
+  );
+}
