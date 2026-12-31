@@ -1,0 +1,73 @@
+- main:
+  - article:
+    - navigation "Page":
+      - link "Projects":
+        - /url: /#projects
+      - 'link "Previous: Ask Cimba Tests"':
+        - /url: /projects/ask-cimba-tests
+      - 'link "Next: Usage Insights"':
+        - /url: /projects/usage-insights
+    - heading "IntentFlow" [level=1]
+    - paragraph: Turns one sentence into a plan you approve, then runs it on your computer
+    - paragraph: Why it matters Nothing runs on your computer until you have read the plan and said yes.
+    - text: Go PostgreSQL OpenAPI MCP LLM APIs
+    - link "View on GitHub":
+      - /url: https://github.com/pegasus7d/IntentFlow
+      - img
+      - text: View on GitHub
+    - region "Try IntentFlow":
+      - paragraph: Try it yourself, or just watch.
+      - button "Play it for me"
+      - group "Turn a sentence into a plan":
+        - paragraph: Pick a sentence, then compile it.
+        - group "Example sentence":
+          - button "Tidy a folder" [pressed]
+          - button "Send a report"
+        - paragraph: Sort my Downloads folder into pictures and documents then email me a summary
+        - button "Compile"
+        - paragraph: A working illustration of the idea. The real tool runs in a terminal.
+    - region "The story in short":
+      - group "The story in three steps":
+        - button "The problem" [pressed]
+        - button "The idea"
+        - button "Now"
+      - paragraph: AI agents act first and explain later.
+    - heading "How it works" [level=2]
+    - group "How IntentFlow works":
+      - paragraph: One sentence
+      - paragraph: plain English
+      - paragraph: Planner
+      - paragraph: AI, used once
+      - paragraph: Your yes
+      - paragraph: nothing runs without it
+      - paragraph: Local run
+      - paragraph: step by step, no AI
+    - heading "Results" [level=2]
+    - paragraph: "A working alternative to open-loop agent frameworks: every run is predictable, and every step can be checked afterwards. Built over 24 merged pull requests, with lint, tests and builds in CI."
+    - group:
+      - text: Read the full story
+      - heading "Problem" [level=2]
+      - paragraph: Most LLM agent frameworks run open-ended loops with no user confirmation before execution. This makes them unreliable for real workflows where deterministic behavior and auditability matter.
+      - heading "Approach" [level=2]
+      - paragraph:
+        - text: "Designed IntentFlow as a Go CLI and OpenAPI control plane implementing a compiler-style pipeline:"
+        - strong: intent → structured plan → explicit user confirm → deterministic local execution
+        - text: . Each step is inspectable and reversible.
+      - heading "Key systems" [level=3]
+      - list:
+        - listitem:
+          - strong: Registry LLM backends
+          - text: ": OpenAI, Gemini, Hugging Face Inference — swappable at runtime via a provider registry"
+        - listitem:
+          - strong: MCP orchestration
+          - text: ": TUI and API with per-user isolation, automatic token refresh, and workspace-aware injection for planning"
+        - listitem:
+          - strong: DAG runtime
+          - text: ": Parallel step execution with"
+          - code: depends_on
+          - text: references and output piping between steps
+        - listitem:
+          - strong: Auth
+          - text: ": Postgres-backed JWT + RBAC with automatic refresh token rotation"
+    - link "Next project Usage Insights Shows a company what its AI costs, how fast it answers and what fails":
+      - /url: /projects/usage-insights

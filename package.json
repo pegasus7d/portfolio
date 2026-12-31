@@ -11,6 +11,9 @@
     "lint:proof": "node eslint-rules/history.test.mjs",
     "resume": "node scripts/resume.mjs",
     "icons": "node scripts/icons.mjs",
+    "test": "bun test tests/logic",
+    "test:e2e": "playwright test",
+    "test:mutants": "node scripts/mutants.mjs",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && eslint --max-warnings 0 && node scripts/resume.mjs --check"
   },
@@ -29,7 +32,9 @@
   },
   "devDependencies": {
     "@eslint/css": "2.0.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
+    "@types/bun": "^1.5.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

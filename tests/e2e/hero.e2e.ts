@@ -1,0 +1,65 @@
+import type { Page } from "@playwright/test";
+import { expect, jumpTo, landsOn, test } from "./site";
+
+/** Once the map is up, the words and buttons of the opening must be gone: they once stayed on top of the map */
+async function openingIsGone(page: Page, when: string) {
+  for (const part of ["h1", ".steer-hint", ".hl-box"]) await expect(page.locator(`#intro ${part}`), `${part} is still on top of the map ${when}`).toBeHidden();
+  for (const stop of await page.locator("[data-stop]").all()) await expect(stop, `A result of the flight is still on top of the map ${when}`).toBeHidden();
+}
+
+test("the opening is gone once the map is up, however you get there", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#intro h1")).toBeVisible();
+  await expect(page.locator(".hl-button")).toBeVisible();
+  await jumpTo(page, "#about");
+  await landsOn(page, "about");
+  await openingIsGone(page, "after scrolling");
+
+  await page.reload();
+  await landsOn(page, "about");
+  await openingIsGone(page, "after a reload");
+
+  await page.locator("header").getByRole("link", { name: "Blog", exact: true }).click();
+  await expect(page).toHaveURL(/\/blog$/);
+  await page.goBack();
+  await landsOn(page, "about");
+  await openingIsGone(page, "after the back button");
+
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await jumpTo(page, "#about");
+  await openingIsGone(page, "after the window changed size");
+});
+
+test("the opening is gone when the map is opened by a link", async ({ page }) => {
+  await page.goto("/#about");
+  await openingIsGone(page, "when opened by a link");
+});
+
+test("the opening stays gone when React swaps its parts for new ones", async ({ page }) => {
+  await page.goto("/#about");
+  const parts = page.locator("#intro [data-intro], #intro [data-ends]");
+  await expect(parts).toHaveCount(4);
+  for (const part of await parts.all()) await expect(part).toBeHidden();
+  // A new element has none of the styles that an animation wrote on the old one
+  await parts.evaluateAll((all) => { for (const old of all) { const fresh = old.cloneNode(true) as HTMLElement; fresh.removeAttribute("style"); old.replaceWith(fresh); } });
+  for (const part of await parts.all()) await expect(part, "A new part of the opening shows on top of the map. What is visible must come from the section, see components/lighthouse/flight.ts").toBeHidden({ timeout: 1000 });
+});
+
+test("the opening comes back at the top of the page", async ({ page }) => {
+  await page.goto("/#about");
+  await openingIsGone(page, "when opened by a link");
+  // A real key, because after a link the page holds its place until the visitor does something
+  await page.keyboard.press("Home");
+  await expect(page.locator("#intro h1")).toBeVisible();
+  await expect(page.locator(".hl-button")).toBeVisible();
+});
+
+test("the highlights button opens the list, and Escape closes it", async ({ page }) => {
+  await page.goto("/");
+  const button = page.locator(".hl-button");
+  await button.click();
+  await expect(page.getByRole("region", { name: "Work highlights" }).getByRole("listitem")).toHaveCount(7);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("region", { name: "Work highlights" })).toBeHidden();
+  await expect(button).toBeFocused();
+});

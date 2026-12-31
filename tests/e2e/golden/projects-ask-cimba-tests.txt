@@ -1,0 +1,74 @@
+- main:
+  - article:
+    - navigation "Page":
+      - link "Projects":
+        - /url: /#projects
+      - 'link "Previous: Integrations"':
+        - /url: /projects/integrations
+      - 'link "Next: IntentFlow"':
+        - /url: /projects/intentflow
+    - heading "Ask Cimba Tests" [level=1]
+    - paragraph: Asks the AI real questions, and lets a second AI mark the answers
+    - paragraph: Why it matters Wrong answers can be caught before a customer sees them, and builds take 10 minutes instead of 31.
+    - text: Java GitHub Actions LLM as judge Slack
+    - region "Try Ask Cimba Tests":
+      - paragraph: Try it yourself, or just watch.
+      - button "Play it for me"
+      - paragraph: You be the judge. Is the AI's answer right?
+      - paragraph: 1 of 3
+      - paragraph: What was our revenue in March?
+      - text: Expected
+      - paragraph: $48,200
+      - text: The AI said
+      - paragraph: March revenue came to about 48.2 thousand dollars.
+      - group "Your verdict":
+        - button "Right"
+        - button "Mostly right"
+        - button "Wrong"
+      - paragraph: Sample questions and sample results, not Cimba's.
+    - region "The story in short":
+      - group "The story in three steps":
+        - button "The problem" [pressed]
+        - button "The idea"
+        - button "Now"
+      - paragraph: Two right answers can look completely different.
+    - heading "What changed" [level=2]
+    - group "Compare before and after my change":
+      - button "Before" [pressed]
+      - button "After"
+    - term: Waiting for a pull request build
+    - definition: "Before: 31 min After: 10 min"
+    - term: Question files to look after
+    - definition: "Before: 55 After: 11"
+    - heading "How it works" [level=2]
+    - group "How Ask Cimba Tests works":
+      - paragraph: Test question
+      - paragraph: with an expected answer
+      - paragraph: Ask Cimba
+      - paragraph: answers it for real
+      - paragraph: AI judge
+      - paragraph: compares the meaning
+      - paragraph: Report
+      - paragraph: result, cost and time
+    - heading "Results" [level=2]
+    - list:
+      - listitem: 104 regression tests across 5 AI providers
+    - group:
+      - text: Read the full story
+      - heading "Problem" [level=2]
+      - paragraph: The same question can have many right answers. "$48,200" and "about 48.2 thousand dollars" mean the same thing, but a normal test would fail one of them.
+      - heading "Approach" [level=2]
+      - paragraph: A second AI model acts as the judge. It gets the question, the expected answer and what Cimba said, and compares them by meaning.
+      - list:
+        - listitem:
+          - strong: Passed
+          - text: ": the answer is right"
+        - listitem:
+          - strong: Warned
+          - text: ": the answer is right or mostly right, but a detail or a step was different"
+        - listitem:
+          - strong: Failed
+          - text: ": the answer is wrong, or the judge could not decide"
+      - paragraph: Longer research questions run in batches of 10. The report gives the results, the total cost and a list of what failed, and the failed ones can be run again on their own.
+    - link "Next project IntentFlow Turns one sentence into a plan you approve, then runs it on your computer":
+      - /url: /projects/intentflow

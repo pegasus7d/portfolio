@@ -81,5 +81,20 @@ After a new bug, add a rule for it and a case to `eslint-rules/history.test.mjs`
 `bun run lint:proof`. It checks every rule against broken code, most of it real code from history, and
 against good code that must stay quiet. A rule without a case fails.
 
+**Tests.** They live in `tests/` and run on this computer only, always without a window.
+
+| Command | What it does | Time |
+| --- | --- | --- |
+| `bun run test` | The ships' rules, sailed many times | 2 s |
+| `bun run test:e2e` | Builds the site and uses it like a visitor. `BUILT=1` skips the build, only if you just made it | 50 s |
+| `bun run test:mutants` | Makes 12 deliberate mistakes in a copy, and shows that a test notices each | 3 min |
+
+Run one part with `bun run test:e2e hero`. After changing words on purpose, run `bun run test:e2e calm --update-snapshots`
+and read the difference in `tests/e2e/golden/`: it holds every word and number of every page. A new browser test imports
+`test` from `tests/e2e/site.ts`, which also fails on any console error or missing file. Wait for something to be true, never
+for a fixed time. For parts that play for long, let the page's clock run fast with `playUntil`. Do not raise the two
+workers: more pages at once make the whole computer slow. After a new Playwright version, run
+`node_modules/.bin/playwright install --only-shell chromium` once.
+
 **Resume.** The page shows words read from `public/assets/resume-new.pdf`. After changing the PDF, run
 `bun run resume` (needs poppler). Do not edit `components/resume/resume.json` by hand.

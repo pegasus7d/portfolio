@@ -1,0 +1,70 @@
+- main:
+  - article:
+    - navigation "Page":
+      - link "Projects":
+        - /url: /#projects
+      - 'link "Previous: Distributed Encode Pipeline"':
+        - /url: /projects/distributed-encode
+      - 'link "Next: AI Workspace"':
+        - /url: /projects/cimba
+    - heading "AI Video Studio" [level=1]
+    - paragraph: Turns a page of notes into a narrated film, all on one computer
+    - paragraph: Why it matters One person can turn notes into a narrated film, without a camera or a video editor.
+    - text: Bun TypeScript Python React Hono SQLite ffmpeg Whisper FLUX Ollama
+    - link "View on GitHub":
+      - /url: https://github.com/pegasus7d/ai-video-studio
+      - img
+      - text: View on GitHub
+    - region "The story in short":
+      - group "The story in three steps":
+        - button "The problem" [pressed]
+        - button "The idea"
+        - button "Now"
+      - paragraph: A render fails halfway, and you start all over.
+    - region "How the studio makes a film":
+      - heading "And it is a film." [level=2]
+      - paragraph: Made by the studio, start to finish.
+    - figure "The whole film, 39 seconds, with sound"
+    - region "Now try to break it":
+      - heading "Now try to break it" [level=2]
+      - paragraph: Try it yourself, or just watch.
+      - button "Play it for me"
+      - paragraph: The film is finished. Now change something.
+      - list:
+        - listitem: Script Done
+        - listitem: Shots Done
+        - listitem: Voice Done
+        - listitem: Captions Done
+        - listitem: Pictures Done
+        - listitem: Assemble Done
+        - listitem: Film Done
+      - button "Swap one picture"
+      - button "Retime a shot"
+      - button "Rewrite the script"
+      - paragraph: "The steps are the real ones. The speed is not: a real film takes longer."
+    - heading "Results" [level=2]
+    - paragraph: A finished narrated video from one page of notes, with no API keys and no per-minute cost. The editing agent only ships when it passes every test in its evaluation set.
+    - group:
+      - text: Read the full story
+      - heading "Problem" [level=2]
+      - paragraph: "Most AI video tools run in the cloud: they need API keys, charge by the minute, and start over when a render fails halfway."
+      - heading "Approach" [level=2]
+      - paragraph: "Built as a solo project (Dec 2026 to now):"
+      - list:
+        - listitem:
+          - strong: Local-first pipeline
+          - text: that turns a topic and source notes into a 1080p narrated MP4 with burned captions
+        - listitem:
+          - strong: Seven typed stages over a generated provider registry
+          - text: ", so swapping a model or canvas is a profile change, guarded by module-boundary and schema-drift checks in CI"
+        - listitem:
+          - strong: Content-addressed artifact store
+          - text: with an append-only DAG run history, so a crashed render resumes and retiming one shot recomputes only the stages after it
+        - listitem:
+          - strong: Editing agent
+          - text: that compiles natural-language instructions into typed, validated timeline edits, and refuses edits to clips the instruction did not name
+      - heading "The seven stages" [level=3]
+      - paragraph:
+        - code: script → beats → tts → stt → image → compose → render
+    - 'link "Next project AI Workspace The Cimba.ai product: ask your business a question, and act on the answer. I work on the screens, the server and the AI behind them"':
+      - /url: /projects/cimba

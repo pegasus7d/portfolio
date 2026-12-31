@@ -1,0 +1,75 @@
+/**
+ * Do the tests really notice a mistake? This makes one deliberate mistake at a time in important code and runs
+ * the test that should catch it. A mistake that no test notices is a hole in the tests, and fails this script.
+ * It works in a copy in the temporary folder, so your own files are never touched.
+ *
+ * bun run test:mutants            all of them, about three minutes
+ * bun run test:mutants resume     only those with "resume" in their name
+ */
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+/** `test` is "logic", or the title of a browser test. `from` must be in the file exactly once. */
+const MISTAKES = [
+  { name: "ships may pass through each other", file: "components/harbour/traffic.ts", from: "export const CLEAR = 12.2;", to: "export const CLEAR = 5;", test: "logic" },
+  { name: "ships ignore who is already in a berth", file: "components/harbour/traffic.ts", from: "return false; return true; });", to: "return true; return true; });", test: "logic" },
+  { name: "ships only look at where others were", file: "components/harbour/traffic.ts", from: "Math.max(0, Math.min(1, -(px * vx + pz * vz) / s))", to: "0", test: "logic" },
+  { name: "ships follow their route too slowly", file: "components/harbour/traffic.ts", from: "Math.exp(-dt * 6)", to: "Math.exp(-dt * 0.1)", test: "logic" },
+  { name: "the boat leaves its line on the career chart", file: "components/play/Voyage.tsx", from: "3 * u * u * t * b[k] +", to: "3 * u * t * t * b[k] +", test: "the boat stays on its route on the wide" },
+  { name: "the resume forgets where the keyboard was", file: "components/resume/sheet.ts", from: "from.focus({ preventScroll: true });", to: "from.blur();", test: "the resume keeps the keyboard inside" },
+  { name: "the resume lets the keyboard out", file: "components/resume/sheet.ts", from: "if (next) { e.preventDefault(); next.focus(); }", to: "if (next) from?.isConnected;", test: "the resume keeps the keyboard inside" },
+  { name: "the trip does not listen to the visitor", file: "components/journey/trip.ts", from: "e.target.closest(\".gu\"))) stop();", to: "e.target.closest(\"html\"))) stop();", test: "a scroll stops the trip" },
+  { name: "the demo hand looks for the wrong words", file: "components/demos/player.ts", from: "b.textContent.trim().startsWith(press)", to: "b.textContent.trim() === press", test: "reaches the end: ask-cimba-test-infra" },
+  { name: "a section is pushed away after a jump", file: "lib/journey.ts", from: "if (Math.abs(off) > 4) el.scrollIntoView", to: "if (Math.abs(off) > 9999) el.scrollIntoView", test: "a section stays in place when a part above it grows late" },
+  { name: "the opening stays on top of the map", file: "components/lighthouse/flight.ts", from: "\"--intro-seen\": seen(intro)", to: "\"--intro-seen\": seen(1)", test: "the opening is gone when the map is opened" },
+  { name: "a menu link only works on the home page", file: "components/layout/Navbar.tsx", from: "href: \"/#skills\"", to: "href: \"#skills\"", test: "the link to Skills" },
+];
+
+const wanted = MISTAKES.filter((m) => m.name.includes(process.argv[2] ?? "") || m.test.includes(process.argv[2] ?? ""));
+if (!wanted.length) { console.error(`No mistake has "${process.argv[2]}" in its name.`); process.exit(1); }
+
+const copy = mkdtempSync(path.join(tmpdir(), "portfolio-mutants-"));
+const clean = () => rmSync(copy, { recursive: true, force: true });
+process.on("exit", clean);
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(1));
+
+for (const name of readdirSync(".")) {
+  if ([".git", ".next"].includes(name)) continue;
+  // On a Mac this takes no extra space: both folders share the files until one is changed
+  if (process.platform === "darwin") spawnSync("cp", ["-Rc", name, copy]);
+  else cpSync(name, path.join(copy, name), { recursive: true, verbatimSymlinks: true });
+}
+
+/** Runs one test in the copy: did it pass, did it fail, and what did it say */
+function run(test) {
+  const [command, args] = test === "logic" ? ["bun", ["test", "tests/logic"]] : ["node_modules/.bin/playwright", ["test", "-g", test, "--max-failures=1"]];
+  const { status, stdout, stderr } = spawnSync(command, args, { cwd: copy, encoding: "utf8", env: { ...process.env, BUILT: "", PORT: "3701" } });
+  const said = stdout + stderr;
+  if (status === 0) return { result: "passes" };
+  // The test itself has to fail. A build that breaks or a browser that is missing proves nothing.
+  const failed = /^\s*[1-9]\d* (failed|fail)\b/m.test(said), why = said.match(/^\s*(?:\w*Error|error): .+/m)?.[0].trim().slice(0, 160);
+  return failed && why ? { result: "fails", why } : { result: `could not run:\n${said.slice(-1500)}` };
+}
+
+let holes = 0;
+const complain = (text) => { holes++; console.error(text); };
+for (const { name, file, from, to, test } of wanted) {
+  const target = path.join(copy, file), good = readFileSync(target, "utf8");
+  if (good.split(from).length !== 2) { complain(`OLD     ${name}: ${file} no longer has "${from}" exactly once. Update this mistake in scripts/mutants.mjs.`); continue; }
+  const began = Date.now();
+  writeFileSync(target, good.replace(from, () => to));
+  const { result, why } = run(test);
+  writeFileSync(target, good);
+  const seconds = `${Math.round((Date.now() - began) / 1000)} s`;
+  if (result === "fails") console.warn(`caught  ${name} (${seconds})\n        ${why}`);
+  else complain(result === "passes" ? `MISSED  ${name}: the test "${test}" still passes. Make it check this, or it protects nothing.` : `ERROR   ${name}: ${result}`);
+}
+// Without a mistake the same tests must pass, or "caught" means nothing
+for (const test of holes ? [] : new Set(wanted.map((m) => m.test === "logic" ? "logic" : "(" + wanted.filter((w) => w.test !== "logic").map((w) => w.test).join("|") + ")"))) {
+  const { result } = run(test);
+  if (result !== "passes") complain(`The tests fail without any mistake too, so this run proves nothing: ${result}`);
+}
+if (holes) process.exit(1);
+console.warn(`All ${wanted.length} mistakes were caught, and the tests pass without them.`);

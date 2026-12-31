@@ -1,0 +1,103 @@
+- main:
+  - article:
+    - navigation "Page":
+      - link "Projects":
+        - /url: /#projects
+      - 'link "Previous: Command Center"':
+        - /url: /projects/command-center
+      - 'link "Next: Ask Cimba Tests"':
+        - /url: /projects/ask-cimba-tests
+    - heading "Integrations" [level=1]
+    - paragraph: Connects Cimba's AI to 28 business apps and databases, with an admin in control
+    - paragraph: Why it matters The AI answers from a company's real sales, ads and finance data, and an admin decides what it may touch.
+    - text: Java OAuth 2.0 REST APIs Redis SQL
+    - region "Try Integrations":
+      - paragraph: Try it yourself, or just watch.
+      - button "Play it for me"
+      - paragraph: Plug in an app. Try two together, like Google Ads and Shopify.
+      - paragraph: 28 integrations, up to 4 at a time
+      - button "BigQuery"
+      - button "Snowflake"
+      - button "Databricks"
+      - button "PostgreSQL"
+      - button "MySQL"
+      - button "Google Ads"
+      - button "Meta Ads"
+      - button "Amazon Ads"
+      - button "LinkedIn Ads"
+      - button "Klaviyo"
+      - button "Shopify"
+      - button "Square"
+      - button "ShipBob"
+      - button "Meta Catalog"
+      - button "Seller Central"
+      - button "Merchant Center"
+      - button "QuickBooks"
+      - button "Plaid"
+      - button "SAP S/4HANA"
+      - button "NetSuite"
+      - button "Salesforce"
+      - button "Amplemarket"
+      - button "Zendesk"
+      - button "Genesys Cloud"
+      - button "Slack"
+      - button "Google Drive"
+      - button "Jira"
+      - button "GitHub"
+      - list "Connection steps":
+        - listitem: Sign in
+        - listitem: Check access
+        - listitem: Read the data
+        - listitem: Ready to ask
+      - paragraph: Nothing plugged in yet
+      - paragraph: An illustration, not the real screen.
+    - region "The story in short":
+      - group "The story in three steps":
+        - button "The problem" [pressed]
+        - button "The idea"
+        - button "Now"
+      - paragraph: A company's data is spread over apps that never talk.
+    - heading "How it works" [level=2]
+    - group "How Integrations works":
+      - paragraph: Your app
+      - paragraph: ads, sales, finance, support
+      - paragraph: Your database
+      - paragraph: BigQuery, Snowflake and more
+      - paragraph: Secure sign-in
+      - paragraph: OAuth 2.0
+      - paragraph: Cimba
+      - paragraph: reads what it is allowed to
+      - paragraph: One question
+      - paragraph: answered across all of them
+    - heading "Results" [level=2]
+    - list:
+      - listitem: 28 built-in integrations, covering ads, commerce, finance, sales, support, files and data
+      - listitem: Business apps from Shopify and QuickBooks to Salesforce and SAP S/4HANA
+      - listitem: Data sources including BigQuery, Snowflake, Databricks, PostgreSQL and MySQL
+    - group:
+      - text: Read the full story
+      - heading "Problem" [level=2]
+      - paragraph: An AI agent can only answer from the data it can reach. A company's data sits in its ad accounts, its shop, its books and its databases, and each one signs in and answers in its own way.
+      - heading "Approach" [level=2]
+      - paragraph: "Each integration gives the agent the same thing: a safe way in, and data it can use."
+      - list:
+        - listitem:
+          - strong: Ads and marketing
+          - text: ": Google Ads, Meta Ads, Amazon Ads, LinkedIn Ads, Klaviyo"
+        - listitem:
+          - strong: Commerce
+          - text: ": Shopify, Square, ShipBob, Meta Catalog, Amazon Seller Central, Google Merchant Center"
+        - listitem:
+          - strong: Finance
+          - text: ": QuickBooks, Plaid, SAP S/4HANA, NetSuite"
+        - listitem:
+          - strong: Sales and support
+          - text: ": Salesforce, Amplemarket, Zendesk, Genesys Cloud, Slack"
+        - listitem:
+          - strong: Files and development
+          - text: ": Google Drive, Jira, GitHub"
+        - listitem:
+          - strong: Data
+          - text: ": BigQuery, Snowflake, Databricks, PostgreSQL, MySQL"
+    - link "Next project Ask Cimba Tests Asks the AI real questions, and lets a second AI mark the answers":
+      - /url: /projects/ask-cimba-tests
