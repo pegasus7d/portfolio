@@ -176,7 +176,7 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       tall = w < 640;
-      camera.fov = tall ? 48 : 35;
+      camera.fov = tall ? 48 : 30.5;
       stand();
       send();
     },
@@ -186,7 +186,7 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
       u.uTime.value = seconds;
       const sway = still ? 0 : Math.sin(seconds * 0.2) * 0.8;
       at(sway, tall ? 14 : 11, tall ? -25 : -33, camera.position);
-      camera.lookAt(at(0, tall ? 5.4 : 5.2, tall ? 16 : 12, v));
+      camera.lookAt(at(0, tall ? 5.4 : 4.5, tall ? 16 : 12, v));
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
 
@@ -222,7 +222,7 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
         const color = (ship.glow.material as { color: Color }).color;
         color.setRGB(1, 0.72, 0.4).multiplyScalar(shine);
         const label = harbour.labels.get(ship.slug)!;
-        v.copy(g.position).setY(tall ? 7.6 : 7.2).project(camera);
+        v.copy(g.position).setY(7.1).project(camera);
         label.x = v.x * 0.5 + 0.5; label.y = 0.5 - v.y * 0.5;
         label.seen = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.1;
       }

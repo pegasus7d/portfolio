@@ -98,6 +98,7 @@ Visitors never see that button.
 | 31 Dec 2026 | The pendulum became a line of time: a degree and two internships at once | `taste-copywriting` | `components/play/JobDemos.tsx` |
 | 31 Dec 2026 | Skills became a night harbour. Each project is a ship, each skill it used is a crate, and the best matches for a role dock nearest. Every crate has one plain line about what the skill did | `dataviz` (position has to mean something), `3d-website-builder`, `threejs`, `frontend-atlas`, `accessible-animation` | `components/harbour/` |
 | 31 Dec 2026 | The ships use the recipe that made the lighthouse look real: a true outline first, small real parts, worn paint, one light that casts shadows, and foam where they meet the water | `3d-website-builder` | `components/harbour/ship.ts` |
+| 31 Dec 2026 | Harbour reviewed: names point to their ship, the answer shows together with the ships, and picking single skills is a real button. Measured with the processor slowed 4 and 6 times | `agentation-self-driving` for the review. Speed is measured separately, in the browser | `components/harbour/` |
 
 ## The design rules
 

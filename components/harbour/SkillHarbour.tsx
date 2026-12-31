@@ -183,7 +183,7 @@ export default function SkillHarbour({ groups, projects, used }: Props) {
       ) : <p className="hb-none">{picks.length ? "No project on this site used those yet." : "Pick a skill below to bring a ship in."}</p>}
 
       <details className="hb-more">
-        <summary>Pick the skills yourself</summary>
+        <summary>Need something else? Pick single skills</summary>
         <div className="hb-picks">
           {groups.map((g) => (
             <div key={g.label} role="group" aria-label={g.label}>
