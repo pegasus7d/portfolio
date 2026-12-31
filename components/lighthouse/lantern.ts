@@ -114,8 +114,11 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       boxes.light(world.light());
       if (harbour?.group.visible) orders.names?.(harbour);
       // The button lies over the chest it opens
-      const button = document.querySelector<HTMLElement>("[data-chest]"), at = world.chestAt, seen = place > 3.3 && at.seen;
-      orders.chestAt = seen ? { x: at.x * width, y: at.y * height } : undefined;
+      const button = document.querySelector<HTMLElement>("[data-chest]"), at = world.chestAt, across = at.wide * width;
+      // The sign hangs below the chest. While it would lie under the guide bar, it waits.
+      const bar = document.querySelector(".gu")?.getBoundingClientRect().top ?? 0, floor = bar > height / 2 ? bar - 24 : height;
+      const inView = place > 3.3 && at.seen, seen = inView && at.y * height + Math.max(80, across) / 2 + across * 0.28 + 16 < floor;
+      orders.chestAt = inView ? { x: at.x * width, y: at.y * height } : undefined;
       if (button) {
         const around = button.offsetParent?.getBoundingClientRect();
         button.style.visibility = seen ? "visible" : "hidden";
