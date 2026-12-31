@@ -1,0 +1,211 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - navigation:
+    - link "Debayan .dev":
+      - /url: /
+    - list:
+      - listitem:
+        - link "About":
+          - /url: /#about
+      - listitem:
+        - link "Projects":
+          - /url: /#projects
+      - listitem:
+        - link "Skills":
+          - /url: /#skills
+      - listitem:
+        - link "Architecture":
+          - /url: /#graph
+      - listitem:
+        - link "Blog":
+          - /url: /blog
+      - listitem:
+        - link "Contact":
+          - /url: /#contact
+    - link "Resume":
+      - /url: /assets/resume-new.pdf
+- main:
+  - heading "Debayan Biswas" [level=1]
+  - paragraph: Backend engineer specialized in AI systems and integrations.
+  - link "View projects":
+    - /url: /#projects
+  - link "Contact":
+    - /url: /#contact
+  - term: to open a month of questions
+  - definition: 8 s → 0.1 s
+  - term: integrations
+  - definition: "28"
+  - term: commits at Cimba.ai
+  - definition: "719"
+  - button "Work highlights 7"
+  - paragraph: Night
+  - heading "Where have I worked?" [level=2]
+  - paragraph: The boat sails by itself. Drag it, or pick a port, to steer.
+  - button "IIT Kharagpur Nov 2021"
+  - button "OneLot Dec 2023"
+  - button "Ittiam Jun 2024"
+  - button "Cimba.ai May 2025" [pressed]
+  - slider "Sail through my career": "3"
+  - group "What I did at each port":
+    - article:
+      - heading "Cimba.ai" [level=3]
+      - paragraph: Software Engineer
+      - paragraph: May 2025 to now
+      - paragraph: Finding a user is nearly four times faster, and builds take 10 minutes instead of 31.
+      - figure "Drag to add slow searches, one after another":
+        - text: Drag to add slow searches, one after another Before 0.2 s After 0.1 s
+        - slider "Searches, one after another": "1"
+        - status: 1 search, 0.2 s less waiting
+      - group: 4 things I did there
+  - paragraph: Midnight
+  - heading "What have I built?" [level=2]
+  - paragraph: Three to remember. They turn by themselves, or pick one.
+  - group "My three best projects":
+    - button "AI Workspace" [pressed]
+    - button "Integrations"
+    - button "AI Video Studio"
+    - button "Stop turning"
+  - article:
+    - heading "AI Workspace" [level=3]
+    - paragraph: A shop owner can ask a question in plain English and act on the answer, without writing code.
+    - paragraph: 38 s → 6 s to export a month of data, measured on my own computer
+    - link "Try it":
+      - /url: /projects/cimba
+  - group: + See all 8 projects
+  - group: + Play with all nine demos here
+  - paragraph: In harbour
+  - heading "Can I do the job you have?" [level=2]
+  - paragraph: Say what you need. The projects that used it sail in, best match first.
+  - group "What are you hiring for?":
+    - text: I need someone for
+    - button "Backend" [pressed]
+    - button "AI engineer"
+    - button "Full stack"
+    - button "Platform"
+  - group "Projects, best match first"
+  - paragraph: Usage Insights used 3 of the 4 skills you need
+  - link "See the project":
+    - /url: /projects/usage-insights
+  - list:
+    - listitem:
+      - paragraph: Java The server behind the numbers.
+    - listitem:
+      - paragraph: Redis Keeps signing in quick.
+    - listitem:
+      - paragraph: REST APIs Brings the numbers to the dashboard.
+  - paragraph: "Not in this one: PostgreSQL (see AI Workspace)."
+  - group:
+    - text: – Need something else? Pick single skills
+    - group "Programming Languages":
+      - heading "Programming Languages" [level=3]
+      - button "Java" [pressed]
+      - button "Python"
+      - button "Go"
+      - button "TypeScript"
+      - button "JavaScript"
+      - button "C++"
+    - group "Frameworks & Libraries":
+      - heading "Frameworks & Libraries" [level=3]
+      - button "REST APIs" [pressed]
+      - button "Microservices"
+      - button "Distributed Systems"
+      - button "System Design"
+      - button "Event-Driven Workers"
+      - button "WebSockets"
+      - button "React"
+      - button "Node.js"
+      - button "ECharts"
+      - button "Electron"
+      - button "BullMQ"
+      - button "Tailwind CSS"
+    - group "Databases":
+      - heading "Databases" [level=3]
+      - button "PostgreSQL" [pressed]
+      - button "Redis" [pressed]
+      - button "SQL"
+      - button "DuckDB"
+      - button "MongoDB"
+    - group "Tools & Platforms":
+      - heading "Tools & Platforms" [level=3]
+      - button "AWS"
+      - button "Azure"
+      - button "Docker"
+      - button "Kubernetes"
+      - button "CI/CD"
+      - button "Git"
+      - button "Linux"
+      - button "DataDog"
+  - paragraph: Rough weather
+  - heading "What if things go wrong?" [level=2]
+  - paragraph: Send something through a system I built. Then see what happens when it goes wrong.
+  - group "Pick a system":
+    - button "Answer a question" [pressed]
+    - button "Encode a video"
+    - button "Run a request"
+    - button "Test the AI"
+  - list:
+    - listitem:
+      - 'button "Question: Plain English"':
+        - img
+        - text: Question Plain English
+    - listitem:
+      - 'button "Cimba: Java, AI"':
+        - img "Java"
+        - text: Cimba Java, AI
+    - listitem:
+      - 'button "Permission: Set by an admin"':
+        - img
+        - text: Permission Set by an admin
+    - listitem:
+      - 'button "Your apps: OAuth 2.0 sign-in"':
+        - img "Shopify"
+        - img "Google Ads"
+        - text: Your apps OAuth 2.0 sign-in
+    - listitem:
+      - 'button "Answer: One reply"':
+        - img
+        - text: Answer One reply
+  - paragraph: Send something through, and follow the light.
+  - button "Ask the question"
+  - button "What if the admin says no?"
+  - link "How I built it":
+    - /url: /projects/integrations
+  - paragraph:
+    - text: I also write about how I decide these things.
+    - link "Two short reads":
+      - /url: /blog
+  - heading "Shall we talk?" [level=2]
+  - paragraph: Would love to chat about AI systems, APIs and integrations.
+  - link "Email me":
+    - /url: mailto:debayan.iitkgp@gmail.com
+  - paragraph: debayan.iitkgp@gmail.com
+  - link "LinkedIn linkedin.com/in/debayan-biswas":
+    - /url: https://www.linkedin.com/in/debayan-biswas
+    - img
+    - text: LinkedIn linkedin.com/in/debayan-biswas
+  - link "GitHub github.com/pegasus7d":
+    - /url: https://github.com/pegasus7d
+    - img
+    - text: GitHub github.com/pegasus7d
+- complementary "Your guide through this page":
+  - button "Next Where have I worked?"
+- contentinfo:
+  - link "Debayan.dev":
+    - /url: /
+  - text: /
+  - paragraph: © 2025 Debayan Biswas
+  - list:
+    - listitem:
+      - link "LinkedIn":
+        - /url: https://www.linkedin.com/in/debayan-biswas
+        - img
+        - text: LinkedIn
+    - listitem:
+      - link "GitHub":
+        - /url: https://github.com/pegasus7d
+        - img
+        - text: GitHub
+    - listitem:
+      - link "Email":
+        - /url: mailto:debayan.iitkgp@gmail.com

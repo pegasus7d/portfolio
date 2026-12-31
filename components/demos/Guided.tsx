@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import Safe from "@/components/ui/Safe";
 import { playTour } from "./player";
 import { TOURS, type TourName } from "./tours";
 // Both files, for every demo. A demo is loaded from the home page and from its project page, and the bundler
@@ -57,9 +58,9 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
         </button>
         {playing && <i className="gd-steps" aria-hidden="true" style={{ transform: `scaleX(${(at + 1) / moments.length})` }} />}
       </div>
-      <span ref={hand} className="ws-hand" data-on={playing || undefined} aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 2l14 11-6.4 1L9.4 20z" fill="#111" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg></span>
+      <span ref={hand} className="ws-hand" data-on={playing || undefined} aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 2l14 11-6.4 1L9.4 20z" fill="var(--paper-ink)" stroke="var(--white)" strokeWidth="1.6" strokeLinejoin="round" /></svg></span>
       {/* A new key puts the demo back to its beginning before each run */}
-      <Fragment key={run}>{children}</Fragment>
+      <Safe key={run} say="This demo stopped working">{children}</Safe>
     </div>
   );
 }

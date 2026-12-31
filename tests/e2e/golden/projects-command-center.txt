@@ -1,0 +1,76 @@
+- main:
+  - article:
+    - navigation "Page":
+      - link "Projects":
+        - /url: /#projects
+      - 'link "Previous: AI Workspace"':
+        - /url: /projects/cimba
+      - 'link "Next: Integrations"':
+        - /url: /projects/integrations
+    - heading "Command Center" [level=1]
+    - paragraph: One page to run several AI coding helpers and see what they cost
+    - paragraph: Why it matters You can see what every AI worker is doing, and what it costs, in one place.
+    - text: Rust axum Next.js TypeScript Python SSE
+    - link "View on GitHub":
+      - /url: https://github.com/pegasus7d/Command-Center
+      - img
+      - text: View on GitHub
+    - region "Try Command Center":
+      - paragraph: Try it yourself, or just watch.
+      - button "Play it for me"
+      - paragraph: One AI worker is busy. Give another one something to do.
+      - paragraph: $0.03 spent
+      - button "Write tests for search"
+      - button "Update the setup guide"
+      - list:
+        - listitem: Fix the login redirect $0.03 ○ Backend ○ Screens ○ Engine ○ Docs
+      - paragraph: Made-up tasks and costs. The real one runs Claude Code on your own computer.
+    - region "The story in short":
+      - group "The story in three steps":
+        - button "The problem" [pressed]
+        - button "The idea"
+        - button "Now"
+      - paragraph: Many AI workers, many windows, no overview.
+    - heading "How it works" [level=2]
+    - group "How Command Center works":
+      - paragraph: Python engine
+      - paragraph: collects the data
+      - paragraph: Rust API
+      - paragraph: axum and a job queue
+      - paragraph: Live page
+      - paragraph: Next.js, streamed
+      - paragraph: Your click
+      - paragraph: before anything sends
+    - heading "Results" [level=2]
+    - paragraph: One page for running and following Claude Code work, with live cost and progress for every session. A single gate script runs the backend, frontend, engine and docs checks, and a commit is refused until it passes.
+    - group:
+      - text: Read the full story
+      - heading "Problem" [level=2]
+      - paragraph: "Running several Claude Code sessions means the important things are scattered: what each session is doing, what it costs, which pull requests need review, and what is failing in CI."
+      - heading "Approach" [level=2]
+      - paragraph: "Built a local command center that shows it all on one page and can start work from it:"
+      - list:
+        - listitem:
+          - strong: Rust + axum API
+          - text: that serves one typed page of data and streams live status over
+          - strong: server-sent events
+          - text: ", with no polling"
+        - listitem:
+          - strong: Durable job queue
+          - text: for flows started from the page, including headless Claude Code runs from a prompt bar
+        - listitem:
+          - strong: Next.js server-rendered UI
+          - text: for work, sessions, cost, models and skills, with a drill-down for each session
+        - listitem:
+          - strong: Python engine
+          - text: that collects the data and is never changed by the app
+        - listitem:
+          - strong: Human approval
+          - text: "on anything outbound: nothing sends without a click"
+      - heading "Beyond the first version" [level=3]
+      - list:
+        - listitem: Interactive worker sessions with live terminals
+        - listitem: Isolated fleets of agents with an orchestrator
+        - listitem: A code knowledge graph, with a 3D view of the whole repo
+    - link "Next project Integrations Connects Cimba's AI to 28 business apps and databases, with an admin in control":
+      - /url: /projects/integrations

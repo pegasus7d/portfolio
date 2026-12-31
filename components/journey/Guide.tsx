@@ -46,6 +46,7 @@ export default function Guide() {
       <div className="gu-line" aria-hidden="true">
         <i className="gu-done" />
         {CHAPTERS.map((c, i) => <i key={c.id} className="gu-stop" data-past={i <= at || undefined} style={{ "--i": i } as CSSProperties} />)}
+        {/* by hand: the paint of a small boat */}
         <span className="gu-boat"><svg width="32" height="24" viewBox="0 0 32 24"><path d="M4 14h24l-4 7H8z" fill="#c9503f" /><path d="M9 7h8v7H9z" fill="#f4ecdb" /><path d="M11 9h4v3h-4z" fill="var(--gold)" /><path d="M20 3v11M20 4l6 8h-6z" stroke="#f4ecdb" strokeWidth="1.4" fill="#f4ecdb" strokeLinejoin="round" /></svg></span>
       </div>
       {!calm && (

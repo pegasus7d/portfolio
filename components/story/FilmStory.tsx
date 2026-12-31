@@ -8,9 +8,9 @@ import "./story.css";
 /** From one real run of the studio: its topic, voice and pictures. The narration is shortened to three lines. */
 const TOPIC = "how a lighthouse works";
 const SHOTS = [
-  { line: "A lighthouse is a tall tower with a powerful light at the top.", image: "/videos/shots/1.jpg" },
-  { line: "The light is magnified and projected by a Fresnel lens.", image: "/videos/shots/2.jpg" },
-  { line: "Mechanical systems control the flashing of the light.", image: "/videos/shots/3.jpg" },
+  { line: "A lighthouse is a tall tower with a powerful light at the top.", image: "/videos/shots/1.webp" },
+  { line: "The light is magnified and projected by a Fresnel lens.", image: "/videos/shots/2.webp" },
+  { line: "Mechanical systems control the flashing of the light.", image: "/videos/shots/3.webp" },
 ];
 /** Peaks of the recorded narration */
 const VOICE = [
@@ -30,6 +30,8 @@ export default function FilmStory() {
   const root = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
 
+  // No list at the end: the scene holds on to its elements, so it is built again whenever React may have swapped them.
+  // Visitors never see that happen, because this part has no state and is drawn once.
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -89,8 +91,7 @@ export default function FilmStory() {
         .to(".fs-film", { scale: 1, duration: 0.6, ease: "power3.inOut" }, 4.95)
         .to({}, { duration: 0.6 });
     });
-
-  }, []);
+  });
 
   return (
     <section ref={root} className="fs" aria-label="How the studio makes a film">
@@ -102,14 +103,14 @@ export default function FilmStory() {
           {SCENES.map((scene) => (
             <div key={scene.title} className="fs-scene">
               <h2 className="text-3xl font-bold sm:text-5xl">{scene.title}</h2>
-              <p className="mt-2 text-base text-foreground/70">{scene.note}</p>
+              <p className="mt-2 text-base text-primary/70">{scene.note}</p>
             </div>
           ))}
         </div>
 
         <div className="fs-set" aria-hidden="true">
           <div className="fs-topic">
-            <span className="text-foreground/50">Topic</span>
+            <span className="text-primary/50">Topic</span>
             {TOPIC}
             <i />
           </div>
@@ -151,7 +152,7 @@ export default function FilmStory() {
             <video
               ref={video}
               src="/videos/lighthouse-loop.mp4"
-              poster="/videos/lighthouse-loop.jpg"
+              poster="/videos/lighthouse-loop.webp"
               muted
               loop
               playsInline

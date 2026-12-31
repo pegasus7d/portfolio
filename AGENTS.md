@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## House rules for every change
 
-Run `bun run check` after each change and before every commit. `bun run build` runs the rules too, so
+Run `bun run check` after each change and before every commit. It runs TypeScript (`bun run typecheck`) and the rules. `bun run build` runs the rules too, so
 a change that breaks one cannot be published. It takes a few seconds. The rules in
 `eslint-rules/` come from bugs that really happened here: each message says what is wrong, why it
 matters with the commit that fixed it, and what to write instead. Follow the message. Do not switch a
@@ -32,6 +32,7 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | --- | --- |
 | `lib/scene.ts` | Every 3D scene: loading, pausing, sharpness, giving up politely |
 | `components/lighthouse/lantern.ts` | The steered light and the stars |
+| `components/lighthouse/flight.ts` | The opening: the camera, and what is visible at each place of the scroll |
 | `components/lighthouse/flat.ts` | The flat lighthouse for weak devices |
 | `components/harbour/pier.ts` | The ships and their names |
 | `components/demos/player.ts` | "Play it for me" |
@@ -46,6 +47,11 @@ that uses React is a hook: name it `use….ts`. A component may not have a loop 
 same one in the function the effect returns. This is also true for a timer that starts in a click handler.
 Every 3D scene ends with `clear(scene)` and then `renderer.dispose()`.
 
+**Scroll scenes.** What is visible follows from where the page is. An animation that holds on to elements goes on
+moving the old ones after React has swapped them. Write numbers on the section and let the styles read them, like
+`components/lighthouse/flight.ts` and `components/sections/hero.css`. In such a number write `visible`, never
+`inherit`: that word empties a CSS variable. In development a live edit does not start effects with a `[]` list again.
+
 **Server and browser.** A file with `"use client"` may not reach `lib/content.ts` or `lib/graph.ts`, not even
 through another file. Read the data in a page or a server section and pass it down.
 
@@ -55,11 +61,35 @@ through another file. Read the data in a page or a server section and pass it do
 **Links and words.** Link to a section as `/#about`, never `#about`. The words in `content/` are checked too.
 Write "Select" or "Pick", not "Click" or "Hover".
 
-**Colours.** Use the shared variables in `:root` in `app/globals.css`, in style files and in components.
-`bun run lint:fix` replaces a hand-typed colour that matches, or in style files nearly matches, one of them.
+**When something breaks.** Put `<Safe>` from `components/ui/Safe.tsx` around anything that loads later or draws in 3D,
+so it fails alone. With `say` the reader gets a sentence in its place; without it a picture just stays away.
+In a `catch` that hides one of our own mistakes, call `report(error)` from `lib/report.ts`: it writes one line to the
+server log, marked `[problem]`. For something that must always be true, use `holds(ok, "what is wrong and where to fix it")`
+from `lib/invariant.ts`: it stops in development and in tests, and only reports for a visitor. Use it where a mistake
+would pass in silence, not everywhere. Never put what a visitor typed into a message.
+
+**Content.** `lib/contract.ts` checks the top part of every file in `content/` during the build. A new field goes into
+`lib/types.ts` and into the contract; TypeScript complains if you forget the second.
+
+**One set of names.** Every colour, text size, corner, space, time, layer and shadow is defined once, in
+`app/globals.css`. A style file writes the variable, and a component writes the class with the same word:
+`var(--panel)` is `bg-panel`, `var(--spacing-4)` is `p-4`, `var(--radius-card)` is `rounded-card`. There are three layers,
+and no more: the scale, names by use, and a component's own variables where it really has a setting.
+
+```css
+/* Good */
+.note { padding: var(--spacing-4); border-radius: var(--radius-box); color: var(--text-soft); font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
+/* Bad: nothing here follows when the site changes */
+.note { padding: 16px; border-radius: 12px; color: rgba(235, 235, 245, .8); font-size: 14px; }
+```
+
+By hand is right for 0, 1px lines, percentages, widths and heights, loops, waits, and a negative margin that centres
+something. A part of a colour is `color-mix(in srgb, var(--gold) 30%, transparent)`. Another value in a drawing needs a reason
+above it: `/* by hand: the paint of the lighthouse */`. Media queries cannot read variables: use 360, 640, 768, 1024 or
+1280, and one less for `max-width`. `bun run lint:fix` writes the names for you.
 
 **Checks that run by themselves.** `bun run ci` runs everything on this computer and stops at the first failure:
-`check`, `lint:proof`, `test`, `build`, `test:e2e`. `bun run hooks` turns on two git hooks, once per clone:
+`lint:proof` and `test`, then `build` (which starts with `check`), then `test:e2e`. `bun run hooks` turns on two git hooks, once per clone:
 a commit checks the changed files, a push runs `bun run ci` on the exact commit. Vercel publishes a push to main
 at once, so that push hook is the gate. Never use `--no-verify` on your own; it is for the owner, in an emergency.
 The bun and Node.js versions are set in `package.json` only. A build must work without a network.
@@ -67,9 +97,27 @@ The bun and Node.js versions are set in `package.json` only. A build must work w
 When the same kind of error keeps coming back in one file, do not patch it a third time. Ask whether
 the code is in the wrong kind of file.
 
+To take back one step of a big style change, run `node scripts/take-back.mjs <commit>`. `git revert` works line by line, and
+our style files have several rules on one line.
+
 After a new bug, add a rule for it and a case to `eslint-rules/history.test.mjs`, then run
 `bun run lint:proof`. It checks every rule against broken code, most of it real code from history, and
 against good code that must stay quiet. A rule without a case fails.
+
+**Tests.** They live in `tests/` and run on this computer only, always without a window.
+
+| Command | What it does | Time |
+| --- | --- | --- |
+| `bun run test` | The ships' rules, sailed many times | 2 s |
+| `bun run test:e2e` | Builds the site and uses it like a visitor. `BUILT=1` skips the build, only if you just made it | 50 s |
+| `bun run test:mutants` | Makes 12 deliberate mistakes in a copy, and shows that a test notices each | 3 min |
+
+Run one part with `bun run test:e2e hero`. After changing words on purpose, run `bun run test:e2e calm --update-snapshots`
+and read the difference in `tests/e2e/golden/`: it holds every word and number of every page. A new browser test imports
+`test` from `tests/e2e/site.ts`, which also fails on any console error or missing file. Wait for something to be true, never
+for a fixed time. For parts that play for long, let the page's clock run fast with `playUntil`. Do not raise the two
+workers: more pages at once make the whole computer slow. After a new Playwright version, run
+`node_modules/.bin/playwright install --only-shell chromium` once.
 
 **Resume.** The page shows words read from `public/assets/resume-new.pdf`. After changing the PDF, run
 `bun run resume` (needs poppler). Do not edit `components/resume/resume.json` by hand.

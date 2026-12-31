@@ -66,7 +66,8 @@ export function settleOn(id: string) {
     // Asked again each time: a placeholder may have been replaced by the real section
     const el = document.getElementById(id);
     if (!el) return;
-    const off = el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop || "0");
+    // Where a jump stops: below the menu bar, by scroll-padding-top in globals.css
+    const off = el.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || "0");
     if (Math.abs(off) > 4) el.scrollIntoView({ behavior: "instant", block: "start" });
   };
   // Wait for a smooth scroll to finish before correcting it

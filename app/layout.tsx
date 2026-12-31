@@ -5,6 +5,7 @@ import { nightBlue, siteUrl, siteUrlObject } from "@/lib/site";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Guide from "@/components/journey/Guide";
+import Safe from "@/components/ui/Safe";
 import MotionProvider from "@/components/ui/MotionProvider";
 import { DevAnnotations } from "@/components/DevAnnotations";
 import "./globals.css";
@@ -51,7 +52,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen max-w-full overflow-x-clip bg-background font-sans text-foreground antialiased">
+      <body className="min-h-screen max-w-full overflow-x-clip bg-bg font-sans text-primary antialiased">
         {/* The sky */}
         <div className="ambient-glow" aria-hidden="true" />
 
@@ -63,7 +64,7 @@ export default function RootLayout({
         <main id="main-content" className="min-w-0 max-w-full overflow-x-clip pt-16">
           {children}
         </main>
-        <Guide />
+        <Safe><Guide /></Safe>
         <Footer />
         </MotionProvider>
         <DevAnnotations />

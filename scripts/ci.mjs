@@ -6,15 +6,15 @@ import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:net";
 
-const { scripts, packageManager } = JSON.parse(readFileSync("package.json", "utf8"));
-/** Still being written. Empty this list once both are on main: from then on a missing one is a mistake. */
-const MAY_BE_MISSING = ["test", "test:e2e"];
-/** Checks on one line run side by side. A build writes files that the types check reads, so it waits. */
+const { packageManager } = JSON.parse(readFileSync("package.json", "utf8"));
+/** Checks on one line run side by side, never more than two: other work goes on at the same time on this computer. */
 const STEPS = [
   ["install --frozen-lockfile"],
-  ["run check", "run lint:proof", "run test"],
+  ["run lint:proof", "run test"],
+  // Starts with `check`: types, rules and the resume
   ["run build"],
-  ["run test:e2e"],
+  // A forgotten test.only would skip all the other tests without a word
+  ["run test:e2e --forbid-only"],
 ];
 
 /** A port nobody uses, so the browser tests never look at another server */
@@ -37,11 +37,7 @@ const stop = (why) => {
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => stop("Stopped by you."));
 
 const run = (args) => new Promise((done) => {
-  const name = args.replace("run ", ""), start = Date.now();
-  if (args.startsWith("run ") && MAY_BE_MISSING.includes(name) && !scripts[name]) {
-    console.log(`skip  ${name}: package.json has no "${name}" script yet, so nothing was tested here`);
-    return done();
-  }
+  const name = args.replace("run ", "").split(" ")[0], start = Date.now();
   let said = "";
   const child = spawn("bun", args.split(" "), { env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
   running.add(child);

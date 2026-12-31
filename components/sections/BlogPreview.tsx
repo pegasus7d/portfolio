@@ -15,7 +15,7 @@ export default function BlogPreview({ posts }: BlogPreviewProps) {
         <h2 className="min-w-0 text-3xl font-bold sm:text-4xl">Blog</h2>
         <Link
           href="/blog"
-          className="shrink-0 text-sm text-[var(--accent)] transition-opacity hover:opacity-80"
+          className="shrink-0 text-sm text-accent transition-opacity hover:opacity-80"
         >
           View all &rarr;
         </Link>

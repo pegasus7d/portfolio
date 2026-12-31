@@ -2,8 +2,8 @@ import "./preview.css";
 
 /** Each app once: logo, centre, and size. Nearer ones are larger. */
 const PLUGS: [string, number, number, number][] = [
-  ["bigquery", 58, 92, 36], ["slack", 100, 38, 48], ["quickbooks", 138, 100, 36], ["shopify", 178, 44, 56],
-  ["salesforce", 238, 88, 40], ["googleads", 278, 34, 48], ["snowflake", 318, 98, 36], ["zendesk", 364, 50, 44],
+  ["bigquery", 58, 92, 36], ["slack", 100, 38, 48], ["quickbooks", 138, 100, 36], ["shopify-2", 178, 44, 56],
+  ["salesforce-2", 238, 88, 40], ["googleads-2", 278, 34, 48], ["snowflake-2", 318, 98, 36], ["zendesk-2", 364, 50, 44],
 ];
 const HUB = { x: 210, y: 176 };
 
@@ -24,7 +24,7 @@ function Apps() {
         })}
         {PLUGS.map(([logo, x, y, size]) => (
           <g key={logo}>
-            <rect x={x - size / 2} y={y - size / 2} width={size} height={size} rx={size * 0.3} fill="#f4f5f7" />
+            <rect x={x - size / 2} y={y - size / 2} width={size} height={size} rx={size * 0.3} fill="var(--paper)" />
             <image href={`/icons/apps/${logo}.svg`} x={x - size / 4} y={y - size / 4} width={size / 2} height={size / 2} />
           </g>
         ))}

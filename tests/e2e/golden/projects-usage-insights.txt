@@ -1,0 +1,85 @@
+- main:
+  - article:
+    - navigation "Page":
+      - link "Projects":
+        - /url: /#projects
+      - 'link "Previous: IntentFlow"':
+        - /url: /projects/intentflow
+      - 'link "Next: Distributed Encode Pipeline"':
+        - /url: /projects/distributed-encode
+    - heading "Usage Insights" [level=1]
+    - paragraph: Shows a company what its AI costs, how fast it answers and what fails
+    - paragraph: Why it matters 10 enterprise customers can see what their AI costs, who uses it and what fails.
+    - text: Java React ECharts Redis DuckDB Azure AI Search
+    - region "Try Usage Insights":
+      - paragraph: Try it yourself, or just watch.
+      - button "Play it for me"
+      - paragraph: Something went wrong one afternoon. Drag to find it.
+      - paragraph: Monday, 6 pm
+      - group "Choose what the chart shows":
+        - button "Response time 8.3 s" [pressed]
+        - button "Failed tasks 1"
+        - button "AI usage (tokens) 26K"
+        - button "Active users 16"
+      - slider "Moment in the week": "9"
+      - paragraph: One handle moves every number, so a slow reply and a failed task show up as the same event.
+      - paragraph: 11 tasks failed on Thursday afternoon. Want to hear about it sooner next time?
+      - button "Alert me next time"
+      - paragraph: Sample data. The real dashboard shows each customer their own.
+    - region "The story in short":
+      - group "The story in three steps":
+        - button "The problem" [pressed]
+        - button "The idea"
+        - button "Now"
+      - paragraph: Nobody could see what the AI cost, or why it was slow.
+    - heading "What changed" [level=2]
+    - group "Compare before and after my change":
+      - button "Before" [pressed]
+      - button "After"
+    - term: Finding a user, slowest 1%
+    - definition: "Before: 210 ms After: 55 ms"
+    - term: Backend code covered by tests
+    - definition: "Before: 10% After: 80%"
+    - heading "How it works" [level=2]
+    - group "How Usage Insights works":
+      - paragraph: Agent platform
+      - paragraph: latency, tokens, failures
+      - paragraph: Google Sheets
+      - paragraph: synced data
+      - paragraph: Analytics API
+      - paragraph: Java, OAuth 2.0, Redis
+      - paragraph: DuckDB pipeline
+      - paragraph: files, processed async
+      - paragraph: Dashboard
+      - paragraph: React, ECharts, CSV export
+    - heading "Results" [level=2]
+    - list:
+      - listitem: Gave 10 enterprise customers first-time visibility into agent latency, failures, and LLM spend
+      - listitem: Moved vector search from Pinecone to Azure AI Search with zero downtime for all 10 customers
+    - group:
+      - text: Read the full story
+      - heading "Problem" [level=2]
+      - paragraph: Cimba.ai had no unified way to track KPIs across its AI agent platform — latency, token usage, task failures, active users, and task volume were scattered across services with no consolidated view.
+      - heading "Approach" [level=2]
+      - paragraph: "Designed REST analytics and platform services end to end:"
+      - list:
+        - listitem:
+          - strong: REST dispatcher and analytics endpoints
+          - text: for latency, token usage, failures, users, and tasks
+        - listitem:
+          - strong: Production React/ECharts dashboard
+          - text: with CSV export
+        - listitem:
+          - strong: OAuth 2.0
+          - text: entity-sharing and refresh-token flows with Redis caching
+        - listitem:
+          - strong: Google Sheets–to–DuckDB
+          - text: ingestion pipeline
+        - listitem:
+          - strong: Enrich
+          - text: for JSON/CSV/XLSX ingestion with async processing and agent-builder table APIs
+        - listitem:
+          - strong: Azure AI Search
+          - text: migration from Pinecone plus a Java agent runtime with async knowledge-base indexing
+    - link "Next project Distributed Encode Pipeline Cuts videos into pieces and switches machines on only when they are needed":
+      - /url: /projects/distributed-encode

@@ -1,0 +1,72 @@
+- main:
+  - navigation "Page":
+    - link "Blog":
+      - /url: /blog
+    - 'link "Next: Building IntentFlow: Why I Chose a Compiler Model Over Agent Loops"':
+      - /url: /blog/building-intentflow
+  - article:
+    - time: 15 Feb 2026
+    - 'heading "Cutting 71% Duplicate YAML: Re-architecting LLM Test Infrastructure" [level=1]'
+    - text: testing java ci-cd llm
+    - paragraph: Try it yourself, or just watch.
+    - button "Play it for me"
+    - paragraph: Every AI company had its own copy of the same questions.
+    - paragraph: 55 question files
+    - img "55 files":
+      - text: OpenAI
+      - paragraph: reads the shared set above
+      - text: Claude
+      - paragraph: reads the shared set above
+      - text: Azure
+      - paragraph: reads the shared set above
+      - text: DeepSeek
+      - paragraph: reads the shared set above
+      - text: Gemini
+      - paragraph: reads the shared set above
+    - button "Merge the copies"
+    - button "Add a sixth company"
+    - paragraph: Try adding a company, before and after merging.
+    - list:
+      - listitem:
+        - button "Five AI companies. Five copies of the same test questions." [expanded]
+        - paragraph: That was 55 files, 11 for each company, and 71% of the content was repeated.
+      - listitem:
+        - button "One old script of about 700 lines ran everything."
+        - paragraph: I rebuilt it as small, separate parts in Java, so one can change without breaking the rest.
+      - listitem:
+        - button "Now there are 11 question files, and everyone shares them."
+        - paragraph: Each AI company adds one small file with its sign-in and settings.
+      - listitem:
+        - button "Follow-up questions are tested on their own."
+        - paragraph: They only make sense after an earlier chat, so they are kept apart from single questions.
+      - listitem:
+        - button "The results arrive in team chat by themselves."
+        - paragraph: Each AI company has its own report channel in Slack.
+      - listitem:
+        - 'button "The result: adding a sixth AI company takes one small file."'
+        - paragraph: Before, it meant copying a whole folder and keeping it up to date by hand.
+    - group:
+      - text: Read the technical version
+      - paragraph: At Cimba.ai, our LLM regression tests had grown organically. A ~700-line Python runner, 55 separate YAML files (11 for each provider), and no isolation between follow-up and general test cases. Adding a new provider meant copying an entire file tree.
+      - heading "The problem" [level=2]
+      - paragraph: Five LLM providers (OpenAI, Claude, Azure OpenAI, DeepSeek, Gemini) each had their own set of question files. Most questions were identical across providers — only the provider config differed. The result was 71% duplicated YAML.
+      - heading "The fix" [level=2]
+      - paragraph: "I re-architected the system from scratch:"
+      - list:
+        - listitem:
+          - strong: Modular Java runner
+          - text: replacing the monolithic Python script
+        - listitem:
+          - strong: 11 shared question sets
+          - text: that all providers reference
+        - listitem:
+          - strong: 5 provider-specific config files
+          - text: for auth and model settings
+        - listitem:
+          - strong: Isolated follow-up test cases
+          - text: with dedicated chat semantics, separated from general regression
+        - listitem:
+          - strong: CI/CD pipeline
+          - text: with three-channel Slack routing — each provider gets its own report channel
+      - heading "Result" [level=2]
+      - paragraph: Adding a sixth provider now means writing one config file and selecting which shared question sets apply. The test suite is faster to maintain and easier to trust.

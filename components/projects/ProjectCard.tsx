@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ViewTransition, type PointerEvent } from "react";
 import { motion, useMotionTemplate, useSpring } from "framer-motion";
+import Safe from "@/components/ui/Safe";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { hasDemo } from "@/components/demos/slugs";
@@ -56,27 +57,27 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
     <Link
       href={`/projects/${project.slug}`}
       data-project-slug={project.slug}
-      className={`pressable block h-full rounded-3xl ${lead ? "md:col-span-2" : ""}`}
+      className={`pressable block h-full rounded-card ${lead ? "md:col-span-2" : ""}`}
     >
       <motion.div
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
         style={{ transform }}
-        className="card-glow group flex h-full min-w-0 flex-col rounded-3xl"
+        className="card-glow group flex h-full min-w-0 flex-col rounded-card"
       >
         <div
           ref={picture}
-          className={`h-60 overflow-hidden rounded-t-3xl bg-[var(--panel)] bg-cover bg-center ${lead ? "md:h-80" : ""}`}
+          className={`h-60 overflow-hidden rounded-t-card bg-panel bg-cover bg-center ${lead ? "md:h-80" : ""}`}
           // Something to see before the animation has loaded
-          style={project.video ? { backgroundImage: "url(/videos/lighthouse-loop.jpg)" } : undefined}
+          style={project.video ? { backgroundImage: "url(/videos/lighthouse-loop.webp)" } : undefined}
           aria-hidden="true"
         >
-          {near && <ProjectScene slug={project.slug} />}
+          {near && <Safe><ProjectScene slug={project.slug} /></Safe>}
         </div>
 
         <div className="flex flex-1 flex-col p-6">
         {project.featured && (
-          <span className="mb-4 self-start rounded-full bg-[var(--accent)]/15 px-2 py-1 text-xs font-semibold text-blue-300">
+          <span className="mb-4 self-start rounded-full bg-accent/15 px-2 py-1 text-xs font-semibold text-link-soft">
             Featured
           </span>
         )}
@@ -85,22 +86,22 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
           <h4 className="w-fit text-xl font-semibold">{project.title}</h4>
         </ViewTransition>
 
-        <p className="mt-2 text-sm text-foreground/60">{project.summary}</p>
+        <p className="mt-2 text-sm text-primary/60">{project.summary}</p>
 
-        {project.why && <p className="why mt-4 text-base text-foreground"><b>Why it matters</b>{project.why}</p>}
+        {project.why && <p className="why mt-4 text-base text-primary"><b>Why it matters</b>{project.why}</p>}
 
         <div className="mt-4 flex flex-wrap gap-2">
           {project.stack.slice(0, 5).map((tech) => (
             <span
               key={tech}
-              className="rounded-full bg-white/[0.06] px-2 py-1 text-xs text-foreground/70"
+              className="rounded-full bg-fill px-2 py-1 text-xs text-primary/70"
             >
               {tech}
             </span>
           ))}
         </div>
 
-        <div className="mt-auto flex items-center gap-1 pt-6 text-sm text-blue-400">
+        <div className="mt-auto flex items-center gap-1 pt-6 text-sm text-link">
           <span>{hasDemo(project.slug) ? "Try the demo" : "Read case study"}</span>
           <span aria-hidden="true" className="card-arrow">
             &rarr;

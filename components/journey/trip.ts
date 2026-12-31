@@ -1,3 +1,4 @@
+import { holds } from "@/lib/invariant";
 import { CHAPTERS, type JourneyStepId } from "@/lib/journey";
 
 /** Set on <html> while the trip runs, so parts that play by themselves can keep pace */
@@ -33,6 +34,8 @@ function stand(id: JourneyStepId) {
  * Returns the way to stop it; `onEnd` is called however it ends.
  */
 export function startTrip(onEnd: () => void) {
+  const lost = CHAPTERS.filter((c) => !document.getElementById(c.id)).map((c) => c.id);
+  holds(!lost.length, `The trip stops half way: no section has the id ${lost} from lib/journey.ts`);
   const here = Math.floor(whereabouts());
   let i = here === CHAPTERS.length - 1 ? 0 : here;
   let from = window.scrollY, own = from, began = performance.now(), moving = i > 0 || from > 40, frame = 0;
@@ -45,7 +48,9 @@ export function startTrip(onEnd: () => void) {
     document.removeEventListener("visibilitychange", stop);
     onEnd();
   };
-  const taken = (e: Event) => { if (!(e.target instanceof Element && e.target.closest(".gu"))) stop(); };
+  // Pressing the guide's own buttons is not a way out. A scroll, or any other key, is, also while still on a button.
+  const presses = (e: Event) => e.type !== "wheel" && !(e instanceof KeyboardEvent && !["Enter", " ", "Tab", "Shift"].includes(e.key));
+  const taken = (e: Event) => { if (!(presses(e) && e.target instanceof Element && e.target.closest(".gu"))) stop(); };
   const tick = (now: number) => {
     const chapter = CHAPTERS[i], t = (now - began) / 1000, to = stand(chapter.id);
     if (to === null) { stop(); return; }

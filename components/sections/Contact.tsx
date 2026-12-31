@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import LiquidGlass from "@/components/ui/LiquidGlass";
+import Safe from "@/components/ui/Safe";
 import type { ComponentType, SVGProps } from "react";
 
 const LighthouseScene = dynamic(() => import("@/components/lighthouse/LighthouseScene"), { ssr: false });
@@ -45,11 +46,11 @@ export default function Contact() {
       id="contact"
       className="relative flex min-h-[150svh] items-start overflow-hidden px-4 py-24 sm:px-6 md:min-h-[100svh] md:items-center"
     >
-      <LighthouseScene dawn={1} />
+      <Safe><LighthouseScene dawn={1} /></Safe>
       <div className="relative mx-auto w-full max-w-5xl">
       <div className="relative isolate max-w-md px-6 py-10 sm:px-10">
         <LiquidGlass radius={32} bezel={28} strength={64} />
-        <div className="absolute inset-0 -z-10 rounded-[32px] bg-black/40" aria-hidden="true" />
+        <div className="absolute inset-0 -z-10 rounded-stage bg-black/40" aria-hidden="true" />
         <h2
           className="relative z-10 inline-block text-3xl font-bold sm:text-4xl"
         >
@@ -57,7 +58,7 @@ export default function Contact() {
         </h2>
 
         <p
-          className="relative z-10 mt-4 text-foreground/75"
+          className="relative z-10 mt-4 text-primary/75"
         >
           Would love to chat about AI systems, APIs and integrations.
         </p>
@@ -67,7 +68,7 @@ export default function Contact() {
             <Mail size={16} />
             Email me
           </a>
-          <p className="mt-2 text-sm text-foreground/70">{EMAIL.display}</p>
+          <p className="mt-2 text-sm text-primary/70">{EMAIL.display}</p>
         </div>
 
         <div className="relative z-10 mt-8 grid gap-2">
@@ -79,14 +80,14 @@ export default function Contact() {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="contact-link pressable group flex items-center gap-4 rounded-2xl bg-white/[0.06] p-4 text-left text-sm"
+                className="contact-link pressable group flex items-center gap-4 rounded-box bg-fill p-4 text-left text-sm"
               >
-                <Icon size={20} className="shrink-0 text-foreground/80" />
+                <Icon size={20} className="shrink-0 text-primary/80" />
                 <span className="min-w-0">
                   <span className="block font-semibold">{link.label}</span>
-                  <span className="block truncate text-xs text-foreground/70">{link.display}</span>
+                  <span className="block truncate text-xs text-primary/70">{link.display}</span>
                 </span>
-                <span className="card-arrow ml-auto text-foreground/60" aria-hidden="true">
+                <span className="card-arrow ml-auto text-primary/60" aria-hidden="true">
                   &rarr;
                 </span>
               </a>

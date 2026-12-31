@@ -5,6 +5,7 @@ import { SectionWrapper } from "@/components/layout";
 import { ChapterTitle } from "@/components/journey";
 import Showcase from "@/components/play/Showcase";
 import ProjectCard from "@/components/projects/ProjectCard";
+import Safe from "@/components/ui/Safe";
 import { useInView } from "@/hooks/useInView";
 import type { ProjectMeta } from "@/lib/types";
 
@@ -34,13 +35,13 @@ export default function Projects({ projects }: ProjectsSectionProps) {
             />
           ))}
         </div>
-        <p className="mt-6 text-center text-xs text-[var(--text-muted)]">
+        <p className="mt-6 text-center text-xs text-muted">
           The AI Video Studio film is real. The other pictures are illustrations, not screenshots.
         </p>
       </details>
       <details className="more-work" ref={demos}>
         <summary>Play with all nine demos here</summary>
-        {nearDemos && <Playground />}
+        {nearDemos && <Safe say="The demos did not load"><Playground /></Safe>}
       </details>
     </SectionWrapper>
   );

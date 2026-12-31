@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { wantsCalm } from "@/lib/motion";
 import { onTrip } from "@/components/journey/trip";
+import Safe from "@/components/ui/Safe";
 import { isLight } from "@/lib/light";
 import type { ProjectMeta } from "@/lib/types";
 import "./showcase.css";
@@ -55,8 +56,8 @@ export default function Showcase({ projects }: { projects: ProjectMeta[] }) {
       <article key={now.slug}>
         <div className="sw-film" aria-hidden="true">{near && (now.slug === "ai-video-studio"
           // The film itself says more than its steps
-          ? <video src="/videos/lighthouse-loop.mp4" poster="/videos/lighthouse-loop.jpg" autoPlay={!isLight()} preload={isLight() ? "none" : "auto"} muted loop playsInline />
-          : <ProjectScene slug={now.slug} />)}</div>
+          ? <video src="/videos/lighthouse-loop.mp4" poster="/videos/lighthouse-loop.webp" autoPlay={!isLight()} preload={isLight() ? "none" : "auto"} muted loop playsInline />
+          : <Safe><ProjectScene slug={now.slug} /></Safe>)}</div>
         <div className="sw-words">
           <h3>{now.title}</h3>
           <p>{now.why}</p>

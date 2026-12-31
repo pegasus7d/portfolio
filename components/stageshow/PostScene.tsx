@@ -31,7 +31,7 @@ function Race({ width, still }: FilmProps) {
     await a.move({ x: width * 0.6, y: HEIGHT * 0.86 });
   };
   return (
-    <Stage<Beat> width={width} height={HEIGHT} theme="dark" accent="#0071e3" initial={{ n: 0 }} poster={{ n: MOVES.length }} play={isLight() ? "once" : "loop"} script={still ? undefined : script} cursor={{ at: { x: width * 0.6, y: HEIGHT * 0.86 }, style: "real", idle: 1400 }} className="pj">
+    <Stage<Beat> width={width} height={HEIGHT} theme="dark" accent="var(--action)" initial={{ n: 0 }} poster={{ n: MOVES.length }} play={isLight() ? "once" : "loop"} script={still ? undefined : script} cursor={{ at: { x: width * 0.6, y: HEIGHT * 0.86 }, style: "real", idle: 1400 }} className="pj">
       {({ n }) => (
         <Window title={width < 320 ? "Two ways" : "Same request, two ways"} className="pf-win" style={{ width: width - 32 }}>
           <div className="pf-race">
@@ -68,7 +68,7 @@ function Merge({ width, still }: FilmProps) {
     await a.move({ x: width * 0.6, y: HEIGHT * 0.86 });
   };
   return (
-    <Stage<Fold> width={width} height={HEIGHT} theme="dark" accent="#0071e3" initial={{ merged: false }} poster={{ merged: true }} play={isLight() ? "once" : "loop"} script={still ? undefined : script} cursor={{ at: { x: width * 0.6, y: HEIGHT * 0.86 }, style: "real", idle: 1400 }} className="pj">
+    <Stage<Fold> width={width} height={HEIGHT} theme="dark" accent="var(--action)" initial={{ merged: false }} poster={{ merged: true }} play={isLight() ? "once" : "loop"} script={still ? undefined : script} cursor={{ at: { x: width * 0.6, y: HEIGHT * 0.86 }, style: "real", idle: 1400 }} className="pj">
       {({ merged }) => (
         <Window title="Question files" className="pf-win" style={{ width: width - 32 }}>
           <div className="pf-files" data-merged={merged || undefined}>

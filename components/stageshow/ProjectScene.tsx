@@ -69,7 +69,7 @@ function Scene({
           width={width}
           height={height}
           theme="dark"
-          accent="#0071e3"
+          accent="var(--action)"
           initial={{ step: 0 }}
           poster={{ step: beats.length }}
           play="once"
@@ -259,11 +259,11 @@ function VideoStudio() {
               <div className="pj-film" data-on={step >= 6 || undefined}>
                 {/* The picture is there from the first moment, and sharpens as the stages finish */}
                 {/* eslint-disable-next-line @next/next/no-img-element -- small local poster */}
-                <img src="/videos/lighthouse-loop.jpg" alt="" width={960} height={420} style={{ filter: `blur(${Math.max(0, 6 - step) * 2.5}px) brightness(${0.62 + Math.min(step, 6) * 0.063})` }} />
+                <img src="/videos/lighthouse-loop.webp" alt="" width={960} height={420} style={{ filter: `blur(${Math.max(0, 6 - step) * 2.5}px) brightness(${0.62 + Math.min(step, 6) * 0.063})` }} />
                 {step >= 6 && (
                   <video
                     src="/videos/lighthouse-loop.mp4"
-                    poster="/videos/lighthouse-loop.jpg"
+                    poster="/videos/lighthouse-loop.webp"
                     autoPlay={!reduced && !isLight()}
                     preload={isLight() ? "none" : "auto"}
                     muted
