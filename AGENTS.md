@@ -81,6 +81,9 @@ above it: `/* by hand: the paint of the lighthouse */`. Media queries cannot rea
 When the same kind of error keeps coming back in one file, do not patch it a third time. Ask whether
 the code is in the wrong kind of file.
 
+To take back one step of a big style change, run `node scripts/take-back.mjs <commit>`. `git revert` works line by line, and
+our style files have several rules on one line.
+
 After a new bug, add a rule for it and a case to `eslint-rules/history.test.mjs`, then run
 `bun run lint:proof`. It checks every rule against broken code, most of it real code from history, and
 against good code that must stay quiet. A rule without a case fails.
