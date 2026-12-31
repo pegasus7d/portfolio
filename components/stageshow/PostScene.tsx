@@ -43,7 +43,7 @@ function Race({ width, still }: FilmProps) {
             <section data-good>
               <b>IntentFlow</b>
               <div className="pf-roll"><ol>{PLAN.map((m, i) => <li key={m} data-on={n > 0 || undefined}><Check on={n > i + 1} pending={n === i + 1} size={14} />{m}</li>)}</ol></div>
-              <em data-on={n > 4 || undefined}>Done in 4 steps</em>
+              <em data-on={n > 4 || undefined}>{width < 320 ? "Done, 4 steps" : "Done in 4 steps"}</em>
             </section>
           </div>
           <span className="pf-button" data-target="run" data-cursor="pointer"><span>{n ? "Run again" : "Run both"}</span></span>
