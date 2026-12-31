@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { gsap, whenMotionAllowed } from "@/lib/gsap";
+import { isLight } from "@/lib/light";
 import "./story.css";
 
 /** From one real run of the studio: its topic, voice and pictures. The narration is shortened to three lines. */
@@ -54,7 +55,8 @@ export default function FilmStory() {
           onUpdate: (self) => {
             const film = video.current;
             if (!film) return;
-            if (self.progress > 0.8 && film.paused) film.play().catch(() => {});
+            // A weak or slow phone keeps the picture and does not download the film
+            if (self.progress > 0.8 && film.paused && !isLight()) film.play().catch(() => {});
             if (self.progress <= 0.8 && !film.paused) film.pause();
           },
         },

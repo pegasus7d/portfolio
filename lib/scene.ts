@@ -78,12 +78,18 @@ export function runScene<P extends Picture>({ host, canvas, near, from = 0, load
       if (!gone) onMode("flat");
     }
   };
-  const idle = (run: () => void) => { if ("requestIdleCallback" in window) window.requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 300); };
+  /** Runs something once the page has a free moment, and returns the way to call that off */
+  const idle = (run: () => void) => {
+    if ("requestIdleCallback" in window) { const id = window.requestIdleCallback(run, { timeout: 1500 }); return () => window.cancelIdleCallback(id); }
+    const id = setTimeout(run, 300);
+    return () => clearTimeout(id);
+  };
+  let callOff: (() => void) | undefined;
   const lost = (e: Event) => { e.preventDefault(); onMode("flat"); };
   const close = new IntersectionObserver(([entry]) => {
     if (!entry?.isIntersecting) return;
     close.disconnect();
-    idle(() => { if (!gone) void start(); });
+    callOff = idle(() => void start());
   }, { rootMargin: near });
   const sight = new IntersectionObserver(([entry]) => { seen = entry?.isIntersecting ?? false; play(); });
   const sizes = new ResizeObserver(resize);
@@ -99,6 +105,7 @@ export function runScene<P extends Picture>({ host, canvas, near, from = 0, load
     visible: () => seen,
     stop() {
       gone = true;
+      callOff?.();
       cancelAnimationFrame(frame);
       close.disconnect(); sight.disconnect(); sizes.disconnect();
       canvas.removeEventListener("webglcontextlost", lost);

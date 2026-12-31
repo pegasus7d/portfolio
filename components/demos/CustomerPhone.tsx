@@ -2,6 +2,7 @@
 
 import { Bubble, Receipt, Stamp, Thread } from "@/components/stageshow/kit/messages";
 import { Phone } from "@/components/stageshow/kit/phone";
+import "./more.css";
 
 /** The first customer's phone. The message lands once, however many servers it took. */
 export default function CustomerPhone({ name, text, arrived, replied }: { name: string; text: string; arrived: boolean; replied: boolean }) {

@@ -87,7 +87,7 @@ export default function Compile() {
 
   return (
     <div
-      ref={root} tabIndex={-1} className="demo cp" data-phase={phase}
+      ref={root} tabIndex={-1} role="group" aria-label="Turn a sentence into a plan" className="demo cp" data-phase={phase}
       onKeyDown={(e) => {
         if (e.key === "y") answer(true);
         if (e.key === "n") answer(false);

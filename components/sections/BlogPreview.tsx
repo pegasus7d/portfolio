@@ -10,7 +10,7 @@ interface BlogPreviewProps {
 
 export default function BlogPreview({ posts }: BlogPreviewProps) {
   return (
-    <SectionWrapper id="blog" staggerChildren>
+    <SectionWrapper id="blog">
       <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <h2 className="min-w-0 text-3xl font-bold sm:text-4xl">Blog</h2>
         <Link

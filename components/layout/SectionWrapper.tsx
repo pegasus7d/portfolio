@@ -8,8 +8,6 @@ interface SectionWrapperProps {
   children: ReactNode;
   className?: string;
   animation?: ScrollTriggerOptions;
-  /** Animate direct children with stagger instead of the section itself */
-  staggerChildren?: boolean;
 }
 
 export default function SectionWrapper({
@@ -17,12 +15,8 @@ export default function SectionWrapper({
   children,
   className = "",
   animation,
-  staggerChildren = false,
 }: SectionWrapperProps) {
-  const ref = useScrollTrigger<HTMLElement>({
-    ...animation,
-    children: staggerChildren,
-  });
+  const ref = useScrollTrigger<HTMLElement>(animation);
 
   return (
     <section

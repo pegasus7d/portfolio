@@ -8,8 +8,6 @@ export interface ScrollTriggerOptions {
   to?: gsap.TweenVars;
   trigger?: ScrollTrigger.Vars;
   stagger?: number;
-  /** @deprecated No longer used — children are always the animation target */
-  children?: boolean;
 }
 
 const DEFAULT_FROM: gsap.TweenVars = {

@@ -131,7 +131,7 @@ body {
   padding: 8px 16px;
   background: var(--accent);
   color: white;
-  border-radius: 0 0 6px 6px;
+  border-radius: 0 0 8px 8px;
   font-size: 14px;
   font-weight: 600;
   transition: transform 0.2s;

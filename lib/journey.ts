@@ -83,13 +83,3 @@ export function settleOn(id: string) {
   window.addEventListener("scroll", later, { passive: true });
   taken.forEach((t) => window.addEventListener(t, stop, { passive: true }));
 }
-
-export const HIGHLIGHT_PROJECT_EVENT = "portfolio:highlight-project";
-export const HIGHLIGHT_TECH_EVENT = "portfolio:highlight-tech";
-
-export type HighlightProjectDetail = { slug: string };
-export type HighlightTechDetail = {
-  nodeId: string;
-  /** Project slugs whose stack matches this system node */
-  matchingSlugs: string[];
-};

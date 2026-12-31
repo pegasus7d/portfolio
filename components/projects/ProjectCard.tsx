@@ -11,8 +11,6 @@ import type { ProjectMeta } from "@/lib/types";
 
 interface ProjectCardProps {
   project: ProjectMeta;
-  /** Pulsed when linked from the career graph or system map */
-  highlighted?: boolean;
   /** The first card spans the full row */
   lead?: boolean;
 }
@@ -22,7 +20,7 @@ const ProjectScene = dynamic(() => import("@/components/stageshow/ProjectScene")
 const TILT_DEG = 3;
 const SPRING = { stiffness: 260, damping: 28 };
 
-export default function ProjectCard({ project, highlighted, lead }: ProjectCardProps) {
+export default function ProjectCard({ project, lead }: ProjectCardProps) {
   const reduced = useReducedMotion();
   const rotateX = useSpring(0, SPRING);
   const rotateY = useSpring(0, SPRING);
@@ -55,13 +53,7 @@ export default function ProjectCard({ project, highlighted, lead }: ProjectCardP
     <Link
       href={`/projects/${project.slug}`}
       data-project-slug={project.slug}
-      className={[
-        "pressable block h-full rounded-3xl",
-        lead ? "md:col-span-2" : "",
-        highlighted
-          ? "ring-2 ring-[var(--accent)]/90 ring-offset-2 ring-offset-[var(--bg)] shadow-[0_0_36px_-6px_rgba(59,130,246,0.5)]"
-          : "",
-      ].join(" ")}
+      className={`pressable block h-full rounded-3xl ${lead ? "md:col-span-2" : ""}`}
     >
       <motion.div
         onPointerMove={onPointerMove}

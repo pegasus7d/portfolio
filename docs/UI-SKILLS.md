@@ -108,6 +108,7 @@ Visitors never see that button.
 | 31 Dec 2026 | Trip reviewed on the real page: on phones the trip button now says what it does, and the IIT logo lost its grey square. The build now stops if a rule is broken | `agentation-self-driving` | `components/journey/`, `package.json` |
 | 31 Dec 2026 | The "Race again" button only replayed an animation. A slider now shows what the faster search means in seconds of waiting | `taste-copywriting` | `components/play/JobDemos.tsx` |
 | 31 Dec 2026 | Resume opens on the page as paper lit by the lighthouse, with Download and Close always in reach. The words are read from the PDF by `bun run resume`, so they fit a phone, and `bun run check` fails if the PDF changes and the page does not. Nothing is loaded before the click | `frontend-atlas` (one effect: the beam swings once), `emil-design-eng` (how fast it opens and closes), `mobile-native` (screen height, notch, scrolling, 48 px touch targets) | `components/resume/`, `scripts/resume.mjs`, `components/layout/Navbar.tsx` |
+| 31 Dec 2026 | Stricter checks: loops, timers, 3D clean-up, server code in the browser, styles from another file, pictures without a size, links and words. They found textures that were never given back, two loops inside components and a start that could not be called off. All fixed | None: written from the project's own history | `eslint-rules/`, `AGENTS.md`, `components/lighthouse/`, `components/play/glide.ts`, `lib/scene.ts` |
 
 ## The design rules
 
