@@ -29,7 +29,10 @@ for (const [i, [width, height, name]] of SIZES.entries()) {
       let empty = 0, longest = 0;
       for (let y = from; y <= to; y += height / 4) {
         await page.evaluate(async (at) => { window.scrollTo(0, at); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); }, y);
-        empty = (await readable(page)) ? 0 : empty + 1 / 4;
+        // Words fade in when they arrive, so an empty screen gets a moment
+        let words = 0;
+        for (let look = 0; look < 60 && !words; look++) words = await readable(page);
+        empty = words ? 0 : empty + 1 / 4;
         longest = Math.max(longest, empty);
       }
       expect(longest, "So many screens in a row have no words, only water. Bring the chapters closer together in components/world/scene.css.").toBeLessThanOrEqual(1);
