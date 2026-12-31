@@ -33,6 +33,7 @@ test("the harbour is drawn, and a role brings its best ships in", async ({ page 
 
 test("words on night glass can always be read, also while the beam passes", async ({ page }) => {
   await page.goto("/");
+  await jumpTo(page, ".sw article");
   await expect(page.locator(".world")).toHaveAttribute("data-world", "afloat", { timeout: 20_000 });
   for (const box of [".vy-jobs", ".sw article", ".hb-card", ".fl-sky", "#contact .box"]) {
     await page.locator(box).evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
@@ -51,8 +52,8 @@ test("words on night glass can always be read, also while the beam passes", asyn
 
 test("the real light moves over a box, and a box goes calm when the world gives up", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".world")).toHaveAttribute("data-world", "afloat", { timeout: 20_000 });
   await jumpTo(page, "#contact .btn-primary");
+  await expect(page.locator(".world")).toHaveAttribute("data-world", "afloat", { timeout: 20_000 });
   const light = (part: string) => page.locator(`#contact .box [data-part="${part}"]`).evaluate((el) => Number(getComputedStyle(el).opacity));
   await expect.poll(() => light("dawn"), "It is morning in the world but not on the box. See lightBoxes() in components/world/boxes.ts.").toBeGreaterThan(0.95);
   const places = new Set<string>();

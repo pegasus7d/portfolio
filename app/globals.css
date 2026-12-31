@@ -26,7 +26,7 @@
   --glass-dawn: rgba(66, 42, 68, 0.86);
   --glass-dawn-low: rgba(84, 44, 40, 0.88);
   --glass-line: rgba(160, 190, 230, 0.3); /* its edge, before any light falls on it */
-  --glass-chip: rgba(13, 28, 48, 0.86); /* small things: tabs, folds, the names over the ships */
+  --glass-chip: rgba(22, 42, 70, 0.94); /* small things: tabs, folds, the names over the ships */
   --pane: linear-gradient(180deg, #152743, #0b1729); /* the same glass, solid: other pages, weak devices, less transparency */
 
   /* Words */
@@ -205,6 +205,7 @@
   --shadow-card: inset 0 1px 0 var(--fill), inset 0 0 0 1px var(--fill);
   --shadow-button: inset 0 1px 0 var(--fill-strong), inset 0 0 0 1px var(--fill);
   --shadow-pane: inset 0 1px 0 color-mix(in srgb, var(--starlight) 32%, transparent), inset 0 0 0 1px var(--line); /* moonlight on the rim of a solid pane */
+  --shadow-chip: inset 0 0 0 1px color-mix(in srgb, var(--starlight) 55%, transparent); /* small glass on open water: at least 3 to 1 against it */
   --shadow-float: 0 24px 64px -16px rgba(0, 0, 0, 0.7); /* lies above the page */
   --shadow-glow: 0 0 32px color-mix(in srgb, var(--gold) 45%, transparent); /* chosen, and lit */
 }

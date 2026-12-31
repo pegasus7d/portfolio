@@ -14,7 +14,8 @@ body:has(.world:not([data-world="flat"])) .on-sea { position: relative; isolatio
 body:has(.world:not([data-world="flat"])) .on-sea::before { content: ""; position: absolute; inset: -12px -20px; z-index: -1; border-radius: var(--radius-stage); background: color-mix(in srgb, var(--bg) 80%, transparent); filter: blur(16px); pointer-events: none; }
 body:has(.world:not([data-world="flat"])) :is(#about, #projects, #skills, #graph) { --text-muted: var(--text-soft); text-shadow: 0 1px 12px color-mix(in srgb, var(--bg) 85%, transparent); }
 body:has(.world:not([data-world="flat"])) :is(.box, .demo, .sw-tabs, .hb-roles, .fl-tabs, .fl-do button) { text-shadow: none; }
-body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) button:not([aria-pressed="true"]), body:has(.world:not([data-world="flat"])) :is(.more-work > summary, .hb-more > summary, .fl-twist:not([data-next])) { background: var(--glass-chip); }
+body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) button:not([aria-pressed="true"]) { background: var(--glass-chip); box-shadow: var(--shadow-chip); }
+body:has(.world:not([data-world="flat"])) :is(.more-work > summary, .hb-more > summary, .fl-twist:not([data-next])) { background: var(--glass-chip); }
 
 /* The cloud stays behind the buttons beside it */
 .hb-roles button { position: relative; }
