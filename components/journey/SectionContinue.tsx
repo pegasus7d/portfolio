@@ -30,7 +30,7 @@ export default function SectionContinue({
           {cta}
         </span>
         <span
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.08] text-[var(--accent)] transition-transform duration-200 group-hover:translate-y-1"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.08] text-[var(--accent)] transition-transform duration-fast group-hover:translate-y-1"
           aria-hidden
         >
           <svg

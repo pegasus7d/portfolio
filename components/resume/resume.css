@@ -34,9 +34,9 @@
 }
 
 /* It opens the way a lamp is lit: the night falls, the paper comes up, and the beam swings onto it once */
-.rs { opacity: 0; transition: opacity 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete; } .rs[open] { opacity: 1; } @starting-style { .rs[open] { opacity: 0; } }
+.rs { opacity: 0; transition: opacity var(--time-fast) ease, overlay var(--time-fast) allow-discrete, display var(--time-fast) allow-discrete; } .rs[open] { opacity: 1; } @starting-style { .rs[open] { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  .rs-paper { transform: translateY(16px); transition: transform 200ms var(--ease-out-strong); } .rs[open] .rs-paper { transform: none; transition-duration: 320ms; } @starting-style { .rs[open] .rs-paper { transform: translateY(24px); } }
+  .rs-paper { transform: translateY(16px); transition: transform var(--time-fast) var(--ease-out-strong); } .rs[open] .rs-paper { transform: none; transition-duration: var(--time-normal); } @starting-style { .rs[open] .rs-paper { transform: translateY(24px); } }
   .rs[open] .rs-beam { animation: rs-swing 1100ms var(--ease-out-strong) both; } @keyframes rs-swing { from { opacity: 0; transform: rotate(-64deg); } }
 }
 @media (prefers-contrast: more) { .rs-paper { background: var(--paper); } }

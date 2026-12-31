@@ -35,8 +35,11 @@
   --paper-fill: #f3f5f9;
   --paper-blue: #1f5fe0;
 
-  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  /* How long a change takes. Loops, waits and anything over a second belong to one scene and keep their own time. */
+  --time-fast: 200ms; /* colours and presses */
+  --time-normal: 300ms; /* small things that arrive */
+  --time-slow: 400ms; /* boxes that move */
+  --time-long: 700ms; /* something travels, and people watch it */
 }
 
 @theme inline {
@@ -117,6 +120,20 @@
   --spacing-32: 8rem; /* 128 */
 }
 
+/* How movement starts and ends. The words ease and linear are fine too. */
+@theme static {
+  --ease-*: initial;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1); /* arrives */
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1); /* goes from one place to another */
+}
+
+/* Class names for the shared names above: --time-fast is duration-fast. In a style file write var(--time-fast). */
+@theme inline {
+  --transition-duration-fast: var(--time-fast);
+  --transition-duration-normal: var(--time-normal);
+  --default-transition-duration: var(--time-fast);
+}
+
 *,
 *::before,
 *::after {
@@ -171,7 +188,7 @@ body {
   border-radius: 0 0 var(--radius-small) var(--radius-small);
   font-size: var(--text-sm); line-height: var(--text-sm--line-height);
   font-weight: var(--font-weight-semibold);
-  transition: transform 0.2s;
+  transition: transform var(--time-fast);
 }
 
 .skip-to-content:focus {
@@ -261,7 +278,7 @@ body {
 
 /* ── Hero entrance: one wave, name first ────────────────────── */
 .rise {
-  animation: rise 600ms var(--ease-out-strong) var(--rise-delay, 0ms) both;
+  animation: rise var(--time-long) var(--ease-out-strong) var(--rise-delay, 0ms) both;
 }
 
 @keyframes rise {
@@ -298,10 +315,10 @@ h1, h2, h3 { text-wrap: balance; }
 .btn-primary,
 .btn-secondary {
   transition:
-    transform 160ms var(--ease-out-strong),
-    background-color 160ms ease,
-    border-color 160ms ease,
-    box-shadow 200ms ease;
+    transform var(--time-fast) var(--ease-out-strong),
+    background-color var(--time-fast) ease,
+    border-color var(--time-fast) ease,
+    box-shadow var(--time-fast) ease;
 }
 
 .pressable:active,
@@ -337,7 +354,7 @@ h1, h2, h3 { text-wrap: balance; }
     inset 0 0 0 1px var(--fill);
 }
 
-.nav-link { transition: color 160ms ease; }
+.nav-link { transition: color var(--time-fast) ease; }
 
 /* ── Cards ──────────────────────────────────────────────────── */
 .card-glow {
@@ -354,7 +371,7 @@ h1, h2, h3 { text-wrap: balance; }
   inset: 0;
   border-radius: inherit;
   opacity: 0;
-  transition: opacity 200ms ease;
+  transition: opacity var(--time-fast) ease;
   background: radial-gradient(
     480px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
     rgba(96, 165, 250, 0.14),
@@ -364,7 +381,7 @@ h1, h2, h3 { text-wrap: balance; }
 }
 
 .card-lift,
-.card-arrow { transition: transform 200ms var(--ease-out-strong); }
+.card-arrow { transition: transform var(--time-fast) var(--ease-out-strong); }
 
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover { background: #147ce5; }
@@ -385,14 +402,14 @@ h1, h2, h3 { text-wrap: balance; }
 }
 
 /* ── Page transitions ───────────────────────────────────────── */
-::view-transition-old(.page-exit) { animation: page-fade 150ms ease both reverse; }
+::view-transition-old(.page-exit) { animation: page-fade var(--time-fast) ease both reverse; }
 ::view-transition-new(.page-enter) {
   animation:
-    page-fade 250ms ease 80ms both,
-    page-rise 350ms var(--ease-out-strong) 80ms both;
+    page-fade var(--time-fast) ease 80ms both,
+    page-rise var(--time-normal) var(--ease-out-strong) 80ms both;
 }
 ::view-transition-group(.morph) {
-  animation-duration: 400ms;
+  animation-duration: var(--time-slow);
   animation-timing-function: var(--ease-in-out-strong);
 }
 
@@ -400,7 +417,7 @@ h1, h2, h3 { text-wrap: balance; }
 @keyframes page-rise { from { transform: translateY(16px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-new(.page-enter) { animation: page-fade 200ms ease both; }
+  ::view-transition-new(.page-enter) { animation: page-fade var(--time-fast) ease both; }
   ::view-transition-group(.morph) { animation-duration: 0s; }
 }
 
@@ -421,7 +438,7 @@ h1, h2, h3 { text-wrap: balance; }
 #contact canvas { mask-image: linear-gradient(transparent, #000 38%); }
 
 /* There from the start, and gone as soon as someone has tried it */
-.steer-hint span { transition: opacity 600ms ease; }
+.steer-hint span { transition: opacity var(--time-long) ease; }
 [data-steered] .steer-hint span { opacity: 0; }
 /* The flat picture cannot be steered */
 canvas:not([data-scene]) ~ .steer-hint { display: none; }
@@ -446,7 +463,7 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
   background: radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, transparent 70%);
   pointer-events: none;
   transform: translate(-50%, -50%);
-  transition: opacity 0.4s;
+  transition: opacity var(--time-slow);
   z-index: 0;
 }
 
@@ -555,13 +572,13 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
 
 /* The way back: a small bar that stays under the menu */
 .pb { display: flex; align-items: center; gap: var(--spacing-2); width: fit-content; max-width: 100%; padding: var(--spacing-1); border-radius: var(--radius-full); background: rgba(17, 26, 44, .86); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); box-shadow: inset 0 0 0 1px var(--fill), 0 12px 32px -12px rgba(0, 0, 0, .7); }
-.pb { transition: transform 320ms var(--ease-out-strong), opacity 200ms ease; } .pb[data-hidden]:not(:focus-within) { transform: translateY(-64px); opacity: 0; pointer-events: none; }
-.pb a { display: flex; align-items: center; justify-content: center; gap: var(--spacing-2); min-width: 48px; height: 48px; border-radius: var(--radius-full); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); transition: background-color 160ms ease, transform 160ms var(--ease-out-strong); }
+.pb { transition: transform var(--time-normal) var(--ease-out-strong), opacity var(--time-fast) ease; } .pb[data-hidden]:not(:focus-within) { transform: translateY(-64px); opacity: 0; pointer-events: none; }
+.pb a { display: flex; align-items: center; justify-content: center; gap: var(--spacing-2); min-width: 48px; height: 48px; border-radius: var(--radius-full); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); transition: background-color var(--time-fast) ease, transform var(--time-fast) var(--ease-out-strong); }
 .pb a:active { transform: scale(.96); }
-.pb-back { padding-right: var(--spacing-4); } .pb-back span { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -8px; transition: transform 240ms var(--ease-out-strong); }
+.pb-back { padding-right: var(--spacing-4); } .pb-back span { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -8px; transition: transform var(--time-fast) var(--ease-out-strong); }
 @media (hover: hover) { .pb a:hover { background: var(--fill-strong); } .pb-back:hover span { transform: translateX(-3px); } }
 .pb > div { display: flex; border-left: 1px solid var(--fill-strong); padding-left: var(--spacing-2); }
-.pb b { line-height: var(--text-sm--line-height); max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-sm); font-weight: var(--font-weight-normal); color: var(--text-muted); opacity: 0; transition: max-width 420ms var(--ease-out-strong), opacity 240ms ease; } .pb[data-away] b { max-width: 40vw; opacity: 1; padding-right: var(--spacing-2); }
+.pb b { line-height: var(--text-sm--line-height); max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-sm); font-weight: var(--font-weight-normal); color: var(--text-muted); opacity: 0; transition: max-width var(--time-slow) var(--ease-out-strong), opacity var(--time-fast) ease; } .pb[data-away] b { max-width: 40vw; opacity: 1; padding-right: var(--spacing-2); }
 
 /* The point of a project, for someone who does not write code */
 .why { padding-left: var(--spacing-4); border-left: 2px solid var(--gold); } .why b { display: block; font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); color: var(--gold); }

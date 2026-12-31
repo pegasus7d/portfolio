@@ -56,7 +56,7 @@ export default function Footer() {
         <div className="flex items-center gap-4">
           <Link
             href="/"
-            className="group text-sm font-semibold text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)]"
+            className="group text-sm font-semibold text-[var(--text-muted)] transition-colors duration-fast hover:text-[var(--text-primary)]"
           >
             <span className="inline-block text-foreground">
               Debayan.dev
@@ -77,13 +77,13 @@ export default function Footer() {
                   href={link.href}
                   {...(link.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                   aria-label={link.label}
-                  className="group flex items-center gap-2 rounded-small px-4 py-2 text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)] hover:bg-[rgba(30,30,30,0.4)]"
+                  className="group flex items-center gap-2 rounded-small px-4 py-2 text-[var(--text-muted)] transition-colors duration-fast hover:text-[var(--text-primary)] hover:bg-[rgba(30,30,30,0.4)]"
                 >
                   <Icon
                     size={14}
                     className="shrink-0"
                   />
-                  <span className="hidden text-xs transition-colors duration-300 group-hover:text-[var(--text-primary)] sm:inline">
+                  <span className="hidden text-xs transition-colors duration-normal group-hover:text-[var(--text-primary)] sm:inline">
                     {link.label}
                   </span>
                 </Link>

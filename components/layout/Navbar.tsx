@@ -170,17 +170,17 @@ export default function Navbar() {
             aria-controls="mobile-menu"
           >
             <span
-              className={`block h-0.5 w-5 bg-[var(--text-primary)] transition-transform duration-200 ${
+              className={`block h-0.5 w-5 bg-[var(--text-primary)] transition-transform duration-fast ${
                 mobileOpen ? "translate-y-2 rotate-45" : ""
               }`}
             />
             <span
-              className={`block h-0.5 w-5 bg-[var(--text-primary)] transition-opacity duration-200 ${
+              className={`block h-0.5 w-5 bg-[var(--text-primary)] transition-opacity duration-fast ${
                 mobileOpen ? "opacity-0" : ""
               }`}
             />
             <span
-              className={`block h-0.5 w-5 bg-[var(--text-primary)] transition-transform duration-200 ${
+              className={`block h-0.5 w-5 bg-[var(--text-primary)] transition-transform duration-fast ${
                 mobileOpen ? "-translate-y-2 -rotate-45" : ""
               }`}
             />

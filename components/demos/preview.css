@@ -15,9 +15,9 @@
 .pv-shop { display: grid; place-items: end center; }
 .pv-shop > div { display: flex; flex-direction: column; gap: var(--spacing-2); width: min(720px, 88%); height: calc(100% - 24px); padding: var(--spacing-4); border-radius: var(--radius-card) var(--radius-card) 0 0; background: #fff; color: #16202c; font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
 .pv-shop p { align-self: flex-end; padding: var(--spacing-1) var(--spacing-4); border-radius: var(--radius-box) var(--radius-box) var(--radius-small); background: #1f5fe0; color: #fff; }
-.pv-say { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: var(--spacing-2) var(--spacing-4) 0; border-radius: var(--radius-small) var(--radius-box) var(--radius-box); background: #f3f5f9; animation: pv-rise 500ms ease 500ms backwards; }
-.pv-say > div { flex: 1; min-height: 0; display: flex; align-items: flex-end; gap: var(--spacing-2); margin-top: var(--spacing-2); } .pv-say i { flex: 1; border-radius: var(--radius-small) var(--radius-small) 0 0; background: #5f8df0; transform-origin: bottom; animation: pv-grow 600ms ease backwards; }
-.pv-shop b { align-self: flex-start; padding: var(--spacing-1) var(--spacing-6); border-radius: var(--radius-full); background: #1f5fe0; color: #fff; animation: pv-rise 500ms ease 1700ms backwards; }
+.pv-say { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: var(--spacing-2) var(--spacing-4) 0; border-radius: var(--radius-small) var(--radius-box) var(--radius-box); background: #f3f5f9; animation: pv-rise var(--time-slow) ease 500ms backwards; }
+.pv-say > div { flex: 1; min-height: 0; display: flex; align-items: flex-end; gap: var(--spacing-2); margin-top: var(--spacing-2); } .pv-say i { flex: 1; border-radius: var(--radius-small) var(--radius-small) 0 0; background: #5f8df0; transform-origin: bottom; animation: pv-grow var(--time-long) ease backwards; }
+.pv-shop b { align-self: flex-start; padding: var(--spacing-1) var(--spacing-6); border-radius: var(--radius-full); background: #1f5fe0; color: #fff; animation: pv-rise var(--time-slow) ease 1700ms backwards; }
 @keyframes pv-rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes pv-grow { from { transform: scaleY(0); } }
 @media (prefers-reduced-motion: reduce) { .pv-shop * { animation: none; } }

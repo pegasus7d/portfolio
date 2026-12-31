@@ -4,10 +4,10 @@
 .vy-tall { display: none; } @media (max-width: 687px) { .vy-tall { display: block; } .vy-wide { display: none; } }
 .vy-grid path { stroke: rgba(150,185,230,.09); stroke-width: 1; }
 .vy-depth { fill: rgba(96,150,214,.07); stroke: rgba(130,175,230,.16); stroke-width: 1; }
-.vy-land { fill: #22344a; stroke: #54708f; stroke-width: 1.5; transition: fill 500ms ease, stroke 500ms ease; } .vy-land[data-on] { fill: #4a4736; stroke: var(--gold); }
+.vy-land { fill: #22344a; stroke: #54708f; stroke-width: 1.5; transition: fill var(--time-slow) ease, stroke var(--time-slow) ease; } .vy-land[data-on] { fill: #4a4736; stroke: var(--gold); }
 .vy-route { fill: none; stroke: rgba(190,212,240,.42); stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; }
 .vy-wake { fill: none; stroke: var(--gold); stroke-width: 3; stroke-dasharray: 1; }
-.vy-beam { opacity: 0; transition: opacity 600ms ease; } .vy-light[data-on] .vy-beam { opacity: 1; animation: vy-turn 9s linear infinite; }
+.vy-beam { opacity: 0; transition: opacity var(--time-long) ease; } .vy-light[data-on] .vy-beam { opacity: 1; animation: vy-turn 9s linear infinite; }
 @keyframes vy-turn { to { transform: rotate(360deg); } }
 .vy-boat path { fill: #e2574c; stroke: #fff; stroke-width: 1.5; } .vy-boat .vy-cabin { fill: #fff; stroke: none; } .vy-ring { fill: var(--gold-wash); animation: vy-pulse 2.4s ease-in-out infinite; }
 @keyframes vy-pulse { 50% { opacity: .35; } }
@@ -36,7 +36,7 @@
 @media (prefers-reduced-motion: reduce) { .vy-slider button { display: none; } }
 
 .vy-jobs { display: grid; margin-top: var(--spacing-4); }
-.vy-jobs article { grid-area: 1 / 1; display: grid; gap: var(--spacing-6); align-content: start; min-width: 0; padding: var(--spacing-6); border-radius: var(--radius-stage); background: var(--panel); opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity 260ms ease, transform 420ms var(--ease-out-strong), visibility 0s 260ms; }
+.vy-jobs article { grid-area: 1 / 1; display: grid; gap: var(--spacing-6); align-content: start; min-width: 0; padding: var(--spacing-6); border-radius: var(--radius-stage); background: var(--panel); opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity var(--time-normal) ease, transform var(--time-slow) var(--ease-out-strong), visibility 0s var(--time-normal); }
 .vy-jobs article[data-on] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; } @media (min-width: 768px) { .vy-jobs article { grid-template-columns: 208px minmax(0, 1fr); padding: var(--spacing-8); } }
 .vy-jobs img { width: 96px; height: 48px; object-fit: contain; padding: var(--spacing-1); border-radius: var(--radius-small); background: #fff; } .vy-jobs img[src*="cimba"] { background: #faf7f2; } .vy-jobs img[src*="ittiam"] { background: #f5a04a; padding: var(--spacing-2); }
 .vy-jobs h3 { margin-top: var(--spacing-4); font-size: var(--text-xl); line-height: var(--text-xl--line-height); font-weight: var(--font-weight-semibold); } .vy-jobs header p { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--text-quiet); }

@@ -16,7 +16,7 @@
   box-shadow: inset 0 1px 0 var(--fill), inset 0 0 0 1px var(--fill);
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity 400ms ease, transform 500ms var(--ease-out-strong);
+  transition: opacity var(--time-slow) ease, transform var(--time-slow) var(--ease-out-strong);
   transition-delay: calc(var(--i) * 260ms);
 }
 .sd-link {
@@ -28,7 +28,7 @@
   background: rgba(10, 132, 255, 0.5);
   transform: scaleY(0);
   transform-origin: top;
-  transition: transform 260ms var(--ease-out-strong);
+  transition: transform var(--time-normal) var(--ease-out-strong);
   transition-delay: calc(var(--i) * 260ms - 130ms);
 }
 /* The request: passes along each link in turn, three times, then rests */
