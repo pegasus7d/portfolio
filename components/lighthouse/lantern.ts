@@ -5,6 +5,7 @@ import { wantsCalm } from "@/lib/motion";
 import type { World } from "./world/world";
 import { TALL, WIDE, along } from "@/components/play/chart";
 import { plotCourse } from "@/components/world/course";
+import { lightBoxes } from "@/components/world/boxes";
 import { orders, told, type WorldMode } from "@/components/world/orders";
 
 /** Sent on the scene's parent when the visitor's light opens a star. `detail` is which one. */
@@ -35,7 +36,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
    * with its top at the top of the screen, so a place inside that section is a place in this picture.
    */
   const mark = document.querySelector<HTMLElement>("[data-landing]"), map = mark?.closest("section");
-  const course = plotCourse();
+  const course = plotCourse(), boxes = lightBoxes();
   let fleet: typeof orders.ships | undefined;
   let place = -1, before = 0, clock = 3, pace = 1, quiet = 0, scrolled = -1, heard = -1, asked = false, gone = false;
 
@@ -98,6 +99,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       const dock = place > 1 && place < 3 ? document.querySelector<HTMLElement>("[data-stage]")?.getBoundingClientRect() : undefined;
       // The ships ride with the page while they are the main thing. Before and after, the page moves over them.
       if (dock?.height) world.window = { x: (dock.left + dock.width / 2) / width, y: Math.min(0.7, Math.max(0.34, (dock.top + dock.height / 2) / height)), high: dock.height / height, tall: dock.width < 720 };
+      boxes.find(width, height);
       world.place = place;
       world.tail = course.tail();
       world.project = orders.project;
@@ -107,6 +109,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       const harbour = world.night()?.harbour;
       if (harbour && orders.ships.length) { if (fleet !== orders.ships) { fleet = orders.ships; harbour.load(fleet); } harbour.choose(orders.chosen); }
       world.render(clock);
+      boxes.light(world.light());
       if (harbour?.group.visible) orders.names?.(harbour);
       // The light falls on the paper from where the lamp stands
       if (orders.reading) {

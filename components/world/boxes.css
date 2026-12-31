@@ -1,0 +1,49 @@
+/* What every box is made of. boxes.ts moves the light; this file says how each layer looks. */
+.box { position: relative; isolation: isolate; }
+.lit { position: absolute; inset: 0; z-index: -1; border-radius: var(--box-round, var(--radius-stage)); pointer-events: none; }
+.lit > i, .lit-edge, .lit-edge i, .lit-beam, .lit-beam i { position: absolute; inset: 0; border-radius: inherit; }
+.lit [data-part] { opacity: 0; } .lit [data-part="left"] { opacity: .8; }
+/* Only a thin ring of these layers is seen: the edge that catches the light */
+.lit-edge { padding: 1.5px; mask: linear-gradient(black, black) content-box exclude, linear-gradient(black, black); }
+.lit-beam { overflow: hidden; }
+
+/* ═══ STEP 1: three directions side by side. Two of them go when the owner has chosen. ═══ */
+
+/* ── 1. Night glass: a thick pane that has the colour of the hour, and an edge the real light runs along ── */
+html[data-box="glass"] .lit { background: linear-gradient(180deg, rgba(13, 32, 56, .62), rgba(5, 18, 33, .7)); box-shadow: 0 24px 64px -24px rgba(0, 0, 0, .6); }
+/* The middle is dense, so words are easy to read. The rim is clearer, like the edge of thick glass. */
+html[data-box="glass"] .lit::before { content: ""; position: absolute; inset: 7px; border-radius: inherit; background: linear-gradient(180deg, rgba(11, 26, 47, .72), rgba(5, 17, 31, .78)); box-shadow: 0 0 7px 3px rgba(8, 21, 39, .7); }
+html[data-box="glass"] [data-part="storm"] { background: linear-gradient(180deg, rgba(30, 40, 50, .85), rgba(14, 22, 29, .85)); }
+html[data-box="glass"] [data-part="dawn"] { background: linear-gradient(180deg, rgba(66, 42, 68, .86), rgba(74, 38, 48, .86) 60%, rgba(84, 44, 40, .88)); }
+html[data-box="glass"] .lit-edge { background: rgba(160, 190, 230, .2); }
+html[data-box="glass"] [data-part="left"] { background: radial-gradient(90% 130% at 0% 0%, rgba(214, 230, 255, .95), rgba(170, 200, 245, .3) 45%, transparent 75%); }
+html[data-box="glass"] [data-part="right"] { background: radial-gradient(90% 130% at 100% 0%, rgba(214, 230, 255, .95), rgba(170, 200, 245, .3) 45%, transparent 75%); }
+html[data-box="glass"] [data-part="flash"] { background: #dbe8ff; }
+/* The beam: strong on the edge, only a breath of it inside, where the words are */
+html[data-box="glass"] .lit-beam { box-shadow: none; }
+html[data-box="glass"] [data-part="gleam"] { background: radial-gradient(34% 90px at 50% 0%, rgba(255, 222, 160, .5), transparent), radial-gradient(34% 60px at 50% 100%, rgba(255, 215, 154, .22), transparent), radial-gradient(30% 100% at 50% 50%, rgba(255, 215, 154, .08), transparent); }
+html[data-box="glass"] .lit-beam::after { content: none; }
+
+/* ── 2. A sheet of the sea chart: paper in moonlight, warm when the lamp comes round, cream in the morning ── */
+html[data-box="chart"] .lit { --ink: 34, 52, 78; background: radial-gradient(120% 90% at 100% 0%, transparent 60%, rgba(70, 104, 146, .16) 60.3%, transparent 61%), radial-gradient(140% 110% at 100% 0%, transparent 60%, rgba(70, 104, 146, .16) 60.3%, transparent 61%), linear-gradient(160deg, #c2cddd, #aebbce); box-shadow: 0 2px 0 #8a99b0, 0 28px 56px -20px rgba(0, 0, 0, .75); }
+html[data-box="chart"] [data-part="storm"] { background: linear-gradient(160deg, #a9b4bf, #97a4b1); }
+html[data-box="chart"] [data-part="dawn"] { background: linear-gradient(160deg, #fbeadb, #f0d6c6); }
+html[data-box="chart"] [data-part="gleam"] { background: radial-gradient(45% 100% at 50% 40%, rgba(255, 233, 190, .85), transparent); }
+/* The ruled edge every sea chart has */
+html[data-box="chart"] .lit::after { content: ""; position: absolute; inset: 7px; border: 5px solid; border-image: repeating-linear-gradient(90deg, rgb(34, 52, 78) 0 24px, transparent 24px 48px) 5 / 5px; outline: 1px solid rgba(34, 52, 78, .7); opacity: .7; }
+html[data-box="chart"] .box { --box-round: 6px; --text-primary: #101a28; --text-soft: #1c293a; --text-quiet: #2a384b; --text-muted: #2a384b; --link: #1b3f86; --gold-bright: #101a28; --gold: #8a4b12; --gold-line: #8a4b12; --fill: rgba(16, 26, 40, .1); --fill-strong: rgba(16, 26, 40, .24); --well: rgba(255, 255, 255, .26); --focus: #1f5fe0; --good: #0b5230; --bad: #9c1f1b; --bad-soft: #8c1b17; --panel: transparent; color: var(--text-primary); }
+html[data-box="chart"] .box .text-white { color: var(--text-primary); }
+
+/* ── 3. A painted board that stands in the water, with a lamp over it and its picture on the waves ── */
+html[data-box="board"] .lit { background: repeating-linear-gradient(180deg, transparent 0 62px, rgba(0, 0, 0, .5) 62px 63px, rgba(255, 255, 255, .045) 63px 64px), linear-gradient(180deg, #15233a, #0c1727); box-shadow: 0 0 0 3px #2b2018, 0 0 0 5px #6d5236, 0 24px 40px -16px rgba(0, 0, 0, .8); }
+html[data-box="board"] .lit::before { content: ""; position: absolute; inset: 9px; border: 2px solid #d9d2c3; border-radius: 8px; opacity: .42; }
+html[data-box="board"] [data-part="storm"] { background: linear-gradient(180deg, rgba(10, 16, 23, .55), rgba(8, 13, 19, .4)); }
+html[data-box="board"] [data-part="dawn"] { background: linear-gradient(105deg, rgba(110, 62, 58, .62), rgba(52, 38, 58, .62)); }
+/* The lamp over the board */
+html[data-box="board"] .lit-beam::before { content: ""; position: absolute; inset: 0; background: radial-gradient(46% 190px at 50% 0%, rgba(255, 205, 130, .34), transparent); }
+html[data-box="board"] [data-part="gleam"] { background: linear-gradient(90deg, transparent 20%, rgba(255, 224, 170, .16) 50%, transparent 80%); }
+html[data-box="board"] .lit-edge { background: rgba(217, 210, 195, .25); }
+html[data-box="board"] :is([data-part="left"], [data-part="right"]) { background: linear-gradient(180deg, rgba(214, 230, 255, .8), transparent 50%); }
+/* Two posts, and the picture on the water */
+html[data-box="board"] .lit::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: calc(100% + 5px); height: 88px; background: linear-gradient(90deg, transparent 9%, #3c2c1e 9% calc(9% + 12px), transparent calc(9% + 12px) calc(91% - 12px), #3c2c1e calc(91% - 12px) 91%, transparent 91%) 0 0 / 100% 26px no-repeat, repeating-linear-gradient(180deg, transparent 0 5px, rgba(26, 40, 62, .85) 5px 9px, transparent 9px 14px) 0 26px / 100% 62px no-repeat, radial-gradient(34% 44px at 50% 34px, rgba(255, 205, 130, .3), transparent); mask: linear-gradient(black 30%, transparent); }
+html[data-box="board"] .box { --box-round: 14px; --panel: transparent; }
