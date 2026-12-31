@@ -6,9 +6,9 @@ export default function ChapterTitle({ id, children }: { id: (typeof CHAPTERS)[n
   if (!chapter) return null;
   return (
     <header>
-      <p className="text-sm font-semibold text-[var(--gold)]">{chapter.hour}</p>
+      <p className="text-sm font-semibold text-gold">{chapter.hour}</p>
       <h2 className="mt-1 text-balance text-3xl font-bold sm:text-4xl">{chapter.question}</h2>
-      {children && <p className="mt-2 max-w-2xl text-base text-[var(--text-muted)]">{children}</p>}
+      {children && <p className="mt-2 max-w-2xl text-base text-muted">{children}</p>}
     </header>
   );
 }

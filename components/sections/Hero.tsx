@@ -37,16 +37,16 @@ export default function Hero() {
         <div className="night world-end absolute inset-0" aria-hidden="true" />
         <Safe><LighthouseScene flight={flight} /></Safe>
         {/* The flat picture cannot climb, so it goes dark before the map comes. The 3D scene does not need this. */}
-        <div data-dusk className="dusk world-end absolute inset-0 bg-background" aria-hidden="true" />
+        <div data-dusk className="dusk world-end absolute inset-0 bg-bg" aria-hidden="true" />
         <div
           data-ends
-          className="world-end absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-background via-background/50 to-transparent md:h-40 md:via-transparent"
+          className="world-end absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-bg via-bg/50 to-transparent md:h-40 md:via-transparent"
           aria-hidden="true"
         />
 
         <div data-intro className="relative mx-auto w-full max-w-5xl">
           <h1
-            className="rise beam-text w-fit text-5xl font-bold lg:text-[6rem] lg:leading-[6.5rem]"
+            className="rise beam-text w-fit text-5xl font-bold lg:text-6xl"
             style={{ "--rise-from": "16px" } as CSSProperties}
           >
             Debayan
@@ -54,7 +54,7 @@ export default function Hero() {
             Biswas
           </h1>
           <p
-            className="rise mt-4 max-w-md text-base text-foreground/85 sm:text-xl"
+            className="rise mt-4 max-w-md text-base text-primary/85 sm:text-xl"
             style={{ "--rise-delay": "100ms" } as CSSProperties}
           >
             Backend engineer specialized in AI systems and integrations.
@@ -71,7 +71,7 @@ export default function Hero() {
           <dl className="rise mt-12 hidden gap-6 motion-reduce:flex sm:gap-12" style={{ "--rise-delay": "240ms" } as CSSProperties}>
             {RESULTS.map((r) => (
               <div key={r.label} className="flex flex-col-reverse justify-end">
-                <dt className="mt-1 text-xs text-foreground/90 sm:text-sm">{r.label}</dt>
+                <dt className="mt-1 text-xs text-primary/90 sm:text-sm">{r.label}</dt>
                 <dd className="whitespace-nowrap text-base font-semibold sm:text-xl">{r.value}</dd>
               </div>
             ))}
@@ -80,7 +80,7 @@ export default function Hero() {
 
         <Highlights stage={stage} />
 
-        <p data-intro className="steer-hint absolute inset-x-0 bottom-40 sm:bottom-28 text-center text-sm text-foreground/80" aria-hidden="true">
+        <p data-intro className="steer-hint absolute inset-x-0 bottom-40 sm:bottom-28 text-center text-sm text-primary/80" aria-hidden="true">
           <span className="pointer-coarse:hidden">Point the light at a star to see what I achieved</span>
           <span className="hidden pointer-coarse:inline">Tap a star to see what I achieved</span>
         </p>
@@ -95,7 +95,7 @@ export default function Hero() {
             <div className="mx-auto max-w-5xl">
               <div className={`max-w-sm ${stop.side}`}>
                 <p className="text-balance text-4xl font-bold sm:text-5xl">{stop.value}</p>
-                <p className="mt-4 text-base text-foreground/85 sm:text-xl">{stop.text}</p>
+                <p className="mt-4 text-base text-primary/85 sm:text-xl">{stop.text}</p>
               </div>
             </div>
           </div>

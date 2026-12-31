@@ -36,13 +36,13 @@ export default async function BlogPost({ params }: Props) {
 
   return (
     <div className="pb-20 pt-6 sm:pb-24 md:pb-32">
-    <div className="sticky top-20 z-30 mx-auto h-14 w-full max-w-3xl px-4 sm:px-6">
+    <div className="sticky top-20 z-bar mx-auto h-14 w-full max-w-3xl px-4 sm:px-6">
       <PageBar back={{ href: "/blog", title: "Blog" }} title={post.title} next={next && { href: `/blog/${next.slug}`, title: next.title }} />
     </div>
     <article className="mx-auto mt-10 w-full min-w-0 max-w-3xl px-4 sm:px-6">
 
       <header className="mt-6">
-        <time className="text-xs text-[var(--text-muted)]">
+        <time className="text-xs text-muted">
           {shortDate(post.date)}
         </time>
         <h1 className="mt-2 text-balance text-4xl font-bold sm:text-5xl">
@@ -52,7 +52,7 @@ export default async function BlogPost({ params }: Props) {
           {post.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full bg-[var(--surface)] px-2 py-1 text-xs text-[var(--text-muted)]"
+              className="rounded-full bg-surface px-2 py-1 text-xs text-muted"
             >
               {tag}
             </span>

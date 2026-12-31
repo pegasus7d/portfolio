@@ -41,7 +41,6 @@ export default defineConfig([
   },
   {
     files: ["**/*.css"],
-    ignores: ["components/stageshow/**", "components/demos/preview.css"],
     language: "css/css",
     languageOptions: { tolerant: true },
     plugins: { css, house: { rules: cssRules } },

@@ -1,5 +1,5 @@
 /* The scroll story: a tall section with a stage that stays put while it plays */
-.fs { position: relative; height: 620svh; margin-top: 4rem; }
+.fs { position: relative; height: 620svh; margin-top: var(--spacing-16); }
 .fs-stage {
   position: sticky;
   top: 0;
@@ -7,8 +7,8 @@
   overflow: hidden;
   display: grid;
   grid-template-rows: auto 1fr;
-  padding: 7rem 1.5rem 3rem;
-  background: radial-gradient(60% 50% at 50% 60%, rgba(10, 132, 255, 0.14), transparent 70%);
+  padding: var(--spacing-28) var(--spacing-6) var(--spacing-12);
+  background: radial-gradient(60% 50% at 50% 60%, var(--accent-glow), transparent 70%);
 }
 .fs-titles { display: grid; text-align: center; min-height: 8rem; }
 .fs-scene { grid-area: 1 / 1; }
@@ -18,56 +18,56 @@
 .fs-topic {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--spacing-4);
   max-width: 100%;
-  padding: 1.5rem 2.5rem;
-  border-radius: 40px;
+  padding: var(--spacing-6) var(--spacing-10);
+  border-radius: var(--radius-full);
   background: var(--fill);
-  box-shadow: inset 0 1px 0 var(--fill-strong), inset 0 0 0 1px var(--fill);
-  font-size: 2rem;
-  line-height: 2.5rem;
+  box-shadow: var(--shadow-button);
+  font-size: var(--text-3xl);
+  line-height: var(--text-3xl--line-height);
   letter-spacing: -0.022em;
 }
 .fs-topic i { width: 3px; height: 2.5rem; background: var(--accent); }
 
-.fs-lines { display: grid; gap: 2rem; max-width: 60rem; }
-.fs-line { font-size: 2rem; line-height: 2.5rem; letter-spacing: -0.022em; text-align: center; text-wrap: balance; }
+.fs-lines { display: grid; gap: var(--spacing-8); max-width: 60rem; }
+.fs-line { font-size: var(--text-3xl); line-height: var(--text-3xl--line-height); letter-spacing: -0.022em; text-align: center; text-wrap: balance; }
 
-.fs-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; width: min(100%, 64rem); }
+.fs-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-6); width: min(100%, 64rem); }
 .fs-shot {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 1rem;
-  padding: 1rem;
+  border-radius: var(--radius-box);
+  padding: var(--spacing-4);
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--fill);
+  box-shadow: var(--shadow-edge);
 }
-.fs-shot p { font-size: 1rem; line-height: 1.5rem; }
+.fs-shot p { font-size: var(--text-base); line-height: var(--text-base--line-height); }
 .fs-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-.fs-voice { align-self: end; display: grid; justify-items: center; gap: 1rem; width: min(100%, 40rem); }
-.fs-bars { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 5rem; }
-.fs-bar { flex: 1; max-width: 8px; border-radius: 4px; background: var(--accent); }
-.fs-voice p { font-size: 1rem; line-height: 1.5rem; text-align: center; }
+.fs-voice { align-self: end; display: grid; justify-items: center; gap: var(--spacing-4); width: min(100%, 40rem); }
+.fs-bars { display: flex; align-items: center; justify-content: center; gap: var(--spacing-1); width: 100%; height: 5rem; }
+.fs-bar { flex: 1; max-width: 8px; border-radius: var(--radius-full); background: var(--accent); }
+.fs-voice p { font-size: var(--text-base); line-height: var(--text-base--line-height); text-align: center; }
 .fs-word { opacity: 0.25; }
 
 .fs-film {
   width: min(100%, 64rem, calc((100svh - 20rem) * 2.34));
   aspect-ratio: 960 / 410;
   overflow: hidden;
-  border-radius: 1.5rem;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-float);
 }
 .fs-film video { width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 767px) {
-  .fs-stage { padding: 6rem 1rem 2rem; }
-  .fs-shots { grid-template-columns: minmax(0, 1fr); width: min(100%, calc((100svh - 26rem) * 0.62)); min-width: 14rem; gap: 0.5rem; }
-  .fs-shot p { font-size: 0.75rem; line-height: 1rem; }
-  .fs-shot { padding: 0.5rem 0.75rem; }
-  .fs-line { font-size: 1.25rem; line-height: 2rem; }
-  .fs-topic { padding: 1rem 1.5rem; font-size: 1.25rem; line-height: 2rem; }
+  .fs-stage { padding: var(--spacing-24) var(--spacing-4) var(--spacing-8); }
+  .fs-shots { grid-template-columns: minmax(0, 1fr); width: min(100%, calc((100svh - 26rem) * 0.62)); min-width: 14rem; gap: var(--spacing-2); }
+  .fs-shot p { font-size: var(--text-xs); line-height: var(--text-xs--line-height); }
+  .fs-shot { padding: var(--spacing-2) var(--spacing-3); }
+  .fs-line { font-size: var(--text-xl); line-height: var(--text-xl--line-height); }
+  .fs-topic { padding: var(--spacing-4) var(--spacing-6); font-size: var(--text-xl); line-height: var(--text-xl--line-height); }
   .fs-topic i { height: 2rem; }
   .fs-voice { align-self: center; }
 }
@@ -77,7 +77,7 @@
 /* Reduced motion: no scroll story, just its first and last frame */
 @media (prefers-reduced-motion: reduce) {
   .fs { height: auto; }
-  .fs-stage { position: static; height: auto; padding: 2rem 1.5rem; }
+  .fs-stage { position: static; height: auto; padding: var(--spacing-8) var(--spacing-6); }
   .fs-scene:not(:last-child), .fs-topic, .fs-lines, .fs-voice, .fs-film, .fs-skip { display: none; }
 }
 

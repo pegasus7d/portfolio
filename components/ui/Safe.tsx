@@ -19,7 +19,7 @@ function Broken({ error, say, id, page }: Note & { error: unknown; page?: boolea
   return say && (
     <section id={id} role="alert" className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-4 py-24 text-center">
       <h2 className="text-xl font-semibold">{say}</h2>
-      <p className="text-[var(--text-muted)]">Something on my side broke. Trying again often helps.</p>
+      <p className="text-muted">Something on my side broke. Trying again often helps.</p>
       <button type="button" className="btn-primary" onClick={() => location.reload()}>Try again</button>
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load also clears whatever broke */}
       {page && <a href="/" className="btn-secondary">Back to home</a>}

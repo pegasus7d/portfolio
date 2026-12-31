@@ -52,7 +52,7 @@ function Sea({ chart, p, at }: { chart: Chart; p: number; at: number }) {
   return (
     <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
       <defs>
-        <radialGradient id={`vy-beam-${w}`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="120"><stop offset="0" stopColor="#fff0cf" stopOpacity=".75" /><stop offset="1" stopColor="var(--gold)" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`vy-beam-${w}`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="120"><stop offset="0" stopColor="var(--gold-bright)" stopOpacity=".75" /><stop offset="1" stopColor="var(--gold)" stopOpacity="0" /></radialGradient>
       </defs>
       <g className="vy-grid">
         {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${(i + 1) * step} 0V${h}`} />)}
@@ -161,7 +161,8 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
       setTouring(false);
       halt.current?.();
     } else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-    const box = e.currentTarget.getBoundingClientRect(), chart = box.width < 640 ? TALL : WIDE;
+    // The styles show the tall map until the screen is 768 wide, and the page keeps 24 free on each side
+    const box = e.currentTarget.getBoundingClientRect(), chart = box.width < 720 ? TALL : WIDE;
     const x = ((e.clientX - box.left) / box.width) * chart.w, y = ((e.clientY - box.top) / box.height) * chart.h;
     let best = 0, near = Infinity;
     for (let i = 0; i <= last * 40; i++) {
@@ -195,7 +196,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
         <button type="button" onClick={() => { halt.current?.(); if (touring) sail(Math.round(now.current), 400); setTouring(!touring); }} aria-label={touring ? "Pause the voyage" : "Play the voyage"}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{touring ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}</svg>
         </button>
-        <input type="range" min={0} max={last} step={0.01} value={p} onChange={(e) => { setTouring(false); halt.current?.(); set(Number(e.target.value)); }} onPointerUp={() => sail(Math.round(now.current), 500)} aria-label="Sail through my career" style={{ "--fill": p / last } as React.CSSProperties} aria-valuetext={`${jobs[at].company}, ${jobs[at].period}`} />
+        <input type="range" min={0} max={last} step={0.01} value={p} onChange={(e) => { setTouring(false); halt.current?.(); set(Number(e.target.value)); }} onPointerUp={() => sail(Math.round(now.current), 500)} aria-label="Sail through my career" style={{ "--sailed": p / last } as React.CSSProperties} aria-valuetext={`${jobs[at].company}, ${jobs[at].period}`} />
       </div>
 
       <div className="vy-jobs" role="group" aria-label="What I did at each port" onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)}>

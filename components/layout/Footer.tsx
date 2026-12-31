@@ -23,13 +23,13 @@ const SOCIAL_LINKS: { label: string; href: string; icon: ComponentType<SVGProps<
 
 export default function Footer() {
   return (
-    <footer className="relative bg-[var(--bg)]">
+    <footer className="relative bg-bg">
       {/* Wide diffused glow bleed — extends well above footer */}
       <div
         className="pointer-events-none absolute inset-x-0 -top-28 h-40"
         aria-hidden="true"
         style={{
-          background: "radial-gradient(ellipse 70% 100% at 50% 100%, rgba(59,130,246,0.025) 0%, transparent 70%)",
+          background: "radial-gradient(ellipse 70% 100% at 50% 100%, color-mix(in srgb, var(--accent-glow) 17%, transparent) 0%, transparent 70%)",
         }}
       />
 
@@ -47,7 +47,7 @@ export default function Footer() {
         className="absolute inset-x-0 top-0 h-px opacity-40"
         aria-hidden="true"
         style={{
-          background: "linear-gradient(90deg, transparent 20%, var(--accent-glow) 40%, rgba(167,139,250,0.08) 60%, transparent 80%)",
+          background: "linear-gradient(90deg, transparent 20%, var(--accent-glow) 40%, color-mix(in srgb, var(--violet) 8%, transparent) 60%, transparent 80%)",
           filter: "blur(0.5px)",
         }}
       />
@@ -56,14 +56,14 @@ export default function Footer() {
         <div className="flex items-center gap-4">
           <Link
             href="/"
-            className="group text-sm font-semibold text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)]"
+            className="group text-sm font-semibold text-muted transition-colors duration-fast hover:text-primary"
           >
-            <span className="inline-block text-foreground">
+            <span className="inline-block text-primary">
               Debayan.dev
             </span>
           </Link>
-          <span className="text-xs text-[rgba(42,42,42,0.8)]">/</span>
-          <p className="text-xs text-[var(--text-muted)]">
+          <span className="text-xs text-fill-strong">/</span>
+          <p className="text-xs text-muted">
             &copy; 2025 Debayan Biswas
           </p>
         </div>
@@ -77,13 +77,13 @@ export default function Footer() {
                   href={link.href}
                   {...(link.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                   aria-label={link.label}
-                  className="group flex items-center gap-2 rounded-lg px-4 py-2 text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)] hover:bg-[rgba(30,30,30,0.4)]"
+                  className="group flex items-center gap-2 rounded-small px-4 py-2 text-muted transition-colors duration-fast hover:text-primary hover:bg-fill"
                 >
                   <Icon
                     size={14}
                     className="shrink-0"
                   />
-                  <span className="hidden text-xs transition-colors duration-300 group-hover:text-[var(--text-primary)] sm:inline">
+                  <span className="hidden text-xs transition-colors duration-normal group-hover:text-primary sm:inline">
                     {link.label}
                   </span>
                 </Link>
