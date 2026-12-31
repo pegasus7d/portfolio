@@ -11,6 +11,8 @@ import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { mistakes } from "./health/read.mjs";
+import { load, print, save } from "./health/saved.mjs";
 
 /** `test` is "logic", or the title of a browser test. `from` must be in the file exactly once. */
 const MISTAKES = [
@@ -21,6 +23,7 @@ const MISTAKES = [
   { name: "the boat leaves its line on the career chart", file: "components/play/chart.ts", from: "3 * u * u * t * b[k] +", to: "3 * u * t * t * b[k] +", test: "the boat stays on its route on the wide" },
   { name: "the resume forgets where the keyboard was", file: "components/resume/sheet.ts", from: "from.focus({ preventScroll: true });", to: "from.blur();", test: "the resume keeps the keyboard inside" },
   { name: "the resume lets the keyboard out", file: "components/resume/sheet.ts", from: "if (next) { e.preventDefault(); next.focus(); }", to: "if (next) from?.isConnected;", test: "the resume keeps the keyboard inside" },
+  { name: "the trip does not listen to a scroll on its own button", file: "components/journey/trip.ts", from: "e.type !== \"wheel\" && !(", to: "!(", test: "a scroll stops the trip" },
   { name: "the trip does not listen to the visitor", file: "components/journey/trip.ts", from: "n.matches(\".gu\")", to: "n.matches(\"html\")", test: "a scroll stops the trip" },
   { name: "the demo hand looks for the wrong words", file: "components/demos/player.ts", from: "b.textContent.trim().startsWith(press)", to: "b.textContent.trim() === press", test: "reaches the end: ask-cimba-test-infra" },
   { name: "a section is pushed away after a jump", file: "lib/journey.ts", from: "if (Math.abs(off) > 4) el.scrollIntoView", to: "if (Math.abs(off) > 9999) el.scrollIntoView", test: "a section stays in place when a part above it grows late" },
@@ -49,7 +52,7 @@ for (const name of readdirSync(".")) {
 /** Runs one test in the copy: did it pass, did it fail, and what did it say */
 function run(test) {
   const [command, args] = test === "logic" ? ["bun", ["test", "tests/logic"]] : ["node_modules/.bin/playwright", ["test", "-g", test, "--max-failures=1"]];
-  const { status, stdout, stderr } = spawnSync(command, args, { cwd: copy, encoding: "utf8", env: { ...process.env, BUILT: "", PORT: process.env.PORT ?? "3701" } });
+  const { status, stdout, stderr } = spawnSync(command, args, { cwd: copy, encoding: "utf8", env: { ...process.env, BUILT: "", COVERAGE: "", PORT: process.env.PORT ?? "3701" } });
   const said = stdout + stderr;
   if (status === 0) return { result: "passes" };
   // The test itself has to fail. A build that breaks or a browser that is missing proves nothing.
@@ -57,6 +60,8 @@ function run(test) {
   return failed && why ? { result: "fails", why } : { result: `could not run:\n${said.slice(-1500)}` };
 }
 
+const code = print();
+let noticed = [];
 let holes = 0;
 const complain = (text) => { holes++; console.error(text); };
 for (const { name, file, from, to, test } of wanted) {
@@ -67,13 +72,20 @@ for (const { name, file, from, to, test } of wanted) {
   const { result, why } = run(test);
   writeFileSync(target, good);
   const seconds = `${Math.round((Date.now() - began) / 1000)} s`;
+  if (result === "fails") noticed.push(name);
   if (result === "fails") console.warn(`caught  ${name} (${seconds})\n        ${why}`);
   else complain(result === "passes" ? `MISSED  ${name}: the test "${test}" still passes. Make it check this, or it protects nothing.` : `ERROR   ${name}: ${result}`);
 }
 // Without a mistake the same tests must pass, or "caught" means nothing
 for (const test of holes ? [] : new Set(wanted.map((m) => m.test === "logic" ? "logic" : "(" + wanted.filter((w) => w.test !== "logic").map((w) => w.test).join("|") + ")"))) {
   const { result } = run(test);
+  if (result !== "passes") noticed = [];
   if (result !== "passes") complain(`The tests fail without any mistake too, so this run proves nothing: ${result}`);
 }
+// For `bun run health`. A part of the list may run alone, so what earlier runs did with the same code counts too.
+const last = load("mistakes"), old = last?.print === code ? last : { noticed: [], tried: [] }, now = wanted.map((m) => m.name);
+const joined = (before, new_) => MISTAKES.map((m) => m.name).filter((n) => (now.includes(n) ? new_ : before).includes(n));
+const caught = joined(old.noticed, noticed), tried = joined(old.tried, now);
+save("mistakes", { ...mistakes(caught.length, tried.length, MISTAKES.length), noticed: caught, tried }, code);
 if (holes) process.exit(1);
 console.warn(`All ${wanted.length} mistakes were caught, and the tests pass without them.`);

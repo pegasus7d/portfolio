@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
+import { useTimer } from "@/hooks/useTimer";
 import { wantsCalm } from "@/lib/motion";
 import "./play.css";
 
@@ -23,16 +24,16 @@ const BEFORE = 0.21, AFTER = 0.055, MOST = 100;
 /** What a fifth of a second means once many people are waiting */
 function Lookup({ auto }: DemoProps) {
   const [searches, setSearches] = useState(1);
-  const tour = useRef<ReturnType<typeof setInterval>>(undefined);
+  const timer = useTimer();
   useAuto(auto, () => {
     if (wantsCalm()) { setSearches(MOST); return; }
     let n = 1;
-    tour.current = setInterval(() => {
+    timer.start(60, () => {
       n = Math.min(MOST, n + 2);
       setSearches(n);
-      if (n === MOST) clearInterval(tour.current);
-    }, 60);
-    return () => clearInterval(tour.current);
+      if (n === MOST) timer.stop();
+    });
+    return timer.stop;
   });
   const saved = searches * (BEFORE - AFTER);
   return (
@@ -45,7 +46,7 @@ function Lookup({ auto }: DemoProps) {
         </div>
       ))}
       <label className="jb-foot">
-        <input type="range" min={1} max={MOST} value={searches} onChange={(e) => { clearInterval(tour.current); setSearches(Number(e.target.value)); }} aria-label="Searches, one after another" />
+        <input type="range" min={1} max={MOST} value={searches} onChange={(e) => { timer.stop(); setSearches(Number(e.target.value)); }} aria-label="Searches, one after another" />
         <output>{searches} {searches === 1 ? "search" : "searches"}, {saved.toFixed(1)} s less waiting</output>
       </label>
     </div>
@@ -55,16 +56,16 @@ function Lookup({ auto }: DemoProps) {
 /** More waiting jobs, more workers */
 function Scale({ auto }: DemoProps) {
   const [jobs, setJobs] = useState(3);
-  const tour = useRef<ReturnType<typeof setInterval>>(undefined);
+  const timer = useTimer();
   useAuto(auto, () => {
     // The line fills up, then empties
     let t = 0;
-    tour.current = setInterval(() => {
+    timer.start(100, () => {
       t++;
       setJobs(t <= 17 ? 3 + t : Math.min(20, 44 - t));
-      if (t >= 44) clearInterval(tour.current);
-    }, 100);
-    return () => clearInterval(tour.current);
+      if (t >= 44) timer.stop();
+    });
+    return timer.stop;
   });
   const workers = Math.max(1, Math.min(5, Math.ceil(jobs / 4)));
   return (
@@ -74,7 +75,7 @@ function Scale({ auto }: DemoProps) {
         {Array.from({ length: 5 }, (_, i) => <span key={i} data-on={i < workers || undefined}><i /></span>)}
       </div>
       <label className="jb-foot">
-        <input type="range" min={0} max={20} value={jobs} onChange={(e) => { clearInterval(tour.current); setJobs(Number(e.target.value)); }} aria-label="Videos waiting" />
+        <input type="range" min={0} max={20} value={jobs} onChange={(e) => { timer.stop(); setJobs(Number(e.target.value)); }} aria-label="Videos waiting" />
         <output>{jobs} waiting, {workers} {workers === 1 ? "worker" : "workers"}</output>
       </label>
     </div>
@@ -85,15 +86,15 @@ function Scale({ auto }: DemoProps) {
 const TYPED = ["9", "98", "987", "9876", "9876x", "9876x", "9876x", "9876", "98765", "987650", "9876501", "98765012", "987650123", "9876501234"];
 function Check({ auto }: DemoProps) {
   const [value, setValue] = useState("");
-  const typing = useRef<ReturnType<typeof setInterval>>(undefined);
+  const timer = useTimer();
   useAuto(auto, () => {
     // Types a made-up number, with one slip on the way
     let i = 0;
-    typing.current = setInterval(() => {
+    timer.start(260, () => {
       setValue(TYPED[i++]);
-      if (i >= TYPED.length) clearInterval(typing.current);
-    }, 260);
-    return () => clearInterval(typing.current);
+      if (i >= TYPED.length) timer.stop();
+    });
+    return timer.stop;
   });
   const digits = value.replace(/\D/g, "").length;
   const wrong = /[^\d\s+()-]/.test(value);
@@ -106,7 +107,7 @@ function Check({ auto }: DemoProps) {
   }[state];
   return (
     <div className="jb" data-state={state}>
-      <input className="jb-input" inputMode="tel" autoComplete="off" maxLength={22} placeholder="Type a made-up phone number" value={value} onFocus={() => clearInterval(typing.current)} onChange={(e) => setValue(e.target.value)} aria-label="Made-up phone number" aria-describedby="jb-say" />
+      <input className="jb-input" inputMode="tel" autoComplete="off" maxLength={22} placeholder="Type a made-up phone number" value={value} onFocus={timer.stop} onChange={(e) => setValue(e.target.value)} aria-label="Made-up phone number" aria-describedby="jb-say" />
       <p id="jb-say" className="jb-say" aria-live="polite">{say}</p>
     </div>
   );
@@ -125,12 +126,12 @@ const END = 44;
 /** A degree and two internships, on one line of time */
 function Years({ auto }: DemoProps) {
   const [at, setAt] = useState(END);
-  const moving = useRef<ReturnType<typeof setInterval>>(undefined);
+  const timer = useTimer();
   useAuto(auto, () => {
     let m = 0;
     setAt(0);
-    moving.current = setInterval(() => { setAt(++m); if (m >= END) clearInterval(moving.current); }, 95);
-    return () => clearInterval(moving.current);
+    timer.start(95, () => { setAt(++m); if (m >= END) timer.stop(); });
+    return timer.stop;
   });
   const month = `${MONTHS[(10 + at) % 12]} ${2021 + Math.floor((10 + at) / 12)}`;
   const doing = LIVES.filter((l) => at >= l.from && at <= l.to);
@@ -147,7 +148,7 @@ function Years({ auto }: DemoProps) {
           </div>
         ))}
       </div>
-      <label className="jb-foot yr-foot"><input type="range" min={0} max={END} value={at} onChange={(e) => { clearInterval(moving.current); setAt(Number(e.target.value)); }} aria-label="Month" aria-valuetext={say} /></label>
+      <label className="jb-foot yr-foot"><input type="range" min={0} max={END} value={at} onChange={(e) => { timer.stop(); setAt(Number(e.target.value)); }} aria-label="Month" aria-valuetext={say} /></label>
       <p className="jb-say">{say}</p>
     </div>
   );

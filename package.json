@@ -20,6 +20,9 @@
     "scroll": "node scripts/scroll.mjs",
     "dead": "node scripts/dead.mjs",
     "ci": "node scripts/ci.mjs",
+    "coverage": "node scripts/health/coverage.mjs",
+    "health": "node scripts/health.mjs",
+    "speed": "node scripts/health/speed.mjs",
     "hooks": "git config core.hooksPath .githooks && echo 'Quick checks now run before a commit, and all checks before a push.'"
   },
   "dependencies": {

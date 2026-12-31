@@ -1,5 +1,6 @@
 import { readdirSync } from "node:fs";
 import { expect, test as plain, type Page } from "@playwright/test";
+import { noteWhatRan } from "./ran";
 
 const slugs = (kind: string) => readdirSync(`content/${kind}`).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();
 export const PROJECTS = slugs("projects").map((s) => `/projects/${s}`);
@@ -21,7 +22,7 @@ export interface Visitor {
 export const test = plain.extend<Visitor & { troubles: string[] }>({
   device: ["weak", { option: true }],
   offerTrip: [false, { option: true }],
-  troubles: [async ({ page, device, offerTrip }, run) => {
+  troubles: [async ({ page, device, offerTrip }, run, { testId }) => {
     const troubles: string[] = [];
     page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") troubles.push(`The console says: ${m.text()}`); });
     page.on("pageerror", (e) => troubles.push(`Uncaught error: ${e.message}`));
@@ -31,7 +32,7 @@ export const test = plain.extend<Visitor & { troubles: string[] }>({
       Object.defineProperty(navigator, "deviceMemory", { value: memory });
       if (quiet) sessionStorage.setItem("trip-offered", "1");
     }, { memory: device === "weak" ? 2 : 8, quiet: !offerTrip });
-    await run(troubles);
+    await noteWhatRan(page, testId, () => run(troubles));
     expect(troubles, "The page reported problems. A visitor may see something broken. Open the page and read the console.").toEqual([]);
   }, { auto: true }],
 });

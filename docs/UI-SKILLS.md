@@ -40,7 +40,7 @@ The main Taste Skill was used as a checklist only. It is not installed, because 
 
 ## Reviewing by hand
 
-1. Run `npm run dev` and open http://localhost:3000.
+1. Run `bun run dev` and open http://localhost:3000.
 2. Click the round button at the bottom right, click anything, write a note.
 3. Press copy and paste it to the coding agent.
 
@@ -58,6 +58,8 @@ Visitors never see that button.
 - Real facts only, from the resume and repos. No invented numbers.
 
 ## Change log
+
+History only. To make a change you need the rules below, not this table.
 
 | Date | What changed | Skills | Main files |
 |---|---|---|---|
@@ -123,6 +125,8 @@ Visitors never see that button.
 | 1 Jan 2027 | One world behind the whole home page, first rough version. The night is one lap around the lighthouse: the camera comes down from the map to the boat, passes a light at sea for each of the three projects, reaches the harbour, goes through a storm that follows the visitor's own system, and ends at sunrise with the footer on the water. One canvas instead of three. Ships wait for a free route instead of crossing | `3d-website-builder` (one light, rests where people read, separate phone framing), `cinematic-scroll-websites` (one number from the scroll drives everything), `frontend-atlas` (one renderer, compile before showing), `choreograph` (the boat leads, the rest follows), `accessible-animation` (no world for people who want less motion, no flicker), `threejs`, `gsap-scrolltrigger` | `components/world/`, `components/lighthouse/world/`, `components/harbour/` |
 | 1 Jan 2027 | `bun run dead` finds what nobody uses: files, functions, types, packages, styles, pictures, and parts that are never shown. It is part of `bun run check`. Removed the old blog preview, two builders of the old career graph, three index files, six styles and about 20 needless exports. Copper, starlight and deep violet got a name, and a size in em or a pull back by a step now needs a name or a reason. Compared picture by picture with the version before | None: written from the project's own code, with [knip](https://knip.dev) | `scripts/dead.mjs`, `scripts/dead/`, `eslint-rules/index.mjs`, `app/globals.css` |
 | 1 Jan 2027 | One command, `bun run ci`, runs every check on this computer. Git runs the quick ones before a commit and all of them before a push, once `bun run hooks` has turned that on. The bun and Node.js versions are fixed, and two clean builds without a network gave the same pages | None | `scripts/ci.mjs`, `.githooks/`, `package.json` |
+| 1 Jan 2027 | The old icon is back: the blue d on black, because the owner likes it much better than the lighthouse. Every size now comes from this one drawing in `scripts/icons.mjs`, also `favicon.ico`, which used to be the Next.js triangle. | none | none |
+| 1 Jan 2027 | `bun run health` shows on one screen, and on one page, if everything is fine. The page has a map of what the tests reach: browser, build and quick tests together. Coverage may not fall, and that is part of `bun run ci`. New quick tests for content files, dates, problem reports and the search for dead code | `dataviz` (the map and the small lines) | `scripts/health.mjs`, `scripts/health/`, `tests/logic/`, `scripts/ci.mjs`, `AGENTS.md` |
 | 1 Jan 2027 | The resume opens inside the world: the page steps back, the sea and sky of that chapter stay, and the real lighthouse stands beside the paper and lights it. What plays by itself waits until it is closed. Printing gives the whole resume on two sheets; it used to print its first screen again and again. The storm has rain, a dark sky and a flash far away, once every few seconds at most. The studio's film plays on the sail | `3d-website-builder` (one light), `accessible-animation` (one soft flash, never a flicker), `choreograph` (the beam leads, the paper follows) | `components/resume/`, `components/lighthouse/world/` |
 | 1 Jan 2027 | The resume is a treasure: one old sea chest on the shore at sunrise, closed, with a little gold light at its lid and a sign. Pressing it, or Resume in the menu from any chapter, opens it, and the paper rises out of it. Afterwards it stays ajar. Worn oak and iron with the same paint as the boats; nothing of the resume loads before the press | `3d-website-builder` (one object, lit well), `choreograph` (lid, light, paper, one after another in half a second), `emil-design-eng` (never a wait), `accessible-animation` (without the world the sheet simply opens) | `components/lighthouse/world/chest.ts`, `components/resume/` |
 
@@ -163,8 +167,6 @@ Instant rollback covers most of what flags and canaries are for: a bad version i
 
 ## Where things stand
 
-Updated 31 Dec 2026.
-
 **Done**
 
 - Night harbour for skills: ranked ships, readable crates, and a plain list for weak phones
@@ -179,6 +181,12 @@ Updated 31 Dec 2026.
 **Still to do**
 
 - Test on a real phone and in Safari
+- Tests for five parts that nothing checks, the most harmful for a visitor first:
+  1. What shows when a page or a part breaks (`components/ui/Safe.tsx`, `app/global-error.tsx`). If this fails too, the page is empty
+  2. A 3D scene that gives up on a slow phone, or when the graphics chip stops (`lib/scene.ts`). It could stay black
+  3. Giving memory back after leaving a page with 3D (`components/lighthouse/world/clear.ts`). Phones get slow or drop the scene
+  4. The buttons in Architecture, also "What if" (`components/graph/SystemFlow.tsx`)
+  5. The films on the project cards (`components/projects/ProjectCard.tsx`, `components/stageshow/ProjectScene.tsx`)
 
 **How a change is made here**
 

@@ -38,6 +38,8 @@ test("a demo still plays to its end", async ({ page }) => {
  */
 for (const path of PAGES) {
   test(`the words and structure of ${path} are as agreed`, async ({ page }) => {
+    // A demo that counts by itself, like the render farm, is read at its beginning, also on a slow computer
+    await page.addInitScript(() => { window.setInterval = (() => 0) as unknown as typeof window.setInterval; });
     await page.goto(path);
     // Everything that is folded away on a page belongs to it too. The demos on the home page have their own tests.
     await page.locator("details.full-story, details.hb-more").evaluateAll((all) => { for (const d of all) (d as HTMLDetailsElement).open = true; });

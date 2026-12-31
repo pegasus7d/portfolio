@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
 
@@ -24,10 +25,11 @@ function step(f: Farm, auto: boolean): Farm {
 export default function Encode() {
   const [auto, setAuto] = useState(true);
   const [farm, setFarm] = useState<Farm>({ ...START, queue: 6 });
+  const timer = useTimer();
   useEffect(() => {
-    const timer = setInterval(() => { if (!document.hidden) setFarm((f) => (f.all > 4000 ? { ...f, idle: 0, all: 0 } : step(f, auto))); }, 220);
-    return () => clearInterval(timer);
-  }, [auto]);
+    timer.start(220, () => { if (!document.hidden) setFarm((f) => (f.all > 4000 ? { ...f, idle: 0, all: 0 } : step(f, auto))); });
+    return timer.stop;
+  }, [auto, timer]);
   const add = (n: number) => setFarm((f) => ({ ...f, queue: Math.min(40, f.queue + n) }));
   const swap = (to: boolean) => { setAuto(to); setFarm((f) => ({ ...f, idle: 0, all: 0 })); };
   const idle = farm.all ? Math.round((farm.idle / farm.all) * 100) : 0;

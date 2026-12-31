@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useScroll } from "@/hooks/useScroll";
 
 interface Stop { href: string; title: string }
 interface PageBarProps { back: Stop; title: string; previous?: Stop; next?: Stop }
@@ -18,17 +19,13 @@ export default function PageBar({ back, title, previous, next }: PageBarProps) {
   const [away, setAway] = useState(false);
   const [hidden, setHidden] = useState(false);
   // Out of the way while reading down, back as soon as someone scrolls up
-  useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 8) return;
-      setHidden(y > last && y > 120);
-      last = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const last = useRef<number>(undefined);
+  useScroll(() => {
+    const y = window.scrollY, before = (last.current ??= y);
+    if (Math.abs(y - before) < 8) return;
+    setHidden(y > before && y > 120);
+    last.current = y;
+  });
   useEffect(() => {
     const seen = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting && entry.boundingClientRect.top < 0), { rootMargin: "-160px 0px 0px 0px" });
     if (mark.current) seen.observe(mark.current);
