@@ -105,6 +105,7 @@ Visitors never see that button.
 | 31 Dec 2026 | Strict checks with messages an agent can act on, each proven on the real broken code from history. They showed one part of the structure was wrong, so everything that moves by itself now lives in its own engine file | None: written from the project's own history | `eslint-rules/`, `AGENTS.md`, `lib/scene.ts` |
 | 31 Dec 2026 | One set of shared colours in `app/globals.css`. Hand-typed colours went from 551 to 269, and a check now catches a new one and can fix it with `bun run lint:fix` | None: written from the project's own styles | `app/globals.css`, `eslint-rules/index.mjs` |
 | 31 Dec 2026 | "Building Cimba" is now called "AI Workspace" | None | `content/projects/cimba.md` |
+| 31 Dec 2026 | Resume opens on the page as paper lit by the lighthouse, with Download and Close always in reach. The words are read from the PDF by `bun run resume`, so they fit a phone, and `bun run check` fails if the PDF changes and the page does not. Nothing is loaded before the click | `frontend-atlas` (one effect: the beam swings once), `emil-design-eng` (how fast it opens and closes), `mobile-native` (screen height, notch, scrolling, 48 px touch targets) | `components/resume/`, `scripts/resume.mjs`, `components/layout/Navbar.tsx` |
 
 ## The design rules
 

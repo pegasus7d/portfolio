@@ -8,16 +8,14 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import ResumeLink from "@/components/resume/ResumeLink";
+import { RESUME_HREF } from "@/components/resume/file";
 import LiquidGlass from "@/components/ui/LiquidGlass";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import {
   JOURNEY_EVENT,
   type JourneyDetail,
 } from "@/lib/journey";
-
-/** Place your PDF at `public/assets/resume-new.pdf` — it is served at /assets/resume-new.pdf and downloaded on click. */
-const RESUME_HREF = "/assets/resume-new.pdf";
-const RESUME_DOWNLOAD_NAME = "Debayan_Biswas_Resume.pdf";
 
 const NAV_LINKS = [
   { label: "About", href: "/#about", sectionId: "about" as const },
@@ -154,15 +152,14 @@ export default function Navbar() {
             </ul>
 
             <div>
-              <a
-                href={RESUME_HREF}
-                download={RESUME_DOWNLOAD_NAME}
-                className="pressable block rounded-full bg-white px-4 py-2 text-sm font-semibold text-black"
-              >
-                Resume
-              </a>
+              <ResumeLink className="pressable block rounded-full bg-white px-4 py-2 text-sm font-semibold text-black min-w-24 text-center" />
             </div>
           </div>
+
+          {/* Without JavaScript the phone menu cannot open, so the PDF gets its own link */}
+          <noscript>
+            <a href={RESUME_HREF} className="flex h-12 items-center rounded-full bg-white px-4 text-sm font-semibold text-black lg:hidden">Resume</a>
+          </noscript>
 
           <button
             type="button"
@@ -222,14 +219,7 @@ export default function Navbar() {
                   </li>
                 ))}
               </ul>
-              <a
-                href={RESUME_HREF}
-                download={RESUME_DOWNLOAD_NAME}
-                onClick={() => setMobileOpen(false)}
-                className="pressable mt-2 flex h-12 items-center justify-center rounded-2xl bg-white text-base font-semibold text-black"
-              >
-                Download resume
-              </a>
+              <ResumeLink className="pressable mt-2 flex h-12 items-center justify-center rounded-2xl bg-white text-base font-semibold text-black" />
             </motion.div>
           )}
         </AnimatePresence>
