@@ -40,20 +40,19 @@ export { expect };
 /** Waits until a section has been at the top of the screen, below the menu, for a whole second */
 export async function landsOn(page: Page, id: string) {
   await expect(page, `The address should name the section, so a copied link opens at #${id}`).toHaveURL(new RegExp(`/#${id}$`));
-  const stays = page.waitForFunction(async (name) => {
-    for (const began = performance.now(); performance.now() - began < 1000;) {
+  await expect.poll(() => page.evaluate(async (name) => {
+    const began = performance.now();
+    do {
       const el = document.getElementById(name), end = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-      const off = el ? el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop) : Infinity;
+      if (!el) return "it is not on the page";
+      const room = (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) + (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+      const off = Math.round(el.getBoundingClientRect().top - room);
       // The last section cannot reach the top when the page ends first
-      if (Math.abs(off) > 5 && !(end && off > 0)) return false;
+      if (Math.abs(off) > 5 && !(end && off > 0)) return `${off} px away from its place below the menu`;
       await new Promise(requestAnimationFrame);
-    }
-    return true;
-  }, id, { timeout: 12_000 });
-  await stays.catch(async () => {
-    const top = await page.evaluate((name) => document.getElementById(name)?.getBoundingClientRect().top, id);
-    throw new Error(`The link to #${id} does not stay on its section: its top is at ${top} px, and should be just below the menu. Parts above it load late and push it away; see settleOn() in lib/journey.ts.`);
-  });
+    } while (performance.now() - began < 1000);
+    return "in place";
+  }, id), `The link to #${id} does not stay on its section. Parts above it load late and push it away; see settleOn() in lib/journey.ts.`).toBe("in place");
 }
 
 /** Puts a part of the page on screen at once, without the smooth scroll */

@@ -21,8 +21,8 @@ const MISTAKES = [
   { name: "the resume forgets where the keyboard was", file: "components/resume/sheet.ts", from: "from.focus({ preventScroll: true });", to: "from.blur();", test: "the resume keeps the keyboard inside" },
   { name: "the resume lets the keyboard out", file: "components/resume/sheet.ts", from: "if (next) { e.preventDefault(); next.focus(); }", to: "if (next) from?.isConnected;", test: "the resume keeps the keyboard inside" },
   { name: "the trip does not listen to the visitor", file: "components/journey/trip.ts", from: "e.target.closest(\".gu\"))) stop();", to: "e.target.closest(\"html\"))) stop();", test: "a scroll stops the trip" },
-  { name: "the demo hand looks for the wrong words", file: "components/demos/player.ts", from: "b.textContent.trim().startsWith(press)", to: "b.textContent.trim() === press", test: "reaches the end: intentflow" },
-  { name: "a section is pushed away after a jump", file: "lib/journey.ts", from: "if (Math.abs(off) > 4) el.scrollIntoView", to: "if (Math.abs(off) > 9999) el.scrollIntoView", test: "the link to (Skills|Contact)" },
+  { name: "the demo hand looks for the wrong words", file: "components/demos/player.ts", from: "b.textContent.trim().startsWith(press)", to: "b.textContent.trim() === press", test: "reaches the end: ask-cimba-test-infra" },
+  { name: "a section is pushed away after a jump", file: "lib/journey.ts", from: "if (Math.abs(off) > 4) el.scrollIntoView", to: "if (Math.abs(off) > 9999) el.scrollIntoView", test: "a section stays in place when a part above it grows late" },
   { name: "the opening stays on top of the map", file: "components/lighthouse/flight.ts", from: "\"--intro-seen\": seen(intro)", to: "\"--intro-seen\": seen(1)", test: "the opening is gone when the map is opened" },
   { name: "a menu link only works on the home page", file: "components/layout/Navbar.tsx", from: "href: \"/#skills\"", to: "href: \"#skills\"", test: "the link to Skills" },
 ];
@@ -42,14 +42,15 @@ for (const name of readdirSync(".")) {
   else cpSync(name, path.join(copy, name), { recursive: true, verbatimSymlinks: true });
 }
 
-/** Runs one test in the copy: "passes", "fails", or what went wrong before it could run */
+/** Runs one test in the copy: did it pass, did it fail, and what did it say */
 function run(test) {
   const [command, args] = test === "logic" ? ["bun", ["test", "tests/logic"]] : ["node_modules/.bin/playwright", ["test", "-g", test, "--max-failures=1"]];
   const { status, stdout, stderr } = spawnSync(command, args, { cwd: copy, encoding: "utf8", env: { ...process.env, BUILT: "", PORT: "3701" } });
   const said = stdout + stderr;
-  if (status === 0) return "passes";
+  if (status === 0) return { result: "passes" };
   // The test itself has to fail. A build that breaks or a browser that is missing proves nothing.
-  return /^\s*[1-9]\d* (failed|fail)\b/m.test(said) ? "fails" : `could not run:\n${said.slice(-1500)}`;
+  const failed = /^\s*[1-9]\d* (failed|fail)\b/m.test(said), why = said.match(/^\s*(?:\w*Error|error): .+/m)?.[0].trim().slice(0, 160);
+  return failed && why ? { result: "fails", why } : { result: `could not run:\n${said.slice(-1500)}` };
 }
 
 let holes = 0;
@@ -59,15 +60,15 @@ for (const { name, file, from, to, test } of wanted) {
   if (good.split(from).length !== 2) { complain(`OLD     ${name}: ${file} no longer has "${from}" exactly once. Update this mistake in scripts/mutants.mjs.`); continue; }
   const began = Date.now();
   writeFileSync(target, good.replace(from, () => to));
-  const result = run(test);
+  const { result, why } = run(test);
   writeFileSync(target, good);
   const seconds = `${Math.round((Date.now() - began) / 1000)} s`;
-  if (result === "fails") console.warn(`caught  ${name} (${seconds})`);
+  if (result === "fails") console.warn(`caught  ${name} (${seconds})\n        ${why}`);
   else complain(result === "passes" ? `MISSED  ${name}: the test "${test}" still passes. Make it check this, or it protects nothing.` : `ERROR   ${name}: ${result}`);
 }
 // Without a mistake the same tests must pass, or "caught" means nothing
 for (const test of holes ? [] : new Set(wanted.map((m) => m.test === "logic" ? "logic" : "(" + wanted.filter((w) => w.test !== "logic").map((w) => w.test).join("|") + ")"))) {
-  const result = run(test);
+  const { result } = run(test);
   if (result !== "passes") complain(`The tests fail without any mistake too, so this run proves nothing: ${result}`);
 }
 if (holes) process.exit(1);
