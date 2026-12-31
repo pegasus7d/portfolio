@@ -36,15 +36,14 @@ for (const { name, box, contents, buttons, still, room } of CASES) {
         places.add(Math.round(pane.getBoundingClientRect().top + window.scrollY));
         pages.add(document.documentElement.scrollHeight);
       }
-      return { most, jumps, turns, places: places.size, pages: pages.size };
+      return { most, jumps, turns, places: places.size, pages: pages.size, choices: press.length };
     }, [box, contents, buttons]);
     expect(seen.turns, "The buttons changed nothing, so this test saw nothing").toBeGreaterThan(3);
     expect(seen.most, "Two contents were visible at once, with their words on top of each other. See .box-each in components/world/boxes.css.").toBe(1);
     expect(seen.jumps, "New words replaced old ones that could still be read. The old ones leave first, see hooks/useTurn.ts.").toEqual([]);
-    // Where something may move, it moves in one step for each press, and does not drift
-    expect(seen.places, "The box itself moved while its content changed").toBeLessThanOrEqual(still ? 1 : seen.turns + 1);
-    expect(seen.pages, "The page below moved. The box keeps the room of its tallest content, see components/world/Lit.tsx.").toBeLessThanOrEqual(room ? 1 : seen.turns + 1);
-    console.warn("SEEN", name, seen.places, seen.pages, seen.turns);
+    // Where something may move, it has one place at the start and one for each choice, and does not drift
+    expect(seen.places, "The box itself moved while its content changed").toBeLessThanOrEqual(still ? 1 : seen.choices + 1);
+    expect(seen.pages, "The page below moved. The box keeps the room of its tallest content, see components/world/Lit.tsx.").toBeLessThanOrEqual(room ? 1 : seen.choices + 1);
   });
 }
 
