@@ -2,7 +2,7 @@ import { holds } from "@/lib/invariant";
 import { CHAPTERS, type JourneyStepId } from "@/lib/journey";
 
 /** Set on <html> while the trip runs, so parts that play by themselves can keep pace */
-export const ON_TRIP = "data-trip-on";
+const ON_TRIP = "data-trip-on";
 export const onTrip = () => document.documentElement.hasAttribute(ON_TRIP);
 
 /** The part of the screen that decides which chapter you are in */

@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## House rules for every change
 
-Run `bun run check` after each change and before every commit. It runs TypeScript (`bun run typecheck`) and the rules. `bun run build` runs the rules too, so
+Run `bun run check` after each change and before every commit. It runs TypeScript (`bun run typecheck`), the rules, and the search for dead code (`bun run dead`). `bun run build` runs the rules too, so
 a change that breaks one cannot be published. It takes a few seconds. The rules in
 `eslint-rules/` come from bugs that really happened here: each message says what is wrong, why it
 matters with the commit that fixed it, and what to write instead. Follow the message. Do not switch a
@@ -84,9 +84,20 @@ and no more: the scale, names by use, and a component's own variables where it r
 ```
 
 By hand is right for 0, 1px lines, percentages, widths and heights, loops, waits, and a negative margin that centres
-something. A part of a colour is `color-mix(in srgb, var(--gold) 30%, transparent)`. Another value in a drawing needs a reason
-above it: `/* by hand: the paint of the lighthouse */`. Media queries cannot read variables: use 360, 640, 768, 1024 or
+something: half the width or height in the same rule. A part of a colour is `color-mix(in srgb, var(--gold) 30%, transparent)`. Another value in a drawing needs a reason
+above it: `/* by hand: the paint of the lighthouse */`. The same goes for a size in em, and a colour with a name of its own needs
+a comment that says what it is for. Media queries cannot read variables: use 360, 640, 768, 1024 or
 1280, and one less for `max-width`. `bun run lint:fix` writes the names for you.
+
+**How to find dead code.** Run `bun run dead`. It takes about two seconds, changes nothing, and is part of `bun run check`.
+The first line is the verdict. Below it are short lists with file and line, and what to do: files, functions, types, packages,
+style names and pictures nobody uses, parts imported but never shown, and code behind a condition that is always the same.
+
+- "No other file imports it": take away the word `export` if its own file uses it. Otherwise delete it. Git remembers.
+- Import from the file itself, never through an `index.ts` that only passes things on: it pulls extra code into a page.
+- Write names in full in the code: `on ? "card-on" : "card-off"`. A name put together, like `card-${state}`, hides dead styles.
+- Something must stay? Add it to `scripts/dead/exceptions.mjs`, with the reason. A line that is no longer needed is reported too.
+- It cannot see conditions that depend on data, fields nobody reads, or two class names that never meet.
 
 When the same kind of error keeps coming back in one file, do not patch it a third time. Ask whether
 the code is in the wrong kind of file.

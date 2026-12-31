@@ -1,5 +1,5 @@
-import { SectionWrapper } from "@/components/layout";
-import { ChapterTitle } from "@/components/journey";
+import SectionWrapper from "@/components/layout/SectionWrapper";
+import ChapterTitle from "@/components/journey/ChapterTitle";
 import Voyage from "@/components/play/Voyage";
 import type { GraphData } from "@/lib/graph-types";
 

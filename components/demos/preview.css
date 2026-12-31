@@ -1,8 +1,7 @@
 .pv { height: 100%; overflow: hidden; background: radial-gradient(80% 90% at 50% 0%, var(--accent-glow), transparent 70%), var(--bg); }
 .pv-board { display: block; width: 100%; height: 100%; }
 .pv-board path { fill: none; stroke-width: 2; stroke-linecap: round; }
-/* by hand: copper, half lit */
-.pv-cable { stroke: rgba(185,138,78,.6); }
+.pv-cable { stroke: color-mix(in srgb, var(--copper) 60%, transparent); }
 .pv-data { stroke: var(--gold-bright); stroke-dasharray: 3 61; animation: pv-flow 2.8s linear infinite; }
 @keyframes pv-flow { to { stroke-dashoffset: -64; } }
 .pv-hub { fill: var(--surface); stroke: color-mix(in srgb, var(--gold) 55%, transparent); }

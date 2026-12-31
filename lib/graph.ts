@@ -1,9 +1,6 @@
-import { getAllProjects, getAllPosts } from "./content";
+import { getAllProjects } from "./content";
 import { STORY_NODE_IDS, STORY_EDGES } from "./graph-types";
 import type { GraphNode, GraphLink, GraphData, BadgeKind } from "./graph-types";
-
-export type { NodeType, GraphNode, GraphLink, GraphData, BadgeKind, LinkKind } from "./graph-types";
-export { STORY_NODE_IDS, STORY_EDGES, DEFAULT_NARRATIVE } from "./graph-types";
 
 // ── Badge assignment rules ──────────────────────────────────────
 
@@ -31,64 +28,6 @@ const STORY_ORDER: Record<string, number> = {
   "role:ittiam": 1,
   "role:cimba": 2,
 };
-
-// ── Base knowledge graph ────────────────────────────────────────
-
-export function buildGraphData(): GraphData {
-  const projects = getAllProjects();
-  const posts = getAllPosts();
-
-  const nodeMap = new Map<string, GraphNode>();
-  const links: GraphLink[] = [];
-  const projectSlugs = new Set(projects.map((p) => p.slug));
-
-  for (const project of projects) {
-    const nodeId = `project:${project.slug}`;
-    nodeMap.set(nodeId, assignMeta({
-      id: nodeId,
-      label: project.title,
-      type: "project",
-      url: `/projects/${project.slug}`,
-      summary: project.summary,
-      techs: project.stack,
-    }));
-
-    for (const tech of project.stack) {
-      const skillId = `skill:${tech.toLowerCase()}`;
-      if (!nodeMap.has(skillId)) {
-        nodeMap.set(skillId, { id: skillId, label: tech, type: "skill" });
-      }
-      links.push({ source: nodeId, target: skillId });
-    }
-  }
-
-  for (const post of posts) {
-    const nodeId = `blog:${post.slug}`;
-    nodeMap.set(nodeId, {
-      id: nodeId,
-      label: post.title,
-      type: "blog",
-      url: `/blog/${post.slug}`,
-      summary: post.summary,
-      techs: post.tags,
-    });
-
-    for (const tag of post.tags) {
-      const tagLower = tag.toLowerCase();
-      if (projectSlugs.has(tagLower)) {
-        links.push({ source: nodeId, target: `project:${tagLower}` });
-        continue;
-      }
-      const skillId = `skill:${tagLower}`;
-      if (!nodeMap.has(skillId)) {
-        nodeMap.set(skillId, { id: skillId, label: tag, type: "skill" });
-      }
-      links.push({ source: nodeId, target: skillId });
-    }
-  }
-
-  return { nodes: Array.from(nodeMap.values()), links };
-}
 
 // ── Role data ───────────────────────────────────────────────────
 
@@ -286,52 +225,6 @@ export function buildOverviewGraph(): GraphData {
     // Anchor featured personal work near current role for the story path
     if (nodeMap.has("role:cimba")) {
       links.push({ source: "role:cimba", target: projId });
-    }
-  }
-
-  addStoryEdges(links);
-
-  return { nodes: Array.from(nodeMap.values()), links };
-}
-
-// ── Full evolution graph ────────────────────────────────────────
-
-export function buildEvolutionGraph(): GraphData {
-  const base = buildGraphData();
-  const nodeMap = new Map(base.nodes.map((n) => [n.id, n]));
-  const links = [...base.links];
-  const allProjects = getAllProjects();
-  const projectMap = new Map(allProjects.map((p) => [p.slug, p]));
-
-  nodeMap.set(IIT_NODE.id, assignMeta(IIT_NODE));
-
-  for (const role of ROLES) {
-    nodeMap.set(role.id, buildRoleNode(role));
-
-    for (const skill of role.skills) {
-      const skillId = `skill:${skill}`;
-      if (!nodeMap.has(skillId)) {
-        nodeMap.set(skillId, { id: skillId, label: skill, type: "skill" });
-      }
-      links.push({ source: role.id, target: skillId });
-    }
-
-    for (const proj of role.projects) {
-      const projId = `project:${proj}`;
-      const meta = projectMap.get(proj);
-      if (!nodeMap.has(projId) && meta) {
-        nodeMap.set(projId, assignMeta({
-          id: projId,
-          label: meta.title,
-          type: "project",
-          url: `/projects/${proj}`,
-          summary: meta.summary,
-          techs: meta.stack,
-        }));
-      }
-      if (nodeMap.has(projId)) {
-        links.push({ source: role.id, target: projId });
-      }
     }
   }
 

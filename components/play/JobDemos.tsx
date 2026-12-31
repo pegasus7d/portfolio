@@ -21,7 +21,7 @@ function useAuto(auto: boolean, start: () => void | (() => void)) {
 /** Seconds for one slow search, before and after: the p99 of 210 ms and 55 ms */
 const BEFORE = 0.21, AFTER = 0.055, MOST = 100;
 /** What a fifth of a second means once many people are waiting */
-export function Lookup({ auto }: DemoProps) {
+function Lookup({ auto }: DemoProps) {
   const [searches, setSearches] = useState(1);
   const tour = useRef<ReturnType<typeof setInterval>>(undefined);
   useAuto(auto, () => {
@@ -53,7 +53,7 @@ export function Lookup({ auto }: DemoProps) {
 }
 
 /** More waiting jobs, more workers */
-export function Scale({ auto }: DemoProps) {
+function Scale({ auto }: DemoProps) {
   const [jobs, setJobs] = useState(3);
   const tour = useRef<ReturnType<typeof setInterval>>(undefined);
   useAuto(auto, () => {
@@ -83,7 +83,7 @@ export function Scale({ auto }: DemoProps) {
 
 /** Checks as you type, and keeps what you typed */
 const TYPED = ["9", "98", "987", "9876", "9876x", "9876x", "9876x", "9876", "98765", "987650", "9876501", "98765012", "987650123", "9876501234"];
-export function Check({ auto }: DemoProps) {
+function Check({ auto }: DemoProps) {
   const [value, setValue] = useState("");
   const typing = useRef<ReturnType<typeof setInterval>>(undefined);
   useAuto(auto, () => {
@@ -123,7 +123,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const END = 44;
 
 /** A degree and two internships, on one line of time */
-export function Years({ auto }: DemoProps) {
+function Years({ auto }: DemoProps) {
   const [at, setAt] = useState(END);
   const moving = useRef<ReturnType<typeof setInterval>>(undefined);
   useAuto(auto, () => {

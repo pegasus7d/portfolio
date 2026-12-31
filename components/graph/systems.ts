@@ -1,7 +1,7 @@
 /** Glyphs for stops that are not a product with a logo */
 export type Glyph = "ask" | "shield" | "film" | "pieces" | "yes" | "judge" | "report" | "done";
 
-export interface Stop { name: string; glyph?: Glyph; logos?: [file: string, label: string][]; note: string }
+interface Stop { name: string; glyph?: Glyph; logos?: [file: string, label: string][]; note: string }
 /** One moment: where the light is, what to say, and how it went */
 export interface Beat { at: number; say: string; mood?: "good" | "bad"; waiting?: number; workers?: number }
 export interface System { slug: string; name: string; send: string; stops: Stop[]; run: Beat[]; twist: { ask: string; run: Beat[] } }

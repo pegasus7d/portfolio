@@ -1,4 +1,4 @@
-export type NodeType = "project" | "blog" | "skill" | "role";
+type NodeType = "project" | "blog" | "skill" | "role";
 
 export type BadgeKind = "production" | "scale" | "analytics";
 
@@ -26,7 +26,7 @@ export interface GraphNode {
   highlights?: string[];
 }
 
-export type LinkKind = "parallel" | "progression" | "default";
+type LinkKind = "parallel" | "progression" | "default";
 
 export interface GraphLink {
   source: string;
@@ -61,12 +61,3 @@ export const STORY_EDGES: [string, string][] = [
   ["role:onelot", "role:cimba"],
   ["role:ittiam", "role:cimba"],
 ];
-
-/** Default narrative shown before any node is selected. */
-export const DEFAULT_NARRATIVE = {
-  title: "Career Progression",
-  subtitle: "From IIT → Internships → Production Systems",
-  body: "Backend engineer specialized in AI systems and integrations.",
-  /** Uppercase eyebrow in the panel */
-  eyebrow: "FROM IIT → INTERNSHIPS → PRODUCTION SYSTEMS",
-};

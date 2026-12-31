@@ -4,6 +4,7 @@
 /* by hand: a harbour nobody has reached yet */
 .gu-stop { position: absolute; left: calc(var(--i) / (var(--n) - 1) * 100%); top: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #45557a; transition: background-color var(--time-normal) ease; } .gu-stop[data-past] { background: var(--gold); }
 /* Moved as a whole strip, so the browser never has to lay anything out again */
+/* by hand: half of the boat's 32px, so its middle marks the place */
 .gu-boat { position: absolute; left: 0; top: -21px; width: 100%; transform: translateX(calc(var(--at, 0) / (var(--n) - 1) * 100%)); } .gu-boat svg { display: block; margin-left: -16px; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gold) 60%, transparent)); animation: gu-bob 2.6s ease-in-out infinite; } @keyframes gu-bob { 50% { transform: translateY(-2px) rotate(-3deg); } }
 .gu button { cursor: pointer; } .gu button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .gu-trip { position: relative; display: flex; align-items: center; gap: var(--spacing-2); flex: none; min-height: 48px; padding: 0 var(--spacing-6) 0 var(--spacing-4); border-radius: var(--radius-full); overflow: hidden; background: var(--gold-wash); color: var(--gold); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); } .gu-trip > * { position: relative; } .gu-trip em { font-style: normal; }
