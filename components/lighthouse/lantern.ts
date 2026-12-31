@@ -103,7 +103,6 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       if (dock?.height) world.window = { x: (dock.left + dock.width / 2) / width, y: Math.min(1.15, Math.max(0.2, (dock.top + dock.height / 2) / height)), high: dock.height / height, tall: window.innerWidth < 768 };
       boxes.find(width, height);
       world.place = place;
-      world.tail = course.tail();
       world.project = orders.project;
       world.mood = orders.mood;
       world.chest = orders.chest;

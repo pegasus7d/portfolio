@@ -95,8 +95,6 @@ export interface World {
   reading: number;
   /** Where the lamp is across the frame, 0 left to 1 right. Beyond that it is out of the picture. */
   lampX(): number;
-  /** 0 to 1 as the foot of the page comes in: the picture rises, so the last words lie on open water */
-  tail: number;
   /** Brings in what the boat meets after the map */
   welcome(night: Night): Promise<void>;
   night(): Night | undefined;
@@ -187,6 +185,10 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   let turn = 0.9, before = -1, hold = 0;
 
   const end = new Vector3();
+  /** On a short phone the words take more of the screen, so the viewer stands further back and the tower goes up, away from them */
+  const short = () => (width < height ? Math.max(0, 740 / height - 1) : 0);
+  /** Where the middle of a shot sits in the frame */
+  const placed = (shot: Shot): [number, number] => (width < height ? [shot.phone[0], shot.phone[1] + short() * (shot === SHOTS[0] ? -0.3 : 0.4)] : shot.shift);
   /** The climb: 0 at the last shot, 1 straight above the island, with the island on its mark */
   const climb = (part: number) => {
     const f = smooth(0, 1, part), mark = world.landing ?? { x: 0.5, y: 0.45, wide: 0.2 };
@@ -196,7 +198,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     const from = camera.position;
     from.set(MathUtils.lerp(from.x, end.x, f), from.y * (end.y / from.y) ** f, MathUtils.lerp(from.z, end.z, f));
     target.multiplyScalar(1 - f);
-    const last = SHOTS[SHOTS.length - 1], [x, y] = width < height ? last.phone : last.shift;
+    const last = SHOTS[SHOTS.length - 1], [x, y] = placed(last);
     camera.fov = MathUtils.lerp(last.lens, lens, f);
     camera.setViewOffset(width, height, -MathUtils.lerp(x, mark.x - 0.5, f) * width, MathUtils.lerp(y, 0.5 - mark.y, f) * height, width, height);
   };
@@ -212,9 +214,9 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     const tall = width < height, paths = tall ? upright : wide;
     paths.from.getPoint(k, camera.position);
     paths.to.getPoint(k, target);
-    if (tall) camera.position.sub(target).multiplyScalar(1.28).add(target);
+    if (tall) camera.position.sub(target).multiplyScalar(1.28 * (1 + short())).add(target);
     const a = SHOTS[i], b = SHOTS[i + 1];
-    const [ax, ay] = tall ? a.phone : a.shift, [bx, by] = tall ? b.phone : b.shift;
+    const [ax, ay] = placed(a), [bx, by] = placed(b);
     camera.fov = MathUtils.lerp(a.lens, b.lens, f);
     camera.setViewOffset(width, height, -MathUtils.lerp(ax, bx, f) * width, MathUtils.lerp(ay, by, f) * height, width, height);
   };
@@ -233,15 +235,15 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     if (chapter === HARBOUR) {
       const { x, y, high, tall: phone } = world.window;
       // In a low window the viewer stands further back: a wider lens would bend the ships
-      const half = Math.tan(up(phone ? 24 : 15.25)) / high, back = Math.max(1, half / Math.tan(up(32)));
+      const half = Math.tan(up(phone ? 27 : 17.6)) / high, back = Math.max(1, half / Math.tan(up(32)));
       const from = inHarbour(0, (phone ? 14 : 11) * back, (phone ? -25 : -33) * back, end);
-      return { angle: 360 + down(Math.atan2(from.x, from.z)), far: Math.hypot(from.x, from.z), high: from.y, yaw: 180, pitch: phone ? -15.5 : -8.2, lens: 2 * down(Math.atan(half / back)), x: x - 0.5, y: 0.5 - y };
+      return { angle: 360 + down(Math.atan2(from.x, from.z)), far: Math.hypot(from.x, from.z), high: from.y, yaw: 180, pitch: phone ? -15.5 - 7 * smooth(0.38, 0.31, high) : -8.2, lens: 2 * down(Math.atan(half / back)), x: x - 0.5, y: 0.5 - y };
     }
     if (chapter === STORM) {
       // On a phone the tower and the boat share one picture. On a wide screen the tower is beside the title, and from
       // higher up the boat is seen far below it, under the panel.
-      const small = width < 768, room = rooms[STORM] ?? MIDDLE;
-      return { angle: 250, far: 190, yaw: 250, high: small ? 9 : 20, pitch: -4, ...fit(small ? [-10, 20, 16, -9] : [-7, 7, 12, 0], room, width, height) };
+      const small = tall || width < 768, room = rooms[STORM] ?? MIDDLE;
+      return { angle: 250, far: 190, yaw: 250, high: small ? 9 : 25, pitch: -4, ...fit(small ? [-10, 20, 20, -9] : [-7, 7, 12, 0], room, width, height) };
     }
     // The same picture as at the top of the page, on the other side of the night
     const shot = SHOTS[0], k = tall ? 1.28 : 1, [x, z] = [shot.from[0] * k, shot.from[2] * k], high = shot.to[1] + (shot.from[1] - shot.to[1]) * k, far = Math.hypot(x, z), angle = 360 + down(Math.atan2(x, z));
@@ -340,7 +342,6 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     progress: 0,
     place: 0,
     project: 0,
-    tail: 0,
     reading: 0,
     chest: { open: false, found: false },
     chestAt: { x: 0.5, y: 1.1, wide: 0, seen: false },

@@ -1,5 +1,4 @@
 /* A light travels through a system. Same gold as the lighthouse. */
-.fl { margin-top: var(--spacing-8); }
 .fl-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-2); margin-bottom: var(--spacing-4); } @media (min-width: 768px) { .fl-tabs { display: flex; } }
 .fl-tabs button { min-height: 48px; padding: 0 var(--spacing-4); border-radius: var(--radius-full); background: var(--fill); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); cursor: pointer; transition: background-color var(--time-fast) ease, color var(--time-fast) ease, transform var(--time-fast) var(--ease-out-strong); } @media (min-width: 768px) { .fl-tabs button { padding: 0 var(--spacing-6); } } .fl-tabs button:active { transform: scale(.97); } .fl-tabs button[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); }
 .fl button:focus-visible, .fl a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }

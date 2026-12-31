@@ -61,7 +61,9 @@ export function startTrip(onEnd: () => void) {
   };
   // Pressing the guide's own buttons is not a way out. A scroll, or any other key, is, also while still on a button.
   const presses = (e: Event) => e.type !== "wheel" && !(e instanceof KeyboardEvent && !["Enter", " ", "Tab", "Shift"].includes(e.key));
-  const taken = (e: Event) => { if (!(presses(e) && e.target instanceof Element && e.target.closest(".gu"))) stop(); };
+  // Asked from the path of the event: by the time it arrives here, React may have replaced the words that were pressed
+  const inGuide = (e: Event) => e.composedPath().some((n) => n instanceof Element && n.matches(".gu"));
+  const taken = (e: Event) => { if (!(presses(e) && inGuide(e))) stop(); };
   const tick = (now: number) => {
     const chapter = CHAPTERS[i], t = (now - began) / 1000, step = Math.min(0.1, Math.max(0, now - last) / 1000), to = restOf(chapter.id);
     last = now;
@@ -79,7 +81,7 @@ export function startTrip(onEnd: () => void) {
     } else if (i === 0) {
       // The opening is a flight through its own scenes. It sets off at once; the time to read comes from going slowly.
       const flight = document.getElementById(chapter.id), way = flight ? flight.offsetHeight - window.innerHeight : 0, at = way > 0 ? own / way : 1;
-      speed += (pace(at) - speed) * (1 - Math.exp(-step * 5));
+      speed += (pace(at) - speed) * (1 - Math.exp(-step * 9));
       own += way * speed * step;
       if (at >= 1 && !next()) return;
     } else {

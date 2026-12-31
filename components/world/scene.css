@@ -9,48 +9,71 @@
 /* A phone turned sideways: the bar lies in the menu, see guide.css */
 @media (max-height: 499px) and (max-width: 1023px) and (orientation: landscape) { :root { --bar-room: 16px; } }
 
-/* Only where there is a world to see. The plain page keeps its simple rows. */
+/* The plain page keeps its simple rows, with a little room below the title */
+.scene > header { margin-bottom: var(--spacing-8); }
+
+/* Only where there is a world to see */
 @media (prefers-reduced-motion: no-preference) {
   body:has(.world:not([data-world="flat"])) {
     /* Room to travel between two chapters. Never a whole screen, or there is only water. */
     & :is(#projects, #skills, #graph, #contact) { margin-top: 48svh; }
     @media (max-width: 767px) { & :is(#projects, #skills, #graph, #contact) { margin-top: 32svh; } }
     & :is(#about, #projects, #skills, #graph, #contact) { padding-top: 0; }
-    & :is(.vy, .sw, .hb, .fl) { margin-top: 0; }
+    & .scene > header { margin-bottom: 0; }
     & .scene { display: flex; flex-direction: column; min-height: var(--scene); }
     /* What follows begins at the very foot of the screen: its edge can be seen beside the bar, its words not yet */
-    & .scene:not(#contact .scene) + * { margin-top: var(--spacing-16); }
+    & :is(.scene + :is(.vy-jobs, .hb-card, .hb-none, article, .fl-card), .sw + .more-work) { margin-top: var(--spacing-20); }
+    & .fl + p { margin-top: var(--spacing-32); }
+    @media (min-width: 1024px) { & .sw + .more-work { margin-top: var(--spacing-32); } }
     & [data-view]:empty { flex: 1; min-height: 160px; pointer-events: none; }
+    @media (max-height: 499px) { & [data-view]:empty { min-height: 96px; } }
 
     /* Where have I worked? The chart is as large as fits, and never wider than its box */
     & .vy-chart { width: min(100%, max(640px, (var(--scene) - 232px) * 2.5)); margin: auto auto 0; }
     & .vy-slider { margin: var(--spacing-3) 0 auto; }
-    @media (max-width: 767px) { & .vy-chart { width: 100%; max-width: 440px; } }
+    /* Beside the rocks that lie off the island */
+    @media (min-width: 768px) { & .vy-slider { padding-left: 8%; } }
+    @media (max-width: 767px) { & .vy-chart { width: min(100%, 440px, max(240px, (var(--scene) - 225px) * 1.125)); overflow: visible; } }
 
     /* What have I built? On a wide screen the words are on the right, and the light they are about is at sea on the left */
     & .sw-tabs { margin: var(--spacing-6) 0 0; }
     @media (min-width: 1024px) {
       & .sw { display: grid; grid-template-columns: minmax(0, 1fr) 47%; gap: var(--spacing-8); }
       & .sw-tabs button { padding: 0 var(--spacing-4); white-space: nowrap; }
-      & .sw article { margin-top: 0; grid-template-columns: minmax(0, 1fr); align-self: start; min-height: 0; }
+      & .sw .scene + article { margin-top: 0; grid-template-columns: minmax(0, 1fr); align-self: start; min-height: 0; }
     }
     /* On a narrow one the picture comes first, and the tabs lie on top of what they change */
-    @media (max-width: 1023px) { & .sw-tabs { order: 1; margin: 0; padding-bottom: var(--spacing-4); } }
+    @media (max-width: 1023px) { & .sw-tabs { order: 1; margin: auto 0 0; padding-bottom: var(--spacing-4); } }
+    /* Turned sideways there is no height for that, but there is room beside the title */
+    @media (max-height: 499px) and (max-width: 1023px) and (orientation: landscape) { & .sw .scene { position: relative; } & .sw [data-view]:empty { position: absolute; inset: 0 0 var(--spacing-16) 48%; } }
 
     /* Can I do the job you have? The harbour is the world itself, so its window has no frame and takes the room that is left */
     & .hb-roles { margin: var(--spacing-6) 0 0; }
-    & .hb-stage { flex: 1; height: auto; min-height: 288px; max-height: 640px; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+    & .hb-stage { flex: 1; height: auto; min-height: 240px; max-height: 640px; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+
+    @media (max-width: 359px) { & .hb-roles { gap: var(--spacing-1) var(--spacing-2); margin-top: var(--spacing-3); } & .hb-roles button { min-height: 40px; } & .hb-stage { min-height: 200px; } }
 
     /* What if things go wrong? The picture is beside the title on a wide screen, and between the title and the buttons on a phone */
     & #graph .scene { position: relative; }
     & .fl-tabs { margin: var(--spacing-6) 0 var(--spacing-4); }
     @media (min-width: 768px) {
+      & .fl { min-height: var(--scene); }
+      @media (max-height: 799px) { & .fl-sky { min-height: 0; padding-bottom: var(--spacing-6); } & .fl-say { min-height: 40px; margin-top: var(--spacing-4); } }
       & .fl .scene { min-height: 0; }
+      & .fl .scene + .fl-card { margin-top: 0; }
       & .fl [data-view]:empty { position: absolute; inset: 0 0 var(--spacing-4) 64%; min-height: 0; }
     }
-    @media (max-width: 767px) { & .fl-tabs { margin-top: 0; } & #graph > [data-view]:empty { display: block; height: 32svh; } }
+    @media (max-width: 767px) { & .fl-tabs { margin-top: 0; } & .fl-tabs button { padding: 0 var(--spacing-2); } & #graph > [data-view]:empty { display: block; height: 32svh; } }
+
+    /* An upright tablet has room for it below the buttons */
+    @media (min-width: 768px) and (orientation: portrait) {
+      & .fl { display: flex; flex-direction: column; view-timeline: --scene-in; }
+      & .fl .scene { display: contents; }
+      & .fl [data-view]:empty { position: static; order: 1; }
+    }
 
     /* Shall we talk? The lighthouse is beside the panel, or below it on a tall screen. The footer lies on the end of it. */
+    & #contact .scene > div { z-index: 1; }
     & #contact { display: block; min-height: calc(100svh - var(--menu-room)); padding-bottom: 0; }
     & #contact .scene { min-height: calc(100svh - var(--menu-room)); }
     /* by hand: the height of the footer, in one row and in three */
