@@ -22,6 +22,7 @@ const FILES = {
   "app/a.css": ".box { color: red; }\n.side-left { color: red; }\n/* .in-a-comment {} */\n.nobody { color: red; }\n",
   "lib/one.ts": "export const used = 1;\nexport const unusedExport = 2;\n",
   "lib/lonely.ts": "export const lonely = 1;\n",
+  "docs/GUIDE.md": "Look in lib/moved-away.ts, or run `bun run no-such-check`. The text is shown by lib/one.ts.\n\n## Change log\n\nlib/long-ago.ts\n\n## Rules\n",
   "public/used.webp": "x",
   "public/forgotten.webp": "x",
 };
@@ -34,7 +35,7 @@ test("each kind of dead code is found, and nothing that is used", () => {
   symlinkSync(path.resolve("node_modules"), path.join(site, "node_modules"));
   const { status, stdout, stderr } = spawnSync("node", ["scripts/dead.mjs"], { cwd: site, encoding: "utf8" });
   expect(status, stderr).toBe(1);
-  for (const dead of ["lib/lonely.ts", "unusedExport", "Hidden forever", ".nobody", "forgotten.webp"]) expect(stdout, "This is dead, but the search no longer finds it").toContain(dead);
-  for (const alive of [".box", "side-left", "in-a-comment", "used.webp  ("]) expect(stdout.replaceAll("forgotten.webp", ""), "This is used, but the search calls it dead").not.toContain(alive);
+  for (const dead of ["lib/lonely.ts", "unusedExport", "Hidden forever", ".nobody", "forgotten.webp", "lib/moved-away.ts", "bun run no-such-check"]) expect(stdout, "This is dead, but the search no longer finds it").toContain(dead);
+  for (const alive of [".box", "side-left", "in-a-comment", "lib/long-ago.ts", "lib/one.ts  (no such file", "used.webp  ("]) expect(stdout.replaceAll("forgotten.webp", ""), "This is used, but the search calls it dead").not.toContain(alive);
 // A second alone, but much longer when others use the computer too
 }, 30_000);
