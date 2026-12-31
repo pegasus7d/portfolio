@@ -173,6 +173,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | Shall we talk? | Panel left, lighthouse and chest right, footer on the water, all on one screen | Panel, lighthouse and chest below it. End: the shore and the footer | The same as the tablet | Panel left, lighthouse right, then the footer |
 | 1 Jan 2027 | A box is lit only once React has taken it over. The light used to reach parts of the page that were still arriving, and React reported a page that does not match | None | `components/world/boxes.ts`, `components/world/Lit.tsx` |
 | 1 Jan 2027 | Imports are written in one way, and new rules look at what a page shows: nothing heavy in the first load, keys that stay with their part, no lonely 0, and engines that are given their elements. `bun run test:dev` opens every page on the development server, where React says if the server and the browser made different pages. All 14,499 elements of the site look the same as before at three widths | None: written from the project's own code | `eslint-rules/parts.mjs`, `eslint-rules/index.mjs`, `tests/dev/`, `AGENTS.md` |
+| 1 Jan 2027 | No long dashes any more in posts, project pages and the page title, and a rule so that they cannot come back. Ranges like 8–9 s stay | `unslop` | `content/`, `app/layout.tsx`, `eslint-rules/index.mjs` |
 
 ## The design rules
 

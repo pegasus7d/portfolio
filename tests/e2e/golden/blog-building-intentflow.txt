@@ -50,19 +50,19 @@
         - paragraph: In real work, being able to check and approve matters more than an AI that acts on its own.
     - group:
       - text: Read the technical version
-      - paragraph: Most LLM agent frameworks let the model loop freely — calling tools, reflecting on output, calling more tools. This is powerful but unpredictable. You cannot audit what happened or guarantee the same plan runs twice.
+      - paragraph: "Most LLM agent frameworks let the model loop freely: it calls tools, looks at the output, and calls more tools. This is powerful but unpredictable. You cannot audit what happened or guarantee the same plan runs twice."
       - paragraph:
         - text: "IntentFlow takes a different path:"
         - strong: intent → structured plan → explicit user confirm → deterministic execution
         - text: .
       - heading "The core idea" [level=2]
-      - paragraph: Think of it like a compiler. The LLM is the frontend — it parses user intent into a structured plan (a DAG of steps). The runtime is the backend — it executes the plan deterministically, step by step, with no LLM in the loop during execution.
+      - paragraph: Think of it like a compiler. The LLM is the frontend. It parses user intent into a structured plan (a DAG of steps). The runtime is the backend. It executes the plan deterministically, step by step, with no LLM in the loop during execution.
       - heading "Why Go" [level=2]
       - paragraph:
         - text: Go gave me strong concurrency primitives for the DAG executor (parallel steps with
         - code: depends_on
         - text: ), a clean binary for the CLI, and straightforward OpenAPI code generation for the control plane.
       - heading "MCP integration" [level=2]
-      - paragraph: IntentFlow supports MCP tool discovery and execution. Each user gets isolated token storage and automatic refresh. The planner is workspace-aware — it knows what tools are available before generating a plan.
+      - paragraph: "IntentFlow supports MCP tool discovery and execution. Each user gets isolated token storage and automatic refresh. The planner is workspace-aware: it knows which tools are available before generating a plan."
       - heading "What I learned" [level=2]
       - paragraph: Determinism and auditability matter more than autonomy in real workflows. Users want to understand and approve what will happen before it happens.

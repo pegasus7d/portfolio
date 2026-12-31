@@ -57,7 +57,7 @@
       - list:
         - listitem:
           - strong: Registry LLM backends
-          - text: ": OpenAI, Gemini, Hugging Face Inference — swappable at runtime via a provider registry"
+          - text: ": OpenAI, Gemini, Hugging Face Inference, swappable at runtime via a provider registry"
         - listitem:
           - strong: MCP orchestration
           - text: ": TUI and API with per-user isolation, automatic token refresh, and workspace-aware injection for planning"

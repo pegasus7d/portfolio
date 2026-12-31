@@ -11,14 +11,14 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Debayan Biswas — Software Engineer",
+    default: "Debayan Biswas, Software Engineer",
     template: "%s | Debayan Biswas",
   },
   description:
     "Backend engineer specialized in AI systems and integrations.",
   metadataBase: siteUrlObject,
   openGraph: {
-    title: "Debayan Biswas — Software Engineer",
+    title: "Debayan Biswas, Software Engineer",
     description:
       "Backend engineer specialized in AI systems and integrations.",
     url: siteUrl,
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Debayan Biswas — Software Engineer",
+    title: "Debayan Biswas, Software Engineer",
     description:
       "Backend engineer specialized in AI systems and integrations.",
   },

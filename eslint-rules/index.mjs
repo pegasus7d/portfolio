@@ -549,6 +549,7 @@ export const rules = {
       [/\b16[ -]?GB\b/i, "That story about the laptop was wrong (5df54c2).", "Leave it out."],
       [/Cimba Integrations/i, "The project is called Integrations (daa0e77).", "Write \"Integrations\"."],
       [/\b(click|hover)( on| over)? (a|an|any|the|to)\b/i, "Phones have no mouse, and some people use only a keyboard. The maps said this until cd89a05.", "Write \"Select\", \"Pick\" or \"Tap\"."],
+      [/—/, "Many readers take long dashes as a sign that a machine wrote the text. The owner had them all removed on 1 Jan 2027.", "Write two sentences, or use a comma or a colon. A range like 8–9 s keeps its short dash."],
     ];
     const look = (node, words) => {
       const flat = words.replace(/\s+/g, " ");

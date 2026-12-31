@@ -59,7 +59,7 @@
     - group:
       - text: Read the full story
       - heading "Problem" [level=2]
-      - paragraph: Cimba.ai had no unified way to track KPIs across its AI agent platform — latency, token usage, task failures, active users, and task volume were scattered across services with no consolidated view.
+      - paragraph: Cimba.ai had no unified way to track KPIs across its AI agent platform. Latency, token usage, task failures, active users and task volume were scattered across services, and nobody could see them together.
       - heading "Approach" [level=2]
       - paragraph: "Designed REST analytics and platform services end to end:"
       - list:
@@ -73,7 +73,7 @@
           - strong: OAuth 2.0
           - text: entity-sharing and refresh-token flows with Redis caching
         - listitem:
-          - strong: Google Sheets–to–DuckDB
+          - strong: Google Sheets to DuckDB
           - text: ingestion pipeline
         - listitem:
           - strong: Enrich

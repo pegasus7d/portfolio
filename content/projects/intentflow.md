@@ -34,7 +34,7 @@ Designed IntentFlow as a Go CLI and OpenAPI control plane implementing a compile
 
 ### Key systems
 
-- **Registry LLM backends**: OpenAI, Gemini, Hugging Face Inference — swappable at runtime via a provider registry
+- **Registry LLM backends**: OpenAI, Gemini, Hugging Face Inference, swappable at runtime via a provider registry
 - **MCP orchestration**: TUI and API with per-user isolation, automatic token refresh, and workspace-aware injection for planning
 - **DAG runtime**: Parallel step execution with `depends_on` references and output piping between steps
 - **Auth**: Postgres-backed JWT + RBAC with automatic refresh token rotation

@@ -34,6 +34,7 @@ const CASES = [
   ["house-words", "5df54c2", "content/projects/ai-video-studio.md", "A wrong story about the laptop"],
   ["house-words", "cd89a05", "components/sections/About.tsx", "\"Click a node\" on phones"],
   ["house-words", "d57f059", "components/sections/Contact.tsx", "\"Open to backend roles\""],
+  ["house-words", "d7a7292", "content/blog/building-intentflow.md", "Long dashes, as if a machine wrote it"],
   ["section-links", "1358a62", "components/layout/Navbar.tsx", "Menu dead on project pages"],
   ["keys-reach-it", "a4d2b25", "components/demos/Compile.tsx", "y and n keys did nothing", "before", "today"],
   ["engine-in-view", "d83a3b9", "components/journey/Guide.tsx", "The trip ran inside its component"],

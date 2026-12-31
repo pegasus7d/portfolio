@@ -1,4 +1,4 @@
-/** Stable placeholders while heavy client sections stream / hydrate — reduces CLS and gives scroll targets. */
+/** Stable placeholders while heavy client sections arrive. They keep the page from jumping and give links a place to land. */
 
 /** Lies over the end of the flight like the real one, or the page would jump a whole screen when that arrives */
 export function AboutChunkFallback() {

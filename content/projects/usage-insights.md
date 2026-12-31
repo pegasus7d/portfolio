@@ -30,7 +30,7 @@ featured: true
 
 ## Problem
 
-Cimba.ai had no unified way to track KPIs across its AI agent platform — latency, token usage, task failures, active users, and task volume were scattered across services with no consolidated view.
+Cimba.ai had no unified way to track KPIs across its AI agent platform. Latency, token usage, task failures, active users and task volume were scattered across services, and nobody could see them together.
 
 ## Approach
 
@@ -39,6 +39,6 @@ Designed REST analytics and platform services end to end:
 - **REST dispatcher and analytics endpoints** for latency, token usage, failures, users, and tasks
 - **Production React/ECharts dashboard** with CSV export
 - **OAuth 2.0** entity-sharing and refresh-token flows with Redis caching
-- **Google Sheets–to–DuckDB** ingestion pipeline
+- **Google Sheets to DuckDB** ingestion pipeline
 - **Enrich** for JSON/CSV/XLSX ingestion with async processing and agent-builder table APIs
 - **Azure AI Search** migration from Pinecone plus a Java agent runtime with async knowledge-base indexing

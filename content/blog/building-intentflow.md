@@ -14,13 +14,13 @@ ideas:
   - { say: "What I learned: people want to see what will happen before it happens.", more: "In real work, being able to check and approve matters more than an AI that acts on its own." }
 ---
 
-Most LLM agent frameworks let the model loop freely — calling tools, reflecting on output, calling more tools. This is powerful but unpredictable. You cannot audit what happened or guarantee the same plan runs twice.
+Most LLM agent frameworks let the model loop freely: it calls tools, looks at the output, and calls more tools. This is powerful but unpredictable. You cannot audit what happened or guarantee the same plan runs twice.
 
 IntentFlow takes a different path: **intent → structured plan → explicit user confirm → deterministic execution**.
 
 ## The core idea
 
-Think of it like a compiler. The LLM is the frontend — it parses user intent into a structured plan (a DAG of steps). The runtime is the backend — it executes the plan deterministically, step by step, with no LLM in the loop during execution.
+Think of it like a compiler. The LLM is the frontend. It parses user intent into a structured plan (a DAG of steps). The runtime is the backend. It executes the plan deterministically, step by step, with no LLM in the loop during execution.
 
 ## Why Go
 
@@ -28,7 +28,7 @@ Go gave me strong concurrency primitives for the DAG executor (parallel steps wi
 
 ## MCP integration
 
-IntentFlow supports MCP tool discovery and execution. Each user gets isolated token storage and automatic refresh. The planner is workspace-aware — it knows what tools are available before generating a plan.
+IntentFlow supports MCP tool discovery and execution. Each user gets isolated token storage and automatic refresh. The planner is workspace-aware: it knows which tools are available before generating a plan.
 
 ## What I learned
 

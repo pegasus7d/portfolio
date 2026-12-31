@@ -30,7 +30,7 @@ featured: false
 
 ## Problem
 
-Video encoding at Ittiam Systems ran on static fleet sizes. Scaling was manual and wasteful — idle workers during low traffic, bottlenecks during spikes.
+Video encoding at Ittiam Systems ran on static fleet sizes. Scaling was manual and wasteful: workers sat idle when traffic was low and could not keep up when it spiked.
 
 ## Approach
 

@@ -49,7 +49,7 @@
       - text: Read the technical version
       - paragraph: At Cimba.ai, our LLM regression tests had grown organically. A ~700-line Python runner, 55 separate YAML files (11 for each provider), and no isolation between follow-up and general test cases. Adding a new provider meant copying an entire file tree.
       - heading "The problem" [level=2]
-      - paragraph: Five LLM providers (OpenAI, Claude, Azure OpenAI, DeepSeek, Gemini) each had their own set of question files. Most questions were identical across providers — only the provider config differed. The result was 71% duplicated YAML.
+      - paragraph: Five LLM providers (OpenAI, Claude, Azure OpenAI, DeepSeek, Gemini) each had their own set of question files. Most questions were identical across providers. Only the provider config differed. The result was 71% duplicated YAML.
       - heading "The fix" [level=2]
       - paragraph: "I re-architected the system from scratch:"
       - list:
@@ -67,6 +67,6 @@
           - text: with dedicated chat semantics, separated from general regression
         - listitem:
           - strong: CI/CD pipeline
-          - text: with three-channel Slack routing — each provider gets its own report channel
+          - text: with three-channel Slack routing, so each provider gets its own report channel
       - heading "Result" [level=2]
       - paragraph: Adding a sixth provider now means writing one config file and selecting which shared question sets apply. The test suite is faster to maintain and easier to trust.

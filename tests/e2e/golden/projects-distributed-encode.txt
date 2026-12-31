@@ -61,7 +61,7 @@
     - group:
       - text: Read the full story
       - heading "Problem" [level=2]
-      - paragraph: Video encoding at Ittiam Systems ran on static fleet sizes. Scaling was manual and wasteful — idle workers during low traffic, bottlenecks during spikes.
+      - paragraph: "Video encoding at Ittiam Systems ran on static fleet sizes. Scaling was manual and wasteful: workers sat idle when traffic was low and could not keep up when it spiked."
       - heading "Approach" [level=2]
       - paragraph: "Built an event-driven encode pipeline on Minikube:"
       - list:
