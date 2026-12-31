@@ -1,21 +1,22 @@
 /** Finds what is there twice: functions with the same shape, and the same steps in a row. */
-import { codeRows, functions, styleRows } from "./read.mjs";
+import { codeRows, functions, isTestHelper, styleRows } from "./read.mjs";
 
 /**
  * The smallest size that counts, chosen by looking at what is in this project (1 Jan 2027). Everything from here up was
  * a real copy. Below it, most pairs are alike by chance: a button in a list, a table of numbers, "display: flex" with a gap.
  */
 const LEAST = { shape: 28, code: 60, style: 7 };
-/** What lib/ and hooks/ already offer is there to be used, so a smaller copy of that counts too */
+/** What lib/, hooks/ and the helpers for tests already offer is there to be used, so a smaller copy of that counts too */
 const LEAST_SHARED = { shape: 7, inside: 20, code: 40 };
 
-const isShared = (p) => p.open && /^(lib|hooks)\//.test(p.file);
-/** The part of lib/ or hooks/ that one of these places is, or lies in */
-export const sharedIn = (places) => places.find(isShared);
+/** A helper for tests is there for other tests only */
+const isShared = (p, places) => p.open && (/^(lib|hooks)\//.test(p.file) || (isTestHelper(p.file) && places.every((o) => o.file.startsWith("tests/"))));
+/** The shared part that one of these places is, or lies in */
+export const sharedIn = (places) => places.find((p) => isShared(p, places));
 
 /** Small functions are often alike by chance. One that asks for the same two things, like .matchMedia().matches, is not. */
 const small = (f) => f.size >= LEAST_SHARED.shape && (f.shape.match(/ ?\.\w+/g) ?? []).length >= 2;
-const copiesShared = (group) => group.some((s) => isShared(s) && (s.whole || s.size >= LEAST_SHARED.inside) && group.some((f) => f.file !== s.file));
+const copiesShared = (group) => group.some((s) => isShared(s, group) && (s.whole || s.size >= LEAST_SHARED.inside) && group.some((f) => f.file !== s.file));
 
 function sameShape() {
   const byShape = Map.groupBy(functions.filter((f) => f.size >= LEAST.shape || small(f)), (f) => f.shape);

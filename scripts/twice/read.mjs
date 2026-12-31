@@ -3,7 +3,7 @@ import { globSync, readFileSync } from "node:fs";
 import ts from "typescript";
 
 const files = (pattern) => globSync(pattern).filter((f) => !f.startsWith("components/stageshow/kit/") && !f.endsWith(".d.ts")).sort().map((file) => ({ file, text: readFileSync(file, "utf8") }));
-const code = files("{app,components,hooks,lib}/**/*.{ts,tsx}").map((f) => ({ ...f, tree: ts.createSourceFile(f.file, f.text, ts.ScriptTarget.Latest, true) }));
+const code = files("{app,components,hooks,lib,tests,scripts,eslint-rules}/**/*.{ts,tsx,mjs}").map((f) => ({ ...f, tree: ts.createSourceFile(f.file, f.text, ts.ScriptTarget.Latest, true) }));
 const styles = files("{app,components}/**/*.css");
 
 const isFunction = (n) => (ts.isFunctionDeclaration(n) || ts.isArrowFunction(n) || ts.isFunctionExpression(n) || ts.isMethodDeclaration(n)) && n.body;
@@ -17,6 +17,18 @@ function topNames({ tree }) {
     if (ts.isVariableStatement(s)) return s.declarationList.declarations.filter((d) => ts.isIdentifier(d.name)).map((d, i) => ({ ...place, from: i ? d.getStart() : place.from, to: d.end, name: d.name.text, value: d.initializer }));
     return [];
   });
+}
+
+/** The names of tests. The code of a test stands inside test("…", …), so its name is the best one for a place in it. */
+function testNames(tree) {
+  const found = [], look = (n) => { if (ts.isCallExpression(n) && /^(test|describe)\b/.test(n.expression.getText()) && n.arguments[0] && (ts.isStringLiteralLike(n.arguments[0]) || ts.isTemplateExpression(n.arguments[0]))) found.push({ from: n.getStart(), to: n.end, name: n.arguments[0].getText().slice(1, -1), open: false }); ts.forEachChild(n, look); };
+  look(tree);
+  return found;
+}
+/** Gives the name that a place in this file belongs to. The innermost test comes last in the list. */
+function namer(tree) {
+  const tops = topNames({ tree }), tests = testNames(tree), holds = (at) => (t) => t.from <= at && at < t.to;
+  return (at) => tops.find(holds(at)) ?? tests.findLast(holds(at));
 }
 
 /**
@@ -51,10 +63,10 @@ function ownNames(tree) {
 }
 
 export const functions = code.flatMap(({ file, tree }) => {
-  const tops = topNames({ tree }), own = ownNames(tree), found = [];
+  const nameAt = namer(tree), own = ownNames(tree), found = [];
   const look = (n) => {
     if (isFunction(n)) {
-      const from = n.getStart(), shape = shapeOf(n, own), top = tops.find((t) => t.from <= from && from < t.to);
+      const from = n.getStart(), shape = shapeOf(n, own), top = nameAt(from);
       found.push({ file, from, to: n.end, line: lineAt(tree, from), last: lineAt(tree, n.end), size: shape.length, shape: shape.join(" "), top: top?.name ?? "", open: Boolean(top?.open), whole: n === top?.node || n === top?.value });
     }
     ts.forEachChild(n, look);
@@ -65,13 +77,13 @@ export const functions = code.flatMap(({ file, tree }) => {
 
 /** Code as a row of words and signs, without spaces, comments and imports. Numbers count as the same. */
 export const codeRows = code.map(({ file, text, tree }) => {
-  const tops = topNames({ tree }), row = [];
+  const nameAt = namer(tree), row = [];
   const look = (n) => {
     if (ts.isImportDeclaration(n) || ts.isTypeNode(n) || ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n)) return;
     const parts = n.getChildren(tree);
     if (parts.length) { parts.forEach(look); return; }
     if (n.kind === ts.SyntaxKind.EndOfFileToken || n.end <= n.getStart()) return;
-    const at = n.getStart(), top = tops.find((t) => t.from <= at && at < t.to);
+    const at = n.getStart(), top = nameAt(at);
     row.push({ is: ts.isNumericLiteral(n) ? "0" : text.slice(at, n.end), from: at, line: lineAt(tree, at), top: top?.name ?? "", open: Boolean(top?.open) });
   };
   look(tree);
@@ -94,10 +106,12 @@ export const styleRows = styles.map(({ file, text }) => {
   return { file, row };
 });
 
-/** The folders where we keep what more than one part uses */
-const SHARED = ["lib/", "hooks/", "components/ui/", "components/icons.tsx"];
-/** Everything that is offered there, with the first sentence of the comment above it. Types are left out. */
-export const offered = code.filter((f) => SHARED.some((s) => f.file.startsWith(s))).flatMap((f) => topNames(f).filter((t) => t.open).map(({ name, node }) => {
+/** Everything that these files offer, with the first sentence of the comment above it. Types are left out. */
+const offers = (isPlace) => code.filter((f) => isPlace(f.file)).flatMap((f) => topNames(f).filter((t) => t.open).map(({ name, node }) => {
   const said = ts.getJSDocCommentsAndTags(node).map((c) => ts.getTextOfJSDocComment(c.comment) ?? "").join(" ").replace(/\s+/g, " ").trim();
   return { name, file: f.file, says: said.match(/^.*?[.!?](?= [A-Z]|$)/)?.[0] ?? said };
 }));
+/** A file in tests/ that is not a test itself, like tests/e2e/site.ts */
+export const isTestHelper = (file) => file.startsWith("tests/") && !/\.(test|e2e)\.ts$/.test(file);
+export const forSite = offers((file) => ["lib/", "hooks/", "components/ui/", "components/icons.tsx"].some((s) => file.startsWith(s)));
+export const forTests = offers(isTestHelper);

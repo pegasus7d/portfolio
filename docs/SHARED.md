@@ -3,6 +3,8 @@
 Look here before you write something new. Made from the code by `bun run twice --write`, so do not edit it by hand: the
 words are the comment above each function. Something shared that is missing here belongs in `lib/`, `hooks/` or `components/ui/`.
 
+## For the site
+
 | Name | What it does | File |
 | --- | --- | --- |
 | `GithubIcon` | The GitHub logo, in the colour of the words around it | `components/icons.tsx` |
@@ -53,3 +55,23 @@ words are the comment above each function. Something shared that is missing here
 | `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
 | `siteUrlObject` | The same, for places that want a URL and not a text | `lib/site.ts` |
 | `nightBlue` | --bg from app/globals.css, for the places that cannot read a style: the browser bar and the manifest | `lib/site.ts` |
+
+## For tests
+
+The steps and the data that tests share. What a test expects stays in the test itself.
+
+| Name | What it does | File |
+| --- | --- | --- |
+| `noteWhatRan` | With COVERAGE=1, writes down which lines of our code ran in the browser during one test. | `tests/e2e/ran.ts` |
+| `PROJECTS` | The address of every project page | `tests/e2e/site.ts` |
+| `POSTS` | The address of every blog post | `tests/e2e/site.ts` |
+| `PAGES` | The address of every page | `tests/e2e/site.ts` |
+| `MENU` | The links in the menu, each with the section it leads to | `tests/e2e/site.ts` |
+| `test` | Every test uses this one. | `tests/e2e/site.ts` |
+| `landsOn` | Waits until a section has been at the top of the screen, below the menu, for half a second. | `tests/e2e/site.ts` |
+| `jumpTo` | Puts a part of the page on screen at once, without the smooth scroll | `tests/e2e/site.ts` |
+| `playUntil` | Lets the page's own clock run fast until something is true, for parts that play for a long time. | `tests/e2e/site.ts` |
+| `bringUp` | Puts a part that was already found in the middle of the screen at once | `tests/e2e/site.ts` |
+| `readDown` | Reads down the whole page like a visitor, so every part that loads late does load | `tests/e2e/site.ts` |
+| `backToTop` | Goes to the top of the page at once | `tests/e2e/site.ts` |
+| `demoOn` | A demo with its "Play it for me" bar | `tests/e2e/site.ts` |

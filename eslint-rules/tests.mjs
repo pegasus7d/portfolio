@@ -2,10 +2,8 @@
  * How tests are written here. A test that passes without looking is worse than no test: it says that all is well.
  * These rules see only tests/. A forgotten `await` is caught by @typescript-eslint/no-floating-promises.
  */
-const say = (what, why, fix) => `${what}\n    Why: ${why}\n    Fix: ${fix}`;
-const rule = (messages, create) => ({ meta: { type: "problem", schema: [], messages }, create });
-const isFunction = (n) => Boolean(n) && /Function/.test(n.type);
-const childrenOf = (n) => Object.keys(n).flatMap((k) => (k === "parent" ? [] : [n[k]].flat().filter((c) => c && typeof c.type === "string")));
+import { childrenOf, excused, isFunction, rule, say } from "./tree.mjs";
+
 const some = (node, ask, skip = () => false) => ask(node) || childrenOf(node).some((c) => !skip(c) && some(c, ask, skip));
 /** The words of a.b.c: ["a", "b", "c"], also through calls, so expect(x).not.toBe() begins with expect */
 const path = (n) => (n?.type === "Identifier" ? [n.name] : n?.type === "MemberExpression" ? [...path(n.object), n.computed ? "" : n.property.name] : n?.type === "CallExpression" ? path(n.callee) : n?.type === "AwaitExpression" || n?.type === "ChainExpression" ? path(n.argument ?? n.expression) : [""]);
@@ -17,12 +15,6 @@ const bodyOf = (test) => test.arguments.findLast(isFunction);
 /** What runs inside the page is a script for the browser, and not a step of the test */
 const IN_PAGE = ["evaluate", "evaluateAll", "evaluateHandle", "addInitScript", "waitForFunction"];
 const inPage = (n) => isFunction(n) && n.parent?.type === "CallExpression" && IN_PAGE.includes(path(n.parent.callee).at(-1));
-
-/** A comment with this word and a reason of three words or more, on this line or the one above */
-const reason = (context, node, word) => {
-  const line = node.loc.start.line;
-  return context.sourceCode.getAllComments().some((c) => (c.loc.end.line === line || c.loc.end.line === line - 1) && new RegExp(`${word}:\\s*\\S+(\\s+\\S+){2,}`).test(c.value));
-};
 
 /** Words that say what must be true. keyboardStaysInside and landsOn do, openMenu does not. */
 const CLAIMS = new Set(["is", "are", "has", "lands", "stays", "shows", "says", "reaches", "goes", "ends", "until", "expect", "checks"]);
@@ -91,7 +83,7 @@ export const testRules = {
   }, (context) => {
     const look = (node) => {
       const text = words(node) ?? "", what = text.replace(/(["']).*?\1/g, "").match(/\.-?[_a-zA-Z][\w-]*|\[data-[\w-]+/)?.[0];
-      if (what && !reason(context, node, "by class")) context.report({ node, messageId: "inside", data: { what: what.replace("[", "") } });
+      if (what && !excused(context, node, "by class")) context.report({ node, messageId: "inside", data: { what: what.replace("[", "") } });
     };
     return { CallExpression(node) { if (path(node.callee).at(-1) === "locator" || (path(node.callee).length === 1 && path(node.callee)[0] === "jumpTo")) node.arguments.filter((a) => words(a) !== undefined).forEach(look); } };
   }),
@@ -104,7 +96,7 @@ export const testRules = {
     // It fails loudly when the branch itself throws. A throw deeper inside, under another if, may never run.
     const throws = (n) => n.type === "ThrowStatement" || (n.type === "BlockStatement" && n.body.some((s) => s.type === "ThrowStatement"));
     const guards = (n) => Boolean(n) && !throws(n) && (checks(n, helpers) || some(n, (m) => ["ReturnStatement", "ContinueStatement", "BreakStatement"].includes(m.type), isFunction));
-    const tell = (node, what) => { if (inTest(node) && !reason(context, node, "on purpose")) context.report({ node, messageId: "way", data: { what } }); };
+    const tell = (node, what) => { if (inTest(node) && !excused(context, node, "on purpose")) context.report({ node, messageId: "way", data: { what } }); };
     return {
       Program(node) { helpers = helpersOf(node); },
       IfStatement(node) { if (guards(node.consequent) || guards(node.alternate)) tell(node, "if"); },

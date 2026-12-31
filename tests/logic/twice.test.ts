@@ -65,6 +65,21 @@ test("every planted copy is found, with both places and what to use", () => {
   for (const name of ["bill.ts", "Box.tsx", "Panel.tsx", "still.ts", "two.ts", "note.css"]) rmSync(path.join(site, "components", name));
 }, MINUTE);
 
+test("a copied step in a test gets the name of the helper to use, and a part of the site never does", () => {
+  const open = "async (page, name) => {\n  await page.goto(\"/\");\n  await page.getByRole(\"button\", { name }).click();\n}";
+  put("tests/e2e/site.ts", `/** Opens a box by its button. */\nexport const openBox = ${open};\n`);
+  put("tests/e2e/menu.e2e.ts", `test("the menu opens", ${open.replaceAll("page", "tab")});\n`);
+  const { said } = search("--write");
+  expect(said).toMatch(/tests\/e2e\/menu\.e2e\.ts:1 {2}the menu opens\n {2}tests\/e2e\/site\.ts:2 {2}openBox\n.*use openBox from tests\/e2e\/site\.ts/);
+  expect(readFileSync(path.join(site, "docs/SHARED.md"), "utf8")).toMatch(/## For tests[\s\S]*\| `openBox` \| Opens a box by its button\. \|/);
+  // The same code in the site may not be sent to a file for tests
+  rmSync(path.join(site, "tests/e2e/menu.e2e.ts"));
+  put("components/robot.ts", `export const robot = ${open.replaceAll("page", "tab")};\n`);
+  expect(search().said).not.toContain("use openBox");
+  for (const name of ["components/robot.ts", "tests/e2e/site.ts"]) rmSync(path.join(site, name));
+  search("--write");
+}, MINUTE);
+
 test("the list of shared things must be new, and an exception that is not needed must go", () => {
   put("lib/fresh.ts", "/** Something new. */\nexport const fresh = 1;\n");
   put("scripts/twice/known.mjs", "export const KNOWN = [{ places: [\"components/shop.ts#total\"], why: \"gone\" }];\n");

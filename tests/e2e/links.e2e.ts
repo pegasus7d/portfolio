@@ -6,16 +6,13 @@ for (const [name, id] of MENU) {
       await page.goto(`/#${id}`);
       await landsOn(page, id);
     });
-    test("lands from the menu on the home page", async ({ page }) => {
-      await page.goto("/");
-      await page.locator("header").getByRole("link", { name, exact: true }).click();
-      await landsOn(page, id);
-    });
-    test("lands from the menu on the blog", async ({ page }) => {
-      await page.goto("/blog");
-      await page.locator("header").getByRole("link", { name, exact: true }).click();
-      await landsOn(page, id);
-    });
+    for (const [where, path] of [["the home page", "/"], ["the blog", "/blog"]]) {
+      test(`lands from the menu on ${where}`, async ({ page }) => {
+        await page.goto(path);
+        await page.locator("header").getByRole("link", { name, exact: true }).click();
+        await landsOn(page, id);
+      });
+    }
   });
 }
 

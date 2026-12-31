@@ -135,7 +135,7 @@ builds are as always. Results are in `.health/`, outside git and the site.
 
 **Before you write something new.** Look in `docs/SHARED.md`: the list of what is already shared, made from the code. A date,
 a check for less motion, "is it on screen yet": it is probably there. `bun run twice` takes about two seconds, is part of
-`bun run check`, and finds what was written a second time in .ts, .tsx and .css files, also under other names. It names both
+`bun run check`, and finds what was written a second time, in the site, the tests, the scripts and the rules, also under other names. It names both
 places, and the shared one to use if there is one.
 
 - New or changed in `lib/`, `hooks/` or `components/ui/`? Write one sentence above it, then run `bun run twice --write` and commit the list.
@@ -196,6 +196,8 @@ test("the highlights button opens the list, and Escape closes it", async ({ page
 - Find by role, label or words. A section by its address, like `#about`. A class only with the reason above it: `// by class: the boat is a drawing`.
 - No `if` or `try` that can step over a check. Is stepping over right? `// on purpose:` and the reason.
 - `test.skip` needs a condition and a sentence. `test.only` never.
+- Share the steps (open, scroll, press, wait) and the data, and look in `docs/SHARED.md` first. But every test must be readable alone: its name and
+  what it expects stay in the test. Two short lines that look alike are better than a clever helper.
 - Then break the code on purpose and see the test fail. For something important, add that mistake to `scripts/mutants.mjs`.
 
 The rules cannot see if a test checks the right thing, or a class in a list of names that is used later. Read it once more as the owner would.
