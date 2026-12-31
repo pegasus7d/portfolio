@@ -45,8 +45,8 @@
 @media (prefers-reduced-motion: reduce) { .vy-slider button { display: none; } }
 
 .vy-jobs { display: grid; margin-top: var(--spacing-4); }
-.vy-jobs article { grid-area: 1 / 1; display: grid; gap: var(--spacing-6); align-content: start; min-width: 0; padding: var(--spacing-6); border-radius: var(--radius-stage); background: var(--panel); opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity var(--time-normal) ease, transform var(--time-slow) var(--ease-out-strong), visibility 0s var(--time-normal); }
-.vy-jobs article[data-on] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; } @media (min-width: 768px) { .vy-jobs article { grid-template-columns: 208px minmax(0, 1fr); padding: var(--spacing-8); } }
+.vy-jobs article { position: relative; grid-area: 1 / 1; align-self: start; display: grid; gap: var(--spacing-6); align-content: start; min-width: 0; padding: var(--spacing-6); }
+@media (min-width: 768px) { .vy-jobs article { grid-template-columns: 208px minmax(0, 1fr); padding: var(--spacing-8); } }
 .vy-jobs img { width: 96px; height: 48px; object-fit: contain; padding: var(--spacing-1); border-radius: var(--radius-small); background: var(--white); } .vy-jobs img[src*="cimba"] { background: var(--cimba); } .vy-jobs img[src*="ittiam"] { background: var(--ittiam); padding: var(--spacing-2); }
 .vy-jobs h3 { margin-top: var(--spacing-4); font-size: var(--text-xl); line-height: var(--text-xl--line-height); font-weight: var(--font-weight-semibold); } .vy-jobs header p { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--text-quiet); }
 .vy-impact { margin-bottom: var(--spacing-4); font-size: var(--text-xl); line-height: var(--text-xl--line-height); font-weight: var(--font-weight-semibold); text-wrap: balance; }

@@ -80,6 +80,7 @@
   --black: #000;
 
   /* How long a change takes. Loops, waits and anything over a second belong to one scene and keep their own time. */
+  --time-out: 120ms; /* old words leave a box, before the new ones come */
   --time-fast: 200ms; /* colours and presses */
   --time-normal: 300ms; /* small things that arrive */
   --time-slow: 400ms; /* boxes that move */

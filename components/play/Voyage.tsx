@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { wantsCalm } from "@/lib/motion";
 import { onTrip } from "@/components/journey/trip";
 import Safe from "@/components/ui/Safe";
@@ -10,6 +10,8 @@ import { useReading } from "@/components/world/useWorldMode";
 import { TALL, WIDE, along, legs, type Chart, type Point } from "./chart";
 import { glide } from "./glide";
 import JobDemo from "./JobDemos";
+import Lit from "@/components/world/Lit";
+import "@/components/world/scene.css";
 import "./play.css";
 import "./voyage.css";
 
@@ -84,8 +86,8 @@ function Mark({ src, round }: { src: string; round: boolean }) {
   );
 }
 
-/** Four ports, one route. Drag the boat, use the slider, or pick a port. */
-export default function Voyage({ jobs }: { jobs: Job[] }) {
+/** Four ports, one route. Drag the boat, use the slider, or pick a port. `children` is the chapter's title. */
+export default function Voyage({ jobs, children }: { jobs: Job[]; children: ReactNode }) {
   const last = jobs.length - 1;
   const [p, setP] = useState(last);
   const root = useRef<HTMLDivElement>(null);
@@ -147,8 +149,8 @@ export default function Voyage({ jobs }: { jobs: Job[] }) {
       setTouring(false);
       halt.current?.();
     } else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-    // The styles show the tall map until the screen is 768 wide, and the page keeps 24 free on each side
-    const box = e.currentTarget.getBoundingClientRect(), chart = box.width < 720 ? TALL : WIDE;
+    // The styles show the tall map until the screen is 768 wide
+    const box = e.currentTarget.getBoundingClientRect(), chart = window.innerWidth < 768 ? TALL : WIDE;
     const x = ((e.clientX - box.left) / box.width) * chart.w, y = ((e.clientY - box.top) / box.height) * chart.h;
     let best = 0, near = Infinity;
     for (let i = 0; i <= last * 40; i++) {
@@ -162,7 +164,9 @@ export default function Voyage({ jobs }: { jobs: Job[] }) {
   };
 
   return (
-    <div className="vy" ref={root} data-away={away || undefined} data-trip data-trip-skip={120}>
+    <div className="vy" ref={root} data-away={away || undefined} data-trip>
+      <div className="scene">
+      {children}
       <div className="vy-chart" onPointerDown={drag} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop}>
         <div className="vy-wide"><Sea chart={WIDE} p={p} at={at} /></div>
         <div className="vy-tall"><Sea chart={TALL} p={p} at={at} /></div>
@@ -184,8 +188,10 @@ export default function Voyage({ jobs }: { jobs: Job[] }) {
         </button>
         <input type="range" min={0} max={last} step={0.01} value={p} onChange={(e) => { setTouring(false); halt.current?.(); set(Number(e.target.value)); }} onPointerUp={() => sail(Math.round(now.current), 500)} aria-label="Sail through my career" style={{ "--sailed": p / last } as React.CSSProperties} aria-valuetext={`${jobs[at].company}, ${jobs[at].period}`} />
       </div>
+      </div>
 
-      <div className="vy-jobs" role="group" aria-label="What I did at each port" onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)}>
+      <div className="vy-jobs box" role="group" aria-label="What I did at each port" onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)}>
+        <Lit fit={at} />
         {jobs.map((job, i) => (
           <article key={job.id} data-on={i === at || undefined} inert={i !== at}>
             <header>

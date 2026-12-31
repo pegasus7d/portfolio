@@ -1,5 +1,6 @@
 import { CHAPTERS } from "@/lib/journey";
 import "@/components/world/world.css";
+import "@/components/world/scene.css";
 
 /** A chapter's hour and the question it answers */
 export default function ChapterTitle({ id, children }: { id: (typeof CHAPTERS)[number]["id"]; children?: React.ReactNode }) {

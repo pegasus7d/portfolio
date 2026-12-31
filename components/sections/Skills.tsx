@@ -65,8 +65,9 @@ export default function Skills() {
   const list = projects.map(({ slug, title }) => ({ slug, title }));
   return (
     <SectionWrapper id="skills">
-      <ChapterTitle id="skills">Say what you need. The projects that used it sail in, best match first.</ChapterTitle>
-      <SkillHarbour groups={groups} projects={list} used={used} />
+      <SkillHarbour groups={groups} projects={list} used={used}>
+        <ChapterTitle id="skills">Say what you need. The projects that used it sail in, best match first.</ChapterTitle>
+      </SkillHarbour>
     </SectionWrapper>
   );
 }

@@ -3,8 +3,9 @@
 import dynamic from "next/dynamic";
 import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
-import LiquidGlass from "@/components/ui/LiquidGlass";
+import Lit from "@/components/world/Lit";
 import { useWorldMode } from "@/components/world/useWorldMode";
+import "@/components/world/scene.css";
 import Safe from "@/components/ui/Safe";
 import type { ComponentType, SVGProps } from "react";
 
@@ -49,10 +50,9 @@ export default function Contact() {
       className="relative flex min-h-[150svh] items-start overflow-hidden px-4 py-24 sm:px-6 md:min-h-[100svh] md:items-center"
     >
       {flat && <Safe><FlatScene dawn={1} /></Safe>}
-      <div className="relative mx-auto w-full max-w-5xl">
-      <div className="relative isolate max-w-md px-6 py-10 sm:px-10">
-        <LiquidGlass radius={32} bezel={28} strength={64} />
-        <div className="absolute inset-0 -z-10 rounded-stage bg-black/40" aria-hidden="true" />
+      <div className="scene relative mx-auto w-full max-w-5xl">
+      <div className="box max-w-md px-6 py-10 sm:px-10">
+        <Lit />
         <h2
           className="relative z-10 inline-block text-3xl font-bold sm:text-4xl"
         >
@@ -97,6 +97,7 @@ export default function Contact() {
           })}
         </div>
       </div>
+      <i data-view="" aria-hidden="true" />
       </div>
     </section>
   );

@@ -6,7 +6,7 @@
 /* Moved as a whole strip, so the browser never has to lay anything out again */
 /* by hand: half of the boat's 32px, so its middle marks the place */
 .gu-boat { position: absolute; left: 0; top: -21px; width: 100%; transform: translateX(calc(var(--at, 0) / (var(--n) - 1) * 100%)); } .gu-boat svg { display: block; margin-left: -16px; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gold) 60%, transparent)); animation: gu-bob 2.6s ease-in-out infinite; } @keyframes gu-bob { 50% { transform: translateY(-2px) rotate(-3deg); } }
-.gu button { cursor: pointer; } .gu button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.gu button { cursor: pointer; transition: transform var(--time-fast) var(--ease-out-strong); } .gu button:active { transform: scale(.97); } .gu button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .gu-trip { position: relative; display: flex; align-items: center; gap: var(--spacing-2); flex: none; min-height: 48px; padding: 0 var(--spacing-6) 0 var(--spacing-4); border-radius: var(--radius-full); overflow: hidden; background: var(--gold-wash); color: var(--gold); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); } .gu-trip > * { position: relative; } .gu-trip em { font-style: normal; }
 /* The button fills while nobody has touched anything, then the trip begins */
 .gu-trip::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--gold) 34%, transparent); transform: scaleX(0); transform-origin: 0 50%; } .gu[data-arming] .gu-trip::before { transform: none; transition: transform 6.4s linear; } .gu[data-trip-on] .gu-trip { background: var(--gold); color: var(--gold-ink); }
@@ -16,7 +16,19 @@
   /* Phones never start the trip by themselves, so at the top of the page the button says what it does */
   .gu[data-start] .gu-trip span { position: static; width: auto; height: auto; clip-path: none; white-space: nowrap; } }
 @media (max-width: 639px) { .gu[data-start] .gu-trip em { display: none; } .gu[data-start] .gu-next { padding: 0 var(--spacing-2); } }
+/* A phone turned sideways is too low for a bar at its foot. There the guide lies in the free middle of the menu. */
+@media (max-height: 499px) and (max-width: 1023px) and (orientation: landscape) {
+  /* by hand: beside the name on the left and the menu button on the right */
+  .gu { top: max(var(--spacing-2), env(safe-area-inset-top)); bottom: auto; left: 156px; right: 76px; width: auto; min-height: 56px; padding: 0; gap: var(--spacing-2); background: none; box-shadow: none; transform: none; z-index: var(--layer-menu); }
+  header[data-menu] ~ .gu, body:has(header[data-menu]) .gu { visibility: hidden; }
+  .gu-line { left: var(--spacing-4); right: var(--spacing-4); top: auto; bottom: 1px; } .gu-boat { display: none; } .gu-stop { width: 6px; height: 6px; top: -2px; margin-left: -3px; }
+  .gu-trip { min-height: 40px; } .gu-next { min-height: 40px; } .gu p { font-size: var(--text-sm); line-height: var(--text-sm--line-height); } .gu-trip em { display: none; }
+}
 /* Room for it: the last line of the page, and things that stick to the foot of a demo */
 body:has(.gu) footer { padding-bottom: var(--spacing-24); } body:has(.gu) .sb-hub { bottom: 96px; }
+/* The keyboard: what it reaches is never left behind the bar */
+/* by hand: the bar with its boat */
+html:has(.gu) { scroll-padding-bottom: 104px; }
+@media (max-height: 499px) and (max-width: 1023px) and (orientation: landscape) { body:has(.gu) footer { padding-bottom: var(--spacing-4); } html:has(.gu) { scroll-padding-bottom: var(--spacing-4); } }
 @media (prefers-reduced-motion: reduce) { .gu * { animation: none !important; transition: none !important; } }
 @media print { .gu { display: none; } }

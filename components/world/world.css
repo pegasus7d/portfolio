@@ -8,18 +8,6 @@
 body:has(.world:is([data-world="ready"], [data-world="afloat"])) :is(#intro .night, .ambient-glow) { opacity: 0; }
 body:has(.world:not([data-world="flat"])) #intro .dusk { display: none; }
 
-/* Room to travel between two chapters, only where there is a journey to see */
-@media (prefers-reduced-motion: no-preference) {
-  body:has(.world:not([data-world="flat"])) :is(#projects, #skills, #graph, #contact) { margin-top: 40svh; }
-  /* On a phone the sections are long already, and more water would only be empty */
-  @media (max-width: 767px) { body:has(.world:not([data-world="flat"])) :is(#projects, #skills, #graph, #contact) { margin-top: 16svh; } }
-  /* What have I built? The words keep to the right, and the light they are about is at sea on the left */
-  @media (min-width: 1024px) { body:has(.world:not([data-world="flat"])) .sw article { width: 47%; margin-left: auto; grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 1023px) { body:has(.world:not([data-world="flat"])) .sw-tabs { margin-bottom: 38svh; } }
-  /* The harbour is the world itself, so its window has no frame */
-  body:has(.world:not([data-world="flat"])) .hb-stage { background: none; box-shadow: none; overflow: visible; }
-}
-
 /* Words that stand on the world itself, not on a panel: a bank of night cloud goes with them, so the lamp, a ship or the
    light on the water can pass behind. Soft on all sides, and drawn once: only its place moves. */
 body:has(.world:not([data-world="flat"])) .on-sea { position: relative; isolation: isolate; width: fit-content; max-width: 100%; }
@@ -37,7 +25,3 @@ body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) but
 body:has(#contact) { position: relative; }
 /* by hand: morning mist in the light of the sunrise. It is at its full before the first word, so dark words can be read on any part of the shore */
 body:has(#contact) footer { --text-soft: var(--paper-ink); --text-primary: var(--paper-ink); position: absolute; inset: auto 0 0; padding-top: var(--spacing-14); background: linear-gradient(transparent, rgba(255, 222, 196, .5) 40px, rgba(255, 222, 196, .82) 84px); }
-/* by hand: the height of the footer, which lies on the end of this section */
-#contact { padding-bottom: 256px; }
-/* by hand: on a phone its words stand below each other */
-@media (max-width: 639px) { #contact { padding-bottom: 304px; } }

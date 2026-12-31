@@ -7,6 +7,13 @@
 .lit-edge { padding: 1.5px; mask: linear-gradient(black, black) content-box exclude, linear-gradient(black, black); }
 .lit-beam { overflow: hidden; }
 
+/* The box stays, its content changes: the old words go, and only then the new ones come. Never both at once. */
+.box :is(.sw-words, .sw-film), .vy-jobs > article { opacity: 0; visibility: hidden; transition: opacity var(--time-out) ease, visibility 0s var(--time-out); }
+.box :is(.sw-words, .sw-film)[data-on], .vy-jobs > article[data-on] { opacity: 1; visibility: visible; transition: opacity var(--time-fast) ease var(--time-out), visibility 0s var(--time-out); }
+.box .sw-film[data-leaving] { opacity: 0; transition-delay: 0s; }
+.lit { transition: height var(--time-normal) var(--ease-out-strong); }
+@media (prefers-reduced-motion: reduce) { .lit { transition: none; } }
+
 /* ═══ STEP 1: three directions side by side. Two of them go when the owner has chosen. ═══ */
 
 /* ── 1. Night glass: a thick pane that has the colour of the hour, and an edge the real light runs along ── */

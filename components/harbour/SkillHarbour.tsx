@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FACES, ROLES, SHORT, hasWhy, why } from "./cargo";
 import { tell } from "@/components/world/orders";
 import { useWorldMode } from "@/components/world/useWorldMode";
 import { openPier } from "./pier";
 import "../play/play.css";
 import "@/components/world/world.css";
+import "@/components/world/scene.css";
 import "./harbour.css";
 
 interface Project { slug: string; title: string }
@@ -16,6 +17,8 @@ interface Props {
   projects: Project[];
   /** The projects each skill was used in */
   used: Record<string, string[]>;
+  /** The chapter's title */
+  children: ReactNode;
 }
 
 /** Equal matches: the one whose use of the skills is described comes first */
@@ -26,7 +29,7 @@ const told = (p: { slug: string; crates: string[] }) => p.crates.filter((s) => h
  * and the best matches come in to dock, nearest first. Everything the picture shows is
  * also here as text, and weak or old devices get the same ranking as a list.
  */
-export default function SkillHarbour({ groups, projects, used }: Props) {
+export default function SkillHarbour({ groups, projects, used, children }: Props) {
   const [picks, setPicks] = useState<string[]>(ROLES[0].needs);
   const [asked, setAsked] = useState<string | null>(null);
   const world = useWorldMode(), mode = world === "afloat" ? "sea" : world === "flat" ? "list" : "wait";
@@ -59,13 +62,16 @@ export default function SkillHarbour({ groups, projects, used }: Props) {
 
   return (
     <div className="hb" data-trip>
+      <div className="scene">
+      {children}
       <div className="hb-roles" role="group" aria-label="What are you hiring for?">
         <span className="on-sea">I need someone for</span>
         {ROLES.map((r) => <button key={r.name} type="button" aria-pressed={r.needs.length === picks.length && r.needs.every((n) => picks.includes(n))} onClick={() => { setAsked(null); setPicks(r.needs); }}>{r.name}</button>)}
       </div>
 
-      <div className="hb-stage" ref={stage} data-mode={mode} data-stage="">
+      <div className="hb-stage" ref={stage} data-mode={mode} data-stage="" data-view="">
         <div className="hb-names" role="group" aria-label="Projects, best match first">{projects.map(card)}</div>
+      </div>
       </div>
 
       {ship ? (
