@@ -41,6 +41,9 @@ Update this file whenever a skill is added, dropped or used in a new way.
 | `interrogate` | Before a big release: two agents try to break the change, and only what they prove counts | Shortened from [backnotprop/pstack](https://github.com/backnotprop/pstack) |
 | `unslop` | Texts that sound like a machine | backnotprop/pstack |
 | `how` | To understand a part of the code before changing it | backnotprop/pstack |
+| `correct` | Finds mistakes that happened twice and makes them impossible: structure, types, lint, test, and a written rule last | backnotprop/pstack |
+| `typescript-best-practices` | Stricter types. What can be a rule becomes one | backnotprop/pstack |
+| `benchmark-checklist` | Before any number about speed is believed | backnotprop/pstack |
 
 There is no installed skill for test coverage. The rules for tests are our own: "How to write a test" in `AGENTS.md`,
 held by `eslint-rules/tests.mjs`. Two pages of pstack are worth reading first, "test behaviour, not implementation" and
@@ -230,11 +233,12 @@ Instant rollback covers most of what flags and canaries are for: a bad version i
 
 1. Look at the 3D home page together, then publish it
 2. One way to use effects, everywhere
-3. Every line runs in a test. Then 100% is a fixed limit: one line without a test stops the push
-4. One choice button, one picture part, one motion library, less code in the browser, each held by a rule
-5. Speed, as far as it goes without changing the look
-6. Stricter types, then one formatter
-7. Version 2: project pages, blog and "page not found" join the world, as light still pictures
+3. Stricter types, and every mistake that happened twice gets a check
+4. Every line runs in a test. Then 100% is a fixed limit: one line without a test stops the push
+5. One choice button, one picture part, one motion library, less code in the browser, each held by a rule
+6. Speed, as far as it goes without changing the look
+7. One formatter
+8. Version 2: project pages, blog and "page not found" join the world, as light still pictures
 
 **How a change is made here**
 
