@@ -74,12 +74,11 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
       <div className="scene">
       {children}
       <i data-view="" aria-hidden="true" />
+      </div>
       <div className="fl-tabs" role="group" aria-label="Pick a system">
         {SYSTEMS.map((s, i) => <button key={s.slug} type="button" aria-pressed={i === which} onClick={() => pick(i)}>{s.name}</button>)}
       </div>
-
-      </div>
-      <div ref={box} className="fl-card">
+      <div ref={box} className="fl-card" data-rest="">
       <div className="fl-sky" data-mood={beat?.mood} style={{ "--at": at } as CSSProperties}>
         <i className="fl-line" aria-hidden="true" />
         <i className="fl-done" aria-hidden="true" />

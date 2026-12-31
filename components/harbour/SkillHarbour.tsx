@@ -75,7 +75,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
       </div>
 
       {ship ? (
-        <div className="hb-card" key={ship.slug + picks.join()}>
+        <div className="hb-card" data-rest="" key={ship.slug + picks.join()}>
           <header>
             <p aria-live="polite"><b>{ship.title}</b> used {ship.crates.length} of the {picks.length} skills you need</p>
             <Link href={`/projects/${ship.slug}`}>See the project <span aria-hidden="true">&rarr;</span></Link>

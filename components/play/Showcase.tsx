@@ -56,15 +56,15 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
     <div className="sw" ref={root} data-trip data-running={(seen && playing && !reading) || undefined}>
       <div className="scene">
       {children}
+      <i data-view="" aria-hidden="true" />
+      </div>
       <div className="sw-tabs" role="group" aria-label="My three best projects">
         {list.map((p, i) => <button key={p.slug} type="button" aria-pressed={i === at} onClick={() => { setPlaying(false); setAt(i); }}><span>{p.title}</span><i aria-hidden="true" /></button>)}
         <button type="button" className="sw-pause" onClick={() => setPlaying(!playing)} aria-label={playing ? "Stop turning" : "Turn by itself"}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{playing ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}</svg>
         </button>
       </div>
-      <i data-view="" aria-hidden="true" />
-      </div>
-      <article key={now.slug}>
+      <article key={now.slug} data-rest="">
         <div className="sw-film" aria-hidden="true">{near && (now.slug === "ai-video-studio"
           // The film itself says more than its steps
           ? <video src="/videos/lighthouse-loop.mp4" poster="/videos/lighthouse-loop.webp" autoPlay={!isLight()} preload={isLight() ? "none" : "auto"} muted loop playsInline />

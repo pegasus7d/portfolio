@@ -3,7 +3,7 @@ import { report } from "@/lib/report";
 import { runScene } from "@/lib/scene";
 import { wantsCalm } from "@/lib/motion";
 import type { World } from "./world/world";
-import { TALL, WIDE, along } from "@/components/play/chart";
+import { TALL, along, shown } from "@/components/play/chart";
 import { plotCourse } from "@/components/world/course";
 import { orders, told, type WorldMode } from "@/components/world/orders";
 
@@ -93,8 +93,8 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
           // The island rides with the map, so it is on its mark wherever the page stops
           world.landing = { x: x / width, y: (rest + Math.min(height * 0.5, map.getBoundingClientRect().top)) / height, wide: mark.offsetWidth / width };
         }
-        const small = window.innerWidth < 768, chart = small ? TALL : WIDE, [px, py] = chart.ports[0], boat = along(chart, orders.port);
-        const metres = ISLAND / (chart.w * (small ? SHARE.tall : SHARE.wide)), turn = (boat.turn * Math.PI) / 180;
+        const chart = shown({ width: mark?.parentElement?.offsetWidth ?? 1, height: mark?.parentElement?.offsetHeight ?? 1 }), [px, py] = chart.ports[0], boat = along(chart, orders.port);
+        const metres = ISLAND / (chart.w * (chart === TALL ? SHARE.tall : SHARE.wide)), turn = (boat.turn * Math.PI) / 180;
         world.route = { x: (boat.x - px) * metres, z: (boat.y - py) * metres, turn: Math.atan2(Math.cos(turn), Math.sin(turn)) };
       }
       const dock = place > 1 && place < 3 ? document.querySelector<HTMLElement>("[data-stage]")?.getBoundingClientRect() : undefined;

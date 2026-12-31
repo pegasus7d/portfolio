@@ -1,5 +1,8 @@
 /* The boat that goes with you, at the foot of the screen */
 .gu { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: var(--layer-guide); display: flex; align-items: center; gap: var(--spacing-2); width: min(608px, calc(100vw - 32px)); min-height: 64px; padding: var(--spacing-4) var(--spacing-2) var(--spacing-2); border-radius: var(--radius-stage); background: var(--surface); box-shadow: var(--shadow-edge-gold-soft), var(--shadow-float); transform: translateX(-50%); }
+/* What scrolls under the bar dissolves into the night, as it does under the menu, instead of running into it. At sunrise the footer is there. */
+.gu::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -16px; width: 100vw; height: 136px; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 88%, transparent) 56%); transform: translateX(-50%); pointer-events: none; transition: opacity var(--time-long) ease; }
+.gu:is([data-start], [data-end])::before { opacity: 0; }
 .gu-line { position: absolute; left: 40px; right: 40px; top: 0; height: 2px; background: var(--fill-strong); } .gu-done { position: absolute; inset: 0; background: var(--gold); transform-origin: 0 50%; transform: scaleX(calc(var(--at, 0) / (var(--n) - 1))); }
 /* by hand: a harbour nobody has reached yet */
 .gu-stop { position: absolute; left: calc(var(--i) / (var(--n) - 1) * 100%); top: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #45557a; transition: background-color var(--time-normal) ease; } .gu-stop[data-past] { background: var(--gold); }
@@ -18,6 +21,7 @@
 @media (max-width: 639px) { .gu[data-start] .gu-trip em { display: none; } .gu[data-start] .gu-next { padding: 0 var(--spacing-2); } }
 /* A phone turned sideways is too low for a bar at its foot. There the guide lies in the free middle of the menu. */
 @media (max-height: 499px) and (max-width: 1023px) and (orientation: landscape) {
+  .gu::before { display: none; }
   /* by hand: beside the name on the left and the menu button on the right */
   .gu { top: max(var(--spacing-2), env(safe-area-inset-top)); bottom: auto; left: 156px; right: 76px; width: auto; min-height: 56px; padding: 0; gap: var(--spacing-2); background: none; box-shadow: none; transform: none; z-index: var(--layer-menu); }
   header[data-menu] ~ .gu, body:has(header[data-menu]) .gu { visibility: hidden; }
