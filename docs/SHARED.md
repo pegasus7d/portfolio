@@ -1,0 +1,52 @@
+# What is already shared
+
+Look here before you write something new. Made from the code by `bun run twice --write`, so do not edit it by hand: the
+words are the comment above each function. Something shared that is missing here belongs in `lib/`, `hooks/` or `components/ui/`.
+
+| Name | What it does | File |
+| --- | --- | --- |
+| `GithubIcon` | The GitHub logo, in the colour of the words around it | `components/icons.tsx` |
+| `LinkedinIcon` | The LinkedIn logo, in the colour of the words around it | `components/icons.tsx` |
+| `AboutChunkFallback` | Lies over the end of the flight like the real one, or the page would jump a whole screen when that arrives | `components/ui/ChunkFallbacks.tsx` |
+| `GraphChunkFallback` |  | `components/ui/ChunkFallbacks.tsx` |
+| `ContactChunkFallback` |  | `components/ui/ChunkFallbacks.tsx` |
+| `LiquidGlass` | Glass background layer. | `components/ui/LiquidGlass.tsx` |
+| `MotionProvider` | Makes every Framer Motion animation follow the system reduced-motion setting. | `components/ui/MotionProvider.tsx` |
+| `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |
+| `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |
+| `useInView` | Tells when an element comes near or on screen. `rootMargin` says how near; `once: false` also tells when it leaves. | `hooks/useInView.ts` |
+| `useReducedMotion` | Follows the system setting live. | `hooks/useReducedMotion.ts` |
+| `useScrollTrigger` | Attaches a GSAP ScrollTrigger animation to direct children of the ref. | `hooks/useScrollTrigger.ts` |
+| `getAllProjects` | Every project, the newest first | `lib/content.ts` |
+| `getProjectBySlug` | One project with its text as HTML, or null | `lib/content.ts` |
+| `getProjectSlugs` | The address of every project | `lib/content.ts` |
+| `getAllPosts` | Every post that is not a draft, the newest first | `lib/content.ts` |
+| `getPostBySlug` | One post with its text as HTML, or null | `lib/content.ts` |
+| `getPostSlugs` | The address of every post that is not a draft | `lib/content.ts` |
+| `PROJECT` | The fields of a file in content/projects/ | `lib/contract.ts` |
+| `POST` | The fields of a file in content/blog/ | `lib/contract.ts` |
+| `agreed` | Gives the fields back with their type, or stops with every problem in the file | `lib/contract.ts` |
+| `shortDate` | One way to write a date everywhere: 1 Mar 2026 | `lib/date.ts` |
+| `inter` | Fonts live in the project, so a build never has to download them. | `lib/fonts.ts` |
+| `jetbrainsMono` |  | `lib/fonts.ts` |
+| `STORY_NODE_IDS` | All node IDs on the guided story path | `lib/graph-types.ts` |
+| `STORY_EDGES` | Directed story edges — represents the actual career graph: IIT ──┬── OneLot ──┐ └── Ittiam ──┴── Cimba | `lib/graph-types.ts` |
+| `buildOverviewGraph` |  | `lib/graph.ts` |
+| `DEFAULTS` |  | `lib/gsap.ts` |
+| `whenMotionAllowed` | Runs an entrance only when motion is allowed, and undoes it if that changes. | `lib/gsap.ts` |
+| `holds` | For something that must always be true, where a mistake would otherwise pass in silence. | `lib/invariant.ts` |
+| `CHAPTERS` | The page as one night at sea. | `lib/journey.ts` |
+| `SCROLL_SPY_IDS` | Sections the menu and the address follow | `lib/journey.ts` |
+| `JOURNEY_EVENT` |  | `lib/journey.ts` |
+| `dispatchJourney` |  | `lib/journey.ts` |
+| `scrollToSectionId` |  | `lib/journey.ts` |
+| `isSettling` | True while a jump to a section is still finding its place | `lib/journey.ts` |
+| `settleOn` | Demos above a section load late and push it down. | `lib/journey.ts` |
+| `getPersonSchema` | Who I am, in the form search engines read | `lib/jsonld.ts` |
+| `isLight` | A weak phone, a slow connection, or someone saving data. | `lib/light.ts` |
+| `wantsCalm` | True when this visitor asked their device for less motion. | `lib/motion.ts` |
+| `report` | Sends one line about a problem to our own server log (app/api/problem). | `lib/report.ts` |
+| `runScene` | Runs a 3D scene: loads it shortly before it is needed, draws only while it is on screen, holds still for people who want less motion, lowers its own sharpness to stay smooth, and gives up politely. | `lib/scene.ts` |
+| `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
+| `siteUrlObject` | The same, for places that want a URL and not a text | `lib/site.ts` |
+| `nightBlue` | --bg from app/globals.css, for the places that cannot read a style: the browser bar and the manifest | `lib/site.ts` |

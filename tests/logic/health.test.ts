@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { covered, packages, rules, tests, verdict } from "@/scripts/health/read.mjs";
+import { covered, packages, rules, tests, twice, verdict } from "@/scripts/health/read.mjs";
 
 /** A health screen that says Good when something is wrong is worse than none */
 const half = { percent: 80, lines: 100, files: [{ ran: 0 }, { ran: 80 }] };
@@ -9,6 +9,10 @@ test("a check that could not run is broken, never good", () => {
   expect(tests(true, "nothing here", "bun run test").word).toBe("Broken");
   expect(rules(false, "eslint crashed", true)).toMatchObject({ word: "Broken", says: "it could not run" });
   expect(rules(true, "", false).word).toBe("Broken");
+});
+test("things to clean up are counted, and a search that crashed is broken", () => {
+  expect(twice(false, "Twice: 3 things to repair.")).toMatchObject({ word: "Look at this", says: "3 things to repair" });
+  expect(twice(false, "TypeError").word).toBe("Broken");
 });
 test("it counts what both test programs print", () => {
   expect(tests(true, " 17 pass\n 0 fail", "x").says).toBe("all 17 passed");

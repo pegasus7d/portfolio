@@ -8,6 +8,7 @@ interface UseInViewOptions {
   once?: boolean;
 }
 
+/** Tells when an element comes near or on screen. `rootMargin` says how near; `once: false` also tells when it leaves. */
 export function useInView<T extends HTMLElement>(
   options: UseInViewOptions = {}
 ) {

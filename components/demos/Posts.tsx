@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
-import Guided from "./Guided";
-import { isTour } from "./tours";
+import { useState, type ComponentType, type CSSProperties } from "react";
+import { GuidedFor } from "./Guided";
 import "./demos.css";
 import "./more.css";
 
@@ -55,8 +54,8 @@ function MergeFiles() {
   );
 }
 
-const POSTS: Partial<Record<string, () => React.ReactNode>> = { "building-intentflow": LoopOrPlan, "ask-cimba-test-infra": MergeFiles };
+const POSTS: Partial<Record<string, ComponentType>> = { "building-intentflow": LoopOrPlan, "ask-cimba-test-infra": MergeFiles };
+/** Something the visitor can use, for the posts that have one */
 export default function PostDemo({ slug }: { slug: string }) {
-  const Play = POSTS[slug];
-  return Play && isTour(slug) ? <Guided tour={slug}><Play /></Guided> : null;
+  return <GuidedFor slug={slug} demos={POSTS} />;
 }

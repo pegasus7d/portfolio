@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## House rules for every change
 
-Run `bun run check` after each change and before every commit. It runs TypeScript (`bun run typecheck`), the rules, and the search for dead code (`bun run dead`). `bun run build` runs the rules too, so
+Run `bun run check` after each change and before every commit. It runs TypeScript (`bun run typecheck`), the rules, the search for dead code (`bun run dead`) and for what is written twice (`bun run twice`). `bun run build` runs the rules too, so
 a change that breaks one cannot be published. It takes a few seconds. The rules in
 `eslint-rules/` come from bugs that really happened here: each message says what is wrong, why it
 matters with the commit that fixed it, and what to write instead. Follow the message. Do not switch a
@@ -114,6 +114,7 @@ so do not put `busy run` in front of it.
 | Coverage | Parts that no test ever runs | Nobody tests what a visitor sees when a page breaks |
 | Mistakes on purpose | Tests that run, but would not notice | It lets a menu link work only on the home page, and a test must complain |
 | Dead code | What nobody uses | The old career graph, six old logos and two packages |
+| Written twice | A second version of what is already there | Reading a project and reading a post were the same 25 lines, twice |
 | Packages | Code from others with a known security problem | None so far |
 | Home page speed | A page that got heavy or slow | The first words faded in, so slow phones had to wait |
 
@@ -125,6 +126,16 @@ built. A line that ran is not a line that was checked. That is what `bun run tes
 coverage is more than 1 below the number in `scripts/health/limits.json`. Write a test for what is new, and raise the number
 when it has grown. Do not write tests that only repeat the code. Collecting is a switch, `COVERAGE=1`; without it, tests and
 builds are as always. Results are in `.health/`, outside git and the site.
+
+**Before you write something new.** Look in `docs/SHARED.md`: the list of what is already shared, made from the code. A date,
+a check for less motion, "is it on screen yet": it is probably there. `bun run twice` takes about two seconds, is part of
+`bun run check`, and finds what was written a second time in .ts, .tsx and .css files, also under other names. It names both
+places, and the shared one to use if there is one.
+
+- New or changed in `lib/`, `hooks/` or `components/ui/`? Write one sentence above it, then run `bun run twice --write` and commit the list.
+- After a merge conflict in `docs/SHARED.md`, do not repair it by hand: run the same command.
+- Two that are alike by chance, or on purpose? Add both to `scripts/twice/known.mjs`, with the reason.
+- It cannot see two functions that do the same thing in a different way. Only reading the list helps against that.
 
 **Checks that run by themselves.** `bun run ci` runs everything on this computer in about a minute and a half and stops at the
 first failure: `check` and `lint:proof`, then the build and `test`, then `test:e2e`, then `coverage`. `bun run hooks`

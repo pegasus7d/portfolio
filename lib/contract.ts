@@ -37,6 +37,7 @@ const group = <T extends object>(fields: { [K in keyof T]-?: Check<T[K]> }): Che
 /** As written in a file: the slug may be left out, and then comes from the file name */
 export type Written<T extends { slug: string }> = Omit<T, "slug"> & { slug?: string };
 
+/** The fields of a file in content/projects/ */
 export const PROJECT = group<Written<ProjectMeta>>({
   title: text, slug: maybe(slug), summary: text, outcome: maybe(text), repo: maybe(text), why: maybe(text),
   diagram: maybe(list(list(group({ name: text, note: text })))),
@@ -47,6 +48,7 @@ export const PROJECT = group<Written<ProjectMeta>>({
   stack: list(text), date: day, status: oneOf("active", "archived"), cover: maybe(text), featured: maybe(yesNo),
 });
 
+/** The fields of a file in content/blog/ */
 export const POST = group<Written<PostMeta>>({
   title: text, slug: maybe(slug), date: day, tags: list(text), summary: text,
   ideas: maybe(list(group({ say: text, more: text }))), draft: maybe(yesNo),

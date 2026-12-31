@@ -27,10 +27,14 @@ export function tests(ok, said, command) {
   return { word: GOOD, says: `all ${passed} passed`, numbers: { passed } };
 }
 
-export function dead(ok, said) {
-  const count = number(said, /Dead code: (\d+)/);
-  return ok ? { word: GOOD, says: "nothing unused", numbers: { things: 0 } } : { word: count ? LOOK : BROKEN, says: count ? `${many(count, "thing")} nobody uses` : "it could not run", fix: "Run `bun run dead`. It lists each one and what to do.", numbers: { things: count || undefined } };
-}
+/** Dead code, and code that is there twice: both count things to clean up. Nothing breaks, so they ask you to look. */
+const cleanUp = (heading, good, what, command) => (ok, said) => {
+  const count = number(said, new RegExp(`${heading}: (\\d+)`));
+  if (ok) return { word: GOOD, says: good, numbers: { things: 0 } };
+  return { word: count ? LOOK : BROKEN, says: count ? `${many(count, "thing")} ${what}` : "it could not run", fix: `Run \`${command}\`. It lists each one and what to do.`, numbers: { things: count || undefined } };
+};
+export const dead = cleanUp("Dead code", "nothing unused", "nobody uses", "bun run dead");
+export const twice = cleanUp("Twice", "nothing, everything is shared", "to repair", "bun run twice");
 
 /** `said` is what `bun audit --json` prints: a list of problems for each package. Undefined when there was no answer. */
 export function packages(said) {

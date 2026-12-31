@@ -1,5 +1,6 @@
 import { siteUrl } from "@/lib/site";
 
+/** Who I am, in the form search engines read */
 export function getPersonSchema() {
   return {
     "@context": "https://schema.org",

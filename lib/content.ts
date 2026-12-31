@@ -4,7 +4,7 @@ import matter from "gray-matter";
 import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 import remarkHtml from "remark-html";
-import { POST, PROJECT, agreed } from "./contract";
+import { POST, PROJECT, agreed, type Written } from "./contract";
 import type { ProjectMeta, Project, PostMeta, Post } from "./types";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
@@ -25,103 +25,46 @@ async function markdownToHtml(md: string): Promise<string> {
   return result.toString();
 }
 
-function parseFrontmatter<T>(filePath: string, contract: Parameters<typeof agreed<T>>[2]): { meta: T; content: string } {
-  const raw = fs.readFileSync(filePath, "utf-8");
-  const { data, content } = matter(raw);
-  return { meta: agreed(path.relative(process.cwd(), filePath), data, contract), content };
+/** Every file in one folder of content/, checked, with its name in the address */
+function readAll<T extends { slug: string }>(dir: string, contract: Parameters<typeof agreed<Written<T>>>[2]) {
+  return readDir(dir).map((file) => {
+    const filePath = path.join(dir, file);
+    const { data, content } = matter(fs.readFileSync(filePath, "utf-8"));
+    const meta = agreed(path.relative(process.cwd(), filePath), data, contract);
+    return { meta: { ...meta, slug: meta.slug ?? file.replace(/\.md$/, "") }, content };
+  });
 }
+
+/** One file by its address, with its text as HTML */
+async function readOne<T extends { slug: string }>(dir: string, contract: Parameters<typeof agreed<Written<T>>>[2], slug: string) {
+  const found = readAll<T>(dir, contract).find(({ meta }) => meta.slug === slug);
+  return found ? { ...found.meta, html: await markdownToHtml(found.content) } : null;
+}
+
+const newestFirst = (a: { date: string }, b: { date: string }) => new Date(b.date).getTime() - new Date(a.date).getTime();
 
 // ---------------------------------------------------------------------------
 // Projects
 // ---------------------------------------------------------------------------
 
-export function getAllProjects(): ProjectMeta[] {
-  const files = readDir(PROJECTS_DIR);
+/** Every project, the newest first */
+export const getAllProjects = (): ProjectMeta[] => readAll<ProjectMeta>(PROJECTS_DIR, PROJECT).map(({ meta }) => meta).sort(newestFirst);
 
-  return files
-    .map((file) => {
-      const { meta } = parseFrontmatter(
-        path.join(PROJECTS_DIR, file), PROJECT
-      );
-      return {
-        ...meta,
-        slug: meta.slug ?? file.replace(/\.md$/, ""),
-      };
-    })
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-}
+/** One project with its text as HTML, or null */
+export const getProjectBySlug = (slug: string): Promise<Project | null> => readOne<ProjectMeta>(PROJECTS_DIR, PROJECT, slug);
 
-export async function getProjectBySlug(
-  slug: string
-): Promise<Project | null> {
-  const files = readDir(PROJECTS_DIR);
-  const file = files.find((f) => {
-    const { meta } = parseFrontmatter(
-      path.join(PROJECTS_DIR, f), PROJECT
-    );
-    return (meta.slug ?? f.replace(/\.md$/, "")) === slug;
-  });
-
-  if (!file) return null;
-
-  const { meta, content } = parseFrontmatter(
-    path.join(PROJECTS_DIR, file), PROJECT
-  );
-  const html = await markdownToHtml(content);
-
-  return {
-    ...meta,
-    slug: meta.slug ?? file.replace(/\.md$/, ""),
-    html,
-  };
-}
-
-export function getProjectSlugs(): string[] {
-  return getAllProjects().map((p) => p.slug);
-}
+/** The address of every project */
+export const getProjectSlugs = () => getAllProjects().map((p) => p.slug);
 
 // ---------------------------------------------------------------------------
 // Blog
 // ---------------------------------------------------------------------------
 
-export function getAllPosts(): PostMeta[] {
-  const files = readDir(BLOG_DIR);
+/** Every post that is not a draft, the newest first */
+export const getAllPosts = (): PostMeta[] => readAll<PostMeta>(BLOG_DIR, POST).map(({ meta }) => meta).filter((p) => !p.draft).sort(newestFirst);
 
-  return files
-    .map((file) => {
-      const { meta } = parseFrontmatter(
-        path.join(BLOG_DIR, file), POST
-      );
-      return {
-        ...meta,
-        slug: meta.slug ?? file.replace(/\.md$/, ""),
-      };
-    })
-    .filter((p) => !p.draft)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-}
+/** One post with its text as HTML, or null */
+export const getPostBySlug = (slug: string): Promise<Post | null> => readOne<PostMeta>(BLOG_DIR, POST, slug);
 
-export async function getPostBySlug(slug: string): Promise<Post | null> {
-  const files = readDir(BLOG_DIR);
-  const file = files.find((f) => {
-    const { meta } = parseFrontmatter(path.join(BLOG_DIR, f), POST);
-    return (meta.slug ?? f.replace(/\.md$/, "")) === slug;
-  });
-
-  if (!file) return null;
-
-  const { meta, content } = parseFrontmatter(
-    path.join(BLOG_DIR, file), POST
-  );
-  const html = await markdownToHtml(content);
-
-  return {
-    ...meta,
-    slug: meta.slug ?? file.replace(/\.md$/, ""),
-    html,
-  };
-}
-
-export function getPostSlugs(): string[] {
-  return getAllPosts().map((p) => p.slug);
-}
+/** The address of every post that is not a draft */
+export const getPostSlugs = () => getAllPosts().map((p) => p.slug);
