@@ -1,10 +1,11 @@
 /** Stable placeholders while heavy client sections stream / hydrate — reduces CLS and gives scroll targets. */
 
+/** Lies over the end of the flight like the real one, or the page would jump a whole screen when that arrives */
 export function AboutChunkFallback() {
   return (
     <section
       id="about"
-      className="relative scroll-mt-20 overflow-hidden py-16 sm:py-24 md:py-28"
+      className="relative motion-safe:-mt-[100svh] scroll-mt-20 overflow-hidden py-16 sm:py-24 md:py-28"
       aria-busy="true"
       aria-label="Loading about section"
     >

@@ -15,7 +15,7 @@ export type JourneyStepId =
  * `say` is read out on the guided trip, and `stay` is how many seconds the trip waits there.
  */
 export const CHAPTERS: { id: JourneyStepId; hour: string; question: string; say: string; stay: number }[] = [
-  { id: "intro", hour: "Dusk", question: "Who is this?", say: "I build AI systems, and the backend behind them.", stay: 15 },
+  { id: "intro", hour: "Dusk", question: "Who is this?", say: "I build AI systems, and the backend behind them.", stay: 18 },
   { id: "about", hour: "Night", question: "Where have I worked?", say: "Two internships during my degree, then Cimba.ai.", stay: 9 },
   { id: "projects", hour: "Midnight", question: "What have I built?", say: "Three projects to remember.", stay: 13.5 },
   { id: "skills", hour: "In harbour", question: "Can I do the job you have?", say: "Pick a role, and the best projects come in.", stay: 8 },
@@ -60,10 +60,12 @@ export const isSettling = () => settling !== null;
  */
 export function settleOn(id: string) {
   settling?.();
-  const el = document.getElementById(id);
-  if (!el) return;
+  if (!document.getElementById(id)) return;
   let quiet: ReturnType<typeof setTimeout> | undefined;
   const fix = () => {
+    // Asked again each time: a placeholder may have been replaced by the real section
+    const el = document.getElementById(id);
+    if (!el) return;
     const off = el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop || "0");
     if (Math.abs(off) > 4) el.scrollIntoView({ behavior: "instant", block: "start" });
   };

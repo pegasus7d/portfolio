@@ -51,7 +51,7 @@ export default function Highlights({ stage }: { stage: RefObject<HTMLDivElement 
           </div>
         </div>
       ))}
-      <div className="hl-box" data-steer-ignore>
+      <div data-ends className="hl-box" data-steer-ignore>
         {open && (
           <section id="hl-list" className="hl-list" aria-label="Work highlights">
             <ul>

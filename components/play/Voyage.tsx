@@ -59,8 +59,8 @@ function Sea({ chart, p, at }: { chart: Chart; p: number; at: number }) {
       </g>
       {ports.map((port, i) => (
         <g key={i}>
-          {[2.1, 1.7, 1.34].map((k) => <path key={k} className="vy-depth" d={coast(port, size * k, i * 1.7 + 1)} />)}
-          <path className="vy-land" data-on={i === at || undefined} d={coast(port, size, i * 1.7 + 1)} />
+          {[2.1, 1.7, 1.34].map((k) => <path key={k} className="vy-depth" data-first={i === 0 || undefined} d={coast(port, size * k, i * 1.7 + 1)} />)}
+          <path className="vy-land" data-first={i === 0 || undefined} data-on={i === at || undefined} d={coast(port, size, i * 1.7 + 1)} />
         </g>
       ))}
       {legs(chart).map((l, i) => (
@@ -72,7 +72,7 @@ function Sea({ chart, p, at }: { chart: Chart; p: number; at: number }) {
       {ports.map(([x, y], i) => {
         const s = size / 40;
         return (
-          <g key={i} transform={`translate(${x} ${y - 38 * s}) scale(${s})`} className="vy-light" data-on={i === at || undefined}>
+          <g key={i} transform={`translate(${x} ${y - 38 * s}) scale(${s})`} className="vy-light" data-first={i === 0 || undefined} data-on={i === at || undefined}>
             <g transform="translate(0 -30)"><g className="vy-beam" fill={`url(#vy-beam-${w})`}><path d="M0 0L120 -17V17Z" /><path d="M0 0L-120 -17V17Z" /></g></g>
           </g>
         );
@@ -178,6 +178,8 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
       <div className="vy-chart" onPointerDown={drag} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop}>
         <div className="vy-wide"><Sea chart={WIDE} p={p} at={at} /></div>
         <div className="vy-tall"><Sea chart={TALL} p={p} at={at} /></div>
+        {/* The lighthouse island comes down here at the end of the flight */}
+        <i className="vy-landing" data-landing="" aria-hidden="true" style={{ "--wx": WIDE.ports[0][0] / WIDE.w, "--wy": WIDE.ports[0][1] / WIDE.h, "--tx": TALL.ports[0][0] / TALL.w, "--ty": TALL.ports[0][1] / TALL.h } as React.CSSProperties} />
         {jobs.map((job, i) => (
           <button
             key={job.id} type="button" className="vy-port" aria-pressed={i === at} onClick={() => { setTouring(false); sail(i); }}

@@ -43,3 +43,15 @@
 .vy-jobs details { margin-top: 16px; font-size: 14px; line-height: 24px; } .vy-jobs summary { width: fit-content; padding: 8px 0; color: var(--link); cursor: pointer; } .vy-jobs ul { display: grid; gap: 8px; padding-left: 16px; list-style: disc; color: rgba(235,235,245,.78); }
 @media (prefers-reduced-motion: reduce) { .vy *, .vy-beam { animation: none !important; transition: none !important; } }
 .vy[data-away] * { animation-play-state: paused !important; }
+/* A point, as wide as the island should look from above */
+.vy-landing { position: absolute; left: calc(var(--wx) * 100%); top: calc(var(--wy) * 100%); width: 15%; height: 0; pointer-events: none; } @media (max-width: 687px) { .vy-landing { left: calc(var(--tx) * 100%); top: calc(var(--ty) * 100%); width: 22%; } }
+/* With the 3D sea underneath, the chart is only lines on the water, and its first island is the real one */
+@media (prefers-reduced-motion: no-preference) {
+  body:has(#intro canvas[data-scene="ready"]) .vy-chart { background: linear-gradient(180deg, rgba(10, 20, 38, .16), rgba(10, 20, 38, .4)); }
+  body:has(#intro canvas[data-scene="ready"]) :is(.vy-land, .vy-light)[data-first] { visibility: hidden; }
+  body:has(#intro canvas[data-scene="ready"]) .vy-depth[data-first] { fill: none; }
+  @supports (animation-timeline: view()) {
+    .vy-chart { view-timeline: --chart; } .vy-grid, .vy-depth { animation: vy-lines linear both; animation-timeline: --chart; animation-range: cover 20% cover 48%; }
+    @keyframes vy-lines { from { opacity: 0; } to { opacity: 1; } }
+  }
+}

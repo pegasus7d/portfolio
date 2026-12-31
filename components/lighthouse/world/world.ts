@@ -22,10 +22,16 @@ const SHOTS: Shot[] = [
   { from: [-31, 50, 40], to: [0, 24, -8], shift: [-0.22, 0.04], phone: [0, 0.08], lens: 46 },
 ];
 const TURN = 18;
+/** After the last shot the camera climbs until the island is a mark on a map */
+const LEGS = SHOTS.length;
+/** How wide the island is, with the foam around it */
+const ISLAND = 64;
 
 export interface World {
-  /** 0 to 1 through the shots */
+  /** 0 to 1 through the shots and the climb */
   progress: number;
+  /** Where the island has to lie at the end of the climb: its middle and width, as shares of the frame's width and height */
+  landing: { x: number; y: number; wide: number } | null;
   dawn: number;
   pointer: { x: number; y: number };
   /** Point the light at a spot in the frame (-1 to 1 each way), or null to let it turn by itself */
@@ -103,9 +109,24 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   const free = new Vector3(), wanted = new Vector3(), beam = new Vector3(0, 0, 1);
   let turn = 0.9, before = -1, hold = 0;
 
+  const end = new Vector3();
+  /** The climb: 0 at the last shot, 1 straight above the island, with the island on its mark */
+  const climb = (part: number) => {
+    const f = smooth(0, 1, part), mark = world.landing ?? { x: 0.5, y: 0.45, wide: 0.2 };
+    const lens = 40, tall = Math.max(120, (ISLAND * height) / (mark.wide * width * 2 * Math.tan(MathUtils.degToRad(lens / 2))));
+    // Height grows by the same factor each moment, so the climb feels even. A little to the south keeps north up.
+    end.set(0, tall, tall * 0.02);
+    const from = camera.position;
+    from.set(MathUtils.lerp(from.x, end.x, f), from.y * (end.y / from.y) ** f, MathUtils.lerp(from.z, end.z, f));
+    target.multiplyScalar(1 - f);
+    const last = SHOTS[SHOTS.length - 1], [x, y] = width < height ? last.phone : last.shift;
+    camera.fov = MathUtils.lerp(last.lens, lens, f);
+    camera.setViewOffset(width, height, -MathUtils.lerp(x, mark.x - 0.5, f) * width, MathUtils.lerp(y, 0.5 - mark.y, f) * height, width, height);
+  };
   /** Puts the camera where it stands for a point on the flight, without any sway */
   const pose = (at: number) => {
     const last = SHOTS.length - 1;
+    if (at > last) { pose(last); climb(at - last); return; }
     const i = Math.min(Math.floor(at), last - 1);
     // Hold still where there are words, travel in between
     const f = smooth(0.2, 0.8, at - i);
@@ -140,6 +161,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     found: [],
     hide(list) { spots = list; world.found = list.map(() => ({ x: 0, y: 0, light: 0, seen: false })); settle(); },
     progress: 0,
+    landing: null,
     dawn: options.dawn,
     pointer: { x: 0, y: 0 },
     steer: null,
@@ -151,11 +173,14 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       settle();
     },
     render(seconds) {
-      pose(MathUtils.clamp(world.progress, 0, 1) * (SHOTS.length - 1));
+      const at = MathUtils.clamp(world.progress, 0, 1) * LEGS;
+      pose(at);
+      // On the map everything holds still, or the island would slide off its mark
+      const sway = 1 - smooth(LEGS - 1, LEGS - 0.4, at);
       lean.x += (world.pointer.x - lean.x) * 0.04;
       lean.y += (world.pointer.y - lean.y) * 0.04;
-      camera.position.x += lean.x * 3 + Math.sin(seconds * 0.23) * 0.35;
-      camera.position.y += lean.y * 1.4 + Math.sin(seconds * 0.31) * 0.22;
+      camera.position.x += (lean.x * 3 + Math.sin(seconds * 0.23) * 0.35) * sway;
+      camera.position.y += (lean.y * 1.4 + Math.sin(seconds * 0.31) * 0.22) * sway;
       camera.position.y = Math.max(camera.position.y, 2.2);
       camera.lookAt(target);
 
@@ -204,7 +229,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
         spot.x = look.x * 0.5 + 0.5;
         spot.y = 0.5 - look.y * 0.5;
         // Only near the stop it belongs to, so far-off views stay clean
-        spot.seen = look.z < 1 && Math.abs(look.x) < 1.1 && Math.abs(look.y) < 1.1 && Math.abs(world.progress * (SHOTS.length - 1) - spots[n].stop) < 0.36;
+        spot.seen = look.z < 1 && Math.abs(look.x) < 1.1 && Math.abs(look.y) < 1.1 && Math.abs(at - spots[n].stop) < 0.36;
         look.copy(place).sub(u.uLamp.value).normalize();
         spot.light = smooth(0.965, 0.992, Math.max(look.dot(u.uBeamA.value), look.dot(u.uBeamB.value)));
       });

@@ -46,7 +46,9 @@ float beamOn(vec3 p){
 }
 vec3 haze(vec3 col, vec3 p){
   vec3 v = p-cameraPosition; float r = length(v); vec3 d = v/max(r,.001);
-  float far = 1.-exp(-r*mix(.0011,.0013,uDawn));
-  float low = (1.-exp(-r*.010))*exp(-max(p.y,0.)*.17)*.22;
+  // Haze lies along the water. Looking straight down from high up there is little of it in the way.
+  float clear = smoothstep(55.,170.,cameraPosition.y)*smoothstep(.6,.95,-d.y);
+  float far = (1.-exp(-r*mix(.0011,.0013,uDawn)))*(1.-.85*clear);
+  float low = (1.-exp(-r*.010))*exp(-max(p.y,0.)*.17)*.22*(1.-.8*clear);
   return mix(col, skyBase(vec3(d.x,max(d.y,.015),d.z)), clamp(far+low,0.,1.));
 }`;

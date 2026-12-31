@@ -46,7 +46,6 @@ export default function Contact() {
       className="relative flex min-h-[150svh] items-start overflow-hidden px-4 py-24 sm:px-6 md:min-h-[100svh] md:items-center"
     >
       <LighthouseScene dawn={1} />
-      <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-background to-transparent" aria-hidden="true" />
       <div className="relative mx-auto w-full max-w-5xl">
       <div className="relative isolate max-w-md px-6 py-10 sm:px-10">
         <LiquidGlass radius={32} bezel={28} strength={64} />

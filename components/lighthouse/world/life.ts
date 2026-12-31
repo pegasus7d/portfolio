@@ -68,8 +68,10 @@ export function buildBirds(u: Shared, centre: Vector3) {
         p.y+=beat*s*s*.34+s*.10;
         float bank=.35; p.xy=mat2(cos(bank),-sin(bank),sin(bank),cos(bank))*p.xy;
         vec3 dir=vec3(-sin(a),0.,cos(a)), side=vec3(cos(a),0.,sin(a));
-        vP=vec3(${centre.x.toFixed(1)},${centre.y.toFixed(1)},${centre.z.toFixed(1)})+side*aPath.x+vec3(0.,aPath.y+sin(uTime*.4+aPath.z)*1.6,0.)
-          +(side*p.x+vec3(0.,p.y,0.)+dir*p.z)*.78;
+        vec3 middle=vec3(${centre.x.toFixed(1)},${centre.y.toFixed(1)},${centre.z.toFixed(1)})+side*aPath.x+vec3(0.,aPath.y+sin(uTime*.4+aPath.z)*1.6,0.);
+        // One that comes right up to the camera would be a white blade across the picture
+        float room=smoothstep(12.,22.,distance(middle,cameraPosition));
+        vP=middle+(side*p.x+vec3(0.,p.y,0.)+dir*p.z)*.78*room;
         gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
     fragmentShader: /* glsl */ `${COMMON} varying vec3 vP;
       void main(){ vec3 c=mix(vec3(.10,.14,.19),vec3(.10,.065,.07),uDawn)+uWarm*beamOn(vP)*.4;
