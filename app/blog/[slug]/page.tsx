@@ -36,7 +36,7 @@ export default async function BlogPost({ params }: Props) {
 
   return (
     <div className="pb-20 pt-6 sm:pb-24 md:pb-32">
-    <div className="sticky top-20 z-30 mx-auto h-14 w-full max-w-3xl px-4 sm:px-6">
+    <div className="sticky top-20 z-bar mx-auto h-14 w-full max-w-3xl px-4 sm:px-6">
       <PageBar back={{ href: "/blog", title: "Blog" }} title={post.title} next={next && { href: `/blog/${next.slug}`, title: next.title }} />
     </div>
     <article className="mx-auto mt-10 w-full min-w-0 max-w-3xl px-4 sm:px-6">

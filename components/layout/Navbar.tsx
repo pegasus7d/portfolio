@@ -79,7 +79,7 @@ export default function Navbar() {
   const showProgress = pathname === "/";
 
   return (
-    <header data-menu={mobileOpen || undefined} className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-[max(var(--spacing-2),env(safe-area-inset-top))]">
+    <header data-menu={mobileOpen || undefined} className="pointer-events-none fixed inset-x-0 top-0 z-menu px-4 pt-[max(var(--spacing-2),env(safe-area-inset-top))]">
       <div className="scroll-edge absolute inset-x-0 top-0" aria-hidden />
       {showProgress && (
         <div className="absolute inset-x-0 top-0 h-0.5 overflow-hidden" aria-hidden>

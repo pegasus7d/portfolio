@@ -40,6 +40,13 @@
   --time-normal: 300ms; /* small things that arrive */
   --time-slow: 400ms; /* boxes that move */
   --time-long: 700ms; /* something travels, and people watch it */
+
+  /* What lies on top of what. Inside one component, plain numbers up to 10 are fine. */
+  --layer-sky: -20;
+  --layer-bar: 30; /* the back bar, and the caption that takes its place */
+  --layer-guide: 40; /* the boat at the foot of the screen */
+  --layer-menu: 50;
+  --layer-skip: 100; /* "Skip to content", above everything */
 }
 
 @theme inline {
@@ -129,6 +136,8 @@
 
 /* Class names for the shared names above: --time-fast is duration-fast. In a style file write var(--time-fast). */
 @theme inline {
+  --z-index-bar: var(--layer-bar);
+  --z-index-menu: var(--layer-menu);
   --transition-duration-fast: var(--time-fast);
   --transition-duration-normal: var(--time-normal);
   --default-transition-duration: var(--time-fast);
@@ -181,7 +190,7 @@ body {
   top: 0;
   transform: translateY(-110%);
   left: 16px;
-  z-index: 100;
+  z-index: var(--layer-skip);
   padding: var(--spacing-2) var(--spacing-4);
   background: var(--accent);
   color: white;
@@ -226,7 +235,7 @@ body {
 
 /* ── The sky behind every page ──────────────────────────────── */
 /* Night at the top. As you scroll, first light comes up, and the home page ends at sunrise. */
-.ambient-glow { position: fixed; inset: 0; z-index: -20; pointer-events: none; background: linear-gradient(180deg, var(--bg) 0%, var(--panel) 55%, #11203a 100%); }
+.ambient-glow { position: fixed; inset: 0; z-index: var(--layer-sky); pointer-events: none; background: linear-gradient(180deg, var(--bg) 0%, var(--panel) 55%, #11203a 100%); }
 .ambient-glow::before, .ambient-glow::after { content: ""; position: absolute; inset: 0; }
 .ambient-glow::before { opacity: .55; background-image: radial-gradient(1px 1px at 42px 68px, #fff, transparent), radial-gradient(1px 1px at 188px 214px, #cfe0ff, transparent), radial-gradient(1.5px 1.5px at 301px 96px, #fff, transparent), radial-gradient(1px 1px at 402px 322px, var(--gold-bright), transparent), radial-gradient(1px 1px at 96px 388px, #dbe7ff, transparent), radial-gradient(1px 1px at 268px 446px, #fff, transparent), radial-gradient(1.5px 1.5px at 466px 184px, #cfe0ff, transparent); background-size: 520px 480px; mask-image: linear-gradient(#000 30%, transparent 92%); }
 .ambient-glow::after { opacity: 0; background: radial-gradient(120% 60% at 50% 108%, rgba(255, 178, 110, .34), rgba(196, 110, 120, .18) 45%, transparent 75%), linear-gradient(180deg, transparent 30%, rgba(58, 70, 122, .32)); }

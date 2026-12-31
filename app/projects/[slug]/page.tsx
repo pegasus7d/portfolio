@@ -51,7 +51,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <article className="pb-20 pt-6 sm:pb-24 md:pb-32">
-      <div className="sticky top-20 z-30 mx-auto h-14 w-full max-w-5xl px-4 sm:px-6">
+      <div className="sticky top-20 z-bar mx-auto h-14 w-full max-w-5xl px-4 sm:px-6">
       <PageBar
         back={{ href: "/#projects", title: "Projects" }}
         title={project.title}
