@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { APPS, question, type App } from "./apps";
 import "./demos.css";
+import "./more.css";
 
 const STEPS = ["Sign in", "Check access", "Read the data", "Ready to ask"];
 
@@ -12,6 +13,8 @@ export default function Switchboard() {
   const hub = useRef<HTMLDivElement>(null);
   const [plugged, setPlugged] = useState<App[]>([]);
   const [step, setStep] = useState(0);
+  const [may, setMay] = useState({ read: true, change: false });
+  const [tried, setTried] = useState(false);
   const [cables, setCables] = useState<Record<string, string>>({});
   const newest = plugged[plugged.length - 1];
   const ready = step >= STEPS.length - 1;
@@ -46,6 +49,7 @@ export default function Switchboard() {
   useLayoutEffect(() => () => clearInterval(run.current), []);
 
   const toggle = (app: App) => {
+    setTried(false);
     clearInterval(run.current);
     if (plugged.includes(app)) {
       setPlugged(plugged.filter((p) => p !== app));
@@ -106,8 +110,18 @@ export default function Switchboard() {
           ))}
         </ol>
         <p className="sb-ask" aria-live="polite">
-          {!newest ? "Nothing plugged in yet" : ready ? question(plugged) : `Connecting ${newest.name}…`}
+          {!newest ? "Nothing plugged in yet" : !ready ? `Connecting ${newest.name}…`
+            : tried ? (may.change ? `Here is the change for ${newest.name}. Waiting for your yes.` : `I am not allowed to change ${newest.name}. Ask an admin.`)
+            : may.read ? question(plugged) : `I cannot see ${newest.name}. An admin switched that off.`}
         </p>
+        {newest && ready && (
+          <div className="pm">
+            <span>You are the admin. The AI may:</span>
+            <button type="button" role="switch" aria-checked={may.read} onClick={() => { setMay({ ...may, read: !may.read }); setTried(false); }}><i />See {newest.name}</button>
+            <button type="button" role="switch" aria-checked={may.change} onClick={() => setMay({ ...may, change: !may.change })}><i />Change {newest.name}</button>
+            <button type="button" className="btn-secondary" onClick={() => setTried(!tried)}>{tried ? "Back to the question" : "Ask it to change something"}</button>
+          </div>
+        )}
       </div>
       <p className="demo-foot">An illustration, not the real screen.</p>
     </div>

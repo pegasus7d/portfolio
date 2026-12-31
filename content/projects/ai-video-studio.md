@@ -1,13 +1,17 @@
 ---
 title: "AI Video Studio"
 slug: "ai-video-studio"
-summary: "Local-first pipeline that turns a topic and source notes into a narrated 1080p video"
+summary: "Turns a page of notes into a narrated film, all on one computer"
 outcome: "A crashed render picks up where it stopped, and changing one shot redoes only what depends on it"
 repo: "https://github.com/pegasus7d/ai-video-studio"
 video:
   src: "/videos/lighthouse.mp4"
   poster: "/videos/lighthouse.jpg"
   caption: "The whole film, 39 seconds, with sound"
+story:
+  - "A render fails halfway, and you start all over."
+  - "Save every step, so nothing is done twice."
+  - "A crashed film carries on from where it stopped."
 stack: ["Bun", "TypeScript", "Python", "React", "Hono", "SQLite", "ffmpeg", "Whisper", "FLUX", "Ollama"]
 date: "2026-12-01"
 status: "active"

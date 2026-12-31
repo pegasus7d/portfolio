@@ -1,6 +1,9 @@
 /** One measured result: numbers for the bars, words for the reader */
 export interface ProofItem { label: string; before: number; after: number; from: string; to: string }
 
+/** One sentence of a project's three-part story */
+export type StoryLine = string;
+
 export interface ProjectMeta {
   title: string;
   slug: string;
@@ -11,6 +14,8 @@ export interface ProjectMeta {
   repo?: string;
   /** The system as ordered steps, drawn on the case study */
   diagram?: { name: string; note: string }[][];
+  /** Problem, idea and result, one sentence each */
+  story?: StoryLine[];
   /** Results that can be compared before and after */
   proof?: ProofItem[];
   /** A film the project made, shown on the case study */

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import "./demos.css";
+import "./more.css";
 
 const STEPS = [
   { name: "Connect", todo: "Connect the shop's apps.", built: "I built the integrations pages and the first import, with live progress." },
@@ -16,6 +18,8 @@ const QUESTIONS = [
   { ask: "Which regulars have not ordered this month?", say: "Six regulars have not ordered this month. Together they usually spend $540.", bars: [["Asha", 120], ["Ben", 105], ["Carla", 95], ["Dev", 85], ["Elena", 75], ["Farid", 60]] },
   { ask: "What sold best this week?", say: "Maple candles sold best this week, with 48 sold. Six regulars who love them have not ordered yet.", bars: [["Candles", 48], ["Mugs", 31], ["Throws", 22], ["Soap", 18], ["Cards", 11], ["Trays", 7]] },
 ] as const;
+const CustomerPhone = dynamic(() => import("./CustomerPhone"), { ssr: false });
+
 const DRAFT = "Hi {name}, we miss you at Maple & Co! Here is 10% off your next order.";
 
 /** What "Play it for me" presses, in order, and how long to look at each result */
@@ -115,6 +119,14 @@ export default function Workspace() {
     }
     if (tour.current === mine) setTouring(false);
   };
+
+  // Every read and write the shop has caused so far, newest first
+  const log = [
+    ...(load >= 100 ? [["Read orders and customers", "Shopify", "1.2 s"], ["Read payments", "QuickBooks", "0.8 s"]] : []),
+    ...(answered && asked !== null ? [[asked ? "Count this week's sales" : "Find regulars with no order", "Shopify", "0.3 s"]] : []),
+    ...sentBy.map((by, i) => [`Mark ${batch[i]}'s message as delivered`, `Server ${by}`, "0.02 s"]),
+    ...(fresh ? [["Refresh from the saved read, no AI", "Shopify", "0.1 s"]] : []),
+  ].reverse();
 
   const q = asked === null ? null : QUESTIONS[asked];
   const most = q ? Math.max(...q.bars.map((b) => b[1])) : 1;
@@ -220,6 +232,7 @@ export default function Workspace() {
                 <div data-state={down ? "off" : sending ? "on" : "idle"}><b>Server A</b><span>{down ? "Switched off" : sending ? "Sending" : "Ready"}</span></div>
                 <div data-state={down && sending ? "on" : "idle"}><b>Server B</b><span>{down && sending ? "Took over" : "Ready"}</span></div>
               </div>
+              <div className="ws-send">
               <ol className="ws-queue">
                 {batch.map((p, i) => {
                   const by = sentBy[i];
@@ -230,6 +243,8 @@ export default function Workspace() {
                   );
                 })}
               </ol>
+              <CustomerPhone name={batch[0] ?? ""} text={draft.replaceAll("{name}", batch[0] ?? "")} arrived={sentBy.length > 0} replied={batch.length > 0 && !sending} />
+              </div>
               <div className="ws-end">
                 {sending
                   ? <button type="button" className="ws-stop" disabled={down} onClick={() => { downNow.current = true; setDown(true); }}>{down ? "Server A is off" : "Switch off server A"}</button>
@@ -264,6 +279,10 @@ export default function Workspace() {
         </div>
       </div>
 
+      <details className="ws-log">
+        <summary>Every query is on record <span>{log.length}</span></summary>
+        <ol>{log.length ? log.map(([what, where, time], i) => <li key={log.length - i}><b>{what}</b><span>{where}</span><span>{time}</span></li>) : <li><b>Nothing yet. Connect an app and look again.</b></li>}</ol>
+      </details>
       <p className="ws-built"><b>My part</b>{STEPS[step].built}</p>
       <p className="demo-foot">A simplified copy with a made-up shop and made-up numbers. Nothing is really sent.</p>
     </div>

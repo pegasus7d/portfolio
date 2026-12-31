@@ -1,7 +1,7 @@
 ---
 title: "Usage Insights"
 slug: "usage-insights"
-summary: "Production analytics platform for AI agent metrics at Cimba.ai"
+summary: "Shows a company what its AI costs, how fast it answers and what fails"
 outcome: "First-time visibility into agent latency, failures and LLM spend for 10 enterprise customers"
 diagram:
   - - { name: "Agent platform", note: "latency, tokens, failures" }
@@ -12,6 +12,10 @@ diagram:
 proof:
   - { label: "Finding a user, slowest 1%", before: 210, after: 55, from: "210 ms", to: "55 ms" }
   - { label: "Backend code covered by tests", before: 10, after: 80, from: "10%", to: "80%" }
+story:
+  - "Nobody could see what the AI cost, or why it was slow."
+  - "Bring every number into one dashboard."
+  - "10 enterprise customers can now see it for themselves."
 stack: ["Java", "React", "ECharts", "Redis", "DuckDB", "Azure AI Search"]
 date: "2025-08-01"
 status: "active"

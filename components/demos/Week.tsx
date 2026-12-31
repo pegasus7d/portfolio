@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import "./demos.css";
+import "./more.css";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const PER_DAY = 12;
@@ -39,6 +40,8 @@ export default function Week() {
   const [at, setAt] = useState(9);
   const [key, setKey] = useState<Key>("speed");
   const [touched, setTouched] = useState(false);
+  const [armed, setArmed] = useState(false);
+  const [seen, setSeen] = useState(false);
   const points = shape(key);
   const line = points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
   const found = Math.abs(at - BAD) <= 2;
@@ -80,7 +83,7 @@ export default function Week() {
         <span className="wk-dot" data-hint={!touched || undefined} style={{ left: `${(points[at][0] / W) * 100}%`, top: `${(points[at][1] / H) * 100}%` }} aria-hidden="true" />
         <input
           type="range" min={0} max={N - 1} value={at}
-          onChange={(e) => { setAt(Number(e.target.value)); setTouched(true); }}
+          onChange={(e) => { const to = Number(e.target.value); setAt(to); setTouched(true); if (Math.abs(to - BAD) <= 2) setSeen(true); }}
           aria-label="Moment in the week" aria-valuetext={when}
         />
       </div>
@@ -91,6 +94,11 @@ export default function Week() {
           ? "Found it. Replies slowed to about 30 seconds and tasks started failing, while just as many people were online."
           : "One handle moves every number, so a slow reply and a failed task show up as the same event."}
       </p>
+      <div className="al" data-on={seen || undefined} inert={!seen}>
+        <i aria-hidden="true">!</i>
+        <p>{armed ? "Alert is on. Next time, a message arrives before anyone has to look." : "11 tasks failed on Thursday afternoon. Want to hear about it sooner next time?"}</p>
+        <button type="button" className="btn-secondary" onClick={() => setArmed(!armed)}>{armed ? "Turn it off" : "Alert me next time"}</button>
+      </div>
       <p className="demo-foot">Sample data. The real dashboard shows each customer their own.</p>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./demos.css";
+import "./more.css";
 
 type Verdict = "pass" | "warn" | "fail";
 const LABEL: Record<Verdict, string> = { pass: "Passed", warn: "Warned", fail: "Failed" };
@@ -128,6 +129,14 @@ export default function Judge() {
                 </div>
               </div>
             ))}
+          </div>
+          <div className="sk-msg" data-on={done >= BATCH || undefined}>
+            <i aria-hidden="true">T</i>
+            <div>
+              <p><b>Test runner</b> <span>APP</span> <time>9:41</time></p>
+              <p>{done < BATCH ? "Running 45 questions…" : rerun ? "Ran the 2 failed questions again. Both passed." : "Finished 45 questions. 2 failed:"}</p>
+              {done >= BATCH && !rerun && <ul><li>Which stores lost money in May?</li><li>Split revenue by new and returning customers</li></ul>}
+            </div>
           </div>
           <dl className="jd-tally" aria-live="polite">
             {(["pass", "warn", "fail"] as const).map((v) => (

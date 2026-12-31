@@ -78,3 +78,33 @@ Visitors never see that button.
 | 31 Dec 2026 | Moved from npm to bun: a clean install takes 0.4 s instead of 3.9 s | None | `bun.lock`, `package.json` |
 | 31 Dec 2026 | 3D logos on the sea chart, with each company's current logo. Reviewed, four notes fixed | `agentation-self-driving` | `components/play/Voyage.tsx`, `public/logos/` |
 | 31 Dec 2026 | Every project and both blog posts now have something to play with: AI workers, a render farm, crashing a film, my Claude Code skills, agent loop against compiler, merging files. Four review notes fixed | `agentation-self-driving`, `accessible-animation`, `taste-copywriting` | `components/demos/` |
+| 31 Dec 2026 | A phone, a chat report, app permissions, a failure alert and a query log in the demos. Each project told in three sentences, with the long text folded away | `stageshow` (its phone and message parts), `taste-copywriting` | `components/demos/`, `components/play/Story.tsx`, `components/stageshow/kit/` |
+| 31 Dec 2026 | A back bar that hides while you read down and returns when you scroll up, new taglines, picture cards for the blog. Three review notes fixed | `frontend-atlas`, `agentation-self-driving` | `components/layout/PageBar.tsx`, `components/play/PostPicture.tsx` |
+| 31 Dec 2026 | Weak phones, slow networks and data savers get the flat lighthouse and no videos that start by themselves | `frontend-atlas` | `lib/light.ts` |
+
+## Where things stand
+
+Updated 31 Dec 2026.
+
+**Done**
+
+- 3D lighthouse that visitors steer, sea chart of my career with 3D logos
+- Something to play with on every project and both posts, nine demos on the home page
+- Problem, idea and result in three sentences on every project
+- Speed on a simulated phone: 99 to 100. On slow 3G with a weak processor: words on screen in under 3 seconds
+
+**Still to do**
+
+- Test on a real phone and in Safari
+- Architecture map: the last big piece from the old site
+- Remove the old career graph code, which is no longer used
+
+**How a change is made here**
+
+1. Pick the skill from the table above and read its rules first
+2. Build it on the local site with `bun run dev`
+3. Pin notes with Agentation on the real page, then fix them
+4. Try to break it: tiny phone, keyboard only, going back half way, reduced motion
+5. `bun run build`, lint, types, and a speed test on the built site
+6. Add a line to the change log, then publish
+

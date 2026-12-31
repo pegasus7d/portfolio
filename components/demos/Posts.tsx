@@ -9,7 +9,7 @@ const PLAN = ["Read the sentence", "Write the plan", "You say yes", "Run the ste
 
 /** Run the same task a few times: one path wanders, the other never changes. */
 export function LoopOrPlan() {
-  const [runs, setRuns] = useState<string[][]>([]);
+  const [runs, setRuns] = useState<string[][]>([["Think", "Search", "Think again", "Try a tool", "Change its mind", "Try again"]]);
   const go = () => {
     const length = 4 + Math.floor(Math.random() * 6);
     setRuns((all) => [Array.from({ length }, () => MOVES[Math.floor(Math.random() * MOVES.length)]), ...all].slice(0, 3));

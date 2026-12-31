@@ -8,16 +8,16 @@ import { gsap, whenMotionAllowed } from "@/lib/gsap";
 const LighthouseScene = dynamic(() => import("@/components/lighthouse/LighthouseScene"), { ssr: false });
 
 const RESULTS = [
-  { value: "210 → 55 ms", label: "p99 lookup latency" },
-  { value: "10", label: "enterprise customers" },
-  { value: "104", label: "LLM tests, 5\u00a0providers" },
+  { value: "8 s → 0.1 s", label: "to open a month of questions" },
+  { value: "28", label: "integrations" },
+  { value: "719", label: "commits at Cimba.ai" },
 ];
 
 /** One per stop on the flight. The lighthouse changes sides each time, and so do the words. */
 const STOPS = [
-  { value: "210 → 55 ms", text: "p99 user lookup at Cimba.ai, after I removed a redundant service hop.", side: "md:ml-auto" },
-  { value: "10 enterprise customers", text: "can see agent latency, failures and LLM spend, in a dashboard I built end to end.", side: "" },
-  { value: "104 LLM tests", text: "running across 5 providers, from shared question sets.", side: "md:ml-auto" },
+  { value: "8 s → 0.1 s", text: "to open a month of questions at Cimba.ai, measured on my own computer.", side: "md:ml-auto" },
+  { value: "28 integrations", text: "so one question can reach a company's ads, sales and finance.", side: "" },
+  { value: "719 commits", text: "at Cimba.ai since May 2025, across the product, the backend and the AI agents.", side: "md:ml-auto" },
 ];
 
 /** Scrolling flies the camera from the sea up to the lamp, stopping at each result. */

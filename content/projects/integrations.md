@@ -1,7 +1,7 @@
 ---
 title: "Integrations"
 slug: "integrations"
-summary: "The apps and databases Cimba's AI agents can work with"
+summary: "Connects Cimba's AI to 28 business apps and databases, with an admin in control"
 outcome: "28 built-in integrations, so one question can draw on ads, sales, finance and support"
 diagram:
   - - { name: "Your app", note: "ads, sales, finance, support" }
@@ -9,6 +9,10 @@ diagram:
   - - { name: "Secure sign-in", note: "OAuth 2.0" }
   - - { name: "Cimba", note: "reads what it is allowed to" }
   - - { name: "One question", note: "answered across all of them" }
+story:
+  - "A company's data is spread over apps that never talk."
+  - "Give the AI one safe way into each of them."
+  - "28 apps, and one place to ask."
 stack: ["Java", "OAuth 2.0", "REST APIs", "Redis", "SQL"]
 date: "2026-06-01"
 status: "active"

@@ -1,12 +1,16 @@
 ---
 title: "Building Cimba"
 slug: "cimba"
-summary: "An AI workspace where businesses ask questions, approve actions and see results"
+summary: "The product, the backend and the AI agents of an AI workspace for businesses"
 outcome: "719 commits since May 2025, across the product, the backend and the AI agents"
 proof:
   - { label: "Opening a month of questions", before: 8.5, after: 0.1, from: "8–9 s", to: "0.1 s" }
   - { label: "Exporting a month", before: 38, after: 6, from: "37–39 s", to: "5–7 s" }
   - { label: "Restarting everything for development", before: 121, after: 50, from: "121 s", to: "50 s" }
+story:
+  - "Business answers are buried in a dozen tools."
+  - "Ask in plain English, then approve what happens next."
+  - "One place to ask, approve and see the result."
 stack: ["Java", "React", "PostgreSQL", "DuckDB", "Redis", "LLM APIs"]
 date: "2026-07-20"
 status: "active"

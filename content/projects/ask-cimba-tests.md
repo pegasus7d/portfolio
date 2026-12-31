@@ -1,7 +1,7 @@
 ---
 title: "Ask Cimba Tests"
 slug: "ask-cimba-tests"
-summary: "A test pipeline where one AI model checks another's answers"
+summary: "Asks the AI real questions, and lets a second AI mark the answers"
 outcome: "104 tests across 5 providers, and pull request builds down from 31 to 10 minutes"
 diagram:
   - - { name: "Test question", note: "with an expected answer" }
@@ -11,6 +11,10 @@ diagram:
 proof:
   - { label: "Waiting for a pull request build", before: 31, after: 10, from: "31 min", to: "10 min" }
   - { label: "Question files to look after", before: 55, after: 11, from: "55", to: "11" }
+story:
+  - "Two right answers can look completely different."
+  - "Let a second AI compare what they mean."
+  - "Every answer is judged, and only failures run again."
 stack: ["Java", "GitHub Actions", "LLM as judge", "Slack"]
 date: "2026-05-01"
 status: "active"

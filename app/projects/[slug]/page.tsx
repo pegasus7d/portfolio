@@ -4,12 +4,14 @@ import { GithubIcon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
+import PageBar from "@/components/layout/PageBar";
 import SystemDiagram from "@/components/projects/SystemDiagram";
 import Demo from "@/components/demos";
 import ClaudeSkills from "@/components/demos/ClaudeSkills";
 import { hasDemo } from "@/components/demos/slugs";
 import Chapters from "@/components/play/Chapters";
 import Proof from "@/components/play/Proof";
+import Story from "@/components/play/Story";
 import LazyScene from "@/components/stageshow/LazyScene";
 import FilmStory from "@/components/story/FilmStory";
 import { getAllProjects, getProjectBySlug, getProjectSlugs } from "@/lib/content";
@@ -39,24 +41,32 @@ export default async function ProjectPage({ params }: Props) {
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
 
+  // The long version starts after the results and stays folded until someone wants it
+  const cut = project.html.search(/<h2[^>]*>(Problem|What I built)/);
+  const [short, long] = cut > 0 ? [project.html.slice(0, cut), project.html.slice(cut)] : [project.html, ""];
+
   const all = getAllProjects();
-  const next = all[(all.findIndex((p) => p.slug === slug) + 1) % all.length];
+  const at = all.findIndex((p) => p.slug === slug);
+  const next = all[(at + 1) % all.length];
+  const previous = all[(at - 1 + all.length) % all.length];
 
   return (
-    <article className="py-20 sm:py-24 md:py-32">
-      <div className="mx-auto w-full min-w-0 max-w-3xl px-4 sm:px-6">
-      <Link
-        href="/#projects"
-        className="text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-      >
-        ← Back to projects
-      </Link>
+    <article className="pb-20 pt-6 sm:pb-24 md:pb-32">
+      <div className="sticky top-20 z-30 mx-auto h-14 w-full max-w-5xl px-4 sm:px-6">
+      <PageBar
+        back={{ href: "/#projects", title: "Projects" }}
+        title={project.title}
+        previous={{ href: `/projects/${previous.slug}`, title: previous.title }}
+        next={{ href: `/projects/${next.slug}`, title: next.title }}
+      />
+      </div>
+      <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
 
-      <header className="mt-6">
+      <header className="mt-10">
         <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
-          <h1 className="w-fit text-3xl font-bold sm:text-4xl">{project.title}</h1>
+          <h1 className="w-fit text-4xl font-bold sm:text-5xl">{project.title}</h1>
         </ViewTransition>
-        <p className="mt-2 text-[var(--text-muted)]">{project.summary}</p>
+        <p className="mt-4 max-w-2xl text-balance text-xl text-foreground/80">{project.summary}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {project.stack.map((tech) => (
             <span
@@ -94,7 +104,13 @@ export default async function ProjectPage({ params }: Props) {
         </section>
       )}
 
-      <div className="mx-auto w-full min-w-0 max-w-3xl px-4 sm:px-6">
+      <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
+
+      {project.story && (
+        <section className="mt-10" aria-label="The story in short">
+          <Story lines={project.story} />
+        </section>
+      )}
 
       {project.proof && (
         <section className="mt-10">
@@ -127,7 +143,7 @@ export default async function ProjectPage({ params }: Props) {
 
       {project.video && <FilmStory />}
 
-      <div className="mx-auto w-full min-w-0 max-w-3xl px-4 sm:px-6">
+      <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
       {project.video && (
         <figure id="film" className="mt-10 scroll-mt-24">
           <video
@@ -152,12 +168,18 @@ export default async function ProjectPage({ params }: Props) {
         </section>
       )}
 
-      <div className="mx-auto w-full min-w-0 max-w-3xl px-4 sm:px-6">
+      <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
 
       <div
-        className="prose-custom mt-10"
-        dangerouslySetInnerHTML={{ __html: project.html }}
+        className="prose-custom mt-10 max-w-3xl"
+        dangerouslySetInnerHTML={{ __html: short }}
       />
+      {long && (
+        <details className="full-story mt-6">
+          <summary>Read the full story</summary>
+          <div className="prose-custom mt-4 max-w-3xl" dangerouslySetInnerHTML={{ __html: long }} />
+        </details>
+      )}
 
       <Link
         href={`/projects/${next.slug}`}

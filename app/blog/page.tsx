@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PostPicture from "@/components/play/PostPicture";
 import type { Metadata } from "next";
 import { getAllPosts } from "@/lib/content";
 
@@ -11,22 +12,24 @@ export default function BlogIndex() {
   const posts = getAllPosts();
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-3xl px-4 py-20 sm:px-6 sm:py-24 md:py-32">
+    <div className="mx-auto w-full min-w-0 max-w-5xl px-4 pb-20 pt-16 sm:px-6 sm:pb-24 md:pb-32">
       <h1 className="text-3xl font-bold sm:text-4xl">Blog</h1>
       <p className="mt-2 text-base text-[var(--text-muted)]">
-        Writing about backend systems, LLMs, infrastructure, and engineering.
+        Two short reads, each with something to try.
       </p>
 
-      <div className="mt-12 flex flex-col gap-8">
+      <div className="mt-10 grid gap-6 md:grid-cols-2">
         {posts.length === 0 && (
           <p className="text-[var(--text-muted)]">No posts yet.</p>
         )}
         {posts.map((post) => (
           <article
             key={post.slug}
-            className="group rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--accent)]"
+            className="card-glow pressable group overflow-hidden rounded-3xl"
           >
-            <Link href={`/blog/${post.slug}`} className="block">
+            <Link href={`/blog/${post.slug}`} className="flex h-full flex-col">
+              <PostPicture slug={post.slug} />
+              <div className="flex flex-1 flex-col p-6">
               <time className="text-xs text-[var(--text-muted)]">
                 {new Date(post.date).toLocaleDateString("en-US", {
                   year: "numeric",
@@ -49,6 +52,8 @@ export default function BlogIndex() {
                     {tag}
                   </span>
                 ))}
+              </div>
+              <span className="mt-auto pt-6 text-sm text-blue-400">Read and try it <span aria-hidden="true" className="card-arrow inline-block">&rarr;</span></span>
               </div>
             </Link>
           </article>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import dynamic from "next/dynamic";
+import { isLight } from "@/lib/light";
 import type { World } from "./world/world";
 
 const FlatScene = dynamic(() => import("./FlatScene"), { ssr: false });
@@ -82,7 +83,7 @@ export default function LighthouseScene({ dawn = 0, flight }: LighthouseScenePro
       if (starting) return;
       starting = true;
       try {
-        if (!canDraw3D()) throw new Error("no graphics chip");
+        if (isLight() || !canDraw3D()) throw new Error("use the flat picture");
         const { createWorld } = await import("./world/world");
         if (gone) return;
         const made = await createWorld(canvas, { phone, dawn });

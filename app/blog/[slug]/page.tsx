@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import Link from "next/link";
+import PageBar from "@/components/layout/PageBar";
 import PostDemo from "@/components/demos/Posts";
-import { getPostBySlug, getPostSlugs } from "@/lib/content";
+import { getAllPosts, getPostBySlug, getPostSlugs } from "@/lib/content";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -28,14 +28,16 @@ export default async function BlogPost({ params }: Props) {
   const post = await getPostBySlug(slug);
   if (!post) notFound();
 
+  const all = getAllPosts();
+  const at = all.findIndex((p) => p.slug === slug);
+  const next = all.length > 1 ? all[(at + 1) % all.length] : undefined;
+
   return (
-    <article className="mx-auto w-full min-w-0 max-w-3xl px-4 py-20 sm:px-6 sm:py-24 md:py-32">
-      <Link
-        href="/blog"
-        className="text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-      >
-        ← Back to blog
-      </Link>
+    <div className="pb-20 pt-6 sm:pb-24 md:pb-32">
+    <div className="sticky top-20 z-30 mx-auto h-14 w-full max-w-3xl px-4 sm:px-6">
+      <PageBar back={{ href: "/blog", title: "Blog" }} title={post.title} next={next && { href: `/blog/${next.slug}`, title: next.title }} />
+    </div>
+    <article className="mx-auto mt-10 w-full min-w-0 max-w-3xl px-4 sm:px-6">
 
       <header className="mt-6">
         <time className="text-xs text-[var(--text-muted)]">
@@ -69,5 +71,6 @@ export default async function BlogPost({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: post.html }}
       />
     </article>
+    </div>
   );
 }

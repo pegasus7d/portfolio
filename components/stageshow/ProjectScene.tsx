@@ -1,5 +1,6 @@
 "use client";
 
+import { isLight } from "@/lib/light";
 import { PREVIEWS } from "@/components/demos/Preview";
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Stage } from "./kit/stage";
@@ -263,7 +264,8 @@ function VideoStudio() {
                   <video
                     src="/videos/lighthouse-loop.mp4"
                     poster="/videos/lighthouse-loop.jpg"
-                    autoPlay={!reduced}
+                    autoPlay={!reduced && !isLight()}
+                    preload={isLight() ? "none" : "auto"}
                     muted
                     loop
                     playsInline

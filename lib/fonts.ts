@@ -10,6 +10,8 @@ export const inter = localFont({
 });
 
 export const jetbrainsMono = localFont({
+  // Only used inside demos and code, so it can wait
+  preload: false,
   src: "./font-files/jetbrains-mono-latin-wght-normal.woff2",
   weight: "100 800",
   display: "swap",

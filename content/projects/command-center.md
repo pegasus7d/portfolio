@@ -1,7 +1,7 @@
 ---
 title: "Command Center"
 slug: "command-center"
-summary: "Local browser cockpit for Claude Code: work, sessions, cost, models and memory in one place"
+summary: "One page to run Claude Code workers and see what they cost"
 outcome: "Every session's cost and progress streams live, and nothing is sent out without a click"
 repo: "https://github.com/pegasus7d/Command-Center"
 diagram:
@@ -9,6 +9,10 @@ diagram:
   - - { name: "Rust API", note: "axum and a job queue" }
   - - { name: "Live page", note: "Next.js, streamed" }
   - - { name: "Your click", note: "before anything sends" }
+story:
+  - "Many AI workers, many windows, no overview."
+  - "Put the work, the cost and the checks on one page."
+  - "Everything is in view, and nothing is sent without a click."
 stack: ["Rust", "axum", "Next.js", "TypeScript", "Python", "SSE"]
 date: "2026-07-12"
 status: "active"

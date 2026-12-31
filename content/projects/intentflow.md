@@ -1,7 +1,7 @@
 ---
 title: "IntentFlow"
 slug: "intentflow"
-summary: "Compiler-style LLM execution control plane in Go"
+summary: "Turns one sentence into a plan you approve, then runs it on your computer"
 outcome: "Every plan is confirmed by the user before it runs, so execution stays predictable and auditable"
 repo: "https://github.com/pegasus7d/IntentFlow"
 diagram:
@@ -9,6 +9,10 @@ diagram:
   - - { name: "Planner", note: "AI, used once" }
   - - { name: "Your yes", note: "nothing runs without it" }
   - - { name: "Local run", note: "step by step, no AI" }
+story:
+  - "AI agents act first and explain later."
+  - "Write the plan first, and wait for a yes."
+  - "The same plan runs the same way, every time."
 stack: ["Go", "PostgreSQL", "OpenAPI", "MCP", "LLM APIs"]
 date: "2026-02-01"
 status: "active"
