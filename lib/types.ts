@@ -6,6 +6,8 @@ export interface ProjectMeta {
   outcome?: string;
   /** Public repository, linked from the case study */
   repo?: string;
+  /** A film the project made, shown on the case study */
+  video?: { src: string; poster: string; caption: string };
   stack: string[];
   date: string;
   status: "active" | "archived";

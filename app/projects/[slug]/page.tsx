@@ -67,6 +67,22 @@ export default async function ProjectPage({ params }: Props) {
         )}
       </header>
 
+      {project.video && (
+        <figure className="mt-10">
+          <video
+            controls
+            preload="none"
+            playsInline
+            poster={project.video.poster}
+            src={project.video.src}
+            className="aspect-video w-full rounded-3xl bg-black"
+          />
+          <figcaption className="mt-4 text-center text-xs text-[var(--text-muted)]">
+            {project.video.caption}
+          </figcaption>
+        </figure>
+      )}
+
       <div
         className="prose-custom mt-10"
         dangerouslySetInnerHTML={{ __html: project.html }}

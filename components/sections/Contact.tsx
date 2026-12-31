@@ -43,6 +43,8 @@ const LINKS: ContactLink[] = [
   },
 ];
 
+const [EMAIL, ...PROFILES] = LINKS;
+
 export default function Contact() {
   const sectionInnerRef = useRef<HTMLDivElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
@@ -172,58 +174,42 @@ export default function Contact() {
         <div className="relative isolate z-10 mx-auto max-w-2xl px-4 py-10 sm:px-10 sm:py-12">
           <LiquidGlass radius={32} bezel={28} strength={64} />
         <h2
-         
           className="relative z-10 inline-block text-3xl font-bold sm:text-4xl text-gradient"
         >
           Get in touch
         </h2>
 
         <p
-         
           className="relative z-10 mt-4 text-foreground/75"
         >
           Open to backend roles — AI systems, APIs and integrations. Let&apos;s talk.
         </p>
 
-        {/* Divider */}
-        <div
-         
-          className="relative z-10 mx-auto mt-8 h-px w-56 origin-center opacity-60"
-          style={{
-            background: "linear-gradient(90deg, transparent 5%, rgba(59,130,246,0.25) 35%, rgba(167,139,250,0.18) 65%, transparent 95%)",
-          }}
-        />
+        <div className="relative z-10 mt-8">
+          <a href={EMAIL.href} className="btn-primary w-full justify-center sm:w-auto">
+            <Mail size={16} />
+            Email me
+          </a>
+          <p className="mt-2 text-sm text-foreground/70">{EMAIL.display}</p>
+        </div>
 
-        {/* Contact links */}
-        <div className="relative z-10 mt-8 flex flex-col items-center gap-2">
-          {LINKS.map((link) => {
+        <div className="relative z-10 mt-8 grid gap-4 sm:grid-cols-2">
+          {PROFILES.map((link) => {
             const Icon = link.icon;
             return (
               <a
                 key={link.label}
                 href={link.href}
-               
-                target={link.href.startsWith("mailto") ? undefined : "_blank"}
-                rel={link.href.startsWith("mailto") ? undefined : "noopener noreferrer"}
-                className="contact-link pressable group relative flex w-full max-w-md items-center gap-4 rounded-2xl px-2 py-2 text-sm sm:px-4"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-link pressable group flex items-center gap-4 rounded-2xl bg-white/[0.06] p-4 text-left text-sm"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.08]">
-                  <Icon
-                    size={16}
-                    className="text-foreground/80"
-                  />
+                <Icon size={20} className="shrink-0 text-foreground/80" />
+                <span className="min-w-0">
+                  <span className="block font-medium">{link.label}</span>
+                  <span className="block truncate text-xs text-foreground/70">{link.display}</span>
                 </span>
-
-                <div className="min-w-0 flex flex-col items-start gap-1 text-left sm:flex-row sm:items-center sm:gap-4">
-                  <span className="shrink-0 font-medium text-[var(--text-primary)]">
-                    {link.label}
-                  </span>
-                  <span className="relative break-all text-sm text-foreground/70 sm:break-normal">
-                    {link.display}
-                  </span>
-                </div>
-
-                <span className="card-arrow ml-auto hidden text-foreground/60 sm:block" aria-hidden="true">
+                <span className="card-arrow ml-auto text-foreground/60" aria-hidden="true">
                   &rarr;
                 </span>
               </a>

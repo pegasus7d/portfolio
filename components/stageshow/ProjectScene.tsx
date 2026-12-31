@@ -8,6 +8,7 @@ import { Chart } from "./kit/chart";
 import { Check } from "./kit/parts/Check";
 import { Spinner } from "./kit/parts/Spinner";
 import { Tabs } from "./kit/controls/Tabs";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import "./scenes.css";
 
 /**
@@ -36,8 +37,18 @@ interface Step {
 }
 
 /** Plays once, moving through the numbered beats, then rests on the last one. */
-function Scene({ beats, children }: { beats: number[]; children: (step: number, width: number) => ReactNode }) {
+function Scene({
+  beats,
+  wideHeight = HEIGHT,
+  children,
+}: {
+  beats: number[];
+  /** Taller picture for a card that spans the row */
+  wideHeight?: number;
+  children: (step: number, width: number) => ReactNode;
+}) {
   const [ref, width] = useWidth();
+  const height = width >= 640 ? wideHeight : HEIGHT;
   const script = async (a: Act<Step>) => {
     for (let i = 0; i < beats.length; i++) {
       await a.wait(beats[i]);
@@ -45,11 +56,11 @@ function Scene({ beats, children }: { beats: number[]; children: (step: number, 
     }
   };
   return (
-    <div ref={ref} style={{ height: HEIGHT }}>
+    <div ref={ref} style={{ height }}>
       {width > 0 && (
         <Stage<Step>
           width={width}
-          height={HEIGHT}
+          height={height}
           theme="dark"
           accent="#0a84ff"
           initial={{ step: 0 }}
@@ -220,24 +231,27 @@ function EncodePipeline() {
 
 // The studio's own seven stages, in order
 const STAGES = ["script", "beats", "tts", "stt", "image", "compose", "render"];
-const CAPTION = ["One", "page", "of", "notes", "becomes", "a", "film"];
 
 function VideoStudio() {
+  const reduced = useReducedMotion();
   return (
-    <Scene beats={[500, 450, 450, 450, 450, 900, 450, 900]}>
+    <Scene beats={[400, 350, 350, 350, 350, 600, 350, 600, 700]} wideHeight={320}>
       {(step, width) => {
         const wide = width >= 640;
         return (
           <div className="pj-studio" data-wide={wide || undefined}>
-            {wide && (
+            {(wide || step >= 9) && (
               <div className="pj-film" data-on={step >= 6 || undefined}>
-                <span className="pj-caption">
-                  {CAPTION.map((word, i) => (
-                    <span key={word} data-on={step >= 8 || undefined} style={{ "--i": i } as CSSProperties}>
-                      {word}
-                    </span>
-                  ))}
-                </span>
+                {step >= 6 && (
+                  <video
+                    src="/videos/lighthouse-loop.mp4"
+                    poster="/videos/lighthouse-loop.jpg"
+                    autoPlay={!reduced}
+                    muted
+                    loop
+                    playsInline
+                  />
+                )}
               </div>
             )}
             <div className="pj-stages">

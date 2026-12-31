@@ -32,9 +32,9 @@ export interface SystemGraphData {
 export const SYSTEM_GROUPS: { label: string; ids: string[] }[] = [
   { label: "AI", ids: ["claude", "cursor", "chatgpt", "googlegemini", "deepseek", "ollama", "modelcontextprotocol"] },
   { label: "Frontend", ids: ["typescript", "react", "nextdotjs", "tailwindcss", "framer", "apacheecharts", "playwright", "vercel"] },
-  { label: "Backend", ids: ["java", "spring", "go", "rust", "python", "nodejs", "bun", "ffmpeg"] },
-  { label: "Data", ids: ["postgresql", "redis", "duckdb", "sqlite", "apachekafka", "microsoftazure", "amazons3"] },
-  { label: "Infrastructure", ids: ["docker", "kubernetes", "keda", "azuredevops", "githubactions", "prometheus", "snyk", "slack"] },
+  { label: "Backend", ids: ["java", "go", "rust", "python", "nodejs", "bun", "ffmpeg"] },
+  { label: "Data", ids: ["postgresql", "redis", "duckdb", "sqlite", "microsoftazure", "amazons3"] },
+  { label: "Infrastructure", ids: ["docker", "kubernetes", "keda", "azuredevops", "githubactions", "slack"] },
 ];
 
 /** Below this width the clusters stack, four icons to a row. */
@@ -104,15 +104,6 @@ export function buildSystemGraph(): SystemGraphData {
       impact: "Reliable media paths under autoscaling and varied input formats.",
     },
     {
-      id: "apachekafka",
-      label: "Kafka",
-      brandColor: "231F20",
-      logoUrl: "/icons/apachekafka.svg",
-      usage:
-        "Event-driven boundaries: async ingestion, decoupled consumers, and backpressure-aware pipelines in analytics-style systems.",
-      impact: "Scalable throughput with clear ownership between producers and consumers.",
-    },
-    {
       id: "redis",
       label: "Redis",
       brandColor: "DC382D",
@@ -156,15 +147,6 @@ export function buildSystemGraph(): SystemGraphData {
       usage:
         "Primary backend at Cimba: analytics APIs, agentic workflows, MCP OAuth, async KB indexing, and Ask Cimba test infrastructure in the JVM.",
       impact: "Stable ecosystem for long-lived production systems and multi-service test runners.",
-    },
-    {
-      id: "spring",
-      label: "Spring",
-      brandColor: "6DB33F",
-      logoUrl: "/icons/spring.svg",
-      usage:
-        "Spring-style services and enterprise patterns on the JVM stack alongside observability and data integrations.",
-      impact: "Familiar patterns for teams shipping large, evolving backends.",
     },
     {
       id: "typescript",
@@ -276,24 +258,6 @@ export function buildSystemGraph(): SystemGraphData {
       usage:
         "DeepSeek in the same provider matrix as OpenAI, Claude, and Gemini — config-driven cases shared across models.",
       impact: "Adding a provider is mostly config, not duplicating every scenario file.",
-    },
-    {
-      id: "prometheus",
-      label: "Prometheus",
-      brandColor: "E6522C",
-      logoUrl: "/icons/prometheus.svg",
-      usage:
-        "Metrics collection, SLO-oriented dashboards, and alerting hooks for services under load.",
-      impact: "Visibility into latency, errors, and saturation before users notice.",
-    },
-    {
-      id: "snyk",
-      label: "Snyk",
-      brandColor: "4C4A73",
-      logoUrl: "/icons/snyk.svg",
-      usage:
-        "Dependency and security scanning gates in Java and TypeScript repos (recurring in sprint notes).",
-      impact: "Fewer vulnerable packages slipping through to production branches.",
     },
     {
       id: "ollama",
@@ -410,9 +374,6 @@ export function buildSystemGraph(): SystemGraphData {
     { source: "slack", target: "azuredevops", label: "CI" },
     { source: "azuredevops", target: "kubernetes", label: "deploy" },
     { source: "azuredevops", target: "java", label: "build" },
-    { source: "snyk", target: "java", label: "scan" },
-    { source: "snyk", target: "typescript", label: "scan" },
-    { source: "spring", target: "java", label: "framework" },
     { source: "keda", target: "kubernetes", label: "scale" },
     { source: "ffmpeg", target: "docker", label: "media" },
     { source: "duckdb", target: "postgresql", label: "analytics" },
@@ -424,14 +385,11 @@ export function buildSystemGraph(): SystemGraphData {
     { source: "go", target: "postgresql", label: "store" },
     { source: "java", target: "postgresql", label: "data" },
     { source: "java", target: "redis", label: "cache" },
-    { source: "apachekafka", target: "postgresql", label: "consume" },
-    { source: "apachekafka", target: "redis", label: "buffers" },
     {
       source: "microsoftazure",
       target: "java",
       label: "cloud · Azure OAI",
     },
-    { source: "prometheus", target: "kubernetes", label: "observe" },
     { source: "ollama", target: "python", label: "models" },
     { source: "modelcontextprotocol", target: "go", label: "tools" },
     { source: "modelcontextprotocol", target: "claude", label: "tools" },

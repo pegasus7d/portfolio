@@ -185,45 +185,29 @@
   .pj-film {
     flex: 1;
     position: relative;
-    height: 296px;
+    height: 376px;
     border-radius: 12px;
     background: #111114;
     box-shadow: var(--ss-shadow-hero);
     overflow: hidden;
   }
-  .pj-film::before {
-    content: "";
+  /* A real film made by the studio; the crop hides its burned-in captions */
+  /* Phones: once the steps finish, the film fades in over them */
+  .pj-studio:not([data-wide]) .pj-film {
     position: absolute;
     inset: 0;
-    opacity: 0;
-    background:
-      radial-gradient(40% 60% at 70% 20%, rgba(255, 214, 150, 0.5), transparent 70%),
-      linear-gradient(180deg, #17323f 0%, #1d5a63 45%, #0c1d26 70%, #0a141b 100%);
-    transform: scale(1.06);
-    transition: opacity 600ms ease, transform 4s cubic-bezier(0.23, 1, 0.32, 1);
+    z-index: 1;
+    height: auto;
+    border-radius: 0;
+    animation: pj-film-in 600ms ease both;
   }
-  .pj-film[data-on]::before { opacity: 1; transform: none; }
-  .pj-caption {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 148px;
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    font-size: 20px;
-    line-height: 32px;
-    font-weight: 600;
-    color: #fff;
+  .pj-studio[data-wide] .pj-stage { height: 32px; }
+  .pj-film video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: pj-film-in 600ms ease both;
   }
-  .pj-caption > span {
-    opacity: 0;
-    transform: translateY(4px);
-    transition: opacity 200ms ease, transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
-    transition-delay: calc(var(--i) * 140ms);
-    will-change: transform;
-  }
-  .pj-caption > span[data-on] { opacity: 1; transform: none; }
   .pj-stages { flex: 1; display: grid; align-content: start; gap: 4px; }
   .pj-studio[data-wide] .pj-stages { flex: none; width: 280px; }
   .pj-stage {
@@ -240,3 +224,5 @@
   }
   .pj-stage[data-on] { color: var(--ss-text-strong); }
 }
+
+@keyframes pj-film-in { from { opacity: 0; } }

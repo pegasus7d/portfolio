@@ -66,7 +66,10 @@ export default function ProjectCard({ project, highlighted, lead }: ProjectCardP
         style={{ transform }}
         className="card-glow group flex h-full min-w-0 flex-col rounded-3xl"
       >
-        <div className="h-60 overflow-hidden rounded-t-3xl bg-[#0b0b0d]" aria-hidden="true">
+        <div
+          className={`h-60 overflow-hidden rounded-t-3xl bg-[#0b0b0d] ${lead ? "md:h-80" : ""}`}
+          aria-hidden="true"
+        >
           <ProjectScene slug={project.slug} />
         </div>
 
