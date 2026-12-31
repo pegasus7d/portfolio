@@ -386,6 +386,16 @@ h1, h2, h3 { text-wrap: balance; }
   -webkit-text-fill-color: transparent;
 }
 
+/* The name is moonlit until the beam crosses it, then warm. --beam-x comes from the scene */
+.beam-text {
+  color: transparent;
+  background:
+    radial-gradient(circle 22rem at calc(var(--beam-x, 0.3) * 100vw - max(1rem, (100vw - 64rem) / 2)) 50%, #fff3d6 0%, #ffe2ad 35%, transparent 100%),
+    linear-gradient(180deg, #e8eef8, #a9bad3);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
 /* ── Cursor-follow spotlight (used in Hero) ─────────────────── */
 .cursor-spotlight {
   position: absolute;
