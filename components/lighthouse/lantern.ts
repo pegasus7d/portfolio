@@ -3,8 +3,9 @@ import { report } from "@/lib/report";
 import { runScene } from "@/lib/scene";
 import { wantsCalm } from "@/lib/motion";
 import type { World } from "./world/world";
-import { TALL, WIDE, along } from "@/components/play/chart";
+import { TALL, along, shown } from "@/components/play/chart";
 import { plotCourse } from "@/components/world/course";
+import { lightBoxes } from "@/components/world/boxes";
 import { orders, told, type WorldMode } from "@/components/world/orders";
 
 /** Sent on the scene's parent when the visitor's light opens a star. `detail` is which one. */
@@ -35,7 +36,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
    * with its top at the top of the screen, so a place inside that section is a place in this picture.
    */
   const mark = document.querySelector<HTMLElement>("[data-landing]"), map = mark?.closest("section");
-  const course = plotCourse();
+  const course = plotCourse(), boxes = lightBoxes();
   let fleet: typeof orders.ships | undefined;
   let place = -1, before = 0, clock = 3, pace = 1, quiet = 0, scrolled = -1, heard = -1, asked = false, gone = false;
   /** Where the button over the chest stands now, in pixels */
@@ -93,13 +94,14 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
           // The island rides with the map, so it is on its mark wherever the page stops
           world.landing = { x: x / width, y: (rest + Math.min(height * 0.5, map.getBoundingClientRect().top)) / height, wide: mark.offsetWidth / width };
         }
-        const small = window.innerWidth < 768, chart = small ? TALL : WIDE, [px, py] = chart.ports[0], boat = along(chart, orders.port);
-        const metres = ISLAND / (chart.w * (small ? SHARE.tall : SHARE.wide)), turn = (boat.turn * Math.PI) / 180;
+        const chart = shown({ width: mark?.parentElement?.offsetWidth ?? 1, height: mark?.parentElement?.offsetHeight ?? 1 }), [px, py] = chart.ports[0], boat = along(chart, orders.port);
+        const metres = ISLAND / (chart.w * (chart === TALL ? SHARE.tall : SHARE.wide)), turn = (boat.turn * Math.PI) / 180;
         world.route = { x: (boat.x - px) * metres, z: (boat.y - py) * metres, turn: Math.atan2(Math.cos(turn), Math.sin(turn)) };
       }
       const dock = place > 1 && place < 3 ? document.querySelector<HTMLElement>("[data-stage]")?.getBoundingClientRect() : undefined;
       // The ships ride with their part of the page, so they never pass under its title
       if (dock?.height) world.window = { x: (dock.left + dock.width / 2) / width, y: Math.min(1.15, Math.max(0.2, (dock.top + dock.height / 2) / height)), high: dock.height / height, tall: window.innerWidth < 768 };
+      boxes.find(width, height);
       world.place = place;
       world.project = orders.project;
       world.mood = orders.mood;
@@ -109,10 +111,14 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       const harbour = world.night()?.harbour;
       if (harbour && orders.ships.length) { if (fleet !== orders.ships) { fleet = orders.ships; harbour.load(fleet); } harbour.choose(orders.chosen); }
       world.render(clock);
+      boxes.light(world.light());
       if (harbour?.group.visible) orders.names?.(harbour);
       // The button lies over the chest it opens
-      const button = document.querySelector<HTMLElement>("[data-chest]"), at = world.chestAt, seen = place > 3.3 && at.seen;
-      orders.chestAt = seen ? { x: at.x * width, y: at.y * height } : undefined;
+      const button = document.querySelector<HTMLElement>("[data-chest]"), at = world.chestAt, across = at.wide * width;
+      // The sign hangs below the chest. While it would lie under the guide bar, it waits.
+      const bar = document.querySelector(".gu")?.getBoundingClientRect().top ?? 0, floor = bar > height / 2 ? bar - 24 : height;
+      const inView = place > 3.3 && at.seen, seen = inView && at.y * height + Math.max(80, across) / 2 + across * 0.28 + 16 < floor;
+      orders.chestAt = inView ? { x: at.x * width, y: at.y * height } : undefined;
       if (button) {
         const around = button.offsetParent?.getBoundingClientRect();
         button.style.visibility = seen ? "visible" : "hidden";
@@ -173,6 +179,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     clearTimeout(letGo);
     gone = true;
     course.stop();
+    boxes.stop();
     scene.stop();
   };
 }

@@ -1,0 +1,90 @@
+# What is already shared
+
+Look here before you write something new. Made from the code by `bun run twice --write`, so do not edit it by hand: the
+words are the comment above each function. Something shared that is missing here belongs in `lib/`, `hooks/` or `components/ui/`.
+
+## For the site
+
+| Name | What it does | File |
+| --- | --- | --- |
+| `GithubIcon` | The GitHub logo, in the colour of the words around it | `components/icons.tsx` |
+| `LinkedinIcon` | The LinkedIn logo, in the colour of the words around it | `components/icons.tsx` |
+| `AboutChunkFallback` | Lies over the end of the flight like the real one, or the page would jump a whole screen when that arrives | `components/ui/ChunkFallbacks.tsx` |
+| `GraphChunkFallback` |  | `components/ui/ChunkFallbacks.tsx` |
+| `ContactChunkFallback` |  | `components/ui/ChunkFallbacks.tsx` |
+| `MotionProvider` | Makes every Framer Motion animation follow the system reduced-motion setting. | `components/ui/MotionProvider.tsx` |
+| `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |
+| `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |
+| `useEntrance` | Brings the parts of a section in once, when the section comes on screen. | `hooks/useEntrance.ts` |
+| `useWhileInView` | Starts something when an element comes into view. `start` may give back the way to stop it: that runs when the element leaves the screen, or the page. | `hooks/useInView.ts` |
+| `useInView` | Is it in view? | `hooks/useInView.ts` |
+| `useReducedMotion` | Follows the system setting live. | `hooks/useReducedMotion.ts` |
+| `useScroll` | Calls `onMove` once at the start, and then whenever the page scrolls or the window changes size. | `hooks/useScroll.ts` |
+| `useTimer` | One repeating timer, for a press or for an effect. | `hooks/useTimer.ts` |
+| `OUT` | As long as --time-out in app/globals.css: the old words are gone, then the new ones come | `hooks/useTurn.ts` |
+| `useTurn` | For a box whose content is too heavy to keep twice: the old content stays until it has faded out, then the new one takes its place | `hooks/useTurn.ts` |
+| `useWidth` | The width of an element, also after it changes. | `hooks/useWidth.ts` |
+| `getAllProjects` | Every project, the newest first | `lib/content.ts` |
+| `getProjectBySlug` | One project with its text as HTML, or null | `lib/content.ts` |
+| `getProjectSlugs` | The address of every project | `lib/content.ts` |
+| `getAllPosts` | Every post that is not a draft, the newest first | `lib/content.ts` |
+| `getPostBySlug` | One post with its text as HTML, or null | `lib/content.ts` |
+| `getPostSlugs` | The address of every post that is not a draft | `lib/content.ts` |
+| `PROJECT` | The fields of a file in content/projects/ | `lib/contract.ts` |
+| `POST` | The fields of a file in content/blog/ | `lib/contract.ts` |
+| `agreed` | Gives the fields back with their type, or stops with every problem in the file | `lib/contract.ts` |
+| `shortDate` | One way to write a date everywhere: 1 Mar 2026 | `lib/date.ts` |
+| `inter` | Fonts live in the project, so a build never has to download them. | `lib/fonts.ts` |
+| `jetbrainsMono` |  | `lib/fonts.ts` |
+| `DEFAULTS` |  | `lib/gsap.ts` |
+| `whenMotionAllowed` | Runs an entrance only when motion is allowed, and undoes it if that changes. | `lib/gsap.ts` |
+| `holds` | For something that must always be true, where a mistake would otherwise pass in silence. | `lib/invariant.ts` |
+| `JOBS` | My degree and my jobs, oldest first: the order the boat sails in | `lib/jobs.ts` |
+| `CHAPTERS` | The page as one night at sea. | `lib/journey.ts` |
+| `SCROLL_SPY_IDS` | Sections the menu and the address follow | `lib/journey.ts` |
+| `JOURNEY_EVENT` |  | `lib/journey.ts` |
+| `dispatchJourney` |  | `lib/journey.ts` |
+| `scrollToSectionId` |  | `lib/journey.ts` |
+| `restOf` | Where the page stands when a chapter has been reached. | `lib/journey.ts` |
+| `isSettling` | True while a jump to a section is still finding its place | `lib/journey.ts` |
+| `settleOn` | Demos above a section load late and push it down. | `lib/journey.ts` |
+| `getPersonSchema` | Who I am, in the form search engines read | `lib/jsonld.ts` |
+| `isLight` | A weak phone, a slow connection, or someone saving data. | `lib/light.ts` |
+| `wantsCalm` | True when this visitor asked their device for less motion. | `lib/motion.ts` |
+| `report` | Sends one line about a problem to our own server log (app/api/problem). | `lib/report.ts` |
+| `runScene` | Runs a 3D scene: loads it shortly before it is needed, draws only while it is on screen, holds still for people who want less motion, lowers its own sharpness to stay smooth, and gives up politely. | `lib/scene.ts` |
+| `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
+| `siteUrlObject` | The same, for places that want a URL and not a text | `lib/site.ts` |
+| `nightBlue` | --bg from app/globals.css, for the places that cannot read a style: the browser bar and the manifest | `lib/site.ts` |
+| `smooth` | Goes from 0 to 1 while x goes from a to b, softly at both ends. | `lib/smooth.ts` |
+
+## For tests
+
+The steps and the data that tests share. What a test expects stays in the test itself.
+
+| Name | What it does | File |
+| --- | --- | --- |
+| `lowest` | The weakest contrast of any words inside a box, measured on the picture itself: the words are hidden for a moment, so what lies behind them can be seen. | `tests/e2e/contrast.ts` |
+| `noteWhatRan` | With COVERAGE=1, writes down which lines of our code ran in the browser during one test. | `tests/e2e/ran.ts` |
+| `PROJECTS` | The address of every project page | `tests/e2e/site.ts` |
+| `POSTS` | The address of every blog post | `tests/e2e/site.ts` |
+| `PAGES` | The address of every page | `tests/e2e/site.ts` |
+| `MENU` | The links in the menu, each with the section it leads to | `tests/e2e/site.ts` |
+| `test` | Every test uses this one. | `tests/e2e/site.ts` |
+| `needsChip` | Skips a test about the 3D world on a machine without a graphics chip | `tests/e2e/site.ts` |
+| `landsOn` | Waits until a section has been at the top of the screen, below the menu, for half a second. | `tests/e2e/site.ts` |
+| `jumpTo` | Puts a part of the page on screen at once, without the smooth scroll | `tests/e2e/site.ts` |
+| `playUntil` | Lets the page's own clock run fast until something is true, for parts that play for a long time. | `tests/e2e/site.ts` |
+| `bringUp` | Puts a part that was already found in the middle of the screen at once | `tests/e2e/site.ts` |
+| `scrollToY` | Scrolls to a height of the page, in pixels from its top, and lets the page draw it | `tests/e2e/site.ts` |
+| `readDown` | Reads down the whole page like a visitor, so every part that loads late does load | `tests/e2e/site.ts` |
+| `backToTop` | Goes to the top of the page at once | `tests/e2e/site.ts` |
+| `demoOn` | A demo with its "Play it for me" bar | `tests/e2e/site.ts` |
+| `worldIs` | Waits until the world is "drawn", or "afloat" with its ships as well, or "flat" when it gave up | `tests/e2e/world.ts` |
+| `loseTheChip` | Takes the graphics chip away from the world, as a busy phone does | `tests/e2e/world.ts` |
+| `harbourIs` | Waits until the harbour shows its ships on the "sea", or as a "list" | `tests/e2e/world.ts` |
+| `chest` | The chest on the shore with the resume in it. | `tests/e2e/world.ts` |
+| `BOXES` | The glass boxes. | `tests/e2e/world.ts` |
+| `glassOf` | The glass of a box, without its words | `tests/e2e/world.ts` |
+| `lightOn` | One kind of light on a box, such as "dawn", or "rim" for the beam on its edge | `tests/e2e/world.ts` |
+| `partIsStill` | Waits until a part has faded in and has not moved for 300 ms | `tests/e2e/world.ts` |

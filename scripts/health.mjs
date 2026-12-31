@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { page } from "./health/page.mjs";
-import { BROKEN, dead, GOOD, LOOK, packages, rules, tests, types, verdict } from "./health/read.mjs";
+import { BROKEN, dead, GOOD, LOOK, packages, rules, tests, twice, types, verdict } from "./health/read.mjs";
 import { DIR, load, print, save } from "./health/saved.mjs";
 
 /** `catches` is one sentence for someone who sees this for the first time */
@@ -19,6 +19,7 @@ const CHECKS = [
   { name: "coverage", title: "Coverage", catches: "Parts of the site that no test ever runs.", slow: true },
   { name: "mistakes", title: "Mistakes on purpose", catches: "Tests that run but would not notice. It breaks the code and waits for a test to complain.", slow: true },
   { name: "dead", title: "Dead code", catches: "Code, styles and pictures that nobody uses any more." },
+  { name: "twice", title: "Written twice", catches: "The same function, or the same block of code or style, in two places instead of one that is shared." },
   { name: "packages", title: "Packages", catches: "Code from others with a known security problem." },
   { name: "home", title: "Home page speed", catches: "A page that got heavy or slow, measured like a slow phone.", slow: true },
 ];
@@ -49,6 +50,7 @@ await Promise.all([
   Promise.all([run("node_modules/.bin/eslint", "--max-warnings", "0"), run("node", "eslint-rules/history.test.mjs")]).then(([all, proofs]) => save("rules", rules(all.ok, all.said, proofs.ok), now)),
   run("bun", "test", "tests/logic").then(({ ok, said }) => save("tests", tests(ok, said, "bun run test"), now)),
   run("node", "scripts/dead.mjs").then(({ ok, said }) => save("dead", dead(ok, said), now)),
+  run("node", "scripts/twice.mjs").then(({ ok, said }) => save("twice", twice(ok, said), now)),
   // This one asks the internet. Without an answer, the last one stays.
   run("bun", "audit", "--json").then(({ out }) => { const found = packages(out); if (found) save("packages", found, now); }),
 ]);

@@ -1,5 +1,5 @@
 import { CHAPTERS } from "@/lib/journey";
-import { expect, PAGES, playUntil, test } from "./site";
+import { bringUp, demoOn, expect, PAGES, playUntil, test } from "./site";
 
 /** For visitors who asked their device for less motion: nothing moves by itself, and nothing stays hidden */
 test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -14,21 +14,22 @@ test("every chapter of the home page can be read, and nothing starts by itself",
     const faint = await parts.evaluateAll((all) => all.filter((e) => Number(getComputedStyle(e).opacity) < 1).length);
     expect(faint, `Parts of #${id} wait for an entrance that never comes. Use whenMotionAllowed() from lib/gsap.ts.`).toBe(0);
   }
-  await page.locator(".vy").scrollIntoViewIfNeeded();
-  await expect(page.locator(".vy-slider input"), "The boat should wait at the last job").toHaveValue("3");
+  const boat = page.getByRole("slider", { name: "Sail through my career" });
+  await bringUp(boat);
+  await expect(boat, "The boat should wait at the last job").toHaveValue("3");
 });
 
 test("a port is reached at once", async ({ page }) => {
   await page.goto("/");
-  await page.locator(".vy-port").first().click();
-  await expect(page.locator(".vy-slider input")).toHaveValue("0", { timeout: 300 });
+  await page.getByRole("button", { name: "IIT Kharagpur" }).click();
+  await expect(page.getByRole("slider", { name: "Sail through my career" })).toHaveValue("0", { timeout: 300 });
 });
 
 test("a demo still plays to its end", async ({ page }) => {
   await page.clock.install();
   await page.goto("/projects/intentflow");
   await page.getByRole("button", { name: "Play it for me" }).click();
-  await playUntil(page, 40, () => page.locator(".gd-bar p[data-end]").isVisible(), "The demo never got to its end.");
+  await playUntil(page, 40, () => demoOn(page).getByText(/^What this means/).isVisible(), "The demo never got to its end.");
 });
 
 /**
@@ -42,6 +43,7 @@ for (const path of PAGES) {
     await page.addInitScript(() => { window.setInterval = (() => 0) as unknown as typeof window.setInterval; });
     await page.goto(path);
     // Everything that is folded away on a page belongs to it too. The demos on the home page have their own tests.
+    // by class: only the folds with more to read, and not the ones that belong to a demo
     await page.locator("details.full-story, details.hb-more").evaluateAll((all) => { for (const d of all) (d as HTMLDetailsElement).open = true; });
     // The menu and the footer are the same everywhere, so only the home page keeps them
     const part = page.locator(path === "/" ? "body" : "main");

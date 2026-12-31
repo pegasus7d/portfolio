@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## House rules for every change
 
-Run `bun run check` after each change and before every commit. It runs TypeScript (`bun run typecheck`), the rules, and the search for dead code (`bun run dead`). `bun run build` runs the rules too, so
+Run `bun run check` after each change and before every commit. It runs TypeScript (`bun run typecheck`), the rules, the search for dead code (`bun run dead`) and for what is written twice (`bun run twice`). `bun run build` runs the rules too, so
 a change that breaks one cannot be published. It takes a few seconds. The rules in
 `eslint-rules/` come from bugs that really happened here: each message says what is wrong, why it
 matters with the commit that fixed it, and what to write instead. Follow the message. Do not switch a
@@ -32,12 +32,14 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | --- | --- |
 | `lib/scene.ts` | Every 3D scene: loading, pausing, sharpness, giving up politely |
 | `components/lighthouse/lantern.ts` | The one 3D world behind the home page: reads the page, moves the world, rests when nothing happens |
+| `components/world/boxes.ts` | The light of the world on the boxes: the moon or sun on their edge, the passing beam, storm and sunrise |
 | `components/world/course.ts` | Which chapter the world shows at each place of the scroll |
 | `components/lighthouse/flight.ts` | The opening: the camera, and what is visible at each place of the scroll |
 | `components/lighthouse/flat.ts` | The flat lighthouse for weak devices |
 | `components/harbour/pier.ts` | The names over the ships |
 | `components/demos/player.ts` | "Play it for me" |
 | `components/journey/trip.ts` | The guided trip through the page |
+| `components/journey/hold.ts` | Keeps the reader at the same place when the window changes size |
 | `components/resume/sheet.ts` | Opening and closing the resume, and where the keyboard goes |
 | `components/play/glide.ts` | The boat sailing from port to port |
 
@@ -69,6 +71,18 @@ moving the old ones after React has swapped them. Write numbers on the section a
 one lap around the lighthouse; places are in `components/lighthouse/world/places.ts`. A section never draws in 3D itself: it says what
 the visitor chose with `tell({ … })` from `components/world/orders.ts`. `useWorldMode()` says whether the world is there; on "flat" the
 page has to be complete without it. Everything after the map loads later, in `world/night.ts`: keep it out of `world/world.ts`.
+
+**Boxes are night glass.** A new box on the home page gets the class `box` and `<Lit />` from `components/world/Lit.tsx` as its first child, and no
+background, line or shadow of its own. `over` is for a box that lies on other words, `fit` for one whose content changes height. Small things, such as tabs, take
+`var(--glass-chip)` with `var(--shadow-chip)`; pages without the world take `var(--pane)` with `var(--shadow-pane)`. No `backdrop-filter` over the
+world: it moves on every frame. The resume stays paper. When a box changes its content, the old words go first: `box-each` when every content is
+in the page, or `box-one` with `useTurn()` when it is replaced.
+
+**Places on the home page.** Every chapter opens with a `.scene`: the title just below the menu, and a first view that fills the room
+above the guide bar. All places and sizes are in `components/world/scene.css`; what a box is made of is not. `data-view` marks the
+free part of the picture, and the camera puts the tower and the boat there (`rooms` in `course.ts`, `rest()` in `world.ts`). `data-rest` marks
+the card where the trip stops a second time on a phone. Two parts that change each other, like the map and its card, are seen together.
+After a change of place or size run `bun run scroll <address> <folder> 390x844t 1440x900` and look at the pictures, not only at the list.
 
 **Server and browser.** A file with `"use client"` may not reach `lib/content.ts`, not even
 through another file. Read the data in a page or a server section and pass it down.
@@ -132,6 +146,7 @@ so do not put `busy run` in front of it.
 | Coverage | Parts that no test ever runs | Nobody tests what a visitor sees when a page breaks |
 | Mistakes on purpose | Tests that run, but would not notice | It lets a menu link work only on the home page, and a test must complain |
 | Dead code | What nobody uses | The old career graph, six old logos and two packages |
+| Written twice | A second version of what is already there | Reading a project and reading a post were the same 25 lines, twice |
 | Packages | Code from others with a known security problem | None so far |
 | Home page speed | A page that got heavy or slow | The first words faded in, so slow phones had to wait |
 
@@ -149,6 +164,16 @@ built. A line that ran is not a line that was checked. That is what `bun run tes
 coverage is more than 1 below the number in `scripts/health/limits.json`. Write a test for what is new, and raise the number
 when it has grown. Do not write tests that only repeat the code. Collecting is a switch, `COVERAGE=1`; without it, tests and
 builds are as always. Results are in `.health/`, outside git and the site.
+
+**Before you write something new.** Look in `docs/SHARED.md`: the list of what is already shared, made from the code. A date,
+a check for less motion, "is it on screen yet": it is probably there. `bun run twice` takes about two seconds, is part of
+`bun run check`, and finds what was written a second time, in the site, the tests, the scripts and the rules, also under other names. It names both
+places, and the shared one to use if there is one.
+
+- New or changed in `lib/`, `hooks/` or `components/ui/`? Write one sentence above it, then run `bun run twice --write` and commit the list.
+- After a merge conflict in `docs/SHARED.md`, do not repair it by hand: run the same command.
+- Two that are alike by chance, or on purpose? Add both to `scripts/twice/known.mjs`, with the reason.
+- It cannot see two functions that do the same thing in a different way. Only reading the list helps against that.
 
 **Checks that run by themselves.** `bun run ci` runs everything on this computer in about a minute and a half and stops at the
 first failure: `check` and `lint:proof`, then the build and `test`, then `test:e2e`, then `coverage`. `bun run hooks`
@@ -173,7 +198,7 @@ against good code that must stay quiet. A rule without a case fails.
 | --- | --- | --- |
 | `bun run test` | The logic: ships, dates, content files, problem reports, the search for dead code | 3 s |
 | `bun run test:e2e` | Builds the site and uses it like a visitor. `BUILT=1` skips the build, only if you just made it | 50 s |
-| `bun run test:mutants` | Makes 24 deliberate mistakes in a copy, and shows that a test notices each | 6 min |
+| `bun run test:mutants` | Makes 15 deliberate mistakes in a copy, and shows that a test notices each | 4 min |
 
 Run one part with `bun run test:e2e hero`. After changing words on purpose, run `bun run test:e2e calm --update-snapshots`
 and read the difference in `tests/e2e/golden/`: it holds every word and number of every page. A new browser test imports
@@ -181,6 +206,33 @@ and read the difference in `tests/e2e/golden/`: it holds every word and number o
 for a fixed time. For parts that play for long, let the page's clock run fast with `playUntil`. Do not raise the two
 workers: more pages at once make the whole computer slow. After a new Playwright version, run
 `node_modules/.bin/playwright install --only-shell chromium` once.
+
+**How to write a test.** Every test follows one pattern, and ESLint holds it (`eslint-rules/tests.mjs`):
+
+```ts
+import { expect, test } from "./site"; // the same visitor for every test, and any console error fails it
+
+test("the highlights button opens the list, and Escape closes it", async ({ page }) => { // what a visitor gets, as a fact
+  await page.goto("/");
+  await page.getByRole("button", { name: "Work highlights" }).click();                    // find it as a visitor does
+  const list = page.getByRole("region", { name: "Work highlights" });
+  await expect(list.getByRole("listitem")).toHaveCount(7);                                // wait for what they see, and check it
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+});
+```
+
+- Every test looks at a result. A helper that does it says so in its name, like `landsOn` or `openingIsGone`.
+- Never wait for a fixed time or a quiet network. Wait for the thing itself, or let the page's clock run with `playUntil`.
+- Opening a section, scrolling and playing a demo are in `tests/e2e/site.ts`: `jumpTo`, `bringUp`, `readDown`, `backToTop`, `demoOn`, `playUntil`. Do not copy them.
+- Find by role, label or words. A section by its address, like `#about`. A class only with the reason above it: `// by class: the boat is a drawing`.
+- No `if` or `try` that can step over a check. Is stepping over right? `// on purpose:` and the reason.
+- `test.skip` needs a condition and a sentence. `test.only` never.
+- Share the steps (open, scroll, press, wait) and the data, and look in `docs/SHARED.md` first. But every test must be readable alone: its name and
+  what it expects stay in the test. Two short lines that look alike are better than a clever helper.
+- Then break the code on purpose and see the test fail. For something important, add that mistake to `scripts/mutants.mjs`.
+
+The rules cannot see if a test checks the right thing, or a class in a list of names that is used later. Read it once more as the owner would.
 
 **Resume.** The page shows words read from `public/assets/resume-new.pdf`. After changing the PDF, run
 `bun run resume` (needs poppler). Do not edit `components/resume/resume.json` by hand.

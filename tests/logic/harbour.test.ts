@@ -54,7 +54,7 @@ for (const [screen, berths] of [["wide", WIDE], ["phone", TALL]] as const) {
         fleet.forEach(steer);
         const hulls = fleet.map(keel);
         for (let a = 0; a < fleet.length; a++) for (let b = a + 1; b < fleet.length; b++) {
-          // Far apart is the usual case, and quick to see
+          // on purpose: hulls this far apart cannot touch, and that is quick to see
           if (Math.hypot(fleet[a].x - fleet[b].x, fleet[a].z - fleet[b].z) > 2 * HALF_KEEL + HULL_WIDTH) continue;
           const gap = between(hulls[a], hulls[b]) - HULL_WIDTH;
           if (gap < 0) throw new Error(`Ships ${a} and ${b} touch after ${clock.toFixed(1)} s: their hulls overlap by ${(-gap).toFixed(1)}. ${where}`);

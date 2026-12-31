@@ -1,11 +1,15 @@
 import { readdirSync } from "node:fs";
-import { expect, test as plain, type Page } from "@playwright/test";
+import { expect, test as plain, type Locator, type Page } from "@playwright/test";
 import { noteWhatRan } from "./ran";
 
 const slugs = (kind: string) => readdirSync(`content/${kind}`).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();
+/** The address of every project page */
 export const PROJECTS = slugs("projects").map((s) => `/projects/${s}`);
+/** The address of every blog post */
 export const POSTS = slugs("blog").map((s) => `/blog/${s}`);
+/** The address of every page */
 export const PAGES = ["/", "/blog", ...PROJECTS, ...POSTS];
+/** The links in the menu, each with the section it leads to */
 export const MENU = [["About", "about"], ["Projects", "projects"], ["Skills", "skills"], ["Architecture", "graph"], ["Contact", "contact"]] as const;
 
 export interface Visitor {
@@ -37,6 +41,16 @@ export const test = plain.extend<Visitor & { troubles: string[] }>({
   }, { auto: true }],
 });
 export { expect };
+
+/** Skips a test about the 3D world on a machine without a graphics chip */
+export async function needsChip(page: Page) {
+  const chip = await page.evaluate(() => {
+    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    return gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "none";
+  });
+  test.skip(/none|swiftshader|llvmpipe|software|basic render/i.test(chip), `This machine has no graphics chip (${chip}), so the site shows its flat picture. The tests in "flat" cover that.`);
+}
 
 /** Waits until a section has been at the top of the screen, below the menu, for half a second. A late correction comes after 160 ms */
 export async function landsOn(page: Page, id: string) {
@@ -78,3 +92,21 @@ export async function playUntil(page: Page, seconds: number, seen: () => Promise
   }
   if (!(await seen())) throw new Error(`${complaint} Waited ${seconds} seconds on the page's clock.`);
 }
+
+/** Puts a part that was already found in the middle of the screen at once */
+export async function bringUp(part: Locator) {
+  await part.waitFor(); // as in jumpTo
+  await part.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
+}
+/** Scrolls to a height of the page, in pixels from its top, and lets the page draw it */
+export const scrollToY = (page: Page, y: number) => page.evaluate(async (top) => { window.scrollTo({ top, behavior: "instant" }); for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame); }, y);
+/** Reads down the whole page like a visitor, so every part that loads late does load */
+export const readDown = (page: Page) => page.evaluate(async () => {
+  const frame = () => new Promise(requestAnimationFrame);
+  for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight / 2) { window.scrollTo({ top: y, behavior: "instant" }); for (let i = 0; i < 4; i++) await frame(); }
+});
+/** Goes to the top of the page at once */
+export const backToTop = (page: Page) => page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+
+/** A demo with its "Play it for me" bar */
+export const demoOn = (page: Page, which = 0) => page.locator(".gd").nth(which); // by class: only some demos stand in a region with a name

@@ -3,6 +3,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { cssRules, plainText, pluginRules, rules } from "./eslint-rules/index.mjs";
+import { testRules } from "./eslint-rules/tests.mjs";
 
 const a11y = nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"];
 const code = { ...rules, ...pluginRules(a11y) };
@@ -40,9 +41,14 @@ export default defineConfig([
     },
   },
   {
-    // Temporary: other work is still changing these six files. They move to the shared hooks after that, and this block goes.
-    files: ["components/play/Voyage.tsx", "components/play/Showcase.tsx", "components/graph/SystemFlow.tsx", "components/journey/Guide.tsx", "components/journey/HomeScrollBridge.tsx", "components/ui/LiquidGlass.tsx"],
+    // Temporary: other work is still changing these five files. They move to the shared hooks after that, and this block goes.
+    files: ["components/play/Voyage.tsx", "components/play/Showcase.tsx", "components/graph/SystemFlow.tsx", "components/journey/Guide.tsx", "components/journey/HomeScrollBridge.tsx"],
     rules: { "house/shared-effect": "off" },
+  },
+  {
+    files: ["tests/**/*.ts"],
+    plugins: { tests: { rules: testRules } },
+    rules: on(testRules, "tests"),
   },
   {
     files: ["**/*.css"],

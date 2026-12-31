@@ -3,7 +3,8 @@ import {
   InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { fbm, noise, random, ridged, smooth } from "./noise";
+import { smooth } from "@/lib/smooth";
+import { fbm, noise, random, ridged } from "./noise";
 import { GRASS, PAINT, PLAIN, ROCK, surface } from "./materials";
 import type { Shared } from "./glsl";
 import type { Breathe } from "./breathe";

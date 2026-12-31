@@ -6,7 +6,7 @@ import { shared, type Shared } from "./glsl";
 import { LAMP_Y, TOP, buildIsland } from "./island";
 import { aim, buildBeams, buildGlare, buildSea, buildSky } from "./scenery";
 import { buildBirds, buildBoat, buildMist, halo } from "./life";
-import { smooth } from "./noise";
+import { smooth } from "@/lib/smooth";
 import { slices } from "./breathe";
 import { clear } from "./clear";
 import { buildLightning, swell } from "./weather";
@@ -47,6 +47,22 @@ const mixed = (a: Pose, b: Pose, f: number): Pose => {
   return { angle: mix("angle"), far: mix("far"), high: a.high * (b.high / a.high) ** f, yaw: mix("yaw"), pitch: mix("pitch"), lens: mix("lens"), x: mix("x"), y: mix("y") };
 };
 const down = MathUtils.radToDeg, up = MathUtils.degToRad;
+
+/** What a box in this place would be lit by. Everything runs from 0 to 1 unless it says otherwise. */
+export interface Light {
+  dawn: number;
+  storm: number;
+  flash: number;
+  /** Where the moon or the sun stands: -1 left of the viewer, 1 right */
+  side: number;
+  /** How the nearest of the two beams passes the viewer: 0 straight at them, -90 far left, 90 far right, in degrees */
+  passing: number;
+  /** 1 when the viewer looks straight down on the map. There the beam lies in the picture like the hand of a clock. */
+  above: number;
+  /** Where the lamp is in the frame, and which way each beam points there, as shares of the frame */
+  lamp: { x: number; y: number };
+  hands: { x: number; y: number }[];
+}
 
 /** What has to be seen at a rest, in degrees from the middle of the camera's view: left, right, top and bottom */
 type Subject = [number, number, number, number];
@@ -101,6 +117,8 @@ export interface World {
   busy(): boolean;
   /** Where the beam crosses the frame, 0 left to 1 right */
   beamX(): number;
+  /** The light of this moment, for the boxes in front of the world. Read after render(). */
+  light(): Light;
   dispose(): void;
 }
 
@@ -216,20 +234,21 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     }
     if (chapter === HARBOUR) {
       const { x, y, high, tall: phone } = world.window;
+      // From low down the tower stands clear below the buttons and the ships above the bar.
       // In a low window the viewer stands further back: a wider lens would bend the ships
       const half = Math.tan(up(phone ? 27 : 17.6)) / high, back = Math.max(1, half / Math.tan(up(32)));
-      const from = inHarbour(0, (phone ? 14 : 11) * back, (phone ? -25 : -33) * back, end);
-      return { angle: 360 + down(Math.atan2(from.x, from.z)), far: Math.hypot(from.x, from.z), high: from.y, yaw: 180, pitch: phone ? -15.5 - 7 * smooth(0.38, 0.31, high) : -8.2, lens: 2 * down(Math.atan(half / back)), x: x - 0.5, y: 0.5 - y };
+      const from = inHarbour(0, (phone ? 9.4 : 11) * back, (phone ? -25 : -33) * back, end);
+      return { angle: 360 + down(Math.atan2(from.x, from.z)), far: Math.hypot(from.x, from.z), high: from.y, yaw: 180, pitch: phone ? -8 - 2 * smooth(0.38, 0.31, high) : -8.2, lens: 2 * down(Math.atan(half / back)), x: x - 0.5, y: 0.5 - y };
     }
     if (chapter === STORM) {
       // On a phone the tower and the boat share one picture. On a wide screen the tower is beside the title, and from
       // higher up the boat is seen far below it, under the panel.
       const small = tall || width < 768, room = rooms[STORM] ?? MIDDLE;
-      return { angle: 250, far: 190, yaw: 250, high: small ? 9 : 25, pitch: -4, ...fit(small ? [-10, 20, 20, -9] : [-7, 7, 12, 0], room, width, height) };
+      return { angle: 250, far: 190, yaw: 250, high: small ? 9 : 25, pitch: -4, ...fit(small ? [-10, 20, 20, -9] : [-7, 7, 12, 0], room, width, height, small ? 78 : undefined) };
     }
     // The same picture as at the top of the page, on the other side of the night
     const shot = SHOTS[0], k = tall ? 1.28 : 1, [x, z] = [shot.from[0] * k, shot.from[2] * k], high = shot.to[1] + (shot.from[1] - shot.to[1]) * k, far = Math.hypot(x, z), angle = 360 + down(Math.atan2(x, z));
-    return { angle, far, high, yaw: angle, pitch: down(Math.atan2(shot.to[1] - high, far)), ...fit([-12, 9, 13, -10], rooms[SUNRISE] ?? MIDDLE, width, height) };
+    return { angle, far, high, yaw: angle, pitch: down(Math.atan2(shot.to[1] - high, far)), ...fit(tall ? [-17, 9, 13, -12] : [-12, 9, 13, -10], rooms[SUNRISE] ?? MIDDLE, width, height, tall ? 80 : undefined) };
   };
   /** Puts the camera where it stands for a place in the night */
   const stand = (place: number) => {
@@ -281,7 +300,10 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     // From above the angle of a boat close to the island means little, so the first leg starts from the chart's last port
     const here = MathUtils.lerp(STATIONS[k], STATIONS[k + 1], station - k);
     const round = (p: Vector3): [number, number] => [(down(Math.atan2(p.x, p.z)) + 360) % 360, Math.hypot(p.x, p.z)];
-    const stops = [[102, 335] as [number, number], round(seenFrom(here, LOOKOUT.far, here + LOOKOUT.turned, 46, -2, end)), [191, 166] as [number, number], round(seenFrom(250, 190, 250, 42, 7, end)), [347.3, 54.3] as [number, number]];
+    // In harbour it waits beside the picture: cut in half by the edge it looked like a mistake. At sunrise it lies on
+    // the open water left of the island, away from the footer's words.
+    const dawn = rest(SUNRISE);
+    const stops = [[102, 335] as [number, number], round(seenFrom(here, LOOKOUT.far, here + LOOKOUT.turned, 46, -2, end)), [182, 162] as [number, number], round(seenFrom(250, 190, 250, 42, 7, end)), round(seenFrom(dawn.angle, dawn.far, dawn.yaw, 125, -74, end))];
     const [a, b] = [stops[i], stops[i + 1]];
     spot(MathUtils.lerp(a[0], b[0], f), MathUtils.lerp(a[1], b[1], f), 0, next);
     if (i === MAP) next.lerp(end.set(home.x, 0, home.z), 1 - f);
@@ -290,7 +312,9 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     berth.copy(next);
     const g = ship.group, under = Math.max(speed, place > 0.4 && place < 1.6 ? 2.4 : place > 2.6 && place < 3.6 ? 3 : 0);
     g.position.copy(berth);
-    const along = up(MathUtils.lerp(a[0], b[0], f) + 90), chart = world.route.turn;
+    const chart = world.route.turn;
+    // It follows the circle around the lighthouse. On the last leg it turns in towards the island first, then comes home bow first.
+    const along = up(i === STORM ? MathUtils.lerp(a[0] + 90, 438, smooth(0, 0.45, f)) : MathUtils.lerp(a[0], b[0], f) + 90);
     g.rotation.y = i === MAP ? chart + Math.atan2(Math.sin(along - chart), Math.cos(along - chart)) * f : along;
     // Seen from high above it has to be bigger to be seen at all
     g.scale.setScalar(MathUtils.lerp(2.6, i === SUNRISE - 1 ? MathUtils.lerp(1, 0.75, f) : 1, i === MAP ? smooth(0.1, 0.8, place) : 1));
@@ -316,7 +340,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   const settle = () => {
     places = spots.map((s) => { pose(s.stop); camera.lookAt(target); return pointAt(s.x, s.y, new Vector3()); });
   };
-  const look = new Vector3();
+  const look = new Vector3(), shine = new Vector3(), far = new Vector3();
 
   const world: World = {
     found: [],
@@ -473,6 +497,18 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       const nearest = toCamera.dot(u.uBeamA.value) > toCamera.dot(u.uBeamB.value) ? u.uBeamA.value : u.uBeamB.value;
       v.copy(u.uLamp.value).addScaledVector(nearest, 42).project(camera);
       return v.z > 1 ? -2 : MathUtils.clamp(v.x * 0.5 + 0.5, -2, 3);
+    },
+    light() {
+      const flat = (v: Vector3) => { shine.copy(v).project(camera); return { x: shine.x * 0.5 + 0.5, y: 0.5 - shine.y * 0.5 }; };
+      const lamp = flat(u.uLamp.value), above = smooth(0.7, 0.95, toCamera.y);
+      // The two beams point opposite ways, so half a turn is the same light again
+      const off = down(Math.atan2(u.uBeamA.value.x, u.uBeamA.value.z) - Math.atan2(toCamera.x, toCamera.z));
+      const hands = above > 0 ? [u.uBeamA.value, u.uBeamB.value].map((b) => { const tip = flat(far.copy(u.uLamp.value).addScaledVector(b, 30)); return { x: tip.x - lamp.x, y: tip.y - lamp.y }; }) : [];
+      return {
+        dawn: u.uDawn.value, storm: u.uStorm.value, flash: u.uFlash.value, above, lamp, hands,
+        side: shine.setFromMatrixColumn(camera.matrixWorld, 0).dot(u.uSun.value),
+        passing: off - 180 * Math.round(off / 180),
+      };
     },
     dispose() {
       night?.harbour.dispose();

@@ -1,19 +1,16 @@
 import path from "node:path";
 import { homesOf, importsOf, reach, resolve, short } from "./imports.mjs";
 import { classFor, closest, CORNERS, EASES, everyone, filled, LAYERS, shared, SHADOWS, SPACE, stepFor, TEXT, tidy, TIMES, toMs, toPx, WEIGHTS } from "./names.mjs";
+import { childrenOf, excused, isFunction, rule, say } from "./tree.mjs";
 
 /**
  * House rules. Each one exists because of a bug that really happened here; the commit that
  * fixed it is named in the message. Every message says what is wrong, why it matters and what
  * to write instead, so it can be fixed without looking anything up.
  */
-const say = (what, why, fix) => `${what}\n    Why: ${why}\n    Fix: ${fix}`;
-const rule = (messages, create, extra = {}) => ({ meta: { type: "problem", schema: [], messages, ...extra }, create });
-const nameOf = (n) => (n?.type === "Identifier" ? n.name : n?.type === "ChainExpression" ? nameOf(n.expression) : n?.type === "MemberExpression" ? (n.computed ? (n.property.type === "Literal" ? String(n.property.value) : undefined) : n.property.name) : undefined);
-const isFunction = (n) => Boolean(n) && /Function/.test(n.type);
-const bare = (n) => (["ChainExpression", "TSAsExpression", "TSNonNullExpression"].includes(n?.type) ? bare(n.expression) : n);
-const childrenOf = (n) => Object.keys(n).flatMap((k) => (k === "parent" ? [] : [n[k]].flat().filter((c) => c && typeof c.type === "string")));
 
+const nameOf = (n) => (n?.type === "Identifier" ? n.name : n?.type === "ChainExpression" ? nameOf(n.expression) : n?.type === "MemberExpression" ? (n.computed ? (n.property.type === "Literal" ? String(n.property.value) : undefined) : n.property.name) : undefined);
+const bare = (n) => (["ChainExpression", "TSAsExpression", "TSNonNullExpression"].includes(n?.type) ? bare(n.expression) : n);
 /** Look through a function's own body, without going into functions written inside it */
 function own(node, visit) {
   const walk = (n) => { visit(n); for (const c of childrenOf(n)) if (!isFunction(c)) walk(c); };
@@ -21,17 +18,14 @@ function own(node, visit) {
 }
 /** Look through everything below a node */
 function deep(node, visit) { visit(node); for (const c of childrenOf(node)) deep(c, visit); }
+/** Hands over every piece of text below a node, like the parts of a className */
+const eachText = (node, check) => deep(node, (n) => { if (n.type === "Literal" && typeof n.value === "string") check(n, n.value); if (n.type === "TemplateElement") check(n, n.value.raw); });
 /** The function around a node, and the outermost one around that */
 const around = (node) => { let n = node.parent; while (n && !isFunction(n)) n = n.parent; return n; };
 const outermost = (node) => { let top; for (let n = around(node); n; n = around(n)) top = n; return top; };
 /** The name a function was given: function a() {}, const a = () => {}, or const a = useCallback(() => {}) */
 const titleOf = (fn) => { const p = fn.parent?.type === "CallExpression" ? fn.parent.parent : fn.parent; return fn.id?.name ?? (p?.type === "VariableDeclarator" ? p.id.name : undefined) ?? ""; };
 
-/** The closest comment on this line or the line above */
-const excused = (context, node, word) => {
-  const line = node.loc.start.line;
-  return context.sourceCode.getAllComments().some((c) => (c.loc.end.line === line || c.loc.end.line === line - 1) && new RegExp(`${word}:\\s*\\S+(\\s+\\S+){2,}`).test(c.value));
-};
 /** Is this inside a callback given to one of these functions? */
 const within = (node, names) => { for (let n = node.parent; n; n = n.parent) if (n.type === "CallExpression" && names.includes(nameOf(n.callee))) return true; return false; };
 
@@ -437,7 +431,7 @@ export const rules = {
     };
     return {
       "JSXAttribute[name.name='className']"(node) {
-        deep(node, (n) => { if (n.type === "Literal" && typeof n.value === "string") check(n, n.value); if (n.type === "TemplateElement") check(n, n.value.raw); });
+        eachText(node, check);
       },
     };
   }),
@@ -504,7 +498,7 @@ export const rules = {
       }
     };
     return {
-      "JSXAttribute[name.name='className']"(node) { deep(node, (n) => { if (n.type === "Literal" && typeof n.value === "string") checkClasses(n, n.value); if (n.type === "TemplateElement") checkClasses(n, n.value.raw); }); },
+      "JSXAttribute[name.name='className']"(node) { eachText(node, checkClasses); },
       "JSXAttribute[name.name='style'] Property"(node) {
         const { value } = node, name = nameOf(node.key)?.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
         if (!name || value.type !== "Literal" || excused(context, node, "by hand")) return;

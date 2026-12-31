@@ -11,11 +11,23 @@
   --bg-elevated: #131d30;
   --raised: #22304e; /* chosen, or under the pointer */
   --well: rgba(4, 8, 18, 0.5); /* a box that lies deeper than the page */
-  --veil: color-mix(in srgb, var(--bg) 75%, transparent); /* behind words on top of a picture */
   --horizon: #11203a; /* the lighter end of a night sky */
   --sea: #0a1830;
   --starlight: #cfe0ff;
   --copper: #b98a4e; /* the cables in the switchboard */
+
+  /* Night glass, what the boxes are made of. "high" is the upper end of a pane, and "deep" its dense middle, behind words */
+  --glass-high: rgba(38, 72, 112, 0.5);
+  --glass-low: rgba(10, 34, 56, 0.58);
+  --glass-deep-high: rgba(12, 28, 50, 0.78);
+  --glass-deep-low: rgba(5, 18, 33, 0.82);
+  --glass-storm: rgba(30, 40, 50, 0.85);
+  --glass-storm-low: rgba(14, 22, 29, 0.85);
+  --glass-dawn: rgba(66, 42, 68, 0.86);
+  --glass-dawn-low: rgba(84, 44, 40, 0.88);
+  --glass-line: rgba(160, 190, 230, 0.3); /* its edge, before any light falls on it */
+  --glass-chip: rgba(22, 42, 70, 0.94); /* small things: tabs, folds, the names over the ships */
+  --pane: linear-gradient(180deg, #152743, #0b1729); /* the same glass, solid: other pages, weak devices, less transparency */
 
   /* Words */
   --text-primary: #f5f5f7;
@@ -80,6 +92,7 @@
   --black: #000;
 
   /* How long a change takes. Loops, waits and anything over a second belong to one scene and keep their own time. */
+  --time-out: 120ms; /* old words leave a box, before the new ones come */
   --time-fast: 200ms; /* colours and presses */
   --time-normal: 300ms; /* small things that arrive */
   --time-slow: 400ms; /* boxes that move */
@@ -191,7 +204,8 @@
   --shadow-shine: inset 0 1px 0 var(--fill-strong); /* light on the upper rim */
   --shadow-card: inset 0 1px 0 var(--fill), inset 0 0 0 1px var(--fill);
   --shadow-button: inset 0 1px 0 var(--fill-strong), inset 0 0 0 1px var(--fill);
-  --shadow-glass: inset 0 1px 0 var(--fill-strong), inset 0 0 0 1px var(--fill), inset 0 -8px 16px -8px var(--fill), 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-pane: inset 0 1px 0 color-mix(in srgb, var(--starlight) 32%, transparent), inset 0 0 0 1px var(--line); /* moonlight on the rim of a solid pane */
+  --shadow-chip: inset 0 0 0 1px color-mix(in srgb, var(--starlight) 55%, transparent); /* small glass on open water: at least 3 to 1 against it */
   --shadow-float: 0 24px 64px -16px rgba(0, 0, 0, 0.7); /* lies above the page */
   --shadow-glow: 0 0 32px color-mix(in srgb, var(--gold) 45%, transparent); /* chosen, and lit */
 }
@@ -316,34 +330,8 @@ body {
 @keyframes first-light { 0%, 25% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes stars-out { 0%, 40% { opacity: .55; } 100% { opacity: .12; } }
 
-/* ── Liquid glass ───────────────────────────────────────────── */
-.glass {
-  background: color-mix(in srgb, var(--surface) 60%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: var(--shadow-glass);
-}
-
-.glass--thick {
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
-  backdrop-filter: blur(32px) saturate(180%);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background: color-mix(in srgb, var(--surface) 97%, transparent); }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass {
-    background: var(--bg-elevated);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
+/* ── Glass that stands still: boxes on pages without the 3D world ── */
 @media (prefers-contrast: more) {
-  .glass,
   .card-glow { box-shadow: inset 0 0 0 1px var(--text-primary); }
 }
 
@@ -436,10 +424,11 @@ h1, h2, h3 { text-wrap: balance; }
 /* ── Cards ──────────────────────────────────────────────────── */
 .card-glow {
   position: relative;
-  background: var(--surface);
-  box-shadow:
-    var(--shadow-card);
+  background: var(--pane);
+  box-shadow: var(--shadow-pane);
 }
+/* On the home page a card is lit by the world, see components/world/boxes.css */
+.card-glow:has(> .lit) { background: none; box-shadow: none; }
 
 .card-glow::after {
   content: "";
@@ -615,7 +604,7 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
 }
 
 /* The way back: a small bar that stays under the menu */
-.pb { display: flex; align-items: center; gap: var(--spacing-2); width: fit-content; max-width: 100%; padding: var(--spacing-1); border-radius: var(--radius-full); background: color-mix(in srgb, var(--surface) 86%, transparent); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); box-shadow: var(--shadow-edge), var(--shadow-float); }
+.pb { display: flex; align-items: center; gap: var(--spacing-2); width: fit-content; max-width: 100%; padding: var(--spacing-1); border-radius: var(--radius-full); background: var(--pane); box-shadow: var(--shadow-pane), var(--shadow-float); }
 .pb { transition: transform var(--time-normal) var(--ease-out-strong), opacity var(--time-fast) ease; } .pb[data-hidden]:not(:focus-within) { transform: translateY(-64px); opacity: 0; pointer-events: none; }
 .pb a { display: flex; align-items: center; justify-content: center; gap: var(--spacing-2); min-width: 48px; height: 48px; border-radius: var(--radius-full); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); transition: background-color var(--time-fast) ease, transform var(--time-fast) var(--ease-out-strong); }
 .pb a:active { transform: scale(.96); }

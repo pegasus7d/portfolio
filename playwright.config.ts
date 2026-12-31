@@ -5,6 +5,8 @@ const PORT = Number(process.env.PORT ?? 3700), HOME = `http://localhost:${PORT}`
 const serve = `node_modules/.bin/next start -p ${PORT}`;
 /** The real graphics chip, also without a window. Drawn by the processor instead, six pages at once make the whole computer slow. */
 const CHIP = ["--enable-gpu", "--ignore-gpu-blocklist", ...(process.platform === "darwin" ? ["--use-angle=metal"] : [])];
+/** These look at the 3D world itself */
+const WORLD = ["**/3d.e2e.ts", "**/scroll.e2e.ts"];
 const desktop = { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, launchOptions: { args: CHIP } };
 
 /** Browser tests. They end in .e2e.ts, so `bun test` does not pick them up. */
@@ -23,9 +25,9 @@ export default defineConfig<Visitor>({
   reporter: [["list"]],
   use: { baseURL: HOME, headless: true, screenshot: "only-on-failure" },
   projects: [
-    // Most tests see the flat picture, which draws the same everywhere. The 3D scenes have their own file.
-    { name: "flat", testIgnore: "**/3d.e2e.ts", use: { ...desktop, device: "weak" } },
-    { name: "3d", testMatch: "**/3d.e2e.ts", use: { ...desktop, device: "strong" } },
+    // Most tests see the flat picture, which draws the same everywhere. The 3D scenes have their own files.
+    { name: "flat", testIgnore: WORLD, use: { ...desktop, device: "weak" } },
+    { name: "3d", testMatch: WORLD, use: { ...desktop, device: "strong" } },
   ],
   webServer: {
     // Always a fresh build: an old one would test yesterday's code. BUILT=1 skips it when the build was just made.
