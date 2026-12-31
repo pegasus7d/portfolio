@@ -1,18 +1,18 @@
-import { Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
-/** Limit weights to what the UI uses (400–700) to shrink the font payload. */
-export const inter = Inter({
-  subsets: ["latin"],
+/** Fonts live in the project, so a build never has to download them. */
+export const inter = localFont({
+  src: "./font-files/inter-latin-wght-normal.woff2",
+  weight: "100 900",
   display: "swap",
   variable: "--font-inter",
-  weight: ["400", "500", "600", "700"],
-  adjustFontFallback: true,
+  adjustFontFallback: "Arial",
 });
 
-export const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
+export const jetbrainsMono = localFont({
+  src: "./font-files/jetbrains-mono-latin-wght-normal.woff2",
+  weight: "100 800",
   display: "swap",
   variable: "--font-mono",
-  weight: ["400", "500"],
-  adjustFontFallback: true,
+  adjustFontFallback: false,
 });
