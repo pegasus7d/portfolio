@@ -48,6 +48,7 @@ export default async function ProjectPage({ params }: Props) {
   const at = all.findIndex((p) => p.slug === slug);
   const next = all[(at + 1) % all.length];
   const previous = all[(at - 1 + all.length) % all.length];
+  if (!next || !previous) notFound();
 
   return (
     <article className="pb-20 pt-6 sm:pb-24 md:pb-32">

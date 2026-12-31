@@ -1,4 +1,5 @@
-import { SCROLL_SPY_IDS, dispatchJourney, isSettling, settleOn } from "@/lib/journey";
+import { itemAt } from "@/lib/list";
+import { CHAPTERS, SCROLL_SPY_IDS, dispatchJourney, isSettling, settleOn } from "@/lib/journey";
 import type { JourneyStepId } from "@/lib/journey";
 import { holdPlace } from "./hold";
 
@@ -14,9 +15,9 @@ export function followReader() {
     const progress =
       scrollable <= 0 ? 1 : Math.min(1, Math.max(0, window.scrollY / scrollable));
 
-    let activeId: JourneyStepId = SCROLL_SPY_IDS[0];
+    let activeId: JourneyStepId = CHAPTERS[0].id;
     if (progress > 0.995) {
-      activeId = SCROLL_SPY_IDS[SCROLL_SPY_IDS.length - 1];
+      activeId = itemAt(CHAPTERS, CHAPTERS.length - 1).id;
     } else {
       const line = window.innerHeight * 0.4;
       for (const id of SCROLL_SPY_IDS) {
@@ -30,14 +31,14 @@ export function followReader() {
     // The address follows the reader, so a copied link opens at the same place
     clearTimeout(naming);
     naming = setTimeout(() => {
-      const hash = activeId === SCROLL_SPY_IDS[0] ? "" : `#${activeId}`;
+      const hash = activeId === CHAPTERS[0].id ? "" : `#${activeId}`;
       if (!isSettling() && window.location.hash !== hash) window.history.replaceState(window.history.state, "", `/${window.location.search}${hash}`);
     }, 300);
   }
   // A link to a section, clicked here or opened from somewhere else
   const onClick = (e: MouseEvent) => {
     const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href*="#"]') : null;
-    if (link && link.pathname === "/" && link.hash) setTimeout(() => settleOn(link.hash.slice(1)));
+    if (link?.pathname === "/" && link.hash) setTimeout(() => settleOn(link.hash.slice(1)));
   };
   const letGo = holdPlace();
   if (window.location.hash) settleOn(window.location.hash.slice(1));

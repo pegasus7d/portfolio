@@ -1,3 +1,4 @@
+import { itemAt } from "@/lib/list";
 import { holds } from "@/lib/invariant";
 import { CHAPTERS, restOf } from "@/lib/journey";
 import type { JourneyStepId } from "@/lib/journey";
@@ -17,8 +18,8 @@ export function whereabouts() {
   const line = window.innerHeight * LINE, tops = CHAPTERS.map((c) => top(c.id)), last = tops.length - 1;
   if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) return last;
   const i = Math.max(0, tops.findLastIndex((t) => t <= line));
-  const span = i < last ? tops[i + 1] - tops[i] : 0;
-  return i + (Number.isFinite(span) && span > 0 ? Math.min(0.999, Math.max(0, (line - tops[i]) / span)) : 0);
+  const here = tops[i] ?? 0, span = (tops[i + 1] ?? here) - here;
+  return i + (Number.isFinite(span) && span > 0 ? Math.min(0.999, Math.max(0, (line - here) / span)) : 0);
 }
 
 /**
@@ -48,7 +49,7 @@ function pace(at: number) {
 export function startTrip(onEnd: () => void) {
   const lost = CHAPTERS.filter((c) => !document.getElementById(c.id)).map((c) => c.id);
   holds(!lost.length, `The trip stops half way: no section has the id ${lost} from lib/journey.ts`);
-  const found = Math.floor(whereabouts()), end = CHAPTERS.length - 1, rest = restOf(CHAPTERS[found].id) ?? 0;
+  const found = Math.floor(whereabouts()), end = CHAPTERS.length - 1, rest = restOf(itemAt(CHAPTERS, found).id) ?? 0;
   // Someone who has already arrived at a chapter wants to go on, not to wait there. At the end the trip begins again.
   let i = found === end ? 0 : found > 0 && window.scrollY > rest - window.innerHeight * 0.1 ? found + 1 : found;
   let from = window.scrollY, own = from, began = performance.now(), last = began, speed = 0, moving = i > 0 || found === end, frame = 0;
@@ -68,7 +69,7 @@ export function startTrip(onEnd: () => void) {
   const inGuide = (e: Event) => e.composedPath().some((n) => n instanceof Element && n.matches(".gu"));
   const taken = (e: Event) => { if (!(presses(e) && inGuide(e))) stop(); };
   const tick = (now: number) => {
-    const chapter = CHAPTERS[i], t = (now - began) / 1000, step = Math.min(0.1, Math.max(0, now - last) / 1000), to = restOf(chapter.id);
+    const chapter = itemAt(CHAPTERS, i), t = (now - began) / 1000, step = Math.min(0.1, Math.max(0, now - last) / 1000), to = restOf(chapter.id);
     last = now;
     if (to === null) { stop(); return; }
     const next = () => {

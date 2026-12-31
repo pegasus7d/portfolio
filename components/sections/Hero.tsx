@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import type { CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Highlights from "@/components/play/Highlights";
@@ -51,7 +50,7 @@ export default function Hero() {
         <div data-intro className="relative mx-auto w-full max-w-5xl">
           <h1
             className="rise beam-text w-fit text-5xl font-bold lg:text-6xl"
-            style={{ "--rise-from": "16px" } as CSSProperties}
+            style={{ "--rise-from": "16px" }}
           >
             Debayan
             <br />
@@ -59,11 +58,11 @@ export default function Hero() {
           </h1>
           <p
             className="on-shore rise mt-4 max-w-md text-base text-primary/85 sm:text-xl"
-            style={{ "--rise-delay": "100ms" } as CSSProperties}
+            style={{ "--rise-delay": "100ms" }}
           >
             Backend engineer specialized in AI systems and integrations.
           </p>
-          <div className="rise mt-8 flex flex-wrap gap-4" style={{ "--rise-delay": "180ms" } as CSSProperties}>
+          <div className="rise mt-8 flex flex-wrap gap-4" style={{ "--rise-delay": "180ms" }}>
             <Link href="/#projects" className="btn-primary">
               View projects
             </Link>
@@ -72,7 +71,7 @@ export default function Hero() {
             </Link>
           </div>
           {/* The flight shows these one at a time; without it, they are listed here */}
-          <dl className="rise mt-12 hidden gap-6 motion-reduce:flex sm:gap-12" style={{ "--rise-delay": "240ms" } as CSSProperties}>
+          <dl className="rise mt-12 hidden gap-6 motion-reduce:flex sm:gap-12" style={{ "--rise-delay": "240ms" }}>
             {RESULTS.map((r) => (
               <div key={r.label} className="flex flex-col-reverse justify-end">
                 <dt className="mt-1 text-xs text-primary/90 sm:text-sm">{r.label}</dt>
@@ -93,7 +92,7 @@ export default function Hero() {
           <div
             key={stop.value}
             data-stop
-            style={{ "--shown": `var(--stop-${i + 1})`, "--seen": `var(--stop-${i + 1}-seen)`, "--move": `var(--stop-${i + 1}-move)` } as CSSProperties}
+            style={{ "--shown": `var(--stop-${i + 1})`, "--seen": `var(--stop-${i + 1}-seen)`, "--move": `var(--stop-${i + 1}-move)` }}
             className="absolute inset-x-0 bottom-44 px-4 motion-reduce:hidden sm:px-6 landscape:bottom-auto landscape:top-1/2 landscape:-translate-y-1/2"
           >
             <div className="mx-auto max-w-5xl">

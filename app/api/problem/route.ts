@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { isGroup } from "@/lib/contract";
 
 /**
  * Writes problems from visitors' browsers to the server log, one line each. Look for "[problem]" in the Vercel logs.
@@ -44,7 +45,8 @@ async function shortText(request: Request) {
 function tidy(text: string) {
   let sent: unknown;
   try { sent = JSON.parse(text); } catch { return null; }
-  const { what, where, page, phone } = (sent ?? {}) as Record<string, unknown>;
+  if (!isGroup(sent)) return null;
+  const { what, where, page, phone } = sent;
   if (typeof what !== "string" || !what || typeof where !== "string" || typeof page !== "string" || !/^\/[\w/.%-]*$/.test(page)) return null;
   return {
     what: what.replace(/\?\S*/g, "").replace(/\S+@\S+/g, "[e-mail]").slice(0, 200),
