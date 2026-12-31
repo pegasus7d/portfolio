@@ -12,19 +12,22 @@ body:has(.world:not([data-world="flat"])) #intro .dusk { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   body:has(.world:not([data-world="flat"])) :is(#projects, #skills, #graph, #contact) { margin-top: 40svh; }
   /* What have I built? The words keep to the right, and the light they are about is at sea on the left */
-  @media (min-width: 900px) { body:has(.world:not([data-world="flat"])) .sw article { width: 47%; margin-left: auto; grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 899px) { body:has(.world:not([data-world="flat"])) .sw-tabs { margin-bottom: 38svh; } }
+  @media (min-width: 1024px) { body:has(.world:not([data-world="flat"])) .sw article { width: 47%; margin-left: auto; grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1023px) { body:has(.world:not([data-world="flat"])) .sw-tabs { margin-bottom: 38svh; } }
   /* The harbour is the world itself, so its window has no frame */
   body:has(.world:not([data-world="flat"])) .hb-stage { background: none; box-shadow: none; overflow: visible; }
 }
 
 /* Words that stand on the world itself, not on a panel */
-body:has(.world:not([data-world="flat"])) :is(#about, #projects, #skills, #graph) { --text-muted: var(--text-soft); text-shadow: 0 1px 12px rgba(5, 10, 22, .8); }
+body:has(.world:not([data-world="flat"])) :is(#about, #projects, #skills, #graph) { --text-muted: var(--text-soft); text-shadow: 0 1px 12px color-mix(in srgb, var(--bg) 85%, transparent); }
 body:has(.world:not([data-world="flat"])) :is(.sw article, .vy-jobs, .hb-card, .fl-sky, .sw-tabs, .hb-roles, .fl-tabs, .fl-do button) { text-shadow: none; }
-body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) button:not([aria-pressed="true"]), body:has(.world:not([data-world="flat"])) :is(.more-work > summary, .hb-more > summary, .fl-twist:not([data-next])) { background: rgba(13, 21, 36, .86); }
+body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) button:not([aria-pressed="true"]), body:has(.world:not([data-world="flat"])) :is(.more-work > summary, .hb-more > summary, .fl-twist:not([data-next])) { background: color-mix(in srgb, var(--panel) 86%, transparent); }
 
 /* The page ends in the morning: the footer lies on the sunrise water, in the last light of the same picture */
 body:has(#contact) { position: relative; }
-body:has(#contact) footer { --text-muted: #2a1c1c; --text-primary: #1a1012; position: absolute; inset: auto 0 0; background: linear-gradient(transparent, rgba(255, 216, 184, .62) 40%); }
+/* by hand: the light of the sunrise itself, bright enough for dark words on any part of the water */
+body:has(#contact) footer { --text-muted: var(--paper-ink); --text-primary: var(--paper-ink); position: absolute; inset: auto 0 0; background: linear-gradient(transparent, rgba(255, 220, 192, .72) 36%); }
+/* by hand: the height of the footer, which lies on the end of this section */
 #contact { padding-bottom: 256px; }
+/* by hand: on a phone its words stand below each other */
 @media (max-width: 639px) { #contact { padding-bottom: 304px; } }

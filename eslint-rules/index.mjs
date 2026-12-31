@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import { homesOf, importsOf, reach, resolve, short } from "./imports.mjs";
+import { classFor, closest, CORNERS, EASES, everyone, filled, LAYERS, shared, SHADOWS, SPACE, stepFor, TEXT, tidy, TIMES, toMs, toPx, WEIGHTS } from "./names.mjs";
 
 /**
  * House rules. Each one exists because of a bug that really happened here; the commit that
@@ -46,6 +46,131 @@ const UNDO = { setInterval: "clearInterval", setTimeout: "clearTimeout", request
 /** Array methods and hooks that call their function at once, while the page is being drawn */
 const AT_ONCE = ["map", "flatMap", "filter", "forEach", "reduce", "some", "every", "find", "findIndex", "sort", "toSorted", "from", "useState", "useMemo", "useReducer"];
 const CHAPTERS = ["intro", "about", "projects", "skills", "graph", "contact"];
+
+/* ── One set of names ────────────────────────────────────────── */
+const VARIABLE_SAYS = {
+  missing: say("There is no variable called {{name}}.{{like}}", "The browser drops the whole line without a word, so a typing slip looks like a design choice.", "{{fix}}"),
+  itself: say("{{name}} is set to itself, so it is empty.", "The gold light in the Architecture map went out like this in d83a3b9: --gold: var(--gold) means nothing at all.", "Give the component its own name, such as --light: var({{name}}), and use that inside it."),
+  unused: say("Nobody uses the variable {{name}}.", "A name that does nothing looks like a promise: somebody changes it and wonders why the page stays the same.", "Delete it, or use it."),
+};
+const missing = (all, name) => { const like = all.like(name); return { name, like: like ? ` Did you mean ${like}?` : "", fix: like ? `Write var(${like}).` : "Use one of the names in app/globals.css, or define it where the component begins." }; };
+
+/** Media queries cannot read variables, so these numbers are written down here and in app/globals.css */
+const WIDTHS = [360, 640, 768, 1024, 1280];
+const WIDTH_SAYS = { width: say("{{got}} is not one of the screen widths.", "There were eleven of them, some 1 pixel apart, so parts of one page changed at different moments.", "Write {{want}}. The widths are 360, 640, 768, 1024 and 1280: min-width takes the number itself, max-width one less.") };
+const widthsIn = (text) => [...text.matchAll(/\(\s*(min|max)-width:\s*([\d.]+)(px|rem|em)\s*\)/g)].map(([got, side, n, unit]) => {
+  const off = side === "max" ? 1 : 0, size = Number(n) * (unit === "px" ? 1 : 16) + off, near = WIDTHS.toSorted((a, b) => Math.abs(a - size) - Math.abs(b - size))[0];
+  return { got, want: `(${side}-width: ${near - off}px)`, problem: size !== near };
+});
+
+const STEP_SAYS = {
+  step: say("{{got}} is typed by hand, but it has a name.", "There were 101 spacings, 77 times and 22 shadows typed by hand, so nothing could be changed in one place.", "Write {{to}}."),
+  off: say("{{got}} is not one of the steps for {{what}}.", "Every extra step makes the site look a little less like one thing.", "Use {{near}}. If this one really must differ, say why in a comment above it: by hand: <why>."),
+};
+/** Only these properties: a width, a height or a place on the screen belongs to the thing itself */
+const SPACED = /^(margin|padding|gap|row-gap|column-gap|scroll-margin|scroll-padding)(-|$)/, TIMED = /^(transition|animation)(-duration)?$/;
+const PLAIN_TOP = 10, LONG = 1000;
+/** The line height that belongs to a text size, in pixels */
+const lineOf = (step) => toPx(shared().get(`--text-${step}--line-height`));
+/** Parts of a list, split at the commas that are not inside brackets */
+const listOf = (text) => text.split(/,(?![^(]*\))/).map((t) => t.trim());
+const named = (got, to) => ({ id: "step", got, to });
+/** What is wrong with one value of one property, if anything. The same answer for a style file, style={{}} and a class. */
+function stepProblem(property, got, inLoop = false) {
+  if (SPACED.test(property)) {
+    const size = toPx(got);
+    // A negative space pulls a thing back by its own size, and 1 pixel is a line
+    if (size === undefined || size <= 1) return undefined;
+    const step = stepFor(SPACE(), size), near = closest(SPACE(), size);
+    return step ? named(got, `var(--spacing-${step})`) : { id: "off", got, what: "space", near: `var(--spacing-${near}), which is ${SPACE()[near]}px` };
+  }
+  if (TIMED.test(property)) {
+    const time = toMs(got);
+    if (time === undefined) { const ease = Object.keys(EASES()).find((k) => EASES()[k] === tidy(got)); return ease ? named(got, `var(--ease-${ease})`) : undefined; }
+    // Loops and long scenes keep their own time, and "as good as nothing" is for people who want no motion
+    if (inLoop || time <= 1 || time >= LONG) return undefined;
+    const step = stepFor(TIMES(), time), near = closest(TIMES(), time);
+    return step ? named(got, `var(--time-${step})`) : { id: "off", got, what: "time", near: `var(--time-${near}), which is ${TIMES()[near]}ms` };
+  }
+  if (property === "z-index") {
+    const layer = Number(got), step = stepFor(LAYERS(), layer);
+    if (Number.isNaN(layer) || Math.abs(layer) <= PLAIN_TOP) return undefined;
+    return step ? named(got, `var(--layer-${step})`) : { id: "off", got, what: "layers", near: `var(--layer-${closest(LAYERS(), layer)}), or a number up to ${PLAIN_TOP} inside one component` };
+  }
+  if (property === "box-shadow") { const shadow = stepFor(SHADOWS(), tidy(filled(got))); return shadow ? named(got, `var(--shadow-${shadow})`) : undefined; }
+  return undefined;
+}
+/** Text and corners in style={{}}. In style files type-scale and corner-scale look at them. */
+const sized = (steps, start, what) => (got) => { const n = toPx(got) ?? (/^\d+$/.test(got) ? Number(got) : undefined), step = stepFor(steps(), n); return !n ? undefined : step ? named(got, `var(${start}${step})`) : { id: "off", got, what, near: `var(${start}${closest(steps(), n)})` }; };
+const SIZED = { "font-size": sized(TEXT, "--text-", "text"), "font-weight": sized(WEIGHTS, "--font-weight-", "weight"), "border-radius": sized(CORNERS, "--radius-", "corners") };
+
+/** Tailwind's own steps that this site does not have, and values in square brackets */
+const PALETTE = /-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe)-\d+(\/|$)/;
+const IN_CLASS = [
+  { start: /^(rounded(?:-(?:[trbl]|[se]{1,2}|[tb][lr]))?)-/, steps: CORNERS, namespace: "--radius-", stock: /^(xs|sm|md|lg|xl|[234]xl)$/ },
+  { start: /^(text)-/, steps: TEXT, namespace: "--text-", stock: /^(xs|sm|base|lg|\d?xl)$/ },
+  { start: /^(font)-/, steps: WEIGHTS, namespace: "--font-weight-", stock: /^(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/ },
+  { start: /^(-?(?:[pm][trblxyse]?|gap(?:-[xy])?|space-[xy]|scroll-[pm][trblxy]?))-/, steps: SPACE, namespace: "--spacing-", stock: /^(?!0$)[\d.]+$/ },
+  { start: /^(shadow)-/, steps: SHADOWS, namespace: "--shadow-", stock: /^(\d?xs|sm|md|lg|\d?xl)$/ },
+  { start: /^(ease)-/, steps: EASES, namespace: "--ease-", stock: /^(in|out|in-out)$/ },
+  { start: /^(duration)-/, steps: TIMES, namespace: "--time-", stock: /^\d{1,3}$/ },
+  { start: /^(z)-/, steps: LAYERS, namespace: "--layer-", stock: /^\d{2,}$/, fine: (v) => Number(v) <= PLAIN_TOP },
+];
+function classProblem(whole) {
+  const at = whole.search(/[^:]*(\[.*)?$/), before = whole.slice(0, at).endsWith(":") || !at ? whole.slice(0, at) : "", name = whole.slice(before.length);
+  if (name === "rounded" || name === "shadow") return { fix: `Pick one: ${Object.keys(name === "rounded" ? CORNERS() : SHADOWS()).map((k) => `${name}-${k}`).join(", ")}.` };
+  if (PALETTE.test(name)) return { fix: "Use one of the shared colours, such as text-link or bg-surface." };
+  if (/\/\[/.test(name)) return { fix: "Use bg-fill or bg-fill-strong for a light fill, or a whole number such as /60." };
+  const inside = name.match(/^(.*)-\[var\((--[\w-]+)\)\](\/\d+)?$/), word = inside && classFor().get(inside[2]);
+  if (word) return { want: `${before}${inside[1]}-${word}${inside[3] ?? ""}` };
+  const kind = IN_CLASS.find((k) => k.start.test(name));
+  if (!kind) return undefined;
+  const start = name.match(kind.start)[1], value = name.slice(start.length + 1), typed = value.match(/^\[([^\]]+)\]$/)?.[1]?.replace(/_/g, " "), steps = kind.steps();
+  const list = `Pick one: ${Object.keys(steps).map((k) => `${start}-${k}`).join(", ")}.`;
+  if (!typed) return kind.stock.test(value) && !(value in steps) && !kind.fine?.(value) ? { fix: list } : undefined;
+  const size = toPx(typed) ?? toMs(typed) ?? (/^\d+$/.test(typed) ? Number(typed) : tidy(filled(typed))), step = stepFor(steps, size);
+  if (step) return { want: `${before}${start}-${step}` };
+  return typeof size === "number" && size > 1 && !kind.fine?.(size) ? { fix: list } : undefined;
+}
+/** Pictures made on the server know nothing about the page's variables */
+const forPicture = (context) => context.sourceCode.ast.body.some((n) => n.type === "ImportDeclaration" && n.source.value === "next/og");
+
+/** Colours as [r, g, b, a], from the ways they are written here */
+function colour(text) {
+  // rgb(255 215 154 / 50%) is the newer way to write rgba(255, 215, 154, .5)
+  const t = text.trim().replace(/\s*[,/]\s*|\s+(?=[\d.])/g, ",").replace(/\(,/, "(").replace(/\s/g, "").toLowerCase();
+  if (t === "white") return [255, 255, 255, 1];
+  if (t === "black") return [0, 0, 0, 1];
+  // How a wash is made of a shared colour: color-mix(in srgb, #ffd79a 16%, transparent)
+  const mixed = text.match(/^color-mix\(in srgb, (.+) ([\d.]+)%, transparent\)$/), base = mixed && colour(mixed[1]);
+  if (base) return [...base.slice(0, 3), (base[3] * Number(mixed[2])) / 100];
+  const rgb = t.match(/^rgba?\((\d+),(\d+),(\d+)(?:,([\d.]+)(%?))?\)$/);
+  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), rgb[4] === undefined ? 1 : Number(rgb[4]) / (rgb[5] ? 100 : 1)];
+  const hex = t.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/)?.[1];
+  if (!hex) return null;
+  const full = hex.length < 6 ? [...hex].map((c) => c + c).join("") : hex;
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)).concat(full.length === 8 ? parseInt(full.slice(6), 16) / 255 : 1);
+}
+const COLOUR = /#[0-9a-fA-F]{3,8}\b|rgba?\([^()]*\)|(?<![\w-])(white|black)(?![\w-])/g;
+/** The shared colours, read from where they are defined, so this list never goes out of date */
+let coloursOnce;
+const sharedColours = () => (coloursOnce ??= [...shared()].flatMap(([name, value]) => { const c = name.startsWith("--color-") || /^var\(/.test(value) ? null : colour(filled(value)); return c ? [{ name, value, c }] : []; }));
+const COLOUR_SAYS = {
+  same: say("{{got}} is written by hand, but it is the shared colour {{name}}.", "The gold was typed by hand in many files, so it could not be changed in one place (d83a3b9).", "Write var({{name}})."),
+  close: say("{{got}} is almost the same as the shared colour {{name}} ({{value}}).", "Shades that nearly match look like mistakes, and nobody can tell which one is meant.", "Write var({{name}}). If it really must differ, say why in a comment above it: by hand: <why>."),
+  loose: say("{{got}} is a colour that only exists here.", "There were 192 different colours typed by hand, so a change of mood never reached the whole site.", "Use a shared colour from app/globals.css, or a part of one: color-mix(in srgb, var(--gold) 30%, transparent). In a drawing, say why in a comment above it: by hand: <why>."),
+};
+/** Every colour in a piece of text. A colour that has a name must use it; any other needs a reason. */
+function checkColours(context, node, text, from, reason) {
+  for (const { 0: got, index } of text.matchAll(COLOUR)) {
+    const c = colour(got);
+    if (!c) continue;
+    const near = sharedColours().map((s) => ({ ...s, off: Math.max(...[0, 1, 2].map((i) => Math.abs(s.c[i] - c[i]))) + Math.abs(s.c[3] - c[3]) * 200 })).sort((a, b) => a.off - b.off)[0];
+    const kind = near?.off < 0.5 ? "same" : reason() ? null : near?.off <= 4 ? "close" : "loose";
+    if (!kind) continue;
+    context.report({ node, messageId: kind, data: { got, name: near?.name, value: near?.value }, fix: kind === "loose" ? null : (fixer) => fixer.replaceTextRange([from + index, from + index + got.length], `var(${near.name})`) });
+  }
+}
 
 export const rules = {
   "declarative-dom": rule({
@@ -318,22 +443,59 @@ export const rules = {
     };
   }, { fixable: "code" }),
 
-  "shared-colour": rule({
-    same: say("{{got}} is written by hand, but it is the shared colour {{name}}.", "The gold was typed by hand in many files, so it could not be changed in one place (d83a3b9).", "Write var({{name}})."),
-  }, (context) => {
+  "shared-colour": rule(COLOUR_SAYS, (context) => {
     // Pictures made on the server know nothing about the page's variables
-    if (context.sourceCode.ast.body.some((n) => n.type === "ImportDeclaration" && n.source.value === "next/og")) return {};
+    if (forPicture(context)) return {};
     return {
       JSXAttribute(node) {
         if (!/^(className|style|fill|stroke|stopColor|color)$/.test(node.name.name) || !node.value) return;
         const from = context.sourceCode.getRange(node.value)[0];
-        for (const { 0: got, index } of context.sourceCode.getText(node.value).matchAll(COLOUR)) {
-          const c = colour(got), same = c && sharedColours().find((s) => s.c.every((v, i) => v === c[i]));
-          if (same) context.report({ node, messageId: "same", data: { got, name: same.name }, fix: (fixer) => fixer.replaceTextRange([from + index, from + index + got.length], `var(${same.name})`) });
-        }
+        checkColours(context, node, context.sourceCode.getText(node.value), from, () => excused(context, node, "by hand"));
       },
     };
   }, { fixable: "code" }),
+
+  "shared-step": rule({
+    ...STEP_SAYS,
+    bracket: say("\"{{got}}\" has a value typed by hand, but there is a class for it.", "Twenty classes had their own numbers and colours in square brackets, so a change in app/globals.css passed them by.", "Write \"{{want}}\"."),
+    gone: say("\"{{got}}\" is not one of the site's own classes.", "Only the names in app/globals.css become classes. Any other step does nothing, or is a second scale beside ours.", "{{fix}}"),
+  }, (context) => {
+    if (forPicture(context)) return {};
+    const checkClasses = (node, text) => {
+      const from = context.sourceCode.getRange(node)[0] + context.sourceCode.getText(node).indexOf(text);
+      for (const { 0: got, index } of text.matchAll(/[^\s"'`]+/g)) {
+        const found = classProblem(got);
+        if (!found) continue;
+        const fix = found.want && ((fixer) => fixer.replaceTextRange([from + index, from + index + got.length], found.want));
+        context.report({ node, messageId: found.want ? "bracket" : "gone", data: { got, want: found.want, fix: found.fix }, fix });
+      }
+    };
+    return {
+      "JSXAttribute[name.name='className']"(node) { deep(node, (n) => { if (n.type === "Literal" && typeof n.value === "string") checkClasses(n, n.value); if (n.type === "TemplateElement") checkClasses(n, n.value.raw); }); },
+      "JSXAttribute[name.name='style'] Property"(node) {
+        const { value } = node, name = nameOf(node.key)?.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+        if (!name || value.type !== "Literal" || excused(context, node, "by hand")) return;
+        const text = typeof value.value === "number" && !/^(z-index|font-weight|line-height)$/.test(name) ? `${value.value}px` : String(value.value);
+        const found = SIZED[name]?.(text) ?? stepProblem(name, text);
+        if (found) context.report({ node: value, messageId: found.id, data: found, fix: found.to && ((fixer) => fixer.replaceText(value, `"${found.to}"`)) });
+      },
+    };
+  }, { fixable: "code" }),
+
+  "real-variable": rule(VARIABLE_SAYS, (context) => {
+    const all = everyone(context.sourceCode.text, false);
+    const check = (node, text) => { for (const [, name] of text.matchAll(/var\(\s*(--[\w-]+)(?!\$|[\w-])/g)) if (!all.exists(name)) context.report({ node, messageId: "missing", data: missing(all, name) }); };
+    return {
+      Literal(node) { if (typeof node.value === "string") check(node, node.value); },
+      TemplateElement(node) { check(node, node.value.raw + (node.tail ? "" : "${")); },
+      "JSXAttribute[name.name='style'] Property > Literal.key"(node) { if (String(node.value).startsWith("--") && !all.used(node.value)) context.report({ node, messageId: "unused", data: { name: node.value } }); },
+    };
+  }),
+
+  "screen-widths": rule(WIDTH_SAYS, (context) => {
+    const check = (node, text) => { for (const width of widthsIn(text)) if (width.problem) context.report({ node, messageId: "width", data: width }); };
+    return { Literal(node) { if (typeof node.value === "string") check(node, node.value); }, TemplateElement(node) { check(node, node.value.raw); } };
+  }),
 
   "named-events": rule({
     loose: say("This event has its name typed out by hand.", "A typing slip makes it fail silently: nobody hears it and nothing complains.", "Export the name once, next to its detail type, and use that constant on both sides."),
@@ -410,67 +572,114 @@ export const plainText = {
 };
 
 /* ── Style files ─────────────────────────────────────────────── */
-const SIZES = { 11: 16, 12: 16, 14: 24, 16: 24, 20: 32, 24: 32, 32: 40, 40: 48, 56: 64 };
-const RADII = [1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 40];
 /** Opening something with max-width, max-height or grid rows is allowed: it happens once, and there is no other way */
 const LAYOUT = /^((min-)?(width|height)|top|left|right|bottom|inset(-.+)?|(margin|padding)(-.+)?|all|font-size|line-height|gap|(row|column)-gap|flex-basis|border(-.+)?-width)$/;
-const inPx = (n) => (n.type === "Dimension" && ["px", "rem"].includes(n.unit) ? Number(n.value) * (n.unit === "rem" ? 16 : 1) : undefined);
+const inPx = (n) => (n.type === "Dimension" ? toPx(n.value + n.unit) : undefined);
 const px = (v) => (v.children?.length === 1 ? inPx(v.children[0]) : undefined);
-
-/** Colours as [r, g, b, a], from the ways they are written here */
-function colour(text) {
-  // rgb(255 215 154 / 50%) is the newer way to write rgba(255, 215, 154, .5)
-  const t = text.trim().replace(/\s*[,/]\s*|\s+(?=[\d.])/g, ",").replace(/\(,/, "(").replace(/\s/g, "").toLowerCase();
-  const rgb = t.match(/^rgba?\((\d+),(\d+),(\d+)(?:,([\d.]+)(%?))?\)$/);
-  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), rgb[4] === undefined ? 1 : Number(rgb[4]) / (rgb[5] ? 100 : 1)];
-  const hex = t.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/)?.[1];
-  if (!hex) return null;
-  const full = hex.length < 6 ? [...hex].map((c) => c + c).join("") : hex;
-  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)).concat(full.length === 8 ? parseInt(full.slice(6), 16) / 255 : 1);
-}
-const COLOUR = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g;
-/** The shared colours, read from where they are defined, so this list never goes out of date */
-let shared;
-const sharedColours = () => (shared ??= [...(readFileSync(new URL("../app/globals.css", import.meta.url), "utf8").match(/:root \{[\s\S]*?\n\}/)?.[0] ?? "").matchAll(/(--[a-z-]+):\s*([^;]+);/g)].flatMap(([, name, value]) => { const c = colour(value); return c ? [{ name, value: value.trim(), c }] : []; }));
+/** Is there a comment "by hand: <why>" in this rule, or right above it? */
+const byHand = (context, node) => {
+  let owner = node;
+  while (owner && owner.type !== "Rule" && owner.type !== "Atrule") owner = context.sourceCode.getParent(owner);
+  const { start, end } = (owner ?? node).loc;
+  return context.sourceCode.comments.some((c) => /by hand:\s*\S+(\s+\S+){1,}/.test(c.value) && ((c.loc.end.line >= start.line - 1 && c.loc.end.line <= start.line) || (c.loc.start.line >= start.line && c.loc.end.line <= end.line)));
+};
+const swap = (node, to) => (fixer) => fixer.replaceTextRange([node.loc.start.offset, node.loc.end.offset], to);
 
 export const cssRules = {
-  "shared-colour": rule({
-    same: say("{{got}} is written by hand, but it is the shared colour {{name}}.", "There were 551 colours typed by hand here, 234 of them different, so nothing could be changed in one place.", "Write var({{name}})."),
-    close: say("{{got}} is almost the same as the shared colour {{name}} ({{value}}).", "Shades that nearly match look like mistakes, and nobody can tell which one is meant.", "Write var({{name}}). If it really must differ, give it its own name in :root in app/globals.css."),
-  }, (context) => ({
+  "shared-colour": rule(COLOUR_SAYS, (context) => ({
     Declaration(node) {
-      if (node.property.startsWith("--") && /globals\.css$/.test(context.filename)) return;
-      for (const { 0: got, index } of context.sourceCode.getText(node.value).matchAll(COLOUR)) {
-        const c = colour(got);
-        if (!c) continue;
-        const near = sharedColours().map((s) => ({ ...s, off: Math.max(...[0, 1, 2].map((i) => Math.abs(s.c[i] - c[i]))) + Math.abs(s.c[3] - c[3]) * 200 })).sort((a, b) => a.off - b.off)[0];
-        if (!near || near.off > 4) continue;
-        const start = context.sourceCode.getRange(node.value)[0] + index;
-        context.report({ node, messageId: near.off === 0 ? "same" : "close", data: { got, name: near.name, value: near.value }, fix: (fixer) => fixer.replaceTextRange([start, start + got.length], `var(${near.name})`) });
-      }
+      // In a mask, black only means "show this"
+      if ((node.property.startsWith("--") && /globals\.css$/.test(context.filename)) || /mask/.test(node.property)) return;
+      // A component may give a colour its own name, as long as it is not one we already have
+      checkColours(context, node, context.sourceCode.getText(node.value), context.sourceCode.getRange(node.value)[0], () => node.property.startsWith("--") || byHand(context, node));
     },
   }), { fixable: "code" }),
   "type-scale": rule({
-    size: say("{{size}}px is not one of the text sizes.", "The site had 28 different text styles before 386a0bc.", "Use 12, 14, 16, 20, 24, 32, 40 or 56 (see The design rules in docs/UI-SKILLS.md)."),
-    line: say("Text of {{size}}px needs a line height of {{want}}px, not {{got}}px.", "Lines must sit on the 8-point grid, and the same size must look the same everywhere (386a0bc).", "Write line-height: {{want}}px."),
+    named: say("{{got}} is typed by hand, but it has a name.", "There were 201 text sizes and 75 weights typed by hand, so the text could not be changed in one place.", "Write {{to}}."),
+    size: say("{{got}} is not one of the {{what}}.", "The site had 28 different text styles before 386a0bc.", "Use {{near}} (see The design rules in docs/UI-SKILLS.md)."),
+    line: say("Text of size {{size}} needs its own line height, not {{got}}.", "Lines must sit on the 8-point grid, and the same size must look the same everywhere (386a0bc).", "Write line-height: {{to}}."),
+    alone: say("This text size has no line height.", "It borrows one from somewhere else, so the same size looks different in another place.", "Add line-height: {{to}}."),
   }, (context) => ({
     Block(node) {
       const find = (p) => node.children.find((d) => d.type === "Declaration" && d.property === p);
-      const size = find("font-size"), line = find("line-height"), s = size && px(size.value);
-      if (!s) return;
-      if (!(s in SIZES)) return context.report({ node: size, messageId: "size", data: { size: String(s) } });
-      const l = line && px(line.value);
-      if (l && l !== SIZES[s]) context.report({ node: line, messageId: "line", data: { size: String(s), want: String(SIZES[s]), got: String(l) } });
+      const size = find("font-size"), line = find("line-height"), weight = find("font-weight");
+      const report = (d, messageId, data, fix) => context.report({ node: d, messageId, data, fix });
+      if (weight?.value.children?.[0]?.type === "Number") {
+        const got = weight.value.children[0].value, step = stepFor(WEIGHTS(), Number(got));
+        if (step) report(weight, "named", { got, to: `var(--font-weight-${step})` }, swap(weight.value, `var(--font-weight-${step})`));
+        else report(weight, "size", { got, what: "text weights", near: Object.keys(WEIGHTS()).map((k) => `var(--font-weight-${k})`).join(", ") });
+      }
+      if (!size) { const l = line && px(line.value); if (l) { const step = stepFor(Object.fromEntries(Object.keys(TEXT()).map((k) => [k, lineOf(k)])), l); report(line, step ? "named" : "size", { got: `${l}px`, what: "line heights", to: `var(--text-${step}--line-height)`, near: "the line height of a text size, such as var(--text-base--line-height)" }); } return; }
+      const text = context.sourceCode.getText(size.value).trim(), typed = px(size.value), step = typed ? stepFor(TEXT(), typed) : text.match(/^var\(--text-(\w+)\)$/)?.[1];
+      if (typed && !step) return report(size, "size", { got: text, what: "text sizes", near: Object.keys(TEXT()).map((k) => `var(--text-${k})`).join(", ") });
+      if (typed) report(size, "named", { got: text, to: `var(--text-${step})` }, swap(size.value, `var(--text-${step})`));
+      // An em, an 0 or a size that is worked out has no line height of its own
+      if (!step || !(step in TEXT())) return;
+      const to = `var(--text-${step}--line-height)`, got = line && context.sourceCode.getText(line.value).trim();
+      if (!line) report(size, "alone", { to }, (fixer) => fixer.insertTextAfterRange([size.loc.start.offset, size.loc.end.offset], `; line-height: ${to}`));
+      else if (tidy(filled(got)) !== tidy(filled(to))) report(line, "line", { size: step, got, to }, swap(line.value, to));
+      else if (px(line.value)) report(line, "named", { got, to }, swap(line.value, to));
     },
-  })),
+  }), { fixable: "code" }),
   "corner-scale": rule({
-    corner: say("A corner of {{r}}px is not in the design rules.", "Seven different corners were in use before 386a0bc.", "Use 8 for small things, 16 inner boxes, 24 cards, 32 big stages, or half the height for buttons."),
+    named: say("A corner of {{got}} is typed by hand, but it has a name.", "There were 164 corners typed by hand, so they could not be changed in one place.", "Write {{to}}. Use var(--radius-full) for a button, or anything else with round ends."),
+    corner: say("A corner of {{got}} is not in the design rules.", "Seven different corners were in use before 386a0bc.", "Use --radius-small for small things, --radius-box for inner boxes, --radius-card for cards, --radius-stage for big stages, or --radius-full for buttons."),
   }, (context) => ({
     Declaration(node) {
       if (!/^border(-\w+-\w+)?-radius$/.test(node.property)) return;
-      const r = (node.value.children ?? []).map(inPx).find((n) => n && !RADII.includes(n));
-      if (r) context.report({ node, messageId: "corner", data: { r: String(r) } });
+      for (const n of node.value.children ?? []) {
+        const r = inPx(n), got = r && context.sourceCode.getText(n), step = r && stepFor(CORNERS(), r);
+        if (!r) continue;
+        if (step) context.report({ node: n, messageId: "named", data: { got, to: `var(--radius-${step})` }, fix: swap(n, `var(--radius-${step})`) });
+        else if (!byHand(context, node)) context.report({ node: n, messageId: "corner", data: { got } });
+      }
     },
+  }), { fixable: "code" }),
+  "shared-step": rule(STEP_SAYS, (context) => {
+    const tell = (node, found) => { if (found && (found.id === "step" || !byHand(context, node))) context.report({ node, messageId: found.id, data: found, fix: found.to && swap(node, found.to) }); };
+    const text = (n) => context.sourceCode.getText(n).trim();
+    return {
+      Declaration(node) {
+        const { property, value } = node, parts = value.children ?? [];
+        if (SPACED.test(property)) for (const n of parts) for (const one of n.type === "Function" && /^(max|min|clamp)$/.test(n.name) ? n.children : [n]) tell(one, stepProblem(property, text(one)));
+        if (property === "z-index" && parts[0]) tell(parts[0], stepProblem(property, text(parts[0])));
+        if (TIMED.test(property)) {
+          const lists = parts.reduce((all, n) => { if (n.type === "Operator" && n.value === ",") all.push([]); else all.at(-1).push(n); return all; }, [[]]);
+          for (const list of lists) {
+            // The first time is how long it takes. The second is a wait, and belongs to the scene.
+            const time = list.find((n) => (n.type === "Dimension" && toMs(text(n)) !== undefined) || /^var\(--time-/.test(text(n))), loop = list.some((n) => n.name === "infinite");
+            if (time) tell(time, stepProblem(property, text(time), loop));
+            for (const n of list) if (n.type === "Function") tell(n, stepProblem(property, text(n)));
+          }
+        }
+        if (property === "box-shadow" && parts.length) {
+          const all = text(value), whole = parts.length > 1 ? stepProblem(property, all) : undefined;
+          if (whole) return tell(value, whole);
+          let at = value.loc.start.offset + context.sourceCode.getText(value).indexOf(all);
+          for (const one of listOf(all)) { at = context.sourceCode.text.indexOf(one, at); const found = !one.startsWith("var(") && stepProblem(property, one), range = [at, at + one.length]; if (found) context.report({ node, messageId: found.id, data: found, fix: (fixer) => fixer.replaceTextRange(range, found.to) }); }
+        }
+      },
+    };
+  }, { fixable: "code" }),
+  "real-variable": rule(VARIABLE_SAYS, (context) => {
+    const all = everyone(context.sourceCode.text, true);
+    let inline = false;
+    return {
+      "Atrule[name='theme']"(node) { inline = /inline/.test(context.sourceCode.getText(node.prelude)); },
+      "Atrule[name='theme']:exit"() { inline = false; },
+      Declaration(node) {
+        const text = context.sourceCode.getText(node.value), own = node.property.startsWith("--") ? node.property : undefined;
+        for (const [, name] of text.matchAll(/var\(\s*(--[\w-]+)/g)) {
+          // Inside @theme inline, one name may hand on another with the same name
+          if (name === own) { if (!inline) context.report({ node, messageId: "itself", data: { name } }); }
+          else if (!all.exists(name)) context.report({ node, messageId: "missing", data: missing(all, name) });
+        }
+        if (own && text.trim() !== "initial" && !all.used(own)) context.report({ node, messageId: "unused", data: { name: own } });
+      },
+    };
+  }),
+  "screen-widths": rule(WIDTH_SAYS, (context) => ({
+    "Atrule[name='media']"(node) { for (const width of widthsIn(context.sourceCode.getText(node.prelude))) if (width.problem) context.report({ node: node.prelude, messageId: "width", data: width }); },
   })),
   "cheap-motion": rule({
     slow: say("This animates {{prop}}, so the browser lays out the page again on every frame.", "It stutters on weak phones, where we measured 46 frames a second while scrolling.", "Animate transform or opacity instead. To open something, use grid-template-rows: 0fr → 1fr."),

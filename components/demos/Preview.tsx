@@ -24,7 +24,7 @@ function Apps() {
         })}
         {PLUGS.map(([logo, x, y, size]) => (
           <g key={logo}>
-            <rect x={x - size / 2} y={y - size / 2} width={size} height={size} rx={size * 0.3} fill="#f4f5f7" />
+            <rect x={x - size / 2} y={y - size / 2} width={size} height={size} rx={size * 0.3} fill="var(--paper)" />
             <image href={`/icons/apps/${logo}.svg`} x={x - size / 4} y={y - size / 4} width={size / 2} height={size / 2} />
           </g>
         ))}

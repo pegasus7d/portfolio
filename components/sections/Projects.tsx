@@ -35,7 +35,7 @@ export default function Projects({ projects }: ProjectsSectionProps) {
             />
           ))}
         </div>
-        <p className="mt-6 text-center text-xs text-[var(--text-muted)]">
+        <p className="mt-6 text-center text-xs text-muted">
           The AI Video Studio film is real. The other pictures are illustrations, not screenshots.
         </p>
       </details>

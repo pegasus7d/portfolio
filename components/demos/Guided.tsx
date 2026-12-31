@@ -58,7 +58,7 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
         </button>
         {playing && <i className="gd-steps" aria-hidden="true" style={{ transform: `scaleX(${(at + 1) / moments.length})` }} />}
       </div>
-      <span ref={hand} className="ws-hand" data-on={playing || undefined} aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 2l14 11-6.4 1L9.4 20z" fill="#111" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg></span>
+      <span ref={hand} className="ws-hand" data-on={playing || undefined} aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 2l14 11-6.4 1L9.4 20z" fill="var(--paper-ink)" stroke="var(--white)" strokeWidth="1.6" strokeLinejoin="round" /></svg></span>
       {/* A new key puts the demo back to its beginning before each run */}
       <Safe key={run} say="This demo stopped working">{children}</Safe>
     </div>

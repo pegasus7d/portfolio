@@ -71,11 +71,28 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 **Content.** `lib/contract.ts` checks the top part of every file in `content/` during the build. A new field goes into
 `lib/types.ts` and into the contract; TypeScript complains if you forget the second.
 
-**Colours.** Use the shared variables in `:root` in `app/globals.css`, in style files and in components.
-`bun run lint:fix` replaces a hand-typed colour that matches, or in style files nearly matches, one of them.
+**One set of names.** Every colour, text size, corner, space, time, layer and shadow is defined once, in
+`app/globals.css`. A style file writes the variable, and a component writes the class with the same word:
+`var(--panel)` is `bg-panel`, `var(--spacing-4)` is `p-4`, `var(--radius-card)` is `rounded-card`. There are three layers,
+and no more: the scale, names by use, and a component's own variables where it really has a setting.
+
+```css
+/* Good */
+.note { padding: var(--spacing-4); border-radius: var(--radius-box); color: var(--text-soft); font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
+/* Bad: nothing here follows when the site changes */
+.note { padding: 16px; border-radius: 12px; color: rgba(235, 235, 245, .8); font-size: 14px; }
+```
+
+By hand is right for 0, 1px lines, percentages, widths and heights, loops, waits, and a negative margin that centres
+something. A part of a colour is `color-mix(in srgb, var(--gold) 30%, transparent)`. Another value in a drawing needs a reason
+above it: `/* by hand: the paint of the lighthouse */`. Media queries cannot read variables: use 360, 640, 768, 1024 or
+1280, and one less for `max-width`. `bun run lint:fix` writes the names for you.
 
 When the same kind of error keeps coming back in one file, do not patch it a third time. Ask whether
 the code is in the wrong kind of file.
+
+To take back one step of a big style change, run `node scripts/take-back.mjs <commit>`. `git revert` works line by line, and
+our style files have several rules on one line.
 
 After a new bug, add a rule for it and a case to `eslint-rules/history.test.mjs`, then run
 `bun run lint:proof`. It checks every rule against broken code, most of it real code from history, and

@@ -18,7 +18,7 @@ interface Lens {
   map: string;
 }
 
-/** Encodes an edge lens for a rounded rectangle as a red/green displacement map. */
+/** Encodes an edge lens for a rounded-small rectangle as a red/green displacement map. */
 function buildLens(width: number, height: number, radius: number, bezel: number): Lens | null {
   const canvas = document.createElement("canvas");
   const w = Math.max(1, Math.round(width / 2));

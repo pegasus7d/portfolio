@@ -20,12 +20,12 @@ export default function PostCard({ post }: { post: PostMeta }) {
   }, []);
   return (
     <div ref={box} className="relative h-full">
-      <Link href={`/blog/${post.slug}`} className="card-glow card-lift pressable group flex h-full flex-col overflow-hidden rounded-3xl">
-        <div className="h-[288px] shrink-0 overflow-hidden bg-[var(--panel)]" aria-hidden="true">{near && <Safe key={String(paused)}><PostScene slug={post.slug} still={paused} /></Safe>}</div>
+      <Link href={`/blog/${post.slug}`} className="card-glow card-lift pressable group flex h-full flex-col overflow-hidden rounded-card">
+        <div className="h-[288px] shrink-0 overflow-hidden bg-panel" aria-hidden="true">{near && <Safe key={String(paused)}><PostScene slug={post.slug} still={paused} /></Safe>}</div>
         <div className="flex flex-1 flex-col p-6">
           <h3 className="text-balance text-xl font-semibold">{post.title}</h3>
-          <p className="mt-2 text-base text-foreground/80">{post.summary}</p>
-          <span className="mt-auto pt-6 text-sm text-blue-400">Read and try it <span aria-hidden="true" className="card-arrow inline-block">&rarr;</span></span>
+          <p className="mt-2 text-base text-primary/80">{post.summary}</p>
+          <span className="mt-auto pt-6 text-sm text-link">Read and try it <span aria-hidden="true" className="card-arrow inline-block">&rarr;</span></span>
         </div>
       </Link>
       <button type="button" className="film-pause" aria-label={`${paused ? "Play" : "Pause"} the film for ${post.title}`} onClick={() => setPaused(!paused)}>

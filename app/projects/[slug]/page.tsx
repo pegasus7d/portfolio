@@ -51,7 +51,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <article className="pb-20 pt-6 sm:pb-24 md:pb-32">
-      <div className="sticky top-20 z-30 mx-auto h-14 w-full max-w-5xl px-4 sm:px-6">
+      <div className="sticky top-20 z-bar mx-auto h-14 w-full max-w-5xl px-4 sm:px-6">
       <PageBar
         back={{ href: "/#projects", title: "Projects" }}
         title={project.title}
@@ -65,13 +65,13 @@ export default async function ProjectPage({ params }: Props) {
         <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
           <h1 className="w-fit text-4xl font-bold sm:text-5xl">{project.title}</h1>
         </ViewTransition>
-        <p className="mt-4 max-w-2xl text-balance text-xl text-foreground/80">{project.summary}</p>
-        {project.why && <p className="why mt-6 max-w-2xl text-balance text-base text-foreground"><b>Why it matters</b>{project.why}</p>}
+        <p className="mt-4 max-w-2xl text-balance text-xl text-primary/80">{project.summary}</p>
+        {project.why && <p className="why mt-6 max-w-2xl text-balance text-base text-primary"><b>Why it matters</b>{project.why}</p>}
         <div className="mt-6 flex flex-wrap gap-2">
           {project.stack.map((tech) => (
             <span
               key={tech}
-              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs text-[var(--text-muted)]"
+              className="rounded-full border border-border bg-surface px-2 py-1 text-xs text-muted"
             >
               {tech}
             </span>
@@ -152,9 +152,9 @@ export default async function ProjectPage({ params }: Props) {
             playsInline
             poster={project.video.poster}
             src={project.video.src}
-            className="aspect-video w-full rounded-3xl bg-black"
+            className="aspect-video w-full rounded-card bg-black"
           />
-          <figcaption className="mt-4 text-center text-xs text-[var(--text-muted)]">
+          <figcaption className="mt-4 text-center text-xs text-muted">
             {project.video.caption}
           </figcaption>
         </figure>
@@ -183,14 +183,14 @@ export default async function ProjectPage({ params }: Props) {
 
       <Link
         href={`/projects/${next.slug}`}
-        className="pressable card-glow group mt-16 flex items-center justify-between gap-6 rounded-3xl p-6"
+        className="pressable card-glow group mt-16 flex items-center justify-between gap-6 rounded-card p-6"
       >
         <span className="min-w-0">
-          <span className="block text-sm text-[var(--text-muted)]">Next project</span>
+          <span className="block text-sm text-muted">Next project</span>
           <span className="mt-1 block text-xl font-semibold">{next.title}</span>
-          <span className="mt-1 block text-sm text-foreground/65">{next.summary}</span>
+          <span className="mt-1 block text-sm text-primary/65">{next.summary}</span>
         </span>
-        <span className="card-arrow text-blue-400" aria-hidden="true">
+        <span className="card-arrow text-link" aria-hidden="true">
           &rarr;
         </span>
       </Link>

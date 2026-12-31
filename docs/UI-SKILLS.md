@@ -119,17 +119,24 @@ Visitors never see that button.
 | 1 Jan 2027 | Tests that live in the project. They open every page, follow every section link, read the resume by keyboard, play all 11 demos and the whole trip, and sail the ships through 60 random changes. Every word and number of every page is kept in a file, because pictures of a page also change when only the browser does. A second script makes 12 deliberate mistakes to prove the tests notice | None: written from the project's own history | `tests/`, `playwright.config.ts`, `scripts/mutants.mjs` |
 | 1 Jan 2027 | What a visitor sees when something breaks. A broken demo, section or 3D scene fails alone, and a broken page says so and offers a way back. Browser errors and page loads over 10 seconds go to our own server log, without cookies or anything about the visitor. Wrong front matter stops the build and names the file and the field. A 3D scene that crashed used to turn flat in silence, and now it is reported. The home page grew by 1.4 KB as sent | None: written for this site | `components/ui/Safe.tsx`, `lib/report.ts`, `lib/invariant.ts`, `lib/contract.ts`, `app/api/problem/route.ts` |
 | 1 Jan 2027 | TypeScript has its own command and is part of every publish, with three stricter settings | None | `tsconfig.json`, `package.json` |
+| 1 Jan 2027 | One set of names for colours, text, corners, space, times, layers, shadows and screen widths, for style files and classes alike. Checks read the names from `app/globals.css` and find a value typed by hand, a name that does not exist and a name nobody uses. Nearly equal shades and times became one. The light in the Architecture map is gold again. Compared picture by picture with the version before | None: written from the project's own styles | `app/globals.css`, `eslint-rules/names.mjs`, `eslint-rules/index.mjs`, all style files |
 
 ## The design rules
 
 | What | Rule |
 | --- | --- |
-| Text sizes and line heights | 12/16, 14/24, 16/24, 20/32, 24/32, 32/40, 40/48, 56/64 |
-| Weight | 400 for reading, 600 up to size 20, 700 from size 24 |
-| Spacing | Steps of 8, with 4 for small gaps |
-| Corners | 8 small things, 16 inner boxes, 24 cards, 32 big stages, fully round for buttons |
+| Where | All names are defined once in `app/globals.css`. A style file writes `var(--radius-card)`, a component writes `rounded-card` |
+| Text sizes and line heights | 12/16 `text-xs`, 14/24 `text-sm`, 16/24 `text-base`, 20/32 `text-xl`, 24/32 `text-2xl`, 32/40 `text-3xl`, 40/48 `text-4xl`, 56/64 `text-5xl`, and 96/104 `text-6xl` for the name on the first screen. In a style file: `--text-sm` with `--text-sm--line-height`, always both |
+| Weight | 400 `--font-weight-normal` for reading, 600 `semibold` up to size 20, 700 `bold` from size 24 |
+| Spacing | Steps of 8, with 4 and 12 for small things. The number counts in fours: `--spacing-4` is 16, and so is `p-4` |
+| Corners | 8 `--radius-small`, 16 `--radius-box` inside a card, 24 `--radius-card`, 32 `--radius-stage`, fully round `--radius-full` for buttons |
+| Times | 200 `--time-fast` colours and presses, 300 `--time-normal` small things that arrive, 400 `--time-slow` boxes that move, 700 `--time-long` journeys. Loops, waits and anything over a second keep their own |
+| Easings | `--ease-out-strong` to arrive, `--ease-in-out-strong` to go from one place to another |
+| Layers | `--layer-sky`, `--layer-bar`, `--layer-guide`, `--layer-menu`, `--layer-skip`. Inside one component, numbers up to 10 |
+| Shadows | `--shadow-edge`, `--shadow-edge-gold`, `--shadow-edge-gold-soft` thin lines, `--shadow-shine` upper rim, `--shadow-card`, `--shadow-button`, `--shadow-glass`, `--shadow-float` above the page, `--shadow-glow` chosen |
+| Screen widths | 360, 640, 768, 1024, 1280. Typed as numbers, because a media query cannot read a variable |
 | Height | Buttons 48, small choices 40 |
-| Colour | Night blue behind, gold for the chosen or guiding thing, blue for the main action, green good, red bad |
+| Colour | Night blue behind, gold for the chosen or guiding thing, blue for the main action, green good, red bad. Words: `--text-primary`, `--text-soft`, `--text-quiet`, `--text-muted`, from strong to weak. Light demo screens use the `--paper` colours |
 | Dates | 1 Mar 2026, and "May 2025 to now" |
 | Words | Short, and clear to someone who does not write code |
 
