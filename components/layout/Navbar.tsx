@@ -114,7 +114,7 @@ export default function Navbar() {
 
           <Link
             href="/"
-              className="flex shrink-0 items-baseline text-base font-semibold"
+              className="flex shrink-0 items-center text-base font-semibold"
           >
             Debayan<span className="text-foreground/60">.dev</span>
           </Link>
