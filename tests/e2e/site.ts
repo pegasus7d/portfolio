@@ -56,7 +56,12 @@ export async function landsOn(page: Page, id: string) {
 }
 
 /** Puts a part of the page on screen at once, without the smooth scroll */
-export const jumpTo = (page: Page, selector: string) => page.locator(selector).first().evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "start" }));
+export async function jumpTo(page: Page, selector: string) {
+  const part = page.locator(selector).first();
+  // While the page arrives, React keeps its last parts hidden for a moment, and a jump to a hidden part does nothing
+  await part.waitFor();
+  await part.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "start" }));
+}
 
 /**
  * Lets the page's own clock run fast until something is true, for parts that play for a long time.

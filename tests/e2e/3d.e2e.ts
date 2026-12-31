@@ -1,4 +1,5 @@
 import { lowest } from "./contrast";
+import type { Page } from "@playwright/test";
 import { expect, jumpTo, landsOn, test } from "./site";
 
 /** The same promises as in the flat picture, on a real graphics chip. Machines without one, like GitHub's, skip these. */
@@ -74,4 +75,38 @@ test("a reader keeps their place when the graphics chip gives out", async ({ pag
   await expect(page.locator(".world")).toHaveAttribute("data-world", "flat");
   await expect.poll(async () => Math.abs((await top()) - before), "The page got shorter and took the reader to another chapter. See keepPlace() in components/world/course.ts.").toBeLessThan(8);
   await expect(page.locator(".hb-stage")).toHaveAttribute("data-mode", "list");
+});
+
+test.describe("the chest with the resume", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+    // The rest of the night loads when a visitor comes near, and the chest is part of it
+    await jumpTo(page, "#contact");
+    await expect(page.locator("[data-chest]")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("[data-chest]"), "Nobody has opened it yet, so its lid should be shut").toHaveAttribute("data-chest", "new");
+  });
+
+  for (const [name, open] of [
+    ["a press", (page: Page) => page.locator("[data-chest]").click()],
+    ["Enter", (page: Page) => page.locator("[data-chest]").press("Enter")],
+    ["the space bar", (page: Page) => page.locator("[data-chest]").press("Space")],
+  ] as const) {
+    test(`${name} opens it, and it stays ajar after closing`, async ({ page }) => {
+      const chest = page.locator("[data-chest]"), sheet = page.getByRole("dialog", { name: "Resume" });
+      await open(page);
+      await expect(sheet, `${name} should open the resume from the chest`).toBeVisible();
+      await expect(sheet).toContainText("Cimba.ai");
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+      await expect(chest, "The keyboard should be back on the chest").toBeFocused();
+      await expect(chest, "Once found, the chest should stay a little open").toHaveAttribute("data-chest", "found");
+    });
+  }
+
+  test("it is ajar as well after the resume was opened from the menu", async ({ page }) => {
+    await page.locator("header").getByRole("link", { name: "Resume", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Resume" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-chest]")).toHaveAttribute("data-chest", "found");
+  });
 });

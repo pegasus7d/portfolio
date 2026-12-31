@@ -39,6 +39,8 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
   const course = plotCourse(), boxes = lightBoxes();
   let fleet: typeof orders.ships | undefined;
   let place = -1, before = 0, clock = 3, pace = 1, quiet = 0, scrolled = -1, heard = -1, asked = false, gone = false;
+  /** Where the button over the chest stands now, in pixels */
+  let sign: { on?: HTMLElement; x: number; y: number; wide: number } = { x: 0, y: 0, wide: 0 };
 
   /** The rest of the night loads once the visitor is on the way, or has come in further down the page */
   const sendForNight = async (world: World) => {
@@ -118,8 +120,15 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       if (button) {
         const around = button.offsetParent?.getBoundingClientRect();
         button.style.visibility = seen ? "visible" : "hidden";
-        if (seen && around) button.style.transform = `translate(-50%, -50%) translate(${(at.x * width - around.left).toFixed(1)}px, ${(at.y * height - around.top).toFixed(1)}px)`;
-        if (seen) button.style.setProperty("--chest", `${Math.round(at.wide * width)}px`);
+        if (seen && around) {
+          const x = Math.round(at.x * width - around.left), y = Math.round(at.y * height - around.top), wide = Math.round(at.wide * width);
+          // The view sways a little all the time. The button holds still through that, or it would be hard to press.
+          if (button !== sign.on || Math.abs(x - sign.x) > 3 || Math.abs(y - sign.y) > 3 || Math.abs(wide - sign.wide) > 3) {
+            sign = { on: button, x, y, wide };
+            button.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+            button.style.setProperty("--chest", `${wide}px`);
+          }
+        }
       }
       // The light falls on the paper from where the lamp stands
       if (orders.reading) {
