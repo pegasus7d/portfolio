@@ -6,6 +6,7 @@ import { onTrip } from "@/components/journey/trip";
 import Safe from "@/components/ui/Safe";
 import type { Job } from "@/lib/jobs";
 import { tell } from "@/components/world/orders";
+import { useReading } from "@/components/world/useWorldMode";
 import { TALL, WIDE, along, legs, type Chart, type Point } from "./chart";
 import { glide } from "./glide";
 import JobDemo from "./JobDemos";
@@ -95,6 +96,7 @@ export default function Voyage({ jobs }: { jobs: Job[] }) {
   /** Out of sight, the turning beams and logos hold still: they made the browser lay out the page on every frame */
   const [away, setAway] = useState(true);
   const [touring, setTouring] = useState(true);
+  const reading = useReading();
   const at = Math.round(p);
 
   const set = useCallback((to: number) => { now.current = to; setP(to); }, []);
@@ -123,7 +125,7 @@ export default function Voyage({ jobs }: { jobs: Job[] }) {
     return () => { near.disconnect(); halt.current?.(); };
   }, []);
   useEffect(() => {
-    if (!inView || !touring) return;
+    if (!inView || !touring || reading) return;
     let timer: ReturnType<typeof setTimeout>;
     if (!begun.current) { begun.current = true; set(0); }
     const next = () => {
@@ -136,7 +138,7 @@ export default function Voyage({ jobs }: { jobs: Job[] }) {
     };
     timer = setTimeout(next, onTrip() ? 1300 : STAY - 2000);
     return () => clearTimeout(timer);
-  }, [inView, touring, last, sail, set]);
+  }, [inView, touring, reading, last, sail, set]);
 
   const drag = (e: PointerEvent<HTMLDivElement>) => {
     if (e.type === "pointerdown") {

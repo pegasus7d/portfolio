@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { Download, X } from "lucide-react";
+import { tell } from "@/components/world/orders";
+import { useWorldMode } from "@/components/world/useWorldMode";
 import { RESUME_DOWNLOAD_NAME, RESUME_HREF } from "./file";
 import resume from "./resume.json";
 import { openSheet } from "./sheet";
@@ -19,7 +21,7 @@ const Save = () => (
   </a>
 );
 
-/** Stands beside the paper on a wide screen, and lights it */
+/** Stands beside the paper on a wide screen, and lights it. Only where the real one is not there. */
 const Lighthouse = () => (
   <div className="rs-house" aria-hidden="true">
     <i className="rs-beam" />
@@ -41,9 +43,17 @@ export default function ResumeSheet({ open, onClosed }: { open: boolean; onClose
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => (open && dialog.current ? openSheet(dialog.current, onClosed) : undefined), [open, onClosed]);
 
+  // On the home page it opens inside the world: the page steps back, and the real lamp turns to the paper
+  const world = useWorldMode(), atSea = world === "ready" || world === "afloat";
+  useEffect(() => {
+    if (!open) return;
+    tell({ reading: true });
+    return () => tell({ reading: false });
+  }, [open]);
+
   return (
-    <dialog ref={dialog} className="rs" aria-labelledby="rs-title">
-      <Lighthouse />
+    <dialog ref={dialog} className="rs" data-at-sea={atSea || undefined} aria-labelledby="rs-title">
+      {!atSea && <Lighthouse />}
       <div className="rs-bar" data-bar="">
         <div>
           <h2 id="rs-title">Resume</h2>

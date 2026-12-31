@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { wantsCalm } from "@/lib/motion";
 import { onTrip } from "@/components/journey/trip";
 import { tell } from "@/components/world/orders";
+import { useReading } from "@/components/world/useWorldMode";
 import Safe from "@/components/ui/Safe";
 import { isLight } from "@/lib/light";
 import type { ProjectMeta } from "@/lib/types";
@@ -26,6 +27,7 @@ export default function Showcase({ projects }: { projects: ProjectMeta[] }) {
   const list = BEST.flatMap((b) => { const p = projects.find((q) => q.slug === b.slug); return p ? [{ ...p, ...b }] : []; });
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const reading = useReading();
   const [seen, setSeen] = useState(false);
   const [near, setNear] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -39,18 +41,18 @@ export default function Showcase({ projects }: { projects: ProjectMeta[] }) {
     return () => { close.disconnect(); sight.disconnect(); };
   }, []);
   useEffect(() => {
-    if (!seen || !playing || wantsCalm()) return;
+    if (!seen || !playing || reading || wantsCalm()) return;
     // On the guided trip all three have to fit in the time we stay
     const timer = setTimeout(() => setAt((n) => (n + 1) % list.length), onTrip() ? HURRY : STAY);
     return () => clearTimeout(timer);
-  }, [seen, playing, at, list.length]);
+  }, [seen, playing, reading, at, list.length]);
 
   // Each project is a light at sea; the world behind the page sails to the one on show
   useEffect(() => { tell({ project: at }); }, [at]);
 
   const now = list[at];
   return (
-    <div className="sw" ref={root} data-trip data-running={(seen && playing) || undefined}>
+    <div className="sw" ref={root} data-trip data-running={(seen && playing && !reading) || undefined}>
       <div className="sw-tabs" role="group" aria-label="My three best projects">
         {list.map((p, i) => <button key={p.slug} type="button" aria-pressed={i === at} onClick={() => { setPlaying(false); setAt(i); }}><span>{p.title}</span><i aria-hidden="true" /></button>)}
         <button type="button" className="sw-pause" onClick={() => setPlaying(!playing)} aria-label={playing ? "Stop turning" : "Turn by itself"}>

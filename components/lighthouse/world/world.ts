@@ -55,6 +55,10 @@ export interface World {
   /** Where the harbour's window is on screen: its middle, and its height, as shares of the frame */
   window: { x: number; y: number; high: number; tall: boolean };
   mood?: "good" | "bad";
+  /** 0 to 1 while the resume lies open: darker, calmer, and the beam rests on the paper */
+  reading: number;
+  /** Where the lamp is across the frame, 0 left to 1 right. Beyond that it is out of the picture. */
+  lampX(): number;
   /** 0 to 1 as the foot of the page comes in: the picture rises, so the last words lie on open water */
   tail: number;
   /** Brings in what the boat meets after the map */
@@ -211,6 +215,18 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     camera.fov = p.lens;
     camera.setViewOffset(width, height, -p.x * width, p.y * height, width, height);
   };
+  /** While the resume is open on a wide screen, the picture slides until the lighthouse stands in the free space beside the paper */
+  const PAPER = 800;
+  const besideThePaper = (much: number) => {
+    const { view } = camera, margin = (width - PAPER) / 4 / width;
+    if (!view || width < 1280) return;
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+    end.copy(u.uLamp.value).project(camera);
+    if (end.z > 1) return;
+    const x = end.x * 0.5 + 0.5, y = 0.5 - end.y * 0.5, f = smooth(0, 1, much);
+    camera.setViewOffset(width, height, view.offsetX - ((x < 0.5 ? margin : 1 - margin) - x) * width * f, view.offsetY - (MathUtils.clamp(y, 0.24, 0.5) - y) * height * f, width, height);
+  };
   const lightning = buildLightning();
   /** The one boat: on the map, past the three lights, into harbour, through the storm and home */
   const berth = new Vector3(), next = new Vector3();
@@ -265,6 +281,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     place: 0,
     project: 0,
     tail: 0,
+    reading: 0,
+    lampX: () => { const v = u.uLamp.value.clone().project(camera); return v.z > 1 ? 0.5 : v.x * 0.5 + 0.5; },
     route: { x: 0, z: 0, turn: 0 },
     window: { x: 0.5, y: 0.5, high: 0.5, tall: false },
     kit: { u, glow: map },
@@ -305,17 +323,26 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
         camera.rotation.z += Math.sin(seconds * 0.62) * 0.014 * storm;
       }
 
+      if (world.reading > 0) besideThePaper(world.reading);
+
       // The beam turns by itself until someone takes hold of it, and carries on from where they let go
       if (before < 0) turn += (seconds / TURN) * Math.PI * 2;
       before = seconds;
       const ease = 1 - Math.exp(-step * 5);
       hold += ((world.steer ? 1 : 0) - hold) * ease;
-      turn += (step / TURN) * Math.PI * 2 * (1 - hold);
+      turn += (step / TURN) * Math.PI * 2 * (1 - hold) * (1 - world.reading);
       free.set(Math.sin(turn), -0.022, Math.cos(turn)).normalize();
       // In harbour the light rests on the ship that fits best
       const lead = place > 1.6 && place < 2.4 ? night?.harbour.lead() : undefined;
       if (lead) { free.copy(lead).setY(1).sub(u.uLamp.value).normalize(); turn = Math.atan2(free.x, free.z); }
-      if (world.steer) {
+      if (world.reading > 0) {
+        // The paper lies in the middle of the screen. The beam comes to the side of it where the lamp stands.
+        const lamp = MathUtils.clamp(world.lampX() * 2 - 1, -0.3, 0.3);
+        pointAt(lamp, 0.35, wanted).sub(u.uLamp.value).normalize();
+        // There are two beams, so half a turn is the most it ever has to go. Its own turning waits, and goes on from there.
+        const far = Math.atan2(wanted.x, wanted.z) - turn, short = far - Math.PI * Math.round(far / Math.PI), a = turn + short * smooth(0, 1, world.reading);
+        beam.set(Math.sin(a), -0.022, Math.cos(a)).normalize();
+      } else if (world.steer) {
         pointAt(world.steer.x, world.steer.y, wanted).sub(u.uLamp.value).normalize();
         beam.lerp(wanted, ease).normalize();
         turn = Math.atan2(beam.x, beam.z);
@@ -332,7 +359,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       const lit = smooth(STORM + 0.25, SUNRISE, place), docked = smooth(1.2, 1.9, place) * (1 - smooth(2.2, 2.9, place));
       // Rough weather rises on the way there. Then the visitor's own system decides how bad it gets.
       trouble += ((world.mood === "bad" ? 1 : world.mood === "good" ? 0.1 : 0.78) - trouble) * (1 - Math.exp(-step * 0.9));
-      storm = trouble * smooth(HARBOUR + 0.3, STORM, place) * (1 - smooth(STORM + 0.1, SUNRISE - 0.25, place));
+      renderer.toneMappingExposure = MathUtils.lerp(1.3, 0.62, world.reading);
+      storm = trouble * (1 - 0.7 * world.reading) * smooth(HARBOUR + 0.3, STORM, place) * (1 - smooth(STORM + 0.1, SUNRISE - 0.25, place));
       u.uStorm.value = storm;
       u.uFlash.value = lightning(seconds, storm, world.mood === "bad");
       u.uDawn.value = lit;
