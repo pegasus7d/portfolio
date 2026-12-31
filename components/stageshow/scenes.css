@@ -35,9 +35,11 @@
   .pj-cockpit { display: grid; gap: 4px; padding: 12px 16px; }
   .pj-rail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
   .pj-kpi {
-    display: grid;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    padding: 12px;
+    padding: 8px;
     border-radius: 8px;
     background: var(--ss-ink-1);
   }
@@ -66,6 +68,25 @@
     transform-origin: left;
     transition: transform 800ms cubic-bezier(0.23, 1, 0.32, 1);
   }
+
+  /* One button: the word changes in place once it is pressed */
+  .pj-send { display: flex; align-items: center; gap: 8px; height: 32px; font-size: 12px; line-height: 16px; color: var(--ss-text-strong); }
+  .pj-approve {
+    display: grid;
+    will-change: transform;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--ss-accent);
+    color: #fff;
+    font-weight: 500;
+    text-align: center;
+    transition: background-color 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .pj-approve[data-pressed] { transform: scale(0.96); }
+  .pj-approve[data-on] { background: #1f8f4a; }
+  .pj-approve > span { grid-area: 1 / 1; transition: opacity 160ms ease; }
+  .pj-approve > span + span, .pj-approve[data-on] > span { opacity: 0; }
+  .pj-approve[data-on] > span + span { opacity: 1; }
 
   /* IntentFlow */
   .pj-term {

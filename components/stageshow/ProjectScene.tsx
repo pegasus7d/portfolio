@@ -40,11 +40,14 @@ interface Step {
 function Scene({
   beats,
   wideHeight = HEIGHT,
+  clicks,
   children,
 }: {
   beats: number[];
   /** Taller picture for a card that spans the row */
   wideHeight?: number;
+  /** What the cursor presses to reach a beat, by beat number */
+  clicks?: Record<number, string>;
   children: (step: number, width: number) => ReactNode;
 }) {
   const [ref, width] = useWidth();
@@ -52,6 +55,8 @@ function Scene({
   const script = async (a: Act<Step>) => {
     for (let i = 0; i < beats.length; i++) {
       await a.wait(beats[i]);
+      const target = clicks?.[i + 1];
+      if (target) await a.click(target);
       await a.set({ step: i + 1 });
     }
   };
@@ -67,6 +72,7 @@ function Scene({
           poster={{ step: beats.length }}
           play="once"
           script={script}
+          cursor={clicks ? { at: { x: width * 0.72, y: height * 0.8 }, style: "real", idle: 1200 } : undefined}
           className="pj"
         >
           {(s) => children(s.step, width)}
@@ -79,12 +85,11 @@ function Scene({
 const SESSIONS = [
   { name: "Fix login redirect", use: [0.2, 0.5, 0.5], done: 2 },
   { name: "Write API tests", use: [0.1, 0.4, 0.8], done: 3 },
-  { name: "Update the docs", use: [0, 0.2, 0.45], done: 9 },
 ];
 
 function CommandCenter() {
   return (
-    <Scene beats={[500, 900, 1000, 900]}>
+    <Scene beats={[500, 800, 900, 700]} clicks={{ 4: "approve" }}>
       {(step, width) => {
         const at = Math.min(Math.max(step - 1, 0), 2);
         return (
@@ -94,7 +99,7 @@ function CommandCenter() {
                 {["Needs review", "CI", "Cost"].map((name, i) => (
                   <span key={name} className="pj-kpi">
                     <span className="pj-label">{name}</span>
-                    <Bar w={[28, 20, 36][i]} h={8} r={4} tone={5} />
+                    <Bar w={[16, 12, 20][i]} h={8} r={4} tone={5} />
                   </span>
                 ))}
               </div>
@@ -108,6 +113,13 @@ function CommandCenter() {
                   </span>
                 </span>
               ))}
+              <span className="pj-send">
+                <Text className="pj-session__name">Reply to the PR review</Text>
+                <span className="pj-approve" data-target="approve" data-cursor="pointer" data-on={step >= 4 || undefined}>
+                  <span>Approve</span>
+                  <span>Sent</span>
+                </span>
+              </span>
             </div>
           </Window>
         );
@@ -161,22 +173,23 @@ const METRICS = ["Latency", "Tokens", "Failures", "Users"];
 const SHAPES = [
   [52, 58, 50, 62, 55, 48, 51, 42, 44, 36, 38, 30],
   [22, 28, 26, 38, 36, 48, 52, 50, 64, 70, 78, 88],
+  [40, 34, 46, 30, 32, 24, 28, 18, 20, 12, 14, 9],
 ];
 
 function UsageInsights() {
   return (
-    <Scene beats={[300, 1900]}>
+    <Scene beats={[300, 1500, 1400]} clicks={{ 2: "tokens", 3: "failures" }}>
       {(step, width) => {
-        const tokens = step >= 2;
+        const metric = Math.max(step - 1, 0);
         return (
           <div className="pj-panel" style={{ width: width - 48 }}>
             <div className="pj-panel__head">
               <Text className="pj-title">Agent usage</Text>
               <span className="pj-export">Export CSV</span>
             </div>
-            <Tabs items={METRICS} value={tokens ? 1 : 0} className="pj-tabs" />
+            <Tabs items={METRICS} targets={["latency", "tokens", "failures", "users"]} value={metric} className="pj-tabs" />
             <div className="pj-plot">
-              <Chart data={SHAPES[tokens ? 1 : 0]} max={100} width={width - 80} height={112} show={step >= 1} />
+              <Chart data={SHAPES[metric]} max={100} width={width - 80} height={112} show={step >= 1} />
             </div>
           </div>
         );

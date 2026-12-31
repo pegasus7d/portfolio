@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import SystemDiagram from "@/components/projects/SystemDiagram";
+import LazyScene from "@/components/stageshow/LazyScene";
 import FilmStory from "@/components/story/FilmStory";
 import { getProjectBySlug, getProjectSlugs } from "@/lib/content";
 
@@ -70,6 +71,12 @@ export default async function ProjectPage({ params }: Props) {
           </a>
         )}
       </header>
+
+      {!project.video && (
+        <div className="mt-10">
+          <LazyScene slug={project.slug} />
+        </div>
+      )}
 
       {project.diagram && (
         <section className="mt-10">
