@@ -85,9 +85,9 @@ function Mark({ src, round }: { src: string; round: boolean }) {
       <span>
         {Array.from({ length: 12 }, (_, i) => <i key={i} style={{ transform: `translateZ(${i - 11}px)` }} />)}
         {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
-        <img src={src} alt="" width={96} height={96} draggable={false} />
+        <img src={src} alt="" width={96} height={96} draggable={false} loading="lazy" />
         {/* eslint-disable-next-line @next/next/no-img-element -- the same logo on the back, so a spin never shows a blank */}
-        <img src={src} alt="" width={96} height={96} draggable={false} />
+        <img src={src} alt="" width={96} height={96} draggable={false} loading="lazy" />
       </span>
     </span>
   );

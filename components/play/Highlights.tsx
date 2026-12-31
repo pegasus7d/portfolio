@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import "./highlights.css";
 
 const CIMBA = { name: "Cimba.ai", logo: "/logos/cimba.svg" };
-const ITTIAM = { name: "Ittiam", logo: "/logos/ittiam-white.png" };
-const ONELOT = { name: "OneLot", logo: "/logos/onelot.png" };
+const ITTIAM = { name: "Ittiam", logo: "/logos/ittiam-white.webp" };
+const ONELOT = { name: "OneLot", logo: "/logos/onelot.webp" };
 
 /** Real results. `at` is the stop, then where in that view on a wide screen and on a phone (-1 to 1). */
 const HIGHLIGHTS = [

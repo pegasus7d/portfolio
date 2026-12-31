@@ -170,7 +170,7 @@ const ROLES: RoleEntry[] = [
     skills: ["FFmpeg", "NFS", "KEDA", "Redis", "BullMQ", "Docker", "Kubernetes"],
     projects: ["distributed-encode"],
     context: "During IIT Kharagpur",
-    logo: "/logos/ittiam-white.png",
+    logo: "/logos/ittiam-white.webp",
   },
   {
     id: "role:onelot",
@@ -190,7 +190,7 @@ const ROLES: RoleEntry[] = [
     skills: ["React", "Node.js"],
     projects: [],
     context: "During IIT Kharagpur",
-    logo: "/logos/onelot.png",
+    logo: "/logos/onelot.webp",
   },
 ];
 

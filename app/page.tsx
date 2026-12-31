@@ -43,7 +43,7 @@ export default function Home() {
       <About overviewData={overviewData} />
       <Projects projects={projects} />
       <Skills />
-      <GraphSection projects={projects} />
+      <GraphSection />
       <BlogPreview posts={posts} />
       <Contact />
     </>

@@ -86,6 +86,8 @@ Visitors never see that button.
 | 31 Dec 2026 | Fixed the phone that left its place when a page was opened from the home page | `break-ui` | `components/demos/CustomerPhone.tsx` |
 | 31 Dec 2026 | Skills became a sky: pick a role or a skill and the projects that used it light up. The dot menu became a lamp on a rope | `frontend-atlas`, `choreograph`, `accessible-animation` | `components/play/SkillSky.tsx`, `components/journey/` |
 | 31 Dec 2026 | The blog cards act out their idea in a short film that can be paused, with a plain summary | `stageshow`, `taste-copywriting` | `components/stageshow/PostScene.tsx`, `components/play/PostCard.tsx` |
+| 31 Dec 2026 | Architecture is now four real systems. A light travels through each part, and a "What if" button shows what happens when something goes wrong | `frontend-atlas`, `choreograph`, `agentation-self-driving`, `accessible-animation` | `components/graph/SystemFlow.tsx`, `components/graph/systems.ts` |
+| 31 Dec 2026 | Styles travel inside the page, and logos are smaller, so slow phones show the page sooner | `frontend-atlas` | `next.config.ts` |
 
 ## Where things stand
 
@@ -102,8 +104,7 @@ Updated 31 Dec 2026.
 **Still to do**
 
 - Test on a real phone and in Safari
-- Architecture map: the last big piece from the old site
-- Remove the old career graph code, which is no longer used
+- Remove the old career graph and logo map code, which is no longer used
 
 **How a change is made here**
 
