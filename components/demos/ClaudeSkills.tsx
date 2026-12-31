@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
 
@@ -17,17 +18,15 @@ const SKILLS: { name: string; who: string; does: string; lines: string[] }[] = [
 export default function ClaudeSkills() {
   const [at, setAt] = useState(0);
   const [shown, setShown] = useState(1);
-  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
-  useEffect(() => () => clearInterval(timer.current), []);
+  const timer = useTimer();
   const skill = SKILLS[at];
   const run = (i: number) => {
-    clearInterval(timer.current);
     setAt(i); setShown(1);
     let n = 1;
-    timer.current = setInterval(() => {
+    timer.start(620, () => {
       setShown(++n);
-      if (n >= SKILLS[i].lines.length) clearInterval(timer.current);
-    }, 620);
+      if (n >= SKILLS[i].lines.length) timer.stop();
+    });
   };
   return (
     <div className="demo">

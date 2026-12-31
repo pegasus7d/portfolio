@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
+import { useWidth } from "@/hooks/useWidth";
 import { isLight } from "@/lib/light";
 import type { Act } from "./kit/act";
 import { Check } from "./kit/parts/Check";
@@ -93,15 +94,7 @@ function Merge({ width, still }: FilmProps) {
 const FILMS: Partial<Record<string, (p: FilmProps) => React.ReactNode>> = { "building-intentflow": Race, "ask-cimba-test-infra": Merge };
 
 export default function PostScene({ slug, still }: { slug: string; still?: boolean }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const [box, width] = useWidth();
   const Film = FILMS[slug];
   return <div ref={box} style={{ height: HEIGHT }}>{Film && width > 0 && <Film width={width} still={still} />}</div>;
 }

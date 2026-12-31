@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useWhileInView } from "@/hooks/useInView";
+import { useTimer } from "@/hooks/useTimer";
 import { wantsCalm } from "@/lib/motion";
 import type { StoryLine } from "@/lib/types";
 import "./play.css";
@@ -22,16 +24,12 @@ export default function Story({ lines }: { lines: StoryLine[] }) {
   const [at, setAt] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const held = useRef(false);
-  useEffect(() => {
+  const timer = useTimer();
+  useWhileInView(root, () => {
     if (wantsCalm()) return;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const seen = new IntersectionObserver(([entry]) => {
-      clearInterval(timer);
-      if (entry.isIntersecting) timer = setInterval(() => { if (!held.current) setAt((a) => Math.min(2, a + 1)); }, 2800);
-    }, { threshold: 0.6 });
-    if (root.current) seen.observe(root.current);
-    return () => { seen.disconnect(); clearInterval(timer); };
-  }, []);
+    timer.start(2800, () => { if (!held.current) setAt((a) => Math.min(2, a + 1)); });
+    return timer.stop;
+  }, { threshold: 0.6 });
   return (
     <div className="st" ref={root} data-at={at}>
       <svg viewBox="0 0 400 200" aria-hidden="true">

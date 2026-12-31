@@ -2,8 +2,9 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Guided from "@/components/demos/Guided";
+import { useInView } from "@/hooks/useInView";
 import type { TourName } from "@/components/demos/tours";
 import "./play.css";
 
@@ -22,17 +23,7 @@ const DEMOS: { slug: TourName; name: string; Play: ReturnType<typeof dynamic>; h
 /** Every demo, on the home page. Each one loads when it is needed. */
 export default function Playground() {
   const [at, setAt] = useState(0);
-  const [near, setNear] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const seen = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      setNear(true);
-      seen.disconnect();
-    }, { rootMargin: "600px 0px" });
-    if (root.current) seen.observe(root.current);
-    return () => seen.disconnect();
-  }, []);
+  const { ref: root, inView: near } = useInView<HTMLDivElement>({ rootMargin: "600px 0px" });
   const { slug, name, Play, hash = "" } = DEMOS[at];
   return (
     <div className="pg mt-10" ref={root}>

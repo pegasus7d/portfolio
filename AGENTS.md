@@ -112,8 +112,35 @@ style names and pictures nobody uses, parts imported but never shown, and code b
 - Something must stay? Add it to `scripts/dead/exceptions.mjs`, with the reason. A line that is no longer needed is reported too.
 - It cannot see conditions that depend on data, fields nobody reads, or two class names that never meet.
 
-**Checks that run by themselves.** `bun run ci` runs everything on this computer in about a minute and stops at the
-first failure: `lint:proof` and `test`, then `build` (which starts with `check`), then `test:e2e`. `bun run hooks`
+**How to see that everything is fine.** Run `bun run health`. It takes about 8 seconds and shows one line for each check:
+Good, Look at this or Broken, with what to do. The first line is the verdict. It also prints the address of a page with a
+map of the project, where every file that no test touches is red. Slow checks show their last result, and say so when the
+code has changed since. `bun run health --full` runs those too, in about five minutes. It waits for its own turn with `busy`,
+so do not put `busy run` in front of it.
+
+| Check | What it catches | A real example from here |
+| --- | --- | --- |
+| Types | A part that gets the wrong kind of thing | `SectionWrapper` passed on an option that had done nothing for months |
+| Rules | Mistakes that happened here before | Builds that failed whenever Google Fonts was slow |
+| Quick tests | Wrong results in the logic | Ships that sail through each other |
+| Browser tests | What a visitor would notice | The first words stayed on top of the career map |
+| Coverage | Parts that no test ever runs | Nobody tests what a visitor sees when a page breaks |
+| Mistakes on purpose | Tests that run, but would not notice | It lets a menu link work only on the home page, and a test must complain |
+| Dead code | What nobody uses | The old career graph, six old logos and two packages |
+| Packages | Code from others with a known security problem | None so far |
+| Home page speed | A page that got heavy or slow | The first words faded in, so slow phones had to wait |
+
+Something is wrong? Start with the first line that says Broken, from the top: a wrong type often breaks the tests below it.
+Something looks wrong on the site, but all is Good? Then a test is missing: find the part on the map, and write one.
+
+*Coverage* counts the lines of our own code that ran in the quick tests, in the browser tests, or while the pages were
+built. A line that ran is not a line that was checked. That is what `bun run test:mutants` is for. `bun run ci` stops when
+coverage is more than 1 below the number in `scripts/health/limits.json`. Write a test for what is new, and raise the number
+when it has grown. Do not write tests that only repeat the code. Collecting is a switch, `COVERAGE=1`; without it, tests and
+builds are as always. Results are in `.health/`, outside git and the site.
+
+**Checks that run by themselves.** `bun run ci` runs everything on this computer in about a minute and a half and stops at the
+first failure: `check` and `lint:proof`, then the build and `test`, then `test:e2e`, then `coverage`. `bun run hooks`
 turns on two git hooks, once for all worktrees of a clone: a commit checks the changed files, and a push runs
 `bun run ci` on the exact commit. Vercel publishes a push to main at once, so that push hook is the gate. Never use
 `--no-verify` on your own; it is for the owner, in an emergency. The bun and Node.js versions are set in
@@ -133,7 +160,7 @@ against good code that must stay quiet. A rule without a case fails.
 
 | Command | What it does | Time |
 | --- | --- | --- |
-| `bun run test` | The ships' rules, sailed many times | 2 s |
+| `bun run test` | The logic: ships, dates, content files, problem reports, the search for dead code | 3 s |
 | `bun run test:e2e` | Builds the site and uses it like a visitor. `BUILT=1` skips the build, only if you just made it | 50 s |
 | `bun run test:mutants` | Makes 12 deliberate mistakes in a copy, and shows that a test notices each | 3 min |
 
