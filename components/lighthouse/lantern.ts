@@ -99,7 +99,6 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       // The ships ride with their part of the page, so they never pass under its title
       if (dock?.height) world.window = { x: (dock.left + dock.width / 2) / width, y: Math.min(1.15, Math.max(0.2, (dock.top + dock.height / 2) / height)), high: dock.height / height, tall: window.innerWidth < 768 };
       world.place = place;
-      world.tail = course.tail();
       world.project = orders.project;
       world.mood = orders.mood;
       const lit = orders.reading ? 1 : 0;

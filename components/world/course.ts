@@ -19,7 +19,7 @@ const main = (id: string) => byId(id)?.querySelector<HTMLElement>("[data-trip]")
 
 export function plotCourse() {
   /** Per leg: where on the page the world leaves one rest, and where it reaches the next */
-  let legs: [number, number][] = [], last = 0, views: { left: number; top: number; wide: number; high: number }[][] = [];
+  let legs: [number, number][] = [], views: { left: number; top: number; wide: number; high: number }[][] = [];
   const measure = () => {
     const high = window.innerHeight, page = window.scrollY;
     const top = (el: HTMLElement | null) => (el ? el.getBoundingClientRect().top + page : Infinity);
@@ -27,7 +27,6 @@ export function plotCourse() {
     // From the layout alone, so an entrance animation does not disturb it
     const box = (el: HTMLElement) => { let left = 0, y = 0; for (let e: Element | null = el; e instanceof HTMLElement; e = e.offsetParent) { left += e.offsetLeft; y += e.offsetTop; } return { left, top: y, wide: el.offsetWidth, high: el.offsetHeight }; };
     views = SECTIONS.map((id) => [...(byId(id)?.querySelectorAll<HTMLElement>("[data-view]") ?? [])].map(box).filter((v) => v.wide > 0 && v.high > 0));
-    last = document.documentElement.scrollHeight - high;
     const chart = document.querySelector<HTMLElement>("[data-landing]")?.parentElement ?? null;
     const stage = document.querySelector<HTMLElement>("[data-stage]");
     legs = [
@@ -62,8 +61,6 @@ export function plotCourse() {
       for (const [from, to] of legs) at += Math.min(1, Math.max(0, (y - from) / (to - from)));
       return at;
     },
-    /** How far the foot of the page has come in, 0 to 1 */
-    tail: () => Math.min(1, Math.max(0, 1 - (last - window.scrollY) / 260)),
     stop() { grown.disconnect(); window.removeEventListener("resize", measure); },
   };
 }

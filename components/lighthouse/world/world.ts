@@ -75,8 +75,6 @@ export interface World {
   reading: number;
   /** Where the lamp is across the frame, 0 left to 1 right. Beyond that it is out of the picture. */
   lampX(): number;
-  /** 0 to 1 as the foot of the page comes in: the picture rises, so the last words lie on open water */
-  tail: number;
   /** Brings in what the boat meets after the map */
   welcome(night: Night): Promise<void>;
   night(): Night | undefined;
@@ -215,15 +213,15 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     if (chapter === HARBOUR) {
       const { x, y, high, tall: phone } = world.window;
       // In a low window the viewer stands further back: a wider lens would bend the ships
-      const half = Math.tan(up(phone ? 24 : 15.25)) / high, back = Math.max(1, half / Math.tan(up(32)));
+      const half = Math.tan(up(phone ? 27 : 17.6)) / high, back = Math.max(1, half / Math.tan(up(32)));
       const from = inHarbour(0, (phone ? 14 : 11) * back, (phone ? -25 : -33) * back, end);
-      return { angle: 360 + down(Math.atan2(from.x, from.z)), far: Math.hypot(from.x, from.z), high: from.y, yaw: 180, pitch: phone ? -15.5 : -8.2, lens: 2 * down(Math.atan(half / back)), x: x - 0.5, y: 0.5 - y };
+      return { angle: 360 + down(Math.atan2(from.x, from.z)), far: Math.hypot(from.x, from.z), high: from.y, yaw: 180, pitch: phone ? -15.5 - 7 * smooth(0.38, 0.31, high) : -8.2, lens: 2 * down(Math.atan(half / back)), x: x - 0.5, y: 0.5 - y };
     }
     if (chapter === STORM) {
       // On a phone the tower and the boat share one picture. On a wide screen the tower is beside the title, and from
       // higher up the boat is seen far below it, under the panel.
-      const small = width < 768, room = rooms[STORM] ?? MIDDLE;
-      return { angle: 250, far: 190, yaw: 250, high: small ? 9 : 20, pitch: -4, ...fit(small ? [-10, 20, 16, -9] : [-7, 7, 12, 0], room, width, height) };
+      const small = tall || width < 768, room = rooms[STORM] ?? MIDDLE;
+      return { angle: 250, far: 190, yaw: 250, high: small ? 9 : 25, pitch: -4, ...fit(small ? [-10, 20, 16, -9] : [-7, 7, 12, 0], room, width, height) };
     }
     // The same picture as at the top of the page, on the other side of the night
     const shot = SHOTS[0], k = tall ? 1.28 : 1, [x, z] = [shot.from[0] * k, shot.from[2] * k], high = shot.to[1] + (shot.from[1] - shot.to[1]) * k, far = Math.hypot(x, z), angle = 360 + down(Math.atan2(x, z));
@@ -304,7 +302,6 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     progress: 0,
     place: 0,
     project: 0,
-    tail: 0,
     reading: 0,
     lampX: () => { const v = u.uLamp.value.clone().project(camera); return v.z > 1 ? 0.5 : v.x * 0.5 + 0.5; },
     route: { x: 0, z: 0, turn: 0 },
