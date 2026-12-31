@@ -1,3 +1,5 @@
+import type { Filled } from "./list";
+
 /**
  * Single-page guided flow: section order, questions, and the pace of the guided trip.
  */
@@ -15,7 +17,7 @@ export type JourneyStepId =
  * `say` is read out on the guided trip, and `stay` is how many seconds the trip spends there. The opening has
  * no fixed time: trip.ts sails through it.
  */
-export const CHAPTERS: { id: JourneyStepId; hour: string; question: string; say: string; stay: number }[] = [
+export const CHAPTERS: Filled<{ id: JourneyStepId; hour: string; question: string; say: string; stay: number }> = [
   { id: "intro", hour: "Dusk", question: "Who is this?", say: "I build AI systems, and the backend behind them.", stay: 0 },
   { id: "about", hour: "Night", question: "Where have I worked?", say: "Two internships during my degree, then Cimba.ai.", stay: 9 },
   { id: "projects", hour: "Midnight", question: "What have I built?", say: "Three projects to remember.", stay: 13.5 },
@@ -27,10 +29,10 @@ export const CHAPTERS: { id: JourneyStepId; hour: string; question: string; say:
 /** Sections the menu and the address follow */
 export const SCROLL_SPY_IDS: JourneyStepId[] = CHAPTERS.map((c) => c.id);
 
-export type JourneyDetail = {
+export interface JourneyDetail {
   activeId: JourneyStepId | "";
   progress: number;
-};
+}
 
 export const JOURNEY_EVENT = "portfolio:journey";
 

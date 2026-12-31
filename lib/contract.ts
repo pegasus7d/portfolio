@@ -9,6 +9,8 @@ import type { PostMeta, ProjectMeta } from "./types";
 /** Looks at a value and returns what is wrong with it, as "field: problem". T is the type it stands for. */
 interface Check<T> { (value: unknown, at: string): string[]; stands?: T }
 
+/** Is it a group of fields, and not a list or a single value? */
+export const isGroup = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const seen = (value: unknown) => (value === undefined ? "it is missing" : `found ${JSON.stringify(value)}`);
 const plain = <T>(good: (value: unknown) => boolean, want: string): Check<T> => (value, at) => (good(value) ? [] : [`${at}: must be ${want}, but ${seen(value)}`]);
 
@@ -27,11 +29,11 @@ const list = <T>(each: Check<T>, length?: number): Check<T[]> => (value, at) => 
   return value.flatMap((v, i) => each(v, `${at}, number ${i + 1}`));
 };
 const group = <T extends object>(fields: { [K in keyof T]-?: Check<T[K]> }): Check<T> => (value, at) => {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return [`${at || "the top part"}: must have the fields ${Object.keys(fields).join(", ")}, but ${seen(value)}`];
-  const name = (key: string) => (at ? `${at} → ${key}` : key), given = value as Record<string, unknown>;
+  if (!isGroup(value)) return [`${at || "the top part"}: must have the fields ${Object.keys(fields).join(", ")}, but ${seen(value)}`];
+  const name = (key: string) => (at ? `${at} → ${key}` : key);
   // A field with a typing slip would be left out of the page without a word
-  const unknown = Object.keys(given).filter((key) => !Object.hasOwn(fields, key)).map((key) => `${name(key)}: no such field. The fields are ${Object.keys(fields).join(", ")}`);
-  return [...unknown, ...Object.entries<Check<unknown>>(fields).flatMap(([key, check]) => check(given[key], name(key)))];
+  const unknown = Object.keys(value).filter((key) => !Object.hasOwn(fields, key)).map((key) => `${name(key)}: no such field. The fields are ${Object.keys(fields).join(", ")}`);
+  return [...unknown, ...Object.entries<Check<unknown>>(fields).flatMap(([key, check]) => check(value[key], name(key)))];
 };
 
 /** As written in a file: the slug may be left out, and then comes from the file name */
@@ -56,7 +58,7 @@ export const POST = group<Written<PostMeta>>({
 
 /** Gives the fields back with their type, or stops with every problem in the file */
 export function agreed<T>(file: string, fields: unknown, contract: Check<T>): T {
-  const wrong = contract(fields, "");
-  if (wrong.length) throw new Error(`${file} cannot be shown, because its top part is not right:\n${wrong.map((w) => `  - ${w}`).join("\n")}\nFix it in that file. The fields are described in lib/types.ts.`);
-  return fields as T;
+  const wrong = contract(fields, ""), right = (value: unknown): value is T => value === fields && !wrong.length;
+  if (!right(fields)) throw new Error(`${file} cannot be shown, because its top part is not right:\n${wrong.map((w) => `  - ${w}`).join("\n")}\nFix it in that file. The fields are described in lib/types.ts.`);
+  return fields;
 }
