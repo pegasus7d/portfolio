@@ -5,9 +5,9 @@ import { codeRows, functions, isTestHelper, styleRows } from "./read.mjs";
  * The smallest size that counts, chosen by looking at what is in this project (1 Jan 2027). Everything from here up was
  * a real copy. Below it, most pairs are alike by chance: a button in a list, a table of numbers, "display: flex" with a gap.
  */
-const LEAST = { shape: 28, code: 60, style: 7 };
+export const LEAST = { shape: 28, code: 60, style: 7 };
 /** What lib/, hooks/ and the helpers for tests already offer is there to be used, so a smaller copy of that counts too */
-const LEAST_SHARED = { shape: 7, inside: 20, code: 40 };
+export const LEAST_SHARED = { shape: 7, inside: 20, code: 40 };
 
 /** A helper for tests is there for other tests only */
 const isShared = (p, places) => p.open && (/^(lib|hooks)\//.test(p.file) || (isTestHelper(p.file) && places.every((o) => o.file.startsWith("tests/"))));

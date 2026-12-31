@@ -85,25 +85,9 @@ free part of the picture, and the camera puts the tower and the boat there (`roo
 the card where the trip stops a second time on a phone. Two parts that change each other, like the map and its card, are seen together.
 After a change of place or size run `bun run scroll <address> <folder> 390x844t 1440x900` and look at the pictures, not only at the list.
 
-**Server and browser.** A file with `"use client"` may not reach `lib/content.ts`, not even
-through another file. Read the data in a page or a server section and pass it down.
-
-**Styles.** Import the style file of every class you use, in the file that uses it. Give each `<img>` its real
-`width` and `height`, and each `<video>` a `preload`.
-
-**Imports.** One order: packages, then `@/`, then `./`, styles last. `./` is this folder and what lies in it, `@/` is
-everything else, and never `../`. Types have a line of their own: `import type { … }`. `bun run lint:fix` does all of this.
-A page may not bring three.js, the 3D world or a demo into its first load, not even through another file: use `next/dynamic`,
-or `await import()` in an effect. `bun run dead` finds files that import each other in a circle.
-
-**What a page shows.** A key belongs to the part, like its name. The place in the list is only right for a list that never
-changes order or length; say so above it: `// never changes: the words of one sentence`. Write `{list.length > 0 && …}`,
-or the page shows a lonely 0. An engine is given its elements by the component that is ready, like `readyToBeLit()`; it may look
-up where something is, but not change what it found. `bun run test:dev` opens every page on the development server, because only
-there React says that the server and the browser made different pages.
-
-**Links and words.** Link to a section as `/#about`, never `#about`. The words in `content/` are checked too.
-Write "Select" or "Pick", not "Click" or "Hover".
+**What a page shows.** An engine is given its elements by the component that is ready, like `readyToBeLit()`; it may look up where something
+is, but not change what it found. On every frame it first reads all sizes and places, and then writes. `bun run test:dev` opens every page on
+the development server, because only there React says that the server and the browser made different pages.
 
 **When something breaks.** Put `<Safe>` from `components/ui/Safe.tsx` around anything that loads later or draws in 3D,
 so it fails alone. With `say` the reader gets a sentence in its place; without it a picture just stays away.
@@ -118,6 +102,45 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 A CSS variable in `style`, our own events and what only some browsers know stand in `lib/dom.d.ts`, so nobody has to claim them. An option
 that may be given nothing says it: `next?: Stop | undefined`. In three.js ask for `getAttribute("position")`. After an `await`, ask again
 through a small function, like `stopped()`: TypeScript thinks a value cannot have changed in the meantime.
+
+**Every rule, and what holds it.** After a mistake that happened twice, choose the strongest cure: build it so that it cannot happen, then
+a type, then a lint rule whose message names what to use, then a test, and a sentence here only for matters of taste. Then add it to this table.
+
+| Rule | Held by |
+| --- | --- |
+| No check is switched off, no limit gets weaker, no exception is new without the owner's yes | `bun run honest` |
+| No claimed type, no missing item, nothing given to an option that may not have it | TypeScript, `no-unsafe-…` and `ban-ts-comment` |
+| Engines apart from views, no server code or 3D in the first load of a page | `engine-in-view`, `layers`, `declarative-dom` |
+| Engines are given their elements, and read before they write | `engine-is-given`, `read-before-write` |
+| What starts must stop, and 3D gives its memory back | `effect-cleanup`, `scene-cleanup` |
+| One hook for each job, and an effect says when it runs | `shared-effect`, `effect-says-when` |
+| Scroll scenes keep up with React, the first words are visible at once | `scene-keeps-up`, `first-words-visible`, `hero.e2e.ts` |
+| Less motion and weak devices | `motion-gate`, `gentle-video`, `trip.e2e.ts` |
+| The server and the browser make the same page | `same-markup`, `bun run test:dev` |
+| Lists keep their keys, no lonely 0, every picture has its size | `steady-keys`, `no-zero-shown`, `image-size` |
+| Styles are imported where they are used, and only cheap things are animated | `own-styles`, `cheap-motion` |
+| One set of names for colours, text, corners, space, times and widths | `shared-colour`, `type-scale`, `corner-scale`, `shared-step`, `real-variable`, `screen-widths` |
+| Imports in one order and one way, events with a name | `import-order`, `named-events` |
+| Links to a section are `/#about`; no long dashes, no "Click", no old names in the words | `section-links`, `house-words`, `links.e2e.ts` |
+| Nothing unused, nothing twice, no name in a text that leads nowhere | `bun run dead`, `bun run twice` |
+| The resume says what the PDF says, and every icon is the same drawing | `bun run check` |
+| Every field in `content/` is right | `lib/contract.ts`, in the build |
+| Fonts come from the project | `no-restricted-imports` |
+| Words can be read, nothing lies on top of them, one content at a time in a box | `3d.e2e.ts`, `scroll.e2e.ts`, `boxes.e2e.ts`, `bun run scroll` |
+| The words of every page are as agreed | `calm.e2e.ts` |
+| Tests look at a result, wait for the thing itself and all run | `eslint-rules/tests.mjs` |
+| Tests notice a break | `bun run test:mutants`, before a release; that each mistake still fits the code, a quick test |
+
+**Held by nobody.** You have to think of these yourself, and look:
+
+- `<Safe>` around what loads later or draws in 3D.
+- A picture with new content gets a new file name, because browsers keep the old one for a day.
+- Printing with the resume open gives the whole resume on two pages.
+- Every chapter stays smooth on a slow phone. `bun run health` shows the speed of loading only.
+- What is cut off or lies badly in the 3D picture itself, such as a boat cut in half by the edge.
+- Every box on the home page is night glass, buttons are 48 high and small choices 40.
+- Real facts only, in short plain words.
+- Real phones and Safari.
 
 **Content.** `lib/contract.ts` checks the top part of every file in `content/` during the build. A new field goes into
 `lib/types.ts` and into the contract; TypeScript complains if you forget the second.
@@ -218,7 +241,7 @@ against good code that must stay quiet. A rule without a case fails.
 | `bun run test` | The logic: ships, dates, content files, problem reports, the search for dead code | 3 s |
 | `bun run test:e2e` | Builds the site and uses it like a visitor. `BUILT=1` skips the build, only if you just made it | 50 s |
 | `bun run test:dev` | Opens every page on the development server, and fails when React complains | 15 s |
-| `bun run test:mutants` | Makes 33 deliberate mistakes in a copy, and shows that a test notices each | 9 min |
+| `bun run test:mutants` | Makes deliberate mistakes in a copy, and shows that a test notices each | 9 min |
 
 Run one part with `bun run test:e2e hero`. After changing words on purpose, run `bun run test:e2e calm --update-snapshots`
 and read the difference in `tests/e2e/golden/`: it holds every word and number of every page. A new browser test imports
@@ -250,7 +273,7 @@ test("the highlights button opens the list, and Escape closes it", async ({ page
 - `test.skip` needs a condition and a sentence. `test.only` never.
 - Share the steps (open, scroll, press, wait) and the data, and look in `docs/SHARED.md` first. But every test must be readable alone: its name and
   what it expects stay in the test. Two short lines that look alike are better than a clever helper.
-- Then break the code on purpose and see the test fail. For something important, add that mistake to `scripts/mutants.mjs`.
+- Then break the code on purpose and see the test fail. For something important, add that mistake to `scripts/mutants/mistakes.mjs`.
 
 The rules cannot see if a test checks the right thing, or a class in a list of names that is used later. Read it once more as the owner would.
 
