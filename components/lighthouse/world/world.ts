@@ -26,6 +26,11 @@ const SHOTS: Shot[] = [
   { from: [-31, 50, 40], to: [0, 24, -8], shift: [-0.22, 0.04], phone: [0, 0.08], lens: 46 },
 ];
 const TURN = 18;
+/**
+ * The words of each result lie beside the tower: 1 right of it, -1 left. The beam on that side then leans away from
+ * the viewer (more than 0) or towards them, whichever lifts it above the words from where the camera stands.
+ */
+const WORDS: Record<number, [side: number, lean: number]> = { 1: [1, -0.4], 2: [-1, 0.35], 3: [1, 0.65] };
 /** After the last shot the camera climbs until the island is a mark on a map */
 const LEGS = SHOTS.length;
 /** How wide the island is, with the foam around it */
@@ -350,6 +355,14 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       const ease = 1 - Math.exp(-step * 5);
       hold += ((world.steer ? 1 : 0) - hold) * ease;
       turn += (step / TURN) * Math.PI * 2 * (1 - hold) * (1 - world.reading);
+      // At a result the lamp comes to rest beside the words, and only sways a little
+      const stop = Math.round(at), words = !away && Math.abs(at - stop) < 0.3 ? WORDS[stop] : undefined;
+      if (words && !world.steer) {
+        look.set(target.x - camera.position.x, 0, target.z - camera.position.z).normalize();
+        const [side, lean] = words, aside = Math.cos(lean) * side, on = Math.sin(lean);
+        const want = Math.atan2(-look.z * aside + look.x * on, look.x * aside + look.z * on) + Math.sin(seconds * 0.4) * 0.12, far = want - turn;
+        turn += (far - Math.PI * Math.round(far / Math.PI)) * (1 - Math.exp(-step * 2.2));
+      }
       free.set(Math.sin(turn), -0.022, Math.cos(turn)).normalize();
       // In harbour the light rests on the ship that fits best
       const lead = place > 1.6 && place < 2.4 ? night?.harbour.lead() : undefined;
