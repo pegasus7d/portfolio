@@ -4,7 +4,8 @@ import { expect, jumpTo, landsOn, playUntil, test } from "./site";
 
 const sailing = (page: Page) => page.locator("html[data-trip-on]");
 const start = async (page: Page) => { await page.goto("/"); await page.getByRole("button", { name: "trip" }).click(); await expect(sailing(page)).toBeAttached(); };
-const moving = (page: Page) => expect.poll(() => page.evaluate(() => window.scrollY), "The trip started, but the page does not move").toBeGreaterThan(40);
+/** The opening waits three seconds before it moves. The page's own clock can run through those. */
+const moving = (page: Page) => playUntil(page, 10, () => page.evaluate(() => window.scrollY > 40), "The trip started, but the page does not move.");
 
 test("the one-minute trip tells every chapter and ends at Contact", async ({ page }) => {
   await page.clock.install();
@@ -26,6 +27,7 @@ for (const [name, act] of [
   ["its own Stop button", (page: Page) => page.getByRole("button", { name: "Stop", exact: true }).click()],
 ] as const) {
   test(`${name} stops the trip and gives the page back`, async ({ page }) => {
+    await page.clock.install();
     await start(page);
     await moving(page);
     await leaveGuide(page);

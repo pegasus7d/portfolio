@@ -37,7 +37,7 @@ export const test = plain.extend<Visitor & { troubles: string[] }>({
 });
 export { expect };
 
-/** Waits until a section has been at the top of the screen, below the menu, for a whole second */
+/** Waits until a section has been at the top of the screen, below the menu, for half a second. A late correction comes after 160 ms */
 export async function landsOn(page: Page, id: string) {
   await expect(page, `The address should name the section, so a copied link opens at #${id}`).toHaveURL(new RegExp(`/#${id}$`));
   await expect.poll(() => page.evaluate(async (name) => {
@@ -50,9 +50,9 @@ export async function landsOn(page: Page, id: string) {
       // The last section cannot reach the top when the page ends first
       if (Math.abs(off) > 5 && !(end && off > 0)) return `${off} px away from its place below the menu`;
       await new Promise(requestAnimationFrame);
-    } while (performance.now() - began < 1000);
+    } while (performance.now() - began < 500);
     return "in place";
-  }, id), `The link to #${id} does not stay on its section. Parts above it load late and push it away; see settleOn() in lib/journey.ts.`).toBe("in place");
+  }, id), { message: `The link to #${id} does not stay on its section. Parts above it load late and push it away; see settleOn() in lib/journey.ts.`, intervals: [100] }).toBe("in place");
 }
 
 /** Puts a part of the page on screen at once, without the smooth scroll */

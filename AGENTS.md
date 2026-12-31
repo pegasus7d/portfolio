@@ -76,8 +76,8 @@ against good code that must stay quiet. A rule without a case fails.
 | Command | What it does | Time |
 | --- | --- | --- |
 | `bun run test` | The ships' rules, sailed many times | 2 s |
-| `bun run test:e2e` | Builds the site and uses it like a visitor. `BUILT=1` skips the build, only if you just made it | 45 s |
-| `bun run test:mutants` | Makes 12 deliberate mistakes in a copy, and shows that a test notices each | 2 min |
+| `bun run test:e2e` | Builds the site and uses it like a visitor. `BUILT=1` skips the build, only if you just made it | 50 s |
+| `bun run test:mutants` | Makes 12 deliberate mistakes in a copy, and shows that a test notices each | 3 min |
 
 Run one part with `bun run test:e2e hero`. After changing words on purpose, run `bun run test:e2e calm --update-snapshots`
 and read the difference in `tests/e2e/golden/`: it holds every word and number of every page. A new browser test imports

@@ -48,7 +48,8 @@ test("the opening stays gone when React swaps its parts for new ones", async ({ 
 test("the opening comes back at the top of the page", async ({ page }) => {
   await page.goto("/#about");
   await openingIsGone(page, "when opened by a link");
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  // A real key, because after a link the page holds its place until the visitor does something
+  await page.keyboard.press("Home");
   await expect(page.locator("#intro h1")).toBeVisible();
   await expect(page.locator(".hl-button")).toBeVisible();
 });

@@ -3,7 +3,7 @@
  * the test that should catch it. A mistake that no test notices is a hole in the tests, and fails this script.
  * It works in a copy in the temporary folder, so your own files are never touched.
  *
- * bun run test:mutants            all of them, about two minutes
+ * bun run test:mutants            all of them, about three minutes
  * bun run test:mutants resume     only those with "resume" in their name
  */
 import { spawnSync } from "node:child_process";
