@@ -161,6 +161,12 @@ so do not put `busy run` in front of it.
 | Written twice | A second version of what is already there | Reading a project and reading a post were the same 25 lines, twice |
 | Packages | Code from others with a known security problem | None so far |
 | Home page speed | A page that got heavy or slow | The first words faded in, so slow phones had to wait |
+| Speed in numbers | Numbers in `docs/SPEED.md` that are too old, or not complete | The first comparison had three runs on each side and no range |
+
+**Speed.** The numbers are in `docs/SPEED.md`, each with its range and its runs. `bun run bench` renews them on a site built with
+`bun run build`; `--old <folder>` measures another version in turns, `--only "press|scroll"` a part, and `--beside` only what is counted, so others
+can work meanwhile. Time counts only in quiet moments (load under 8, nobody else on `busy`), and it goes on where it stopped.
+A change is faster only when no run of one side reaches the other side, with 5 runs each. `bun run speed` is the quick look at the home page.
 
 **Looking at the site: Agentation is the default.** To judge a page, or when something looks wrong, open it with
 agent-browser, write notes on the page with Agentation (skill agentation-self-driving, but always headless: never take

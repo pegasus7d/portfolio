@@ -79,3 +79,13 @@ export function verdict(checks) {
   if (old) return { word: GOOD, says: `Good so far, but ${old === 1 ? "1 slow check is" : `${old} slow checks are`} older than your last change. To be sure: bun run health --full` };
   return { word: GOOD, says: "Everything is fine." };
 }
+
+const OLDEST = 30;
+/** The first line of numbers in docs/SPEED.md, written by `bun run bench`. `changes` counts the commits to the site since then. */
+export function measured(page, changes, now = Date.now()) {
+  const found = page.match(/^Measured on (\d{4}-\d\d-\d\d) at commit (\w+)/m), fix = "Run `bun run bench` when the computer is quiet. It writes docs/SPEED.md.";
+  if (!found) return { word: LOOK, says: "nothing measured yet", fix, runs: [] };
+  const at = Date.parse(found[1]), days = Math.floor((now - at) / 86_400_000), says = `measured at ${found[2]}, ${changes} changes to the site since then`;
+  if (/still to be measured/i.test(page)) return { word: LOOK, says: `${says}. Times and frames are missing`, fix, at, runs: [] };
+  return days > OLDEST ? { word: LOOK, says, fix, at, runs: [] } : { word: GOOD, says, at, runs: [] };
+}

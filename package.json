@@ -25,6 +25,7 @@
     "coverage": "node scripts/health/coverage.mjs",
     "health": "node scripts/health.mjs",
     "speed": "node scripts/health/speed.mjs",
+    "bench": "node scripts/bench.mjs",
     "hooks": "git config core.hooksPath .githooks && echo 'Quick checks now run before a commit, and all checks before a push.'"
   },
   "dependencies": {
