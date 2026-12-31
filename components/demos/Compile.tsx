@@ -109,7 +109,7 @@ export default function Compile() {
         ))}
       </p>
 
-      <div className="cp-plan" style={{ "--cols": last + 1 } as React.CSSProperties}>
+      <div className="cp-plan">
         <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
           {plan.steps.flatMap((s, i) =>
             s.after.flatMap((id) => {
