@@ -50,6 +50,7 @@ export default function Contact() {
       <div className="relative mx-auto w-full max-w-5xl">
       <div className="relative isolate max-w-md px-6 py-10 sm:px-10">
         <LiquidGlass radius={32} bezel={28} strength={64} />
+        <div className="absolute inset-0 -z-10 rounded-[32px] bg-black/40" aria-hidden="true" />
         <h2
           className="relative z-10 inline-block text-3xl font-bold sm:text-4xl"
         >

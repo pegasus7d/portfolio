@@ -1,171 +1,71 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { FRAGMENT, VERTEX } from "./shader";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import dynamic from "next/dynamic";
+import type { World } from "./world/world";
+
+const FlatScene = dynamic(() => import("./FlatScene"), { ssr: false });
 
 interface LighthouseSceneProps {
   /** 0 is deep night, 1 is sunrise */
   dawn?: number;
-  className?: string;
+  /** How far along the flight the camera is, 0 to 1. The page owns this number; the scene only reads it. */
+  flight?: RefObject<number>;
 }
 
-/** Seconds for the lamp to turn once; two beams, so one crosses every half turn */
-const TURN = 18;
-
-function compile(gl: WebGL2RenderingContext, type: number, source: string) {
-  const shader = gl.createShader(type);
-  if (!shader) return null;
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-  if (process.env.NODE_ENV === "development") console.warn(gl.getShaderInfoLog(shader));
-  return null;
+/** A real graphics chip, or a processor pretending to be one? */
+function canDraw3D() {
+  const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+  if (!gl) return false;
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return !/swiftshader|llvmpipe|software|basic render/i.test(name);
 }
 
 /**
- * The lighthouse. It draws only while on screen, lowers its own resolution on
- * slow machines, and shows one still frame when motion is reduced. The section
- * around it gets --beam-x (0 to 1), so text can catch the light as it passes.
+ * The lighthouse island in 3D. It loads after the words are on screen, draws
+ * only while visible, lowers its own sharpness to stay smooth, and falls back
+ * to the flat picture if the device can't keep up.
  */
-export default function LighthouseScene({ dawn = 0, className = "" }: LighthouseSceneProps) {
+export default function LighthouseScene({ dawn = 0, flight }: LighthouseSceneProps) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState<"waiting" | "ready" | "flat">("waiting");
+  const flat = mode === "flat";
 
   useEffect(() => {
     const canvas = ref.current;
     const host = canvas?.parentElement;
-    if (!canvas || !host) return;
-    // The words come first: start the scene once the page has settled
-    let stop: (() => void) | undefined;
-    const begin = () => {
-      stop = start(canvas, host, dawn, () => setReady(true));
-    };
-    const idle = "requestIdleCallback" in window;
-    const id = idle ? window.requestIdleCallback(begin, { timeout: 1500 }) : window.setTimeout(begin, 300);
-    return () => {
-      if (idle) window.cancelIdleCallback(id);
-      else window.clearTimeout(id);
-      stop?.();
-    };
-  }, [dawn]);
+    if (!canvas || !host || flat) return;
 
-  return (
-    <canvas
-      ref={ref}
-      aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"} ${className}`}
-    />
-  );
-}
-
-function start(canvas: HTMLCanvasElement, host: HTMLElement, dawn: number, onReady: () => void) {
-    const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
-    if (!gl) return;
-    const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
-    const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
-    const program = gl.createProgram();
-    if (!vertex || !fragment || !program) return;
-    gl.attachShader(program, vertex);
-    gl.attachShader(program, fragment);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.bindAttribLocation(program, 0, "p");
-    gl.vertexAttribPointer(gl.getAttribLocation(program, "p"), 2, gl.FLOAT, false, 0, 0);
-    const at = (name: string) => gl.getUniformLocation(program, name);
-    const u = {
-      res: at("uRes"), time: at("uTime"), angle: at("uAngle"), dawn: at("uDawn"), scroll: at("uScroll"),
-      lamp: at("uLamp"), horizon: at("uHorizon"), size: at("uSize"), mouse: at("uMouse"),
-    };
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let still = reduced;
-    const full = window.devicePixelRatio || 1;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const phone = window.matchMedia("(pointer: coarse)").matches;
-    const wanted = Math.min(full, phone ? 1 : 1.5);
-    let scale = wanted;
-    let lampX = 0;
-    let frame = 0;
-    let seen = false;
-    let slow = 0;
-    let last = 0;
-    let time = 0;
-    const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-
-    const resize = () => {
-      const w = host.clientWidth;
-      const h = host.clientHeight;
-      canvas.width = Math.max(1, Math.round(w * scale));
-      canvas.height = Math.max(1, Math.round(h * scale));
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      const aspect = w / h;
-      const wide = aspect > 1;
-      lampX = wide ? aspect * 0.29 : aspect * 0.2;
-      gl.uniform2f(u.res, canvas.width, canvas.height);
-      gl.uniform2f(u.lamp, lampX, wide ? 0.17 : -0.2);
-      gl.uniform1f(u.horizon, wide ? -0.24 : -0.36);
-      gl.uniform1f(u.size, wide ? 0.42 : 0.2);
-      gl.uniform1f(u.dawn, dawn);
-    };
+    let world: World | undefined;
+    let gone = false, starting = false, seen = false;
+    let frame = 0, last = 0, time = 3, slow = 0, frames = 0;
+    let ratio = Math.min(window.devicePixelRatio || 1, phone ? 1.25 : 1.5);
 
     const draw = () => {
-      const angle = 0.9 + (time / TURN) * Math.PI * 2;
-      const box = host.getBoundingClientRect();
-      mouse.x += (mouse.tx - mouse.x) * 0.05;
-      mouse.y += (mouse.ty - mouse.y) * 0.05;
-      gl.uniform1f(u.time, time + 40);
-      gl.uniform1f(u.angle, angle);
-      gl.uniform1f(u.scroll, Math.min(1, Math.max(0, -box.top / box.height)));
-      gl.uniform2f(u.mouse, mouse.x, mouse.y);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      // Where the nearer beam crosses the frame, for text to catch
-      const facing = Math.cos(angle) > 0 ? angle : angle + Math.PI;
-      const x = (lampX + Math.tan(facing) * 0.9) / (box.width / box.height) + 0.5;
-      host.style.setProperty("--beam-x", Math.min(3, Math.max(-2, x)).toFixed(3));
+      if (!world) return;
+      world.progress = flight?.current ?? 0;
+      world.render(time);
+      host.style.setProperty("--beam-x", world.beamX().toFixed(3));
     };
-
-    // Time a small and a larger frame. Their difference is the cost of the pixels
-    // alone, without the fixed delay of waking the graphics chip.
-    const fit = () => {
-      const pixel = new Uint8Array(4);
-      const timed = (size: number) => {
-        scale = size;
-        resize();
-        let best = Infinity;
-        for (let i = 0; i < 3; i++) {
-          const t = performance.now();
-          draw();
-          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-          best = Math.min(best, performance.now() - t);
-          if (best > 60) break;
-        }
-        return best;
-      };
-      const small = timed(0.12);
-      const larger = small > 60 ? Infinity : timed(0.36);
-      const cost = Math.max(larger - small, 0) / (0.36 ** 2 - 0.12 ** 2);
-      const affordable = Math.sqrt(12 / Math.max(cost, 0.01));
-      still = reduced || affordable < 0.4;
-      scale = still ? Math.min(wanted, 0.6) : Math.min(wanted, affordable);
+    const resize = () => {
+      world?.resize(host.clientWidth, host.clientHeight, ratio);
+      draw();
     };
-
     const tick = (now: number) => {
-      // Phones draw every other frame: the sweep is slow, and it saves battery
-      if (phone && now - last < 30) {
-        frame = requestAnimationFrame(tick);
-        return;
-      }
       const dt = Math.min(now - last, 100);
       last = now;
       time += dt / 1000;
-      // Slow for a while? Draw fewer pixels instead of dropping frames
-      slow = dt > (phone ? 48 : 24) ? slow + 1 : Math.max(0, slow - 0.5);
-      if (slow > 24 && scale > 0.5) {
-        scale = Math.max(0.5, scale * 0.75);
+      frames++;
+      // Ignore the first moments, while the page is still settling
+      if (frames > 30) slow = dt > 24 ? slow + 1 : Math.max(0, slow - 0.5);
+      if (slow > 24) {
         slow = 0;
+        if (ratio <= 0.6) return setMode("flat");
+        ratio = Math.max(0.6, ratio * 0.8);
         resize();
       }
       draw();
@@ -173,50 +73,75 @@ function start(canvas: HTMLCanvasElement, host: HTMLElement, dawn: number, onRea
     };
     const play = () => {
       cancelAnimationFrame(frame);
-      if (still || !seen || document.hidden) return;
+      if (!world || !seen || document.hidden) return;
+      if (reduced.matches) return draw();
       last = performance.now();
       frame = requestAnimationFrame(tick);
     };
+    const start = async () => {
+      if (starting) return;
+      starting = true;
+      try {
+        if (!canDraw3D()) throw new Error("no graphics chip");
+        const { createWorld } = await import("./world/world");
+        if (gone) return;
+        const made = await createWorld(canvas, { phone, dawn });
+        if (gone) return made.dispose();
+        world = made;
+        resize();
+        setMode("ready");
+        play();
+      } catch {
+        if (!gone) setMode("flat");
+      }
+    };
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      mouse.tx = e.clientX / window.innerWidth - 0.5;
-      mouse.ty = 0.5 - e.clientY / window.innerHeight;
+      if (!world || e.pointerType !== "mouse") return;
+      world.pointer.x = e.clientX / window.innerWidth - 0.5;
+      world.pointer.y = 0.5 - e.clientY / window.innerHeight;
+    };
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      setMode("flat");
     };
 
-    const sizes = new ResizeObserver(() => {
-      resize();
-      draw();
-    });
+    const idle = (run: () => void) =>
+      "requestIdleCallback" in window ? window.requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 300);
+    // Built a little before it scrolls into view
+    const near = new IntersectionObserver(([entry]) => entry.isIntersecting && idle(start), { rootMargin: "100% 0px" });
     const sight = new IntersectionObserver(([entry]) => {
       seen = entry.isIntersecting;
       play();
     });
-    fit();
-    resize();
-    draw();
-    // A busy moment can look like a slow device, so a failed test gets two more tries
-    const retries = [2500, 7000].map((delay) =>
-      window.setTimeout(() => {
-        if (!still || reduced || !seen || document.hidden) return;
-        fit();
-        resize();
-        draw();
-        play();
-      }, delay),
-    );
-    const shown = requestAnimationFrame(onReady);
-    sizes.observe(host);
+    const sizes = new ResizeObserver(resize);
+    near.observe(host);
     sight.observe(host);
+    sizes.observe(host);
+    canvas.addEventListener("webglcontextlost", onLost);
     document.addEventListener("visibilitychange", play);
+    reduced.addEventListener("change", play);
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
+      gone = true;
       cancelAnimationFrame(frame);
-      cancelAnimationFrame(shown);
-      retries.forEach((retry) => window.clearTimeout(retry));
-      sizes.disconnect();
+      near.disconnect();
       sight.disconnect();
+      sizes.disconnect();
+      canvas.removeEventListener("webglcontextlost", onLost);
       document.removeEventListener("visibilitychange", play);
+      reduced.removeEventListener("change", play);
       window.removeEventListener("pointermove", onMove);
-      gl.deleteProgram(program);
+      world?.dispose();
     };
+  }, [dawn, flight, flat]);
+
+  if (flat) return <FlatScene dawn={dawn} />;
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden="true"
+      data-scene={mode}
+      className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-1000 ${mode === "ready" ? "opacity-100" : "opacity-0"}`}
+    />
+  );
 }

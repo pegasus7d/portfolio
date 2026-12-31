@@ -1,0 +1,52 @@
+import { Color, Vector2, Vector3, type IUniform } from "three";
+
+/** Shared by every material, so one change moves the light everywhere at once. */
+export const shared = () => ({
+  uTime: { value: 0 },
+  uDawn: { value: 0 },
+  uLamp: { value: new Vector3() },
+  uBeamA: { value: new Vector3(1, 0, 0) },
+  uBeamB: { value: new Vector3(-1, 0, 0) },
+  uSun: { value: new Vector3(-0.6, 0.5, -0.4).normalize() },
+  uWarm: { value: new Color(1, 0.8, 0.52) },
+  uRes: { value: new Vector2(1, 1) },
+});
+export type Shared = ReturnType<typeof shared> & Record<string, IUniform>;
+
+export const COMMON = /* glsl */ `
+uniform float uTime, uDawn;
+uniform vec3 uLamp, uBeamA, uBeamB, uSun, uWarm;
+
+float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+float h31(vec3 p){ p = fract(p*.1031); p += dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+float vn3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fbm2(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*vn(p); p=p*2.03+vec2(17.1,9.2); a*=.5; } return s; }
+float fbm3(vec3 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*vn3(p); p=p*2.03+7.3; a*=.5; } return s; }
+
+/** Sky without stars or clouds. Also the colour of distant haze and of reflections. */
+vec3 skyBase(vec3 d){
+  float h = clamp(d.y,0.,1.);
+  vec3 night = mix(vec3(.026,.056,.098), vec3(.0022,.0050,.0150), pow(h,.40));
+  vec3 dawn = mix(vec3(.80,.33,.15), vec3(.155,.185,.33), pow(clamp(h*1.9,0.,1.),.45));
+  dawn = mix(dawn, vec3(.035,.06,.15), smoothstep(.18,.75,h));
+  vec3 c = mix(night, dawn*.62, uDawn);
+  float s = max(dot(d,uSun),0.);
+  c += mix(vec3(.045,.065,.095)*pow(s,10.), vec3(1.3,.50,.16)*pow(s,14.)*.7, uDawn);
+  return c;
+}
+/** Warm light from the two turning beams, landing on a point */
+float beamOn(vec3 p){
+  vec3 d = p-uLamp; float r = length(d); d /= max(r,.001);
+  float a = max(dot(d,uBeamA), dot(d,uBeamB));
+  return smoothstep(.978,.9995,a) * 9. / (1.+r*.055) * mix(1.,.12,uDawn);
+}
+vec3 haze(vec3 col, vec3 p){
+  vec3 v = p-cameraPosition; float r = length(v); vec3 d = v/max(r,.001);
+  float far = 1.-exp(-r*mix(.0011,.0013,uDawn));
+  float low = (1.-exp(-r*.010))*exp(-max(p.y,0.)*.17)*.22;
+  return mix(col, skyBase(vec3(d.x,max(d.y,.015),d.z)), clamp(far+low,0.,1.));
+}`;
