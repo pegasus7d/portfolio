@@ -182,7 +182,7 @@ export default function Contact() {
         <p
           className="relative z-10 mt-4 text-foreground/75"
         >
-          Open to backend roles — AI systems, APIs and integrations. Let&apos;s talk.
+          Would love to chat about AI systems, APIs and integrations.
         </p>
 
         <div className="relative z-10 mt-8">
