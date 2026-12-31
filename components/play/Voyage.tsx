@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useInView } from "@/hooks/useInView";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { wantsCalm } from "@/lib/motion";
 import { onTrip } from "@/components/journey/trip";
 import Safe from "@/components/ui/Safe";
@@ -91,13 +93,14 @@ function Mark({ src, round }: { src: string; round: boolean }) {
 export default function Voyage({ jobs, children }: { jobs: Job[]; children: ReactNode }) {
   const last = jobs.length - 1;
   const [p, setP] = useState(last);
-  const root = useRef<HTMLDivElement>(null);
+  /** Out of sight, the turning beams and logos hold still: they made the browser lay out the page on every frame */
+  const { ref: root, inView: close } = useInView<HTMLDivElement>({ once: false, rootMargin: "200px 0px" });
+  const { inView: middle } = useInView({ ref: root, once: false, rootMargin: "-25% 0px -25% 0px" });
+  /** While the chart is on screen the boat sails from port to port, until someone takes over */
+  const calm = useReducedMotion(), inView = middle && !calm;
   const now = useRef(last);
   const halt = useRef<() => void>(undefined);
   const begun = useRef(false);
-  const [inView, setInView] = useState(false);
-  /** Out of sight, the turning beams and logos hold still: they made the browser lay out the page on every frame */
-  const [away, setAway] = useState(true);
   const [touring, setTouring] = useState(true);
   const reading = useReading();
   const at = Math.round(p);
@@ -110,23 +113,9 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
     halt.current = glide(from, to, Math.max(400, Math.abs(to - from) * perLeg), set);
   }, [set]);
 
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const sight = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting), { rootMargin: "200px 0px" });
-    sight.observe(el);
-    return () => sight.disconnect();
-  }, []);
   // In the 3D world the boat is a real one on the water below the chart
   useEffect(() => { tell({ port: p }); }, [p]);
-  // While the chart is on screen the boat sails from port to port, until someone takes over
-  useEffect(() => {
-    const el = root.current;
-    if (!el || wantsCalm()) return;
-    const near = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: "-25% 0px -25% 0px" });
-    near.observe(el);
-    return () => { near.disconnect(); halt.current?.(); };
-  }, []);
+  useEffect(() => () => halt.current?.(), []);
   useEffect(() => {
     if (!inView || !touring || reading) return;
     let timer: ReturnType<typeof setTimeout>;
@@ -164,7 +153,7 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
   };
 
   return (
-    <div className="vy" ref={root} data-away={away || undefined} data-trip>
+    <div className="vy" ref={root} data-away={!close || undefined} data-trip>
       <div className="scene">
       {children}
       <div className="vy-chart" onPointerDown={drag} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop}>

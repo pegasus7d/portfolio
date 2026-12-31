@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useScroll } from "@/hooks/useScroll";
 import { CHAPTERS, scrollToSectionId } from "@/lib/journey";
 import { offerTrip, startTrip, whereabouts } from "./trip";
 import Lit from "@/components/world/Lit";
@@ -30,15 +31,7 @@ export default function Guide() {
     end.current = startTrip(() => { end.current = undefined; setTrip(false); });
   }, []);
 
-  useEffect(() => {
-    if (!home) return;
-    let frame = 0;
-    const later = () => { frame ||= requestAnimationFrame(() => { frame = 0; setAlong(Math.round(whereabouts() * 500) / 500); }); };
-    later();
-    window.addEventListener("scroll", later, { passive: true });
-    window.addEventListener("resize", later);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", later); window.removeEventListener("resize", later); };
-  }, [home]);
+  useScroll(() => setAlong(Math.round(whereabouts() * 500) / 500), home);
   useEffect(() => (home && !calm ? offerTrip(setArming, go) : undefined), [home, calm, go]);
   useEffect(() => stop, [stop, pathname]);
 

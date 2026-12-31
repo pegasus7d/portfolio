@@ -1,34 +1,38 @@
 import type { Page } from "@playwright/test";
-import { expect, jumpTo, test } from "./site";
+import { backToTop, bringUp, expect, playUntil, scrollToY, test } from "./site";
 
 /** The shared hooks, seen by a visitor. scripts/mutants.mjs breaks each hook and shows that one of these notices. */
 
-const NAME = ".pb[data-away] b";
-/** Goes to a place, and waits until the browser has told the page. Two steps within one frame are one scroll. */
-const scrollTo = (page: Page, top: number) => page.evaluate(async (y) => {
-  window.scrollTo({ top: y, behavior: "instant" });
-  for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
-}, top);
+const PROJECT = "/projects/cimba", MINUTE = 60_000;
+const titleOf = (page: Page) => page.getByRole("heading", { level: 1 });
+const barOf = (page: Page) => page.getByRole("navigation", { name: "Page" });
+/** From here on the page's clock only moves when the test says so */
+async function openWithStillClock(page: Page) {
+  await page.clock.install({ time: 0 });
+  await page.goto(PROJECT);
+  await page.clock.pauseAt(MINUTE);
+}
+const skill = (page: Page, name: string) => page.getByRole("group", { name: "Claude Code skills" }).getByRole("button", { name });
 
-for (const path of ["/projects/cimba", "/blog/building-intentflow"]) {
+for (const path of [PROJECT, "/blog/building-intentflow"]) {
   test(`the bar names the page once its title has scrolled away: ${path}`, async ({ page }) => {
     await page.goto(path);
-    const title = page.locator("main h1"), name = page.locator(NAME);
-    await expect(page.locator(".pb b")).toHaveCSS("opacity", "0");
-    // Small steps, like a slow reader: the bar has to notice the moment itself
-    const box = await title.boundingBox();
-    if (!box) throw new Error("The page has no title on the screen.");
-    const gone = Math.ceil(box.y + box.height - 136);
-    await scrollTo(page, gone - 6);
-    await expect(name).toHaveCount(0);
-    for (let y = gone; y <= gone + 120; y += 20) await scrollTo(page, y);
-    await expect(name).toHaveText(await title.innerText());
-    // The bar hides on the way down and comes back on the way up, with the name in it
-    await scrollTo(page, gone + 60);
-    await expect(page.locator(".pb[data-hidden]")).toHaveCount(0);
+    const bar = barOf(page), name = bar.getByText(await titleOf(page).innerText());
+    await expect(name).toHaveCSS("opacity", "0");
+    // The bar ends 136 from the top of the screen. The title is gone when its last line is above that.
+    const gone = Math.ceil(await titleOf(page).evaluate((el) => el.getBoundingClientRect().bottom)) - 136;
+    await scrollToY(page, gone - 6);
+    await expect(name).toHaveCSS("opacity", "0");
+    // In small steps, like a slow reader
+    for (let y = gone; y <= gone + 120; y += 20) await scrollToY(page, y);
     await expect(name).toHaveCSS("opacity", "1");
-    await scrollTo(page, 0);
-    await expect(name).toHaveCount(0);
+    // The bar hides on the way down, and comes back on the way up with the name in it
+    await expect(bar).toHaveCSS("opacity", "0");
+    await scrollToY(page, gone + 60);
+    await expect(bar).toHaveCSS("opacity", "1");
+    await expect(name).toHaveCSS("opacity", "1");
+    await backToTop(page);
+    await expect(name).toHaveCSS("opacity", "0");
   });
 }
 
@@ -41,65 +45,53 @@ test("a page opened half way has its name in the bar at once", async ({ page }) 
   let arrive = () => {};
   const jumped = new Promise<void>((done) => { arrive = done; });
   await page.route("**/*.js", async (route) => { await jumped; await route.continue(); });
-  await page.goto("/projects/cimba#skills", { waitUntil: "commit" });
-  await expect.poll(() => page.locator("main h1").evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThan(0);
+  await page.goto(`${PROJECT}#skills`, { waitUntil: "commit" });
+  await expect(titleOf(page)).not.toBeInViewport();
   arrive();
-  await expect(page.locator(NAME)).toHaveCount(1);
+  await expect(barOf(page).getByText(await titleOf(page).innerText())).toHaveCSS("opacity", "1");
 });
 
 test("the bar looks again when the window changes size", async ({ page }) => {
-  await page.goto("/projects/cimba");
-  await scrollTo(page, 600);
-  await expect(page.locator(NAME)).toHaveCount(1);
+  await page.goto(PROJECT);
+  const name = barOf(page).getByText(await titleOf(page).innerText());
+  await scrollToY(page, 600);
+  await expect(name).toHaveCSS("opacity", "1");
   // The title comes back into view without a scroll, as when a phone is turned and the text above gets shorter
-  await page.locator("main h1").evaluate((el) => { el.style.translate = "0 900px"; });
+  await titleOf(page).evaluate((el) => { el.style.translate = "0 900px"; });
   await page.setViewportSize({ width: 1000, height: 800 });
-  await expect(page.locator(NAME)).toHaveCount(0);
+  await expect(name).toHaveCSS("opacity", "0");
 });
 
 test("a story waits for the reader, and rests while it is out of view", async ({ page }) => {
-  await page.clock.install({ time: 0 });
-  await page.goto("/projects/cimba");
-  await page.clock.pauseAt(60_000);
-  const story = page.locator(".st"), seen = () => story.evaluate((el) => { const b = el.getBoundingClientRect(); return b.top >= 0 && b.bottom <= window.innerHeight; });
-  await page.evaluate(() => { window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }); });
-  await expect.poll(seen).toBe(false);
+  await openWithStillClock(page);
+  const story = page.getByRole("group", { name: "The story in three steps" }), now = (name: string) => story.getByRole("button", { name, pressed: true });
+  await expect(story).not.toBeInViewport({ ratio: 1 });
   await page.clock.runFor(9000);
-  await expect(story).toHaveAttribute("data-at", "0");
-  await story.evaluate((el) => { el.scrollIntoView({ behavior: "instant", block: "center" }); });
-  await expect.poll(seen).toBe(true);
-  await expect.poll(async () => { await page.clock.runFor(700); return story.getAttribute("data-at"); }).toBe("1");
-  await page.evaluate(() => { window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }); });
-  await expect.poll(seen).toBe(false);
-  // The browser reports what is in view with the next picture it draws
-  await page.evaluate(() => new Promise<void>((done) => { const seen = new IntersectionObserver(() => { seen.disconnect(); done(); }); seen.observe(document.body); }));
+  await expect(now("The problem")).toBeVisible();
+  await bringUp(story);
+  await playUntil(page, 10, () => now("The idea").isVisible(), "The story did not go on while the reader looked at it.");
+  await backToTop(page);
+  await expect(story).not.toBeInViewport({ ratio: 1 });
   await page.clock.runFor(9000);
-  await expect(story).toHaveAttribute("data-at", "1");
+  await expect(now("The idea")).toBeVisible();
 });
 
 test("a second press starts the demo again, at its own pace", async ({ page }) => {
-  await page.clock.install({ time: 0 });
-  await page.goto("/projects/cimba");
-  await page.clock.pauseAt(60_000);
-  await jumpTo(page, ".cs");
-  const lines = page.locator(".cs-screen li"), pick = (i: number) => page.locator(".cs-list button").nth(i).click();
-  await pick(0);
+  await openWithStillClock(page);
+  await skill(page, "Ask the product").click();
   await page.clock.runFor(700);
-  await expect(lines).toHaveCount(2);
-  await pick(1);
-  // The timer before it would add a line in this time
+  await expect(page.getByText("Signing in to the test site")).toBeVisible();
+  await skill(page, "Ship a change").click();
+  await expect(page.getByText("> git \"fix the export button\"")).toBeVisible();
+  // The timer of the first press would add a line in this time
   await page.clock.runFor(600);
-  await expect(lines).toHaveCount(1);
+  await expect(page.getByText("New branch: fix-export-button")).toHaveCount(0);
   await page.clock.runFor(100);
-  await expect(lines).toHaveCount(2);
-  await pick(2);
-  await page.clock.runFor(9000);
-  await expect(lines).toHaveCount(4);
-  await expect(page.locator(".cs-screen li[data-kind=end]")).toHaveCount(1);
+  await expect(page.getByText("New branch: fix-export-button")).toBeVisible();
+  await expect(page.getByText("Commit: Fix the export button")).toHaveCount(0);
 });
 
 test("a timer stops when its part leaves the page", async ({ page }) => {
-  // The clock stands still, so the demo cannot end by itself: a forgotten timer stays on the list for ever
   await page.clock.install({ time: 0 });
   await page.addInitScript(() => {
     const going = new Set<unknown>(), { setInterval: start, clearInterval: stop } = window;
@@ -108,12 +100,13 @@ test("a timer stops when its part leaves the page", async ({ page }) => {
     Object.assign(window, { going });
   });
   const going = () => page.evaluate(() => (window as unknown as { going: Set<unknown> }).going.size);
-  await page.goto("/projects/cimba");
-  await page.clock.pauseAt(60_000);
-  await page.locator(".cs-list button").first().click();
-  expect(await going()).toBe(1);
-  await page.locator(".pb-back").evaluate((el: HTMLElement) => { el.click(); });
-  await expect(page.locator(".cs")).toHaveCount(0);
+  await page.goto(PROJECT);
+  // The clock stands still, so the demo cannot end by itself: a forgotten timer stays on the list for ever
+  await page.clock.pauseAt(MINUTE);
+  await skill(page, "Ask the product").click();
+  await expect.poll(going).toBe(1);
+  await barOf(page).getByRole("link", { name: "Projects", exact: true }).dispatchEvent("click");
+  await expect(barOf(page)).toHaveCount(0);
   await expect.poll(going, "The timer of the demo goes on after its page is gone. See hooks/useTimer.ts.").toBe(0);
 });
 
@@ -121,11 +114,11 @@ test("a film fits its card, also after the window changes", async ({ page }) => 
   // From small to large: a film can shrink by itself, but it only grows when it is measured again
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/blog");
-  const fits = () => page.locator(".card-glow .bg-panel").first().evaluate((card) => {
-    const film = card.firstElementChild?.firstElementChild;
-    return film ? Math.round(film.getBoundingClientRect().width - card.clientWidth) : "no film yet";
-  });
-  await expect.poll(fits).toBe(0);
+  // by class: the film is a drawing without words
+  const film = page.locator(".ss-fit").first();
+  const spare = () => film.evaluate((el) => Math.round((el.parentElement?.clientWidth ?? 0) - el.getBoundingClientRect().width));
+  await expect.poll(spare).toBe(0);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await expect.poll(fits).toBe(0);
+  await expect.poll(() => film.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(400);
+  await expect.poll(spare).toBe(0);
 });

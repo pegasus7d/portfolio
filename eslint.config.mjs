@@ -41,11 +41,6 @@ export default defineConfig([
     },
   },
   {
-    // Temporary: other work is still changing these five files. They move to the shared hooks after that, and this block goes.
-    files: ["components/play/Voyage.tsx", "components/play/Showcase.tsx", "components/graph/SystemFlow.tsx", "components/journey/Guide.tsx", "components/journey/HomeScrollBridge.tsx"],
-    rules: { "house/shared-effect": "off" },
-  },
-  {
     files: ["tests/**/*.ts"],
     plugins: { tests: { rules: testRules } },
     rules: on(testRules, "tests"),

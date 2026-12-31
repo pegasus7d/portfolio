@@ -40,9 +40,9 @@ export function useWhileInView(
   }, [ref, threshold, rootMargin, once]);
 }
 
-/** Is it in view? Stays true after the first time, unless `once` is false. */
-export function useInView<T extends HTMLElement>({ once = true, ...where }: Where = {}) {
-  const ref = useRef<T>(null);
+/** Is it in view? Stays true after the first time, unless `once` is false. Give it a `ref` to ask a second question about one element. */
+export function useInView<T extends HTMLElement>({ ref: given, once = true, ...where }: Where & { ref?: RefObject<T | null> } = {}) {
+  const own = useRef<T>(null), ref = given ?? own;
   const [inView, setInView] = useState(false);
   useWhileInView(ref, () => {
     setInView(true);
