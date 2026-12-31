@@ -78,24 +78,35 @@ const OFFERED = "trip-offered";
 const WAIT = 7000;
 
 /**
- * Offers the trip once per visit: at the top of the page, on a computer, if nothing has been
- * touched. Never on a phone, where moving the page by itself confuses people most.
+ * Offers the trip once per visit: at the top of the page, on a computer, after a quiet moment.
+ * Moving the mouse starts the wait again; scrolling, clicking or typing means no thank you.
+ * Never on a phone, where moving the page by itself confuses people most.
  */
 export function offerTrip(onArm: (armed: boolean) => void, onStart: () => void) {
   let known = true;
   try { known = sessionStorage.getItem(OFFERED) !== null; } catch { /* private window: just do not start by itself */ }
   if (known || window.scrollY > 8 || window.location.hash || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return () => undefined;
   const inputs = ["wheel", "touchstart", "pointerdown", "keydown", "scroll", "pointermove"] as const;
-  let moved = 0;
+  let at: { x: number; y: number } | null = null, show: ReturnType<typeof setTimeout> | undefined, go: ReturnType<typeof setTimeout> | undefined;
   const off = () => { clearTimeout(show); clearTimeout(go); inputs.forEach((n) => window.removeEventListener(n, touched)); };
   const done = () => { off(); onArm(false); try { sessionStorage.setItem(OFFERED, "1"); } catch { /* nothing to remember */ } };
-  // Steering the light with the mouse counts as playing, a nudged mouse does not,
-  // and a browser may send a scroll event at the very top while the page is still loading.
-  const touched = (e: Event) => {
-    if (e.type === "scroll" && window.scrollY <= 8) return;
-    if (e.type !== "pointermove" || ++moved >= 12) done();
+  const wait = () => {
+    clearTimeout(show); clearTimeout(go);
+    onArm(false);
+    show = setTimeout(() => onArm(true), 600);
+    go = setTimeout(() => { done(); onStart(); }, WAIT);
   };
-  const show = setTimeout(() => onArm(true), 600), go = setTimeout(() => { done(); onStart(); }, WAIT);
+  const touched = (e: Event) => {
+    // A browser may send a scroll event at the very top while the page is still loading
+    if (e.type === "scroll" && window.scrollY <= 8) return;
+    if (!(e instanceof PointerEvent) || e.type !== "pointermove") { done(); return; }
+    // It also says "moved" for a mouse lying still, when the page moves under it. Only distance counts.
+    const far = !at || Math.hypot(e.clientX - at.x, e.clientY - at.y) > 24, first = !at;
+    if (!far) return;
+    at = { x: e.clientX, y: e.clientY };
+    if (!first) wait();
+  };
+  wait();
   inputs.forEach((n) => window.addEventListener(n, touched, { passive: true }));
   return off;
 }
