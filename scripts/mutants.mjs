@@ -5,6 +5,7 @@
  *
  * bun run test:mutants            all of them, about three minutes
  * bun run test:mutants resume     only those with "resume" in their name
+ * PORT=3702 bun run test:mutants  when somebody else is already using it
  */
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -48,7 +49,7 @@ for (const name of readdirSync(".")) {
 /** Runs one test in the copy: did it pass, did it fail, and what did it say */
 function run(test) {
   const [command, args] = test === "logic" ? ["bun", ["test", "tests/logic"]] : ["node_modules/.bin/playwright", ["test", "-g", test, "--max-failures=1"]];
-  const { status, stdout, stderr } = spawnSync(command, args, { cwd: copy, encoding: "utf8", env: { ...process.env, BUILT: "", PORT: "3701" } });
+  const { status, stdout, stderr } = spawnSync(command, args, { cwd: copy, encoding: "utf8", env: { ...process.env, BUILT: "", PORT: process.env.PORT ?? "3701" } });
   const said = stdout + stderr;
   if (status === 0) return { result: "passes" };
   // The test itself has to fail. A build that breaks or a browser that is missing proves nothing.
