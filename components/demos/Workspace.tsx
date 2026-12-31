@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useTimer } from "@/hooks/useTimer";
 import dynamic from "next/dynamic";
 import "./demos.css";
 import "./more.css";
@@ -37,9 +38,8 @@ export default function Workspace() {
   const [down, setDown] = useState(false);
   const [fresh, setFresh] = useState(false);
   const downNow = useRef(false);
-  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
+  const timer = useTimer();
   const pane = useRef<HTMLDivElement>(null);
-  useEffect(() => () => { clearInterval(timer.current); }, []);
 
   const list = PEOPLE.filter((p) => !skip.includes(p));
   const sending = step === 3 && sentBy.length < batch.length;
@@ -50,35 +50,33 @@ export default function Workspace() {
   };
 
   const connect = () => {
-    clearInterval(timer.current);
     let n = 0;
-    timer.current = setInterval(() => {
+    timer.start(60, () => {
       setLoad((n += 4));
-      if (n >= 100) clearInterval(timer.current);
-    }, 60);
+      if (n >= 100) timer.stop();
+    });
   };
   const ask = (i: number) => {
     setAsked(i);
     setAnswered(false);
-    clearInterval(timer.current);
-    timer.current = setInterval(() => { setAnswered(true); clearInterval(timer.current); }, 1100);
+    timer.start(1100, () => { setAnswered(true); timer.stop(); });
   };
   const send = () => {
-    clearInterval(timer.current);
+    timer.stop();
     const to = step === 2 ? list : batch;
     setBatch(to); setSentBy([]); setDown(false); setFresh(false); downNow.current = false;
     go(3);
     let n = 0, wait = 0;
-    timer.current = setInterval(() => {
+    timer.start(1100, () => {
       // When server A stops, server B takes a moment to notice, then carries on with the same message
       if (downNow.current && wait < 1) { wait++; return; }
       const by = downNow.current ? "B" : "A";
       setSentBy((all) => [...all, by]);
-      if (++n >= to.length) clearInterval(timer.current);
-    }, 1100);
+      if (++n >= to.length) timer.stop();
+    });
   };
   const again = () => {
-    clearInterval(timer.current);
+    timer.stop();
     setStep(0); setReached(0); setLoad(0); setAsked(null); setAnswered(false); setDraft(DRAFT);
     setSkip([]); setBatch([]); setSentBy([]); setDown(false); setFresh(false);
   };

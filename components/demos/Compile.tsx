@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 
 interface Step { id: string; col: number; row: number; title: string; tool: string; words: string; after: string[]; result: string }
@@ -42,22 +43,20 @@ export default function Compile() {
   const [phase, setPhase] = useState<Phase>("ready");
   const [shown, setShown] = useState(0);
   const [wave, setWave] = useState(-1);
-  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
-  useEffect(() => () => clearInterval(timer.current), []);
+  const timer = useTimer();
   const root = useRef<HTMLDivElement>(null);
   const plan = PLANS[which];
   const last = Math.max(...plan.steps.map((s) => s.col));
 
   const count = (ms: number, until: number, each: (n: number) => void, end: () => void) => {
-    clearInterval(timer.current);
     let n = 0;
-    timer.current = setInterval(() => {
+    timer.start(ms, () => {
       each(++n);
-      if (n >= until) { clearInterval(timer.current); end(); }
-    }, ms);
+      if (n >= until) { timer.stop(); end(); }
+    });
   };
   const pick = (i: number) => {
-    clearInterval(timer.current);
+    timer.stop();
     setWhich(i); setPhase("ready"); setShown(0); setWave(-1);
   };
   const compile = () => {

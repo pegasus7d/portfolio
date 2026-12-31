@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
 
@@ -12,15 +13,13 @@ export default function Rerun() {
   const [from, setFrom] = useState(7);
   const [now, setNow] = useState(7);
   const [crashed, setCrashed] = useState(false);
-  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
-  useEffect(() => () => clearInterval(timer.current), []);
+  const timer = useTimer();
   const run = (start: number) => {
-    clearInterval(timer.current);
     setCrashed(false); setNow(start);
     let n = start;
-    timer.current = setInterval(() => { setNow(++n); if (n >= STAGES.length) clearInterval(timer.current); }, 1000);
+    timer.start(1000, () => { setNow(++n); if (n >= STAGES.length) timer.stop(); });
   };
-  const crash = () => { clearInterval(timer.current); setCrashed(true); };
+  const crash = () => { timer.stop(); setCrashed(true); };
   const running = now < STAGES.length && !crashed;
   const say = crashed ? `The computer crashed during ${STAGES[now].toLowerCase()}. Everything before it is safe.`
     : running ? "Working. Try pulling the plug."
