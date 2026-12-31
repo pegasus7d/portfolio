@@ -1,6 +1,8 @@
 import dynamic from "next/dynamic";
-import { Hero, Projects, Skills } from "@/components/sections";
-import { HomeScrollBridge } from "@/components/journey";
+import Hero from "@/components/sections/Hero";
+import Projects from "@/components/sections/Projects";
+import Skills from "@/components/sections/Skills";
+import HomeScrollBridge from "@/components/journey/HomeScrollBridge";
 import {
   AboutChunkFallback,
   ContactChunkFallback,

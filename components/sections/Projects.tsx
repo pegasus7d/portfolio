@@ -1,11 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { SectionWrapper } from "@/components/layout";
 import { ChapterTitle } from "@/components/journey";
 import Showcase from "@/components/play/Showcase";
-import Playground from "@/components/play/Playground";
 import ProjectCard from "@/components/projects/ProjectCard";
+import { useInView } from "@/hooks/useInView";
 import {
   HIGHLIGHT_PROJECT_EVENT,
   HIGHLIGHT_TECH_EVENT,
@@ -14,6 +15,9 @@ import {
 } from "@/lib/journey";
 import type { ProjectMeta } from "@/lib/types";
 
+// Folded away, so it loads when a reader comes near it and is ready before they can open it
+const Playground = dynamic(() => import("@/components/play/Playground"), { ssr: false });
+
 interface ProjectsSectionProps {
   projects: ProjectMeta[];
 }
@@ -21,6 +25,7 @@ interface ProjectsSectionProps {
 export default function Projects({ projects }: ProjectsSectionProps) {
   const [highlightSlugs, setHighlightSlugs] = useState<string[]>([]);
   const all = useRef<HTMLDetailsElement>(null);
+  const { ref: demos, inView: nearDemos } = useInView<HTMLDetailsElement>({ threshold: 0, rootMargin: "800px 0px" });
   const clearTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
@@ -68,9 +73,9 @@ export default function Projects({ projects }: ProjectsSectionProps) {
           The AI Video Studio film is real. The other pictures are illustrations, not screenshots.
         </p>
       </details>
-      <details className="more-work">
+      <details className="more-work" ref={demos}>
         <summary>Play with all nine demos here</summary>
-        <Playground />
+        {nearDemos && <Playground />}
       </details>
     </SectionWrapper>
   );

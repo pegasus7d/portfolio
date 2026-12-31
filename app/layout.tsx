@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { inter, jetbrainsMono } from "@/lib/fonts";
 import { siteUrl, siteUrlObject } from "@/lib/site";
-import { Navbar, Footer } from "@/components/layout";
-import { Guide } from "@/components/journey";
+// Straight from their own files: the index files also bring in GSAP, which most pages never use
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import Guide from "@/components/journey/Guide";
 import MotionProvider from "@/components/ui/MotionProvider";
 import { DevAnnotations } from "@/components/DevAnnotations";
 import "./globals.css";

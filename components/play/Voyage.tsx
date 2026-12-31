@@ -108,6 +108,8 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
   const frame = useRef(0);
   const begun = useRef(false);
   const [inView, setInView] = useState(false);
+  /** Out of sight, the turning beams and logos hold still: they made the browser lay out the page on every frame */
+  const [away, setAway] = useState(true);
   const [touring, setTouring] = useState(true);
   const at = Math.round(p);
 
@@ -124,6 +126,13 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
     frame.current = requestAnimationFrame(tick);
   }, [set]);
 
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const sight = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting), { rootMargin: "200px 0px" });
+    sight.observe(el);
+    return () => sight.disconnect();
+  }, []);
   // While the chart is on screen the boat sails from port to port, until someone takes over
   useEffect(() => {
     const el = root.current;
@@ -169,7 +178,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
   };
 
   return (
-    <div className="vy" ref={root} data-trip data-trip-skip={120}>
+    <div className="vy" ref={root} data-away={away || undefined} data-trip data-trip-skip={120}>
       <div className="vy-chart" onPointerDown={drag} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop}>
         <div className="vy-wide"><Sea chart={WIDE} p={p} at={at} /></div>
         <div className="vy-tall"><Sea chart={TALL} p={p} at={at} /></div>

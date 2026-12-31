@@ -25,8 +25,8 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string) {
 
 /**
  * The lighthouse as a flat picture, for devices that can't draw the 3D island. It draws only while on screen, lowers its own resolution on
- * slow machines, and shows one still frame when motion is reduced. The section
- * around it gets --beam-x (0 to 1), so text can catch the light as it passes.
+ * slow machines, and shows one still frame when motion is reduced. The page
+ * title gets --beam-x (0 to 1), so it can catch the light as it passes.
  */
 export default function FlatScene({ dawn = 0, className = "" }: FlatSceneProps) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -60,6 +60,8 @@ export default function FlatScene({ dawn = 0, className = "" }: FlatSceneProps) 
 }
 
 function start(canvas: HTMLCanvasElement, host: HTMLElement, dawn: number, onReady: () => void) {
+    // Only the title is coloured by the beam; the rest of the host need not be restyled each frame
+    const name = host.querySelector<HTMLElement>(".beam-text");
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
     if (!gl) return;
     const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
@@ -126,7 +128,7 @@ function start(canvas: HTMLCanvasElement, host: HTMLElement, dawn: number, onRea
       const facing = Math.cos(angle) > 0 ? angle : angle + Math.PI;
       const x = (lampX + Math.tan(facing) * 0.9) / (box.width / box.height) + 0.5;
       // imperative: the beam moves on every frame
-    host.style.setProperty("--beam-x", Math.min(3, Math.max(-2, x)).toFixed(3));
+      name?.style.setProperty("--beam-x", Math.min(3, Math.max(-2, x)).toFixed(3));
     };
 
     // Time a small and a larger frame. Their difference is the cost of the pixels

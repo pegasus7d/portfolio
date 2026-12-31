@@ -107,6 +107,7 @@ Visitors never see that button.
 | 31 Dec 2026 | "Building Cimba" is now called "AI Workspace" | None | `content/projects/cimba.md` |
 | 31 Dec 2026 | Trip reviewed on the real page: on phones the trip button now says what it does, and the IIT logo lost its grey square. The build now stops if a rule is broken | `agentation-self-driving` | `components/journey/`, `package.json` |
 | 31 Dec 2026 | The "Race again" button only replayed an animation. A slider now shows what the faster search means in seconds of waiting | `taste-copywriting` | `components/play/JobDemos.tsx` |
+| 31 Dec 2026 | A lighter site. Each project page loads only its own demo, folded parts of the home page load when a reader comes near, the fonts hold only the weights we use, and logos are remembered for a day. The hero no longer makes the browser lay out the page several times a frame. Compared picture by picture with the version before | `frontend-atlas` (performance), `60fps-animation`, `gsap-performance`, `threejs` | `components/demos/index.tsx`, `components/lighthouse/lantern.ts`, `components/harbour/pier.ts`, `lib/fonts.ts`, `next.config.ts` |
 
 ## The design rules
 
