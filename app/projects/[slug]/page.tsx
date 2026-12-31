@@ -14,6 +14,7 @@ import Story from "@/components/play/Story";
 import LazyScene from "@/components/stageshow/LazyScene";
 import FilmStory from "@/components/story";
 import { getAllProjects, getProjectBySlug, getProjectSlugs } from "@/lib/content";
+import { shared } from "@/lib/site";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -28,11 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await getProjectBySlug(slug);
   if (!project) return { title: "Project Not Found" };
 
-  return {
-    title: project.title,
-    description: project.summary,
-    openGraph: { title: `${project.title} | Debayan Biswas`, description: project.summary, type: "article", images: ["/opengraph-image"] },
-  };
+  return shared({ title: project.title, description: project.summary, path: `/projects/${slug}`, type: "article" });
 }
 
 export default async function ProjectPage({ params }: Props) {

@@ -5,6 +5,7 @@ import PageBar from "@/components/layout/PageBar";
 import Ideas from "@/components/play/Ideas";
 import PostDemo from "@/components/demos/Posts";
 import { getAllPosts, getPostBySlug, getPostSlugs } from "@/lib/content";
+import { shared } from "@/lib/site";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -19,10 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPostBySlug(slug);
   if (!post) return { title: "Post Not Found" };
 
-  return {
-    title: post.title,
-    description: post.summary,
-  };
+  return shared({ title: post.title, description: post.summary, path: `/blog/${slug}`, type: "article" });
 }
 
 export default async function BlogPost({ params }: Props) {

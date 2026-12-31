@@ -71,6 +71,17 @@ export async function landsOn(page: Page, id: string) {
   }, id), { message: `The link to #${id} does not stay on its section. Parts above it load late and push it away; see settleOn() in lib/journey.ts.`, intervals: [100] }).toBe("in place");
 }
 
+/** Waits until a part has stood at this height of the screen for half a second, give or take a few pixels */
+export async function staysAt(part: Locator, top: number, near: number) {
+  await expect.poll(async () => {
+    let worst = 0;
+    for (const began = Date.now(); Date.now() - began < 500;) {
+      worst = Math.max(worst, Math.abs(await part.evaluate((e) => new Promise<number>((say) => { requestAnimationFrame(() => { say(e.getBoundingClientRect().top); }); })) - top));
+    }
+    return Math.round(worst);
+  }, { message: "The page does not stand where the reader left it. See followReader() in components/journey/follow.ts.", intervals: [100] }).toBeLessThanOrEqual(near);
+}
+
 /** Puts a part of the page on screen at once, without the smooth scroll */
 export async function jumpTo(page: Page, selector: string) {
   const part = page.locator(selector).first();

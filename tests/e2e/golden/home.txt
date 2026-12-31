@@ -54,9 +54,9 @@
       - paragraph: May 2025 to now
       - paragraph: Finding a user is nearly four times faster, and builds take 10 minutes instead of 31.
       - figure "Drag to add slow searches, one after another":
-        - text: Drag to add slow searches, one after another Before 0.2 s After 0.1 s
+        - text: Drag to add slow searches, one after another Before 210 ms After 55 ms
         - slider "Searches, one after another": "1"
-        - status: 1 search, 0.2 s less waiting
+        - status: 1 search, 155 ms less waiting
       - group: 4 things I did there
   - paragraph: Midnight
   - heading "What have I built?" [level=2]
@@ -200,7 +200,7 @@
   - link "Debayan.dev":
     - /url: /
   - text: /
-  - paragraph: © 2025 Debayan Biswas
+  - paragraph: © 2027 Debayan Biswas
   - list:
     - listitem:
       - link "LinkedIn":

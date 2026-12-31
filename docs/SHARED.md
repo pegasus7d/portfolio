@@ -47,6 +47,8 @@ words are the comment above each function. Something shared that is missing here
 | `dispatchJourney` |  | `lib/journey.ts` |
 | `scrollToSectionId` |  | `lib/journey.ts` |
 | `restOf` | Where the page stands when a chapter has been reached. | `lib/journey.ts` |
+| `chapterHere` | The chapter the reader is in: the last one whose top is above the middle of the screen | `lib/journey.ts` |
+| `placeNow` | The place of the reader right now | `lib/journey.ts` |
 | `isSettling` | True while a jump to a section is still finding its place | `lib/journey.ts` |
 | `settleOn` | Demos above a section load late and push it down. | `lib/journey.ts` |
 | `getPersonSchema` | Who I am, in the form search engines read | `lib/jsonld.ts` |
@@ -59,6 +61,7 @@ words are the comment above each function. Something shared that is missing here
 | `runScene` | Runs a 3D scene: loads it shortly before it is needed, draws only while it is on screen, holds still for people who want less motion, lowers its own sharpness to stay smooth, and gives up politely. | `lib/scene.ts` |
 | `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
 | `siteUrlObject` | The same, for places that want a URL and not a text | `lib/site.ts` |
+| `shared` | What a page says about itself, in the browser tab and when its link is shared. | `lib/site.ts` |
 | `nightBlue` | --bg from app/globals.css, for the places that cannot read a style: the browser bar and the manifest | `lib/site.ts` |
 | `smooth` | Goes from 0 to 1 while x goes from a to b, softly at both ends. | `lib/smooth.ts` |
 
@@ -77,6 +80,7 @@ The steps and the data that tests share. What a test expects stays in the test i
 | `test` | Every test uses this one. | `tests/e2e/site.ts` |
 | `needsChip` | Skips a test about the 3D world on a machine without a graphics chip | `tests/e2e/site.ts` |
 | `landsOn` | Waits until a section has been at the top of the screen, below the menu, for half a second. | `tests/e2e/site.ts` |
+| `staysAt` | Waits until a part has stood at this height of the screen for half a second, give or take a few pixels | `tests/e2e/site.ts` |
 | `jumpTo` | Puts a part of the page on screen at once, without the smooth scroll | `tests/e2e/site.ts` |
 | `playUntil` | Lets the page's own clock run fast until something is true, for parts that play for a long time. | `tests/e2e/site.ts` |
 | `bringUp` | Puts a part that was already found in the middle of the screen at once | `tests/e2e/site.ts` |

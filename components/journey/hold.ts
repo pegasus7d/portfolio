@@ -1,4 +1,4 @@
-import { CHAPTERS, restOf } from "@/lib/journey";
+import { chapterHere, restOf } from "@/lib/journey";
 import type { JourneyStepId } from "@/lib/journey";
 import { onTrip } from "./trip";
 
@@ -15,7 +15,7 @@ export function holdPlace() {
     // The jump made below is not the reader's
     if (Math.abs(y - own) < 2) return;
     own = -1;
-    const here = CHAPTERS.findLast(({ id }) => { const el = document.getElementById(id); return el && el.getBoundingClientRect().top <= window.innerHeight * 0.45; });
+    const here = chapterHere();
     const rest = here && restOf(here.id), el = here && document.getElementById(here.id);
     if (!here || !el || rest === null || rest === undefined) return;
     const past = y - rest;

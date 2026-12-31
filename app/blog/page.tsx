@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import PostCard from "@/components/play/PostCard";
 import { getAllPosts } from "@/lib/content";
+import { shared } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description: "Writing about backend systems, LLMs, infrastructure, and engineering.",
-};
+export const metadata: Metadata = shared({ title: "Blog", description: "Writing about backend systems, LLMs, infrastructure, and engineering.", path: "/blog", type: "website" });
 
 export default function BlogIndex() {
   const posts = getAllPosts();
