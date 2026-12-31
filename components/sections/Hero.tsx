@@ -15,7 +15,7 @@ const ParticleBg = dynamic(
 const RESULTS = [
   { value: "210 → 55 ms", label: "p99 lookup latency" },
   { value: "10", label: "enterprise customers" },
-  { value: "10 → 80%", label: "backend test coverage" },
+  { value: "104", label: "LLM tests, 5\u00a0providers" },
 ];
 
 export default function Hero() {

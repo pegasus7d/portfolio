@@ -300,7 +300,7 @@ export function buildSystemGraph(): SystemGraphData {
       label: "Ollama",
       brandColor: "FFFFFF",
       logoUrl: "/icons/ollama.svg",
-      usage: "Runs the language models in AI Video Studio on the laptop itself.",
+      usage: "Runs the language models in AI Video Studio locally.",
       impact: "Scripts and edits are written with no API keys and no per-minute cost.",
     },
     {

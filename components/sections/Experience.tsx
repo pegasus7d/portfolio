@@ -7,7 +7,7 @@ export default function Experience({ nodes }: { nodes: GraphNode[] }) {
   const roles = ORDER.flatMap((id) => nodes.filter((n) => n.id === id));
 
   return (
-    <div className="mt-16">
+    <div>
       <h3 className="text-xl font-semibold">Experience</h3>
       <ol className="mt-6 space-y-6">
         {roles.map((role) => (

@@ -1,8 +1,8 @@
 ---
 title: "AI Video Studio"
 slug: "ai-video-studio"
-summary: "Local-first pipeline that turns a topic and source notes into a narrated 1080p video, on one laptop"
-outcome: "Runs entirely on a 16 GB laptop, with no API keys and no per-minute cost"
+summary: "Local-first pipeline that turns a topic and source notes into a narrated 1080p video"
+outcome: "A crashed render picks up where it stopped, and changing one shot redoes only what depends on it"
 repo: "https://github.com/pegasus7d/ai-video-studio"
 stack: ["Bun", "TypeScript", "Python", "React", "Hono", "SQLite", "ffmpeg", "Whisper", "FLUX", "Ollama"]
 date: "2026-12-01"
@@ -33,4 +33,4 @@ Bun, TypeScript, Python, React, Hono, SQLite, ffmpeg, Whisper, FLUX, Ollama
 
 ## Outcome
 
-A finished narrated video from one page of notes, made on a 16 GB laptop with no cloud services. The editing agent is gated by an eval harness that must pass its oracle at 100 percent.
+A finished narrated video from one page of notes, with no API keys and no per-minute cost. The editing agent is gated by an eval harness that must pass its oracle at 100 percent.

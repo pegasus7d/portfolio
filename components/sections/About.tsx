@@ -512,14 +512,21 @@ export default function About({ overviewData }: AboutProps) {
             About
           </h2>
           <p className="mt-2 max-w-2xl text-base text-[var(--text-muted)]">
-            How my roles, projects, and skills connect — an evolving{" "}
-            <strong className="font-semibold text-white/90">system</strong>, not a timeline.
+            Where I have worked, what changed because of it, and how it all connects.
           </p>
         </div>
 
+        <div data-anim>
+          <Experience nodes={overviewData.nodes} />
+        </div>
+
+        <h3 data-anim className="mt-16 text-xl font-semibold">
+          How it connects
+        </h3>
+
         <div
           data-anim
-          className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[var(--text-muted)] sm:mb-8 sm:gap-x-8 sm:gap-y-4"
+          className="mb-6 mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[var(--text-muted)] sm:mb-8 sm:gap-x-8 sm:gap-y-4"
         >
           {LEGEND.map((item) => (
             <div key={item.key} className="flex items-center gap-2">
@@ -657,7 +664,6 @@ export default function About({ overviewData }: AboutProps) {
       )}
 
       <div className="relative mx-auto w-full max-w-5xl px-4 sm:px-6">
-        <Experience nodes={overviewData.nodes} />
         <SectionContinue cta="See projects I built" toId="projects" />
       </div>
     </section>
