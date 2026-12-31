@@ -125,6 +125,7 @@ History only. To make a change you need the rules below, not this table.
 | 1 Jan 2027 | `bun run dead` finds what nobody uses: files, functions, types, packages, styles, pictures, and parts that are never shown. It is part of `bun run check`. Removed the old blog preview, two builders of the old career graph, three index files, six styles and about 20 needless exports. Copper, starlight and deep violet got a name, and a size in em or a pull back by a step now needs a name or a reason. Compared picture by picture with the version before | None: written from the project's own code, with [knip](https://knip.dev) | `scripts/dead.mjs`, `scripts/dead/`, `eslint-rules/index.mjs`, `app/globals.css` |
 | 1 Jan 2027 | One command, `bun run ci`, runs every check on this computer. Git runs the quick ones before a commit and all of them before a push, once `bun run hooks` has turned that on. The bun and Node.js versions are fixed, and two clean builds without a network gave the same pages | None | `scripts/ci.mjs`, `.githooks/`, `package.json` |
 | 1 Jan 2027 | The old icon is back: the blue d on black, because the owner likes it much better than the lighthouse. Every size now comes from this one drawing in `scripts/icons.mjs`, also `favicon.ico`, which used to be the Next.js triangle. | none | none |
+| 1 Jan 2027 | `bun run health` shows on one screen, and on one page, if everything is fine. The page has a map of what the tests reach: browser, build and quick tests together. Coverage may not fall, and that is part of `bun run ci`. New quick tests for content files, dates, problem reports and the search for dead code | `dataviz` (the map and the small lines) | `scripts/health.mjs`, `scripts/health/`, `tests/logic/`, `scripts/ci.mjs`, `AGENTS.md` |
 
 ## The design rules
 
@@ -177,6 +178,12 @@ Instant rollback covers most of what flags and canaries are for: a bad version i
 **Still to do**
 
 - Test on a real phone and in Safari
+- Tests for five parts that nothing checks, the most harmful for a visitor first:
+  1. What shows when a page or a part breaks (`components/ui/Safe.tsx`, `app/global-error.tsx`). If this fails too, the page is empty
+  2. A 3D scene that gives up on a slow phone, or when the graphics chip stops (`lib/scene.ts`). It could stay black
+  3. Giving memory back after leaving a page with 3D (`components/lighthouse/world/clear.ts`). Phones get slow or drop the scene
+  4. The buttons in Architecture, also "What if" (`components/graph/SystemFlow.tsx`)
+  5. The films on the project cards (`components/projects/ProjectCard.tsx`, `components/stageshow/ProjectScene.tsx`)
 
 **How a change is made here**
 
