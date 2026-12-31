@@ -3,7 +3,7 @@ import { COMMON, type Shared } from "./glsl";
 
 /**
  * three.js's own lighting and shadows, with three things added: colour and
- * bumps worked out from position (no image files), the lamp's light, and haze.
+ * bumps worked out from position (P in the world, Q on the object itself; no image files), the lamp's light, and haze.
  */
 export function surface(u: Shared, name: string, params: MeshStandardMaterialParameters, look: string, sway = false) {
   const material = new MeshStandardMaterial(params);
@@ -11,7 +11,7 @@ export function surface(u: Shared, name: string, params: MeshStandardMaterialPar
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vPos;\nvarying vec3 vNor;\nuniform float uTime;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vPos;\nvarying vec3 vNor;\nvarying vec3 vOwn;\nuniform float uTime;")
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
@@ -24,11 +24,11 @@ export function surface(u: Shared, name: string, params: MeshStandardMaterialPar
         #ifdef USE_INSTANCING
           wp = instanceMatrix*wp; wn = mat3(instanceMatrix)*wn;
         #endif
-        vPos = (modelMatrix*wp).xyz; vNor = normalize(mat3(modelMatrix)*wn);`,
+        vOwn = transformed; vPos = (modelMatrix*wp).xyz; vNor = normalize(mat3(modelMatrix)*wn);`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vPos;\nvarying vec3 vNor;\n${COMMON}\nfloat bumpH = 0.;`)
-      .replace("#include <color_fragment>", `#include <color_fragment>\n{ vec3 P=vPos, N=normalize(vNor); ${look} }`)
+      .replace("#include <common>", `#include <common>\nvarying vec3 vPos;\nvarying vec3 vNor;\nvarying vec3 vOwn;\n${COMMON}\nfloat bumpH = 0.;`)
+      .replace("#include <color_fragment>", `#include <color_fragment>\n{ vec3 P=vPos, N=normalize(vNor), Q=vOwn; ${look} }`)
       .replace(
         "#include <normal_fragment_maps>",
         `#include <normal_fragment_maps>

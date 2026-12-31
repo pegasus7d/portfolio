@@ -82,7 +82,7 @@ const tint = (g: BufferGeometry, hex: number) => {
 const box = (w: number, h: number, d: number, x: number, y: number, z: number, hex: number, turn = 0) =>
   tint(new BoxGeometry(w, h, d).rotateY(turn).translate(x, y, z), hex);
 
-function buildTower(u: Shared) {
+export function buildTower(u: Shared) {
   const group = new Group();
   const CREAM = 0xd8cfbf, DARK = 0x23262c, IRON = 0x17191d;
   const walls: BufferGeometry[] = [];

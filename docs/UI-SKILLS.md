@@ -96,6 +96,8 @@ Visitors never see that button.
 | 31 Dec 2026 | Blog posts are a few plain sentences with the detail inside, and the full text folded away | `taste-copywriting` | `components/play/Ideas.tsx` |
 | 31 Dec 2026 | Links to a section land on it, and the address follows the reader | `frontend-atlas` | `lib/journey.ts`, `components/journey/HomeScrollBridge.tsx` |
 | 31 Dec 2026 | The pendulum became a line of time: a degree and two internships at once | `taste-copywriting` | `components/play/JobDemos.tsx` |
+| 31 Dec 2026 | Skills became a night harbour. Each project is a ship, each skill it used is a crate, and the best matches for a role dock nearest. Every crate has one plain line about what the skill did | `dataviz` (position has to mean something), `3d-website-builder`, `threejs`, `frontend-atlas`, `accessible-animation` | `components/harbour/` |
+| 31 Dec 2026 | The ships use the recipe that made the lighthouse look real: a true outline first, small real parts, worn paint, one light that casts shadows, and foam where they meet the water | `3d-website-builder` | `components/harbour/ship.ts` |
 
 ## The design rules
 
@@ -116,6 +118,7 @@ Updated 31 Dec 2026.
 
 **Done**
 
+- Night harbour for skills: ranked ships, readable crates, and a plain list for weak phones
 - 3D lighthouse that visitors steer, sea chart of my career with 3D logos
 - Results as stars in the sky, a skills sky, and a lamp that shows where you are on the page
 - Something to play with on every project and both posts, nine demos on the home page
