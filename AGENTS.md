@@ -123,6 +123,12 @@ so do not put `busy run` in front of it.
 | Packages | Code from others with a known security problem | None so far |
 | Home page speed | A page that got heavy or slow | The first words faded in, so slow phones had to wait |
 
+**Looking at the site: Agentation is the default.** To judge a page, or when something looks wrong, open it with
+agent-browser, write notes on the page with Agentation (skill agentation-self-driving, but always headless: never take
+the owner's keyboard), repair them, and report what happened to each note. The owner uses the same toolbar at the bottom
+right of localhost:3000 and pastes the notes. Playwright is only for the automatic tests and for measuring many screen
+sizes: what Agentation found and you repaired gets a test there, so it cannot come back.
+
 Something is wrong? Start with the first line that says Broken, from the top: a wrong type often breaks the tests below it.
 Something looks wrong on the site, but all is Good? Then a test is missing: find the part on the map, and write one.
 
