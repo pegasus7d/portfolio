@@ -3,7 +3,7 @@
 Which AI design skills are used on [debayan.vercel.app](https://debayan.vercel.app), what each one does, and how changes are checked.
 Update this file whenever a skill is added, dropped or used in a new way.
 
-## Skills used on the site (20)
+## Skills used on the site (23)
 
 | # | Skill | What it did | From |
 |---|---|---|---|
@@ -27,16 +27,37 @@ Update this file whenever a skill is added, dropped or used in a new way.
 | 18 | `3d-website-builder` | Rules for the 3D island: light, camera stops, speed | [Motionsites-AI/claude-skill](https://github.com/Motionsites-AI/claude-skill) |
 | 19 | `break-ui` | Tests the demos like an awkward real visitor | emilkowalski/skills |
 | 20 | `frontend-atlas` | One big effect per page, a stop button on anything that plays by itself, touch equals mouse | [flash-hero/GOATED-UI-SKILL](https://github.com/flash-hero/GOATED-UI-SKILL) |
+| 21 | `gsap-performance` | Scroll movement without extra layout work | greensock/gsap-skills |
+| 22 | `threejs` | Read for the ships and the stars, little applied | Source not written down |
+| 23 | `apple-design` | Checked the design rules below | emilkowalski/skills |
+
+`dataviz` comes with Claude Code. It gave the harbour its rule: the place of a ship has to mean something.
+
+## Skills for checking, not for design
+
+| Skill | When | From |
+|---|---|---|
+| `agentation-self-driving` | Every look at the site. It is the default | [benjitaylor/agentation](https://github.com/benjitaylor/agentation) |
+| `interrogate` | Before a big release: two agents try to break the change, and only what they prove counts | Shortened from [backnotprop/pstack](https://github.com/backnotprop/pstack) |
+| `unslop` | Texts that sound like a machine | backnotprop/pstack |
+| `how` | To understand a part of the code before changing it | backnotprop/pstack |
+
+There is no installed skill for test coverage. The rules for tests are our own: "How to write a test" in `AGENTS.md`,
+held by `eslint-rules/tests.mjs`. Two pages of pstack are worth reading first, "test behaviour, not implementation" and
+"prove it works". Its `tdd` skill is for repairing a bug and advises against widening coverage.
 
 The main Taste Skill was used as a checklist only. It is not installed, because it adds a script that runs after every reply.
 
 ## How each change is checked
 
-1. **Look:** screenshots with `agent-browser`, on desktop and phone sizes.
-2. **Pin notes:** Agentation, in the same window. Fix every note.
-3. **Check motion:** Stageshow's filming tool, for the product demos only.
-4. **Measure:** Lighthouse, for speed and accessibility. Aim for 100.
-5. **Check code:** production build and type check.
+1. **Look:** Agentation with `agent-browser`, without a window, on computer and phone sizes. Write a note on the page for
+   everything that looks wrong, and repair each one.
+2. **Positions:** `bun run scroll` looks at every stop on seven screen sizes, also for covered logos and buttons.
+3. **Code:** `bun run check`: types, the rules, dead code, and the same thing written twice.
+4. **Everything:** `bun run ci` adds the build, all tests and the coverage. A push runs it too.
+5. **Speed:** Lighthouse, when the computer is quiet. Aim for 100. Stageshow's filming tool for the product demos.
+
+`bun run health` shows all of it on one page. Playwright is for the automatic tests only.
 
 ## Reviewing by hand
 
@@ -205,12 +226,22 @@ Instant rollback covers most of what flags and canaries are for: a bad version i
   4. The buttons in Architecture, also "What if" (`components/graph/SystemFlow.tsx`)
   5. The films on the project cards (`components/projects/ProjectCard.tsx`, `components/stageshow/ProjectScene.tsx`)
 
+**Agreed order (1 Jan 2027)**
+
+1. Look at the 3D home page together, then publish it
+2. One way to use effects, everywhere
+3. Every line runs in a test. Then 100% is a fixed limit: one line without a test stops the push
+4. One choice button, one picture part, one motion library, less code in the browser, each held by a rule
+5. Speed, as far as it goes without changing the look
+6. Stricter types, then one formatter
+7. Version 2: project pages, blog and "page not found" join the world, as light still pictures
+
 **How a change is made here**
 
 1. Pick the skill from the table above and read its rules first
 2. Build it on the local site with `bun run dev`
-3. Pin notes with Agentation on the real page, then fix them
+3. Look at it with Agentation, and repair every note
 4. Try to break it: open each page directly and also from the home page, tiny phone, keyboard only, going back half way, reduced motion
-5. `bun run check` after every change, then `bun run build` and a speed test on the built site
+5. `bun run check` after every change, then `bun run ci` and a speed test on the built site
 6. Add a line to the change log, then publish
 
