@@ -127,6 +127,20 @@
   --spacing-32: 8rem; /* 128 */
 }
 
+/* Shadows, by what they do. The edges are thin lines that need no room: shadow-edge */
+@theme static {
+  --shadow-*: initial;
+  --shadow-edge: inset 0 0 0 1px var(--fill);
+  --shadow-edge-gold: inset 0 0 0 1px var(--gold-line);
+  --shadow-edge-gold-soft: inset 0 0 0 1px color-mix(in srgb, var(--gold) 28%, transparent);
+  --shadow-shine: inset 0 1px 0 var(--fill-strong); /* light on the upper rim */
+  --shadow-card: inset 0 1px 0 var(--fill), inset 0 0 0 1px var(--fill);
+  --shadow-button: inset 0 1px 0 var(--fill-strong), inset 0 0 0 1px var(--fill);
+  --shadow-glass: inset 0 1px 0 var(--fill-strong), inset 0 0 0 1px var(--fill), inset 0 -8px 16px -8px var(--fill), 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 24px 64px -16px rgba(0, 0, 0, 0.7); /* lies above the page */
+  --shadow-glow: 0 0 32px color-mix(in srgb, var(--gold) 45%, transparent); /* chosen, and lit */
+}
+
 /* Screen widths. A media query cannot read a variable, so these are the numbers to type:
    up to 359 the smallest phones, 640 (sm) big phones, 768 (md) tablets, 1024 (lg) laptops, 1280 (xl) wide screens.
    Write (min-width: 768px) for "from here", and (max-width: 767px) for "until here". */
@@ -252,11 +266,7 @@ body {
   background: rgba(17, 26, 44, 0.6);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 0 0 1px var(--fill),
-    inset 0 -8px 16px -8px var(--fill),
-    0 8px 32px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-glass);
 }
 
 .glass--thick {
@@ -356,15 +366,14 @@ h1, h2, h3 { text-wrap: balance; }
 .btn-primary {
   color: white;
   background: #0071e3;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  box-shadow: var(--shadow-shine);
 }
 
 .btn-secondary {
   color: var(--text-primary);
   background: var(--fill);
   box-shadow:
-    inset 0 1px 0 var(--fill-strong),
-    inset 0 0 0 1px var(--fill);
+    var(--shadow-button);
 }
 
 .nav-link { transition: color var(--time-fast) ease; }
@@ -374,8 +383,7 @@ h1, h2, h3 { text-wrap: balance; }
   position: relative;
   background: var(--surface);
   box-shadow:
-    inset 0 1px 0 var(--fill),
-    inset 0 0 0 1px var(--fill);
+    var(--shadow-card);
 }
 
 .card-glow::after {
@@ -584,7 +592,7 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
 }
 
 /* The way back: a small bar that stays under the menu */
-.pb { display: flex; align-items: center; gap: var(--spacing-2); width: fit-content; max-width: 100%; padding: var(--spacing-1); border-radius: var(--radius-full); background: rgba(17, 26, 44, .86); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); box-shadow: inset 0 0 0 1px var(--fill), 0 12px 32px -12px rgba(0, 0, 0, .7); }
+.pb { display: flex; align-items: center; gap: var(--spacing-2); width: fit-content; max-width: 100%; padding: var(--spacing-1); border-radius: var(--radius-full); background: rgba(17, 26, 44, .86); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); box-shadow: var(--shadow-edge), var(--shadow-float); }
 .pb { transition: transform var(--time-normal) var(--ease-out-strong), opacity var(--time-fast) ease; } .pb[data-hidden]:not(:focus-within) { transform: translateY(-64px); opacity: 0; pointer-events: none; }
 .pb a { display: flex; align-items: center; justify-content: center; gap: var(--spacing-2); min-width: 48px; height: 48px; border-radius: var(--radius-full); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); transition: background-color var(--time-fast) ease, transform var(--time-fast) var(--ease-out-strong); }
 .pb a:active { transform: scale(.96); }

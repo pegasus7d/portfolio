@@ -135,7 +135,7 @@ export default function Navbar() {
                       {active && (
                         <motion.span
                           layoutId="nav-pill"
-                          className="absolute inset-0 -z-10 rounded-full bg-white/[0.12] shadow-[inset_0_1px_0_var(--fill-strong)]"
+                          className="absolute inset-0 -z-10 rounded-full bg-white/[0.12] shadow-shine"
                           aria-hidden
                           transition={
                             reduced

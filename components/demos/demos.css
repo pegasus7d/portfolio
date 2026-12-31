@@ -4,7 +4,7 @@
   position: relative; display: flex; flex-direction: column; gap: var(--spacing-6);
   padding: var(--spacing-6); border-radius: var(--radius-stage); isolation: isolate; overflow: clip;
   background: radial-gradient(90% 70% at 50% 0%, rgba(80,130,220,.16), transparent 70%), var(--panel);
-  box-shadow: inset 0 0 0 1px var(--fill), 0 32px 80px -32px rgba(0,0,0,.9);
+  box-shadow: var(--shadow-edge), var(--shadow-float);
 }
 @media (min-width: 768px) { .demo { padding: var(--spacing-8); } }
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-4); min-height: 48px; }
@@ -25,7 +25,7 @@
 .sb-app:active { transform: scale(.96); }
 .sb-logo { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-box); background: var(--text-primary); color: #15171c; font-size: var(--text-sm); line-height: var(--text-sm--line-height); transition: box-shadow var(--time-normal) ease, transform var(--time-normal) var(--ease-out-strong); }
 .sb-logo img { width: 24px; height: 24px; object-fit: contain; } .sb-logo img[src$=".webp"] { width: 32px; height: 32px; border-radius: var(--radius-small); }
-.sb-app[aria-pressed="true"] .sb-logo { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--gold), 0 8px 32px rgba(255,200,120,.45); transform: translateY(-2px); }
+.sb-app[aria-pressed="true"] .sb-logo { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--gold), var(--shadow-glow); transform: translateY(-2px); }
 .sb-name { width: calc(100% + 16px); margin: 0 -8px; font-size: var(--text-xs); line-height: var(--text-xs--line-height); text-align: center; color: var(--text-quiet); overflow-wrap: anywhere; }
 @media (hover: hover) { .sb-app:hover .sb-logo { transform: translateY(-2px); } }
 .sb-cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
@@ -37,9 +37,9 @@
 @keyframes sb-plug { to { stroke-dashoffset: 0; } }
 @keyframes sb-show { to { opacity: 1; } }
 @keyframes sb-flow { to { stroke-dashoffset: -28; } }
-.sb-hub { position: relative; z-index: 2; margin-top: var(--spacing-10); padding: var(--spacing-6); border-radius: var(--radius-card); background: var(--bg-elevated); box-shadow: inset 0 0 0 1px var(--fill); transition: box-shadow var(--time-slow) ease; }
+.sb-hub { position: relative; z-index: 2; margin-top: var(--spacing-10); padding: var(--spacing-6); border-radius: var(--radius-card); background: var(--bg-elevated); box-shadow: var(--shadow-edge); transition: box-shadow var(--time-slow) ease; }
 .sb-hub[data-used] { position: sticky; bottom: 16px; }
-.sb-hub[data-on] { box-shadow: inset 0 0 0 1px var(--gold-line), 0 0 64px -16px rgba(255,200,120,.5); }
+.sb-hub[data-on] { box-shadow: var(--shadow-edge-gold), 0 0 64px -16px rgba(255,200,120,.5); }
 @media (max-width: 767px) { .sb-cables { display: none; } .sb-hub { position: sticky; bottom: 16px; margin-top: 0; padding: var(--spacing-4); } }
 .sb-steps { display: flex; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-6); font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: rgba(235,235,245,.62); }
 .sb-steps li { display: flex; align-items: center; gap: var(--spacing-2); transition: color var(--time-normal) ease; }
@@ -130,7 +130,7 @@
 }
 
 /* Workspace: a light app window, so it reads as a real product on a dark page */
-.ws-app { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 480px; border-radius: var(--radius-card); overflow: hidden; background: #fff; color: var(--paper-ink); box-shadow: 0 24px 64px -24px rgba(0,0,0,.8); }
+.ws-app { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 480px; border-radius: var(--radius-card); overflow: hidden; background: #fff; color: var(--paper-ink); box-shadow: var(--shadow-float); }
 @media (min-width: 768px) { .ws-app { grid-template-columns: 184px minmax(0, 1fr); } }
 .ws-nav { display: flex; gap: var(--spacing-1); padding: var(--spacing-4); background: var(--paper-fill); overflow-x: auto; }
 .ws-nav > p { display: none; }
@@ -199,7 +199,7 @@
 .ws-hand[data-on] { opacity: 1; } .ws-hand svg { display: block; /* by hand: the script lifts the hand again after 140ms */ transition: transform 120ms ease; } .ws-hand[data-press] svg { transform: scale(.8); }
 
 /* Play it for me: one bar above a demo, with a plain sentence for each step */
-.gd { position: relative; } .gd-bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); min-height: 64px; margin-bottom: var(--spacing-4); padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-6); border-radius: var(--radius-stage); background: rgba(255,215,154,.08); box-shadow: inset 0 0 0 1px rgba(255,215,154,.24); overflow: hidden; }
+.gd { position: relative; } .gd-bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); min-height: 64px; margin-bottom: var(--spacing-4); padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-6); border-radius: var(--radius-stage); background: rgba(255,215,154,.08); box-shadow: var(--shadow-edge-gold-soft); overflow: hidden; }
 .gd-bar p { font-size: var(--text-base); line-height: var(--text-base--line-height); color: var(--text-soft); } .gd-bar[data-on] p { color: #fff; font-weight: var(--font-weight-semibold); } .gd-bar p span { display: block; animation: gd-in var(--time-slow) var(--ease-out-strong); } .gd-bar b { display: block; font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); color: var(--gold); } @keyframes gd-in { from { opacity: 0; transform: translateY(6px); } }
 .gd-play { display: flex; align-items: center; justify-content: center; flex: none; gap: var(--spacing-2); min-height: 48px; padding: 0 var(--spacing-6); border-radius: var(--radius-full); background: var(--gold); color: var(--gold-ink); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); cursor: pointer; transition: transform var(--time-fast) var(--ease-out-strong), background-color var(--time-fast) ease; } .gd-play:active { transform: scale(.97); } .gd-play:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } @media (hover: hover) { .gd-play:hover { background: var(--gold-bright); } }
 .gd-steps { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--gold); transform-origin: 0 50%; transition: transform var(--time-slow) var(--ease-out-strong); }
