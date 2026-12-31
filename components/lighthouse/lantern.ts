@@ -102,12 +102,22 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       world.tail = course.tail();
       world.project = orders.project;
       world.mood = orders.mood;
+      world.chest = orders.chest;
       const lit = orders.reading ? 1 : 0;
       world.reading = Math.abs(lit - world.reading) < 0.004 ? lit : world.reading + (lit - world.reading) * (1 - Math.exp(-step * 7));
       const harbour = world.night()?.harbour;
       if (harbour && orders.ships.length) { if (fleet !== orders.ships) { fleet = orders.ships; harbour.load(fleet); } harbour.choose(orders.chosen); }
       world.render(clock);
       if (harbour?.group.visible) orders.names?.(harbour);
+      // The button lies over the chest it opens
+      const button = document.querySelector<HTMLElement>("[data-chest]"), at = world.chestAt, seen = place > 3.3 && at.seen;
+      orders.chestAt = seen ? { x: at.x * width, y: at.y * height } : undefined;
+      if (button) {
+        const around = button.offsetParent?.getBoundingClientRect();
+        button.style.visibility = seen ? "visible" : "hidden";
+        if (seen && around) button.style.transform = `translate(-50%, -50%) translate(${(at.x * width - around.left).toFixed(1)}px, ${(at.y * height - around.top).toFixed(1)}px)`;
+        if (seen) button.style.setProperty("--chest", `${Math.round(at.wide * width)}px`);
+      }
       // The light falls on the paper from where the lamp stands
       if (orders.reading) {
         const paper = document.querySelector<HTMLElement>("[data-paper]"), box = paper?.getBoundingClientRect();

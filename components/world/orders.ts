@@ -16,12 +16,16 @@ interface Orders {
   mood?: Beat["mood"];
   /** The resume is open: the world goes dark and calm, and the lamp turns to the paper */
   reading: boolean;
+  /** The chest with the resume: open from the click on, and found once somebody has opened it from anywhere */
+  chest: { open: boolean; found: boolean };
+  /** Where the chest is on screen, in pixels. Undefined when it is out of view: then the paper comes from below the screen. */
+  chestAt?: { x: number; y: number };
   ships: Ship[];
   chosen: string;
   /** Puts the names over the ships. Set while the harbour is on the page. */
   names?: (harbour: Harbour) => void;
 }
-export const orders: Orders = { flight: { current: 0 }, port: 0, project: 0, reading: false, ships: [], chosen: "" };
+export const orders: Orders = { flight: { current: 0 }, port: 0, project: 0, reading: false, chest: { open: false, found: false }, ships: [], chosen: "" };
 let count = 0;
 const watchers = new Set<() => void>();
 export function tell(part: Partial<Orders>) { const { reading } = orders; Object.assign(orders, part); count++; if (reading !== orders.reading) watchers.forEach((w) => w()); }

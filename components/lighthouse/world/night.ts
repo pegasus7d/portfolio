@@ -4,6 +4,7 @@ import { shipyard } from "@/components/harbour/ship";
 import { buildHarbour } from "@/components/harbour/harbour";
 import { buildCottage } from "./island";
 import { halo } from "./life";
+import { buildChest } from "./chest";
 import { PLAIN, ROCK, surface } from "./materials";
 import { LOOKOUT, STATIONS, seenFrom } from "./places";
 import { buildRain } from "./weather";
@@ -113,6 +114,8 @@ function buildFilm(sail: Mesh) {
   };
 }
 
+/** How high the ledge is, most of it under water */
+const LEDGE = 4;
 export async function buildNight(u: Shared, map: Texture, slugs: string[], breathe: Breathe) {
   // The lamp is far away here, so the light it throws on a ship is soft
   const soft = { ...u, uWarm: { value: u.uWarm.value.clone().multiplyScalar(0.16) } } as Shared;
@@ -125,7 +128,14 @@ export async function buildNight(u: Shared, map: Texture, slugs: string[], breat
   await breathe();
   const harbour = await buildHarbour(build, map, slugs, breathe), rain = buildRain(u), group = new Group();
   group.add(boat.group, ...lights, harbour.group, rain);
+  // The chest stands on a ledge close to the viewer at sunrise. world.ts knows where that is.
+  const chest = buildChest(soft, map), ledge = rock(soft, 1.75, LEDGE, 3), treasure = new Group();
+  ledge.position.y = -LEDGE;
+  chest.group.position.y = -0.05;
+  treasure.add(chest.group, ledge);
+  treasure.visible = false;
+  group.add(treasure);
   const sail = lights[2].getObjectByName("sail");
-  return { group, boat, lights, harbour, rain, film: buildFilm(sail as Mesh) };
+  return { group, boat, lights, harbour, rain, chest, treasure, film: buildFilm(sail as Mesh) };
 }
 export type Night = Awaited<ReturnType<typeof buildNight>>;

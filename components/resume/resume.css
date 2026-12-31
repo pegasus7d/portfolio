@@ -48,6 +48,13 @@ body:has(.rs[data-at-sea][open]) :is(#main-content section, #main-content ~ :is(
   .rs-paper { transform: translateY(16px); transition: transform var(--time-fast) var(--ease-out-strong); } .rs[open] .rs-paper { transform: none; transition-duration: var(--time-normal); } @starting-style { .rs[open] .rs-paper { transform: translateY(24px); } }
   .rs[open] .rs-beam { animation: rs-swing 1100ms var(--ease-out-strong) both; } @keyframes rs-swing { from { opacity: 0; transform: rotate(-64deg); } }
 }
+/* In the world it comes out of the chest: light first, then the paper rises, unrolls and lies still, all in half a second */
+@media (prefers-reduced-motion: no-preference) {
+  .rs[data-at-sea][open] .rs-paper { transform-origin: 50% 0; transition: none; animation: rs-rise var(--time-slow) var(--ease-in-out-strong) both; }
+  @keyframes rs-rise { from { opacity: 0; transform: translate(var(--from-x), calc(var(--from-y) - 96px)) scale(.1, .01); } 16% { opacity: 1; } }
+  .rs[data-at-sea][open]::before { content: ""; inset: auto; left: calc(50% + var(--from-x) - 320px); top: calc(var(--from-y) - 320px); width: 640px; height: 640px; background: radial-gradient(closest-side, var(--gold-bright), var(--gold-line) 24%, transparent); opacity: 0; pointer-events: none; animation: rs-light var(--time-long) ease-out; }
+  @keyframes rs-light { from { opacity: .3; transform: scale(.2); } 30% { opacity: .8; } to { opacity: 0; transform: scale(1.4); } }
+}
 @media (prefers-contrast: more) { .rs-paper { background: var(--paper); } }
 @media (max-width: 359px) { .rs-bar .btn-primary { padding: 0 var(--spacing-4); } }
 /* On paper only the paper: from its first line to its last, without the page behind it. It used to print the first screen on every sheet. */
