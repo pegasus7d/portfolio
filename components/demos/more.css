@@ -30,8 +30,8 @@
 .mf p { position: relative; } .mf p::after { content: "reads the shared set above"; position: absolute; inset: 0; display: flex; align-items: center; opacity: 0; color: #7eeb9c; transition: opacity 300ms ease; } .mf[data-merged] > div:not(:first-child) p::after { opacity: 1; transition-delay: 700ms; }
 
 /* The customer's phone, running off the bottom of the window */
-.ws-send { display: grid; gap: 24px; } @media (min-width: 900px) { .ws-send { grid-template-columns: minmax(0, 1fr) 236px; } }
-.cp-phone { height: 344px; overflow: hidden; margin: 0 -24px; padding: 8px 24px 0; display: grid; justify-content: center; background: linear-gradient(180deg, #eef3fb, #fff); border-radius: 16px; color: #16202c; } @media (min-width: 900px) { .cp-phone { margin: 0 -8px 0 0; padding: 0; height: 320px; background: none; } }
+.ws-send { display: grid; align-items: start; gap: 24px; } @media (min-width: 900px) { .ws-send { grid-template-columns: minmax(0, 1fr) 236px; } }
+.cp-phone { margin: 0 -24px; padding: 8px 24px; display: grid; justify-content: center; background: linear-gradient(180deg, #eef3fb, #fff); border-radius: 16px; color: #16202c; } @media (min-width: 900px) { .cp-phone { margin: 0 -8px 0 0; padding: 0; background: none; } }
 .wa { position: absolute; inset: 0; padding-top: 62px; background: #efe7dd; font-size: 16px; } .wa header { display: flex; align-items: center; gap: 12px; padding: 8px 16px 12px; background: #f6f6f6; border-bottom: 1px solid rgba(0,0,0,.08); } .wa header i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #8a3b20; color: #fff; font-style: normal; font-weight: 700; } .wa header b { display: block; font-size: 17px; line-height: 22px; } .wa header span { font-size: 13px; line-height: 16px; color: #667; }
 .wa-thread { padding: 16px 12px; } .wa .wa-thread [data-from="them"] > .ss-bubble { --b: #fff; --t: #16202c; } .wa .wa-thread [data-from="me"] > .ss-bubble { --b: #d9fdd3; --t: #16202c; }
 

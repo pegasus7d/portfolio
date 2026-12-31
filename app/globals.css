@@ -558,3 +558,6 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
 @media (hover: hover) { .pb a:hover { background: rgba(255, 255, 255, .12); } .pb-back:hover span { transform: translateX(-3px); } }
 .pb > div { display: flex; border-left: 1px solid rgba(255, 255, 255, .12); padding-left: 8px; }
 .pb b { max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 500; color: var(--text-muted); opacity: 0; transition: max-width 420ms var(--ease-out-strong), opacity 240ms ease; } .pb[data-away] b { max-width: 40vw; opacity: 1; padding-right: 8px; }
+
+/* The point of a project, for someone who does not write code */
+.why { padding-left: 16px; border-left: 2px solid #ffd79a; } .why b { display: block; font-size: 14px; line-height: 24px; font-weight: 600; color: #ffd79a; }

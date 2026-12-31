@@ -2,6 +2,7 @@
 title: "Building Cimba"
 slug: "cimba"
 summary: "The product, the backend and the AI agents of an AI workspace for businesses"
+why: "A shop owner can ask a question in plain English and act on the answer, without writing code."
 outcome: "719 commits since May 2025, across the product, the backend and the AI agents"
 proof:
   - { label: "Opening a month of questions", before: 8.5, after: 0.1, from: "8–9 s", to: "0.1 s" }

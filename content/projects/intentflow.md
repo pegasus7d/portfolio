@@ -2,6 +2,7 @@
 title: "IntentFlow"
 slug: "intentflow"
 summary: "Turns one sentence into a plan you approve, then runs it on your computer"
+why: "Nothing runs on your computer until you have read the plan and said yes."
 outcome: "Every plan is confirmed by the user before it runs, so execution stays predictable and auditable"
 repo: "https://github.com/pegasus7d/IntentFlow"
 diagram:

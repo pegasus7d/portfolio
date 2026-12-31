@@ -2,6 +2,7 @@
 title: "Integrations"
 slug: "integrations"
 summary: "Connects Cimba's AI to 28 business apps and databases, with an admin in control"
+why: "The AI answers from a company's real sales, ads and finance data, and an admin decides what it may touch."
 outcome: "28 built-in integrations, so one question can draw on ads, sales, finance and support"
 diagram:
   - - { name: "Your app", note: "ads, sales, finance, support" }

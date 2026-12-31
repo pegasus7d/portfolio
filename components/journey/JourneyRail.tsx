@@ -1,18 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import {
-  JOURNEY_STEPS,
-  JOURNEY_EVENT,
-  scrollToSectionId,
-  type JourneyDetail,
-  type JourneyStepId,
-} from "@/lib/journey";
+import { JOURNEY_STEPS, JOURNEY_EVENT, scrollToSectionId, type JourneyDetail, type JourneyStepId } from "@/lib/journey";
+import "./rail.css";
 
-/** Right-side dot nav — home page only */
+/** The way down the page, drawn as a rope with a lamp on it. Home page only. */
 export default function JourneyRail() {
   const pathname = usePathname();
+  const rail = useRef<HTMLElement>(null);
   const [activeId, setActiveId] = useState<JourneyStepId | "">("");
 
   useEffect(() => {
@@ -21,46 +17,45 @@ export default function JourneyRail() {
       const d = (e as CustomEvent<JourneyDetail>).detail;
       if (d?.activeId !== undefined) setActiveId(d.activeId);
     };
+    // The lamp sits between two names in step with how far you are between those two sections
+    let frame = 0;
+    const place = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.4;
+      const tops = JOURNEY_STEPS.map((s) => document.getElementById(s.id)?.getBoundingClientRect().top ?? Infinity);
+      let i = 0;
+      while (i < tops.length - 1 && tops[i + 1] <= line) i++;
+      const span = tops[i + 1] - tops[i];
+      const part = Number.isFinite(span) && span > 0 ? Math.min(1, Math.max(0, (line - tops[i]) / span)) : 0;
+      const end = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      rail.current?.style.setProperty("--at", String(end ? tops.length - 1 : i + part));
+    };
+    const onScroll = () => { frame ||= requestAnimationFrame(place); };
+    place();
     window.addEventListener(JOURNEY_EVENT, onJourney as EventListener);
-    return () =>
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener(JOURNEY_EVENT, onJourney as EventListener);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [pathname]);
 
   if (pathname !== "/") return null;
-
   return (
-    <nav
-      className="pointer-events-none fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 xl:block"
-      aria-label="On-page sections"
-    >
-      <ul className="pointer-events-auto flex flex-col rounded-full border border-white/[0.08] bg-[var(--bg)]/75 px-1 py-2 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.65)] backdrop-blur-xl">
-        {JOURNEY_STEPS.map((step) => {
-          const active = activeId === step.id;
-          const isContact = step.id === "contact";
-          return (
-            <li key={step.id}>
-              <button
-                type="button"
-                title={step.navLabel}
-                aria-current={active ? "location" : undefined}
-                onClick={() => scrollToSectionId(step.id)}
-                className="group flex h-6 w-6 items-center justify-center"
-              >
-                <span
-                  className={[
-                  "h-2.5 w-2.5 rounded-full transition-transform duration-200",
-                  active
-                    ? isContact
-                      ? "scale-125 bg-gradient-to-br from-violet-400 to-indigo-400 shadow-[0_0_12px_rgba(167,139,250,0.75)]"
-                      : "scale-125 bg-gradient-to-br from-indigo-400 to-blue-400 shadow-[0_0_12px_rgba(99,102,241,0.85)]"
-                    : "bg-white/20 group-hover:scale-110 group-hover:bg-white/40",
-                ].join(" ")}
-                />
-                <span className="sr-only">{step.navLabel}</span>
-              </button>
-            </li>
-          );
-        })}
+    <nav ref={rail} className="jr" aria-label="On-page sections" style={{ "--n": JOURNEY_STEPS.length } as React.CSSProperties}>
+      <i className="jr-rope" aria-hidden="true" />
+      <i className="jr-lamp" aria-hidden="true" />
+      <ul>
+        {JOURNEY_STEPS.map((step) => (
+          <li key={step.id}>
+            <button type="button" aria-current={activeId === step.id ? "location" : undefined} onClick={() => scrollToSectionId(step.id)}>
+              <span>{step.navLabel}</span><i aria-hidden="true" />
+            </button>
+          </li>
+        ))}
       </ul>
     </nav>
   );

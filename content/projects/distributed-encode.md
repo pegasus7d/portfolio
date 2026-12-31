@@ -2,6 +2,7 @@
 title: "Distributed Encode Pipeline"
 slug: "distributed-encode"
 summary: "Splits videos into pieces and switches machines on only when they are needed"
+why: "Machines sat idle 35% less, so less computer time was wasted."
 outcome: "Scales workers from 1 to 5 on queue depth, cutting idle worker time by 35%"
 diagram:
   - - { name: "Video chunks", note: "on shared NFS storage" }

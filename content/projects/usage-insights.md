@@ -2,6 +2,7 @@
 title: "Usage Insights"
 slug: "usage-insights"
 summary: "Shows a company what its AI costs, how fast it answers and what fails"
+why: "10 enterprise customers can see what their AI costs, who uses it and what fails."
 outcome: "First-time visibility into agent latency, failures and LLM spend for 10 enterprise customers"
 diagram:
   - - { name: "Agent platform", note: "latency, tokens, failures" }

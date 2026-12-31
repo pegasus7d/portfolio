@@ -41,6 +41,7 @@ export default function LighthouseScene({ dawn = 0, flight }: LighthouseScenePro
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const phone = window.matchMedia("(pointer: coarse)").matches;
+    const secrets = [...host.querySelectorAll<HTMLElement>("[data-secret]")];
     let world: World | undefined;
     let gone = false, starting = false, seen = false;
     let frame = 0, last = 0, time = 3, slow = 0, frames = 0;
@@ -51,6 +52,18 @@ export default function LighthouseScene({ dawn = 0, flight }: LighthouseScenePro
       world.progress = flight?.current ?? 0;
       world.render(time);
       host.style.setProperty("--beam-x", world.beamX().toFixed(3));
+      secrets.forEach((el, i) => {
+        const spot = world!.found[i];
+        // Only the visitor's own light opens a star, not the lamp turning by itself
+        const on = world!.steer && spot.seen && spot.light > 0.5;
+        el.style.visibility = spot.seen ? "visible" : "hidden";
+        el.style.transform = `translate(-50%, -16px) translate(${(spot.x * host.clientWidth).toFixed(1)}px, ${(spot.y * host.clientHeight).toFixed(1)}px)`;
+        el.style.setProperty("--light", spot.light.toFixed(2));
+        if (on && el.dataset.found === undefined) {
+          el.dataset.found = "";
+          host.dispatchEvent(new CustomEvent("secret-found", { detail: i }));
+        }
+      });
     };
     const resize = () => {
       world?.resize(host.clientWidth, host.clientHeight, ratio);
@@ -89,6 +102,7 @@ export default function LighthouseScene({ dawn = 0, flight }: LighthouseScenePro
         const made = await createWorld(canvas, { phone, dawn });
         if (gone) return made.dispose();
         world = made;
+        made.hide(secrets.map((el) => { const [stop, x, y, tx, ty] = el.dataset.secret!.split(" ").map(Number); return host.clientWidth < host.clientHeight ? { stop, x: tx, y: ty } : { stop, x, y }; }));
         resize();
         setMode("ready");
         play();

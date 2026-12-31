@@ -6,8 +6,9 @@ import { Phone } from "@/components/stageshow/kit/phone";
 /** The first customer's phone. The message lands once, however many servers it took. */
 export default function CustomerPhone({ name, text, arrived, replied }: { name: string; text: string; arrived: boolean; replied: boolean }) {
   return (
-    <div className="cp-phone ss-stage" data-theme="light" aria-hidden="true">
-      <Phone width={236} time="9:41">
+    // Not an ss-stage: that class only gets its styles when the home page was visited first
+    <div className="cp-phone" aria-hidden="true">
+      <Phone width={208} time="9:41">
         <div className="wa">
           <header><i>M</i><div><b>Maple &amp; Co</b><span>{name}&apos;s phone</span></div></header>
           <Thread app="imessage" className="wa-thread">

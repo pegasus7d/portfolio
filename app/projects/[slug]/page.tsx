@@ -67,7 +67,8 @@ export default async function ProjectPage({ params }: Props) {
           <h1 className="w-fit text-4xl font-bold sm:text-5xl">{project.title}</h1>
         </ViewTransition>
         <p className="mt-4 max-w-2xl text-balance text-xl text-foreground/80">{project.summary}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
+        {project.why && <p className="why mt-6 max-w-2xl text-balance text-base text-foreground"><b>Why it matters</b>{project.why}</p>}
+        <div className="mt-6 flex flex-wrap gap-2">
           {project.stack.map((tech) => (
             <span
               key={tech}

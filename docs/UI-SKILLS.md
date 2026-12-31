@@ -81,6 +81,10 @@ Visitors never see that button.
 | 31 Dec 2026 | A phone, a chat report, app permissions, a failure alert and a query log in the demos. Each project told in three sentences, with the long text folded away | `stageshow` (its phone and message parts), `taste-copywriting` | `components/demos/`, `components/play/Story.tsx`, `components/stageshow/kit/` |
 | 31 Dec 2026 | A back bar that hides while you read down and returns when you scroll up, new taglines, picture cards for the blog. Three review notes fixed | `frontend-atlas`, `agentation-self-driving` | `components/layout/PageBar.tsx`, `components/play/PostPicture.tsx` |
 | 31 Dec 2026 | Weak phones, slow networks and data savers get the flat lighthouse and no videos that start by themselves | `frontend-atlas` | `lib/light.ts` |
+| 31 Dec 2026 | Seven real results shown as stars in the night sky. The visitor's light opens each one, and a button lists them all | `3d-website-builder`, `threejs`, `agentation-self-driving` | `components/play/Highlights.tsx`, `components/lighthouse/world/` |
+| 31 Dec 2026 | A "Why it matters" line on every project, written for someone who does not write code | `taste-copywriting` | `content/projects/` |
+| 31 Dec 2026 | Fixed the phone that left its place when a page was opened from the home page | `break-ui` | `components/demos/CustomerPhone.tsx` |
+| 31 Dec 2026 | Skills became a sky: pick a role or a skill and the projects that used it light up. The dot menu became a lamp on a rope | `frontend-atlas`, `choreograph`, `accessible-animation` | `components/play/SkillSky.tsx`, `components/journey/` |
 
 ## Where things stand
 
@@ -89,6 +93,7 @@ Updated 31 Dec 2026.
 **Done**
 
 - 3D lighthouse that visitors steer, sea chart of my career with 3D logos
+- Results as stars in the sky, a skills sky, and a lamp that shows where you are on the page
 - Something to play with on every project and both posts, nine demos on the home page
 - Problem, idea and result in three sentences on every project
 - Speed on a simulated phone: 99 to 100. On slow 3G with a weak processor: words on screen in under 3 seconds
@@ -104,7 +109,7 @@ Updated 31 Dec 2026.
 1. Pick the skill from the table above and read its rules first
 2. Build it on the local site with `bun run dev`
 3. Pin notes with Agentation on the real page, then fix them
-4. Try to break it: tiny phone, keyboard only, going back half way, reduced motion
+4. Try to break it: open each page directly and also from the home page, tiny phone, keyboard only, going back half way, reduced motion
 5. `bun run build`, lint, types, and a speed test on the built site
 6. Add a line to the change log, then publish
 

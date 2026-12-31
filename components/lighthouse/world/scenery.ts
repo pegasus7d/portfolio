@@ -34,6 +34,11 @@ export function buildSky(u: Shared) {
         float star=smoothstep(.10*fract(r*57.)+.035,0.,length(fract(q)-o))*step(.93,r);
         star*=(.6+.4*sin(uTime*(.6+r*2.)+r*40.))*(.3+1.6*fract(r*91.));
         c+=vec3(.80,.90,1.)*star*(1.-uDawn)*smoothstep(.02,.32,d.y)*smoothstep(.075,.02,c.g);
+        // A shooting star every few seconds, somewhere new each time
+        float shot=floor(uTime/5.5), t=fract(uTime/5.5)*5.5; vec2 rnd=vec2(h21(vec2(shot,3.1)),h21(vec2(shot,8.7)));
+        vec2 sky2=vec2(atan(d.x,-d.z),d.y), head=vec2(rnd.x*2.4-1.2,.34+rnd.y*.3)+vec2(.55,-.26)*t*.9, away=normalize(vec2(.55,-.26));
+        vec2 rel=sky2-head; float along=-dot(rel,away), side=abs(dot(rel,vec2(-away.y,away.x)));
+        c+=vec3(.85,.92,1.)*smoothstep(.0035,0.,side)*smoothstep(.22,0.,along)*step(0.,along)*smoothstep(0.,.12,t)*smoothstep(.75,.35,t)*(1.-uDawn)*1.8;
         float disc=dot(d,uSun);
         c+=mix(vec3(.85,.92,1.)*smoothstep(.99972,.99980,disc)*1.6, vec3(9.,5.2,2.4)*smoothstep(.9993,.9997,disc), uDawn);
         gl_FragColor=vec4(c,1.); ${OUTPUT} }`,

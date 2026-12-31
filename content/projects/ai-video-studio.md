@@ -2,6 +2,7 @@
 title: "AI Video Studio"
 slug: "ai-video-studio"
 summary: "Turns a page of notes into a narrated film, all on one computer"
+why: "One person can turn notes into a narrated film, without a camera or a video editor."
 outcome: "A crashed render picks up where it stopped, and changing one shot redoes only what depends on it"
 repo: "https://github.com/pegasus7d/ai-video-studio"
 video:

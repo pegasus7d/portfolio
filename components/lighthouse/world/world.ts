@@ -29,6 +29,10 @@ export interface World {
   pointer: { x: number; y: number };
   /** Point the light at a spot in the frame (-1 to 1 each way), or null to let it turn by itself */
   steer: { x: number; y: number } | null;
+  /** Things hidden in the sky: which stop they belong to, and where in that view (-1 to 1) */
+  hide(spots: { stop: number; x: number; y: number }[]): void;
+  /** Where each hidden thing is on screen (0 to 1), and how much light is on it */
+  found: { x: number; y: number; light: number; seen: boolean }[];
   resize(width: number, height: number, ratio: number): void;
   render(seconds: number): void;
   /** Where the beam crosses the frame, 0 left to 1 right */
@@ -98,7 +102,42 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   const free = new Vector3(), wanted = new Vector3(), beam = new Vector3(0, 0, 1);
   let turn = 0.9, before = -1, hold = 0;
 
+  /** Puts the camera where it stands for a point on the flight, without any sway */
+  const pose = (at: number) => {
+    const last = SHOTS.length - 1;
+    const i = Math.min(Math.floor(at), last - 1);
+    // Hold still where there are words, travel in between
+    const f = smooth(0.2, 0.8, at - i);
+    const k = (i + f) / last;
+    const tall = width < height;
+    paths.from.getPoint(k, camera.position);
+    paths.to.getPoint(k, target);
+    if (tall) camera.position.sub(target).multiplyScalar(1.28).add(target);
+    const a = SHOTS[i], b = SHOTS[i + 1];
+    const [ax, ay] = tall ? a.phone : a.shift, [bx, by] = tall ? b.phone : b.shift;
+    camera.fov = MathUtils.lerp(a.lens, b.lens, f);
+    camera.setViewOffset(width, height, -MathUtils.lerp(ax, bx, f) * width, MathUtils.lerp(ay, by, f) * height, width, height);
+  };
+  /** The point on a line of sight that sits a little nearer than the tower. The beam aims at the same point. */
+  const pointAt = (x: number, y: number, out: Vector3) => {
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+    out.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
+    toCamera.copy(camera.position).sub(u.uLamp.value).setY(0);
+    const away = toCamera.length();
+    toCamera.divideScalar(away);
+    return out.multiplyScalar((-away / Math.min(-0.2, out.dot(toCamera))) * 0.78).add(camera.position);
+  };
+  let spots: { stop: number; x: number; y: number }[] = [];
+  let places: Vector3[] = [];
+  const settle = () => {
+    places = spots.map((s) => { pose(s.stop); camera.lookAt(target); return pointAt(s.x, s.y, new Vector3()); });
+  };
+  const look = new Vector3();
+
   const world: World = {
+    found: [],
+    hide(list) { spots = list; world.found = list.map(() => ({ x: 0, y: 0, light: 0, seen: false })); settle(); },
     progress: 0,
     dawn: options.dawn,
     pointer: { x: 0, y: 0 },
@@ -108,27 +147,15 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       renderer.setPixelRatio(ratio);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
+      settle();
     },
     render(seconds) {
-      const last = SHOTS.length - 1;
-      const at = MathUtils.clamp(world.progress, 0, 1) * last;
-      const i = Math.min(Math.floor(at), last - 1);
-      // Hold still where there are words, travel in between
-      const f = smooth(0.2, 0.8, at - i);
-      const k = (i + f) / last;
-      const tall = width < height;
-      paths.from.getPoint(k, camera.position);
-      paths.to.getPoint(k, target);
-      if (tall) camera.position.sub(target).multiplyScalar(1.28).add(target);
+      pose(MathUtils.clamp(world.progress, 0, 1) * (SHOTS.length - 1));
       lean.x += (world.pointer.x - lean.x) * 0.04;
       lean.y += (world.pointer.y - lean.y) * 0.04;
       camera.position.x += lean.x * 3 + Math.sin(seconds * 0.23) * 0.35;
       camera.position.y += lean.y * 1.4 + Math.sin(seconds * 0.31) * 0.22;
       camera.position.y = Math.max(camera.position.y, 2.2);
-      const a = SHOTS[i], b = SHOTS[i + 1];
-      const [ax, ay] = tall ? a.phone : a.shift, [bx, by] = tall ? b.phone : b.shift;
-      camera.fov = MathUtils.lerp(a.lens, b.lens, f);
-      camera.setViewOffset(width, height, -MathUtils.lerp(ax, bx, f) * width, MathUtils.lerp(ay, by, f) * height, width, height);
       camera.lookAt(target);
 
       // The beam turns by itself until someone takes hold of it, and carries on from where they let go
@@ -140,16 +167,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       turn += (step / TURN) * Math.PI * 2 * (1 - hold);
       free.set(Math.sin(turn), -0.022, Math.cos(turn)).normalize();
       if (world.steer) {
-        // Aim at a point on the pointer's own line of sight, a little nearer than the tower
-        camera.updateMatrixWorld();
-        camera.updateProjectionMatrix();
-        wanted.set(world.steer.x, world.steer.y, 0.5).unproject(camera).sub(camera.position).normalize();
-        toCamera.copy(camera.position).sub(u.uLamp.value).setY(0);
-        const away = toCamera.length();
-        toCamera.divideScalar(away);
-        const reach = -away / Math.min(-0.2, wanted.dot(toCamera));
-        wanted.multiplyScalar(reach * 0.78).add(camera.position).sub(u.uLamp.value);
-        wanted.normalize();
+        pointAt(world.steer.x, world.steer.y, wanted).sub(u.uLamp.value).normalize();
         beam.lerp(wanted, ease).normalize();
         turn = Math.atan2(beam.x, beam.z);
       } else beam.lerp(free, before < 0 || hold < 0.02 ? 1 : ease).normalize();
@@ -179,6 +197,16 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       const facing = Math.max(toCamera.dot(u.uBeamA.value), toCamera.dot(u.uBeamB.value), 0);
       glare.scale.setScalar((7 + facing ** 40 * 46) * MathUtils.lerp(1, 0.4, world.dawn) * Math.min(1.1, near / 60 + 0.25));
       renderer.render(scene, camera);
+      places.forEach((place, n) => {
+        const spot = world.found[n];
+        look.copy(place).project(camera);
+        spot.x = look.x * 0.5 + 0.5;
+        spot.y = 0.5 - look.y * 0.5;
+        // Only near the stop it belongs to, so far-off views stay clean
+        spot.seen = look.z < 1 && Math.abs(look.x) < 1.1 && Math.abs(look.y) < 1.1 && Math.abs(world.progress * (SHOTS.length - 1) - spots[n].stop) < 0.36;
+        look.copy(place).sub(u.uLamp.value).normalize();
+        spot.light = smooth(0.965, 0.992, Math.max(look.dot(u.uBeamA.value), look.dot(u.uBeamB.value)));
+      });
     },
     beamX() {
       const v = new Vector3();

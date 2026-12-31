@@ -1,6 +1,6 @@
 import { SectionWrapper } from "@/components/layout";
 import { SectionContinue } from "@/components/journey";
-import SkillFinder from "@/components/play/SkillFinder";
+import SkillSky from "@/components/play/SkillSky";
 import { getAllProjects } from "@/lib/content";
 
 const SKILL_GROUPS = [
@@ -58,14 +58,14 @@ export default function Skills() {
       skill,
       projects
         .filter((p) => p.stack.includes(skill) || ALSO[skill]?.includes(p.slug))
-        .map(({ slug, title }) => ({ slug, title })),
+        .map((p) => p.slug),
     ]),
   );
   return (
     <SectionWrapper id="skills">
       <h2 className="text-3xl font-bold sm:text-4xl">Skills</h2>
-      <p className="mt-2 text-base text-[var(--text-muted)]">Tap one to see where I used it.</p>
-      <SkillFinder groups={SKILL_GROUPS.map((g) => ({ label: g.label, items: g.items }))} used={used} />
+      <p className="mt-2 text-base text-[var(--text-muted)]">Tell the sky what you need, and see which projects light up.</p>
+      <SkillSky groups={SKILL_GROUPS.map((g) => ({ label: g.label, items: g.items }))} projects={projects.map(({ slug, title }) => ({ slug, title }))} used={used} />
       <SectionContinue cta="See systems I designed" toId="graph" />
     </SectionWrapper>
   );

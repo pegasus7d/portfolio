@@ -2,6 +2,7 @@
 title: "Command Center"
 slug: "command-center"
 summary: "One page to run Claude Code workers and see what they cost"
+why: "You can see what every AI worker is doing, and what it costs, in one place."
 outcome: "Every session's cost and progress streams live, and nothing is sent out without a click"
 repo: "https://github.com/pegasus7d/Command-Center"
 diagram:

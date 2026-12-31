@@ -1,5 +1,6 @@
 "use client";
 
+import Highlights from "@/components/play/Highlights";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -24,6 +25,7 @@ const STOPS = [
 export default function Hero() {
   const section = useRef<HTMLElement>(null);
   const flight = useRef(0);
+  const stage = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const el = section.current;
@@ -49,7 +51,7 @@ export default function Hero() {
 
   return (
     <section id="intro" ref={section} className="relative -mt-16 h-[420svh] motion-reduce:h-auto">
-      <div className="night sticky top-0 flex h-[100svh] flex-col overflow-hidden px-4 pt-28 sm:px-6 motion-reduce:relative md:justify-center md:pt-16">
+      <div ref={stage} className="night sticky top-0 flex h-[100svh] flex-col overflow-hidden px-4 pt-28 sm:px-6 motion-reduce:relative md:justify-center md:pt-16">
         <LighthouseScene flight={flight} />
         <div
           className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-background via-background/50 to-transparent md:h-40 md:via-transparent"
@@ -90,9 +92,11 @@ export default function Hero() {
           </dl>
         </div>
 
-        <p data-intro className="steer-hint absolute inset-x-0 bottom-8 text-center text-sm text-foreground/80" aria-hidden="true">
-          <span className="pointer-coarse:hidden">Move your mouse to steer the light</span>
-          <span className="hidden pointer-coarse:inline">Tap anywhere to steer the light</span>
+        <Highlights stage={stage} />
+
+        <p data-intro className="steer-hint absolute inset-x-0 bottom-24 sm:bottom-8 text-center text-sm text-foreground/80" aria-hidden="true">
+          <span className="pointer-coarse:hidden">Point the light at a star to see what I achieved</span>
+          <span className="hidden pointer-coarse:inline">Tap a star to see what I achieved</span>
         </p>
 
         {STOPS.map((stop) => (
