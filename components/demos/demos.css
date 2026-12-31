@@ -22,7 +22,6 @@
 .sb-apps { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 768px) { .sb-apps { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 16px 8px; } }
 .sb-app { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0; border-radius: 16px; transition: opacity 300ms ease, transform 200ms var(--ease-out-strong); }
-.sb-app[data-dim] { opacity: .22; }
 .sb-app:active { transform: scale(.96); }
 .sb-logo { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: #f4f5f7; color: #15171c; font-size: 14px; transition: box-shadow 300ms ease, transform 300ms var(--ease-out-strong); }
 .sb-logo img { width: 24px; height: 24px; object-fit: contain; }

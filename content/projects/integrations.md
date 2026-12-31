@@ -2,7 +2,7 @@
 title: "Cimba Integrations"
 slug: "integrations"
 summary: "The apps and databases Cimba's AI agents can work with"
-outcome: "28 built-in integrations, 20 of them shipped by me"
+outcome: "28 built-in integrations, so one question can draw on ads, sales, finance and support"
 diagram:
   - - { name: "Your app", note: "ads, sales, finance, support" }
     - { name: "Your database", note: "BigQuery, Snowflake and more" }
@@ -17,9 +17,9 @@ featured: true
 
 ## Results
 
-- Shipped 20 of Cimba's 28 built-in integrations
-- 15 business apps, from Shopify and QuickBooks to SAP S/4HANA and Google Ads
-- 5 data sources: BigQuery, Snowflake, Databricks, PostgreSQL and MySQL
+- 28 built-in integrations, covering ads, commerce, finance, sales, support, files and data
+- Business apps from Shopify and QuickBooks to Salesforce and SAP S/4HANA
+- Data sources including BigQuery, Snowflake, Databricks, PostgreSQL and MySQL
 
 ## Problem
 
@@ -29,7 +29,9 @@ An AI agent can only answer from the data it can reach. A company's data sits in
 
 Each integration gives the agent the same thing: a safe way in, and data it can use.
 
-- **Business apps**: QuickBooks, Plaid, Amplemarket, Slack, Shopify, SAP S/4HANA, Meta Ads, Meta Catalog, Klaviyo, ShipBob, Google Ads, Genesys Cloud, Zendesk, Amazon Ads and Square
-- **Data sources**: BigQuery, Snowflake, Databricks, PostgreSQL and MySQL
-
-My teammates first added the other eight: Salesforce, NetSuite, Amazon Seller Central, Google Drive, Google Merchant Center, LinkedIn Ads, Jira and GitHub.
+- **Ads and marketing**: Google Ads, Meta Ads, Amazon Ads, LinkedIn Ads, Klaviyo
+- **Commerce**: Shopify, Square, ShipBob, Meta Catalog, Amazon Seller Central, Google Merchant Center
+- **Finance**: QuickBooks, Plaid, SAP S/4HANA, NetSuite
+- **Sales and support**: Salesforce, Amplemarket, Zendesk, Genesys Cloud, Slack
+- **Files and development**: Google Drive, Jira, GitHub
+- **Data**: BigQuery, Snowflake, Databricks, PostgreSQL, MySQL

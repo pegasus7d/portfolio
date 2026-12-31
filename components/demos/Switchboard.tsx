@@ -9,7 +9,6 @@ const STEPS = ["Sign in", "Check access", "Read the data", "Ready to ask"];
 export default function Switchboard() {
   const board = useRef<HTMLDivElement>(null);
   const hub = useRef<HTMLDivElement>(null);
-  const [mine, setMine] = useState(false);
   const [plugged, setPlugged] = useState<App[]>([]);
   const [step, setStep] = useState(0);
   const [cables, setCables] = useState<Record<string, string>>({});
@@ -40,7 +39,7 @@ export default function Switchboard() {
     const sizes = new ResizeObserver(measure);
     sizes.observe(el);
     return () => sizes.disconnect();
-  }, [plugged, mine]);
+  }, [plugged]);
 
   const run = useRef<ReturnType<typeof setInterval>>(undefined);
   useLayoutEffect(() => () => clearInterval(run.current), []);
@@ -65,10 +64,7 @@ export default function Switchboard() {
     <div className="demo" ref={board}>
       <div className="demo-bar">
         <p className="demo-hint">Plug in an app. Try two together, like Google Ads and Shopify.</p>
-        <div className="demo-tabs" role="group" aria-label="Which integrations to light up">
-          <button type="button" aria-pressed={!mine} onClick={() => setMine(false)}>All 28</button>
-          <button type="button" aria-pressed={mine} onClick={() => setMine(true)}>My 20</button>
-        </div>
+        <p className="demo-count">28 integrations</p>
       </div>
 
       <div className="sb-apps">
@@ -79,7 +75,6 @@ export default function Switchboard() {
             data-app={app.id}
             className="sb-app"
             aria-pressed={plugged.includes(app)}
-            data-dim={(mine && !app.mine) || undefined}
             onClick={() => toggle(app)}
           >
             <span className="sb-logo">
@@ -117,7 +112,7 @@ export default function Switchboard() {
           {!newest ? "Nothing plugged in yet" : ready ? question(plugged) : `Connecting ${newest.name}…`}
         </p>
       </div>
-      <p className="demo-foot">An illustration, not the real screen. 28 built-in integrations; I shipped 20 of them.</p>
+      <p className="demo-foot">An illustration, not the real screen.</p>
     </div>
   );
 }

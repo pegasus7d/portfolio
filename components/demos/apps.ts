@@ -1,40 +1,40 @@
 type Kind = "data" | "crm" | "finance" | "commerce" | "ads" | "files" | "support" | "dev";
-export interface App { id: string; name: string; kind: Kind; mine: boolean; logo?: string }
+export interface App { id: string; name: string; kind: Kind; logo?: string }
 
-const app = (name: string, kind: Kind, mine: boolean, logo?: string): App => ({
-  id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, kind, mine, logo,
+const app = (name: string, kind: Kind, logo?: string): App => ({
+  id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, kind, logo,
 });
 
-/** Every built-in integration, and whether I was the one who shipped it */
+/** Every built-in integration */
 export const APPS: App[] = [
-  app("BigQuery", "data", true, "bigquery"),
-  app("Snowflake", "data", true, "snowflake"),
-  app("Databricks", "data", true, "databricks"),
-  app("PostgreSQL", "data", true, "postgresql"),
-  app("MySQL", "data", true, "mysql"),
-  app("Google Ads", "ads", true, "googleads"),
-  app("Meta Ads", "ads", true, "meta"),
-  app("Amazon Ads", "ads", true, "amazon"),
-  app("LinkedIn Ads", "ads", false, "linkedin"),
-  app("Klaviyo", "ads", true),
-  app("Shopify", "commerce", true, "shopify"),
-  app("Square", "commerce", true, "square"),
-  app("ShipBob", "commerce", true),
-  app("Meta Catalog", "commerce", true, "meta"),
-  app("Seller Central", "commerce", false, "amazon"),
-  app("Merchant Center", "commerce", false, "googlemerchant"),
-  app("QuickBooks", "finance", true, "quickbooks"),
-  app("Plaid", "finance", true),
-  app("SAP S/4HANA", "finance", true, "sap"),
-  app("NetSuite", "finance", false),
-  app("Salesforce", "crm", false, "salesforce"),
-  app("Amplemarket", "crm", true),
-  app("Zendesk", "support", true, "zendesk"),
-  app("Genesys Cloud", "support", true),
-  app("Slack", "support", true, "slack"),
-  app("Google Drive", "files", false, "googledrive"),
-  app("Jira", "dev", false, "jira"),
-  app("GitHub", "dev", false, "github"),
+  app("BigQuery", "data", "bigquery"),
+  app("Snowflake", "data", "snowflake"),
+  app("Databricks", "data", "databricks"),
+  app("PostgreSQL", "data", "postgresql"),
+  app("MySQL", "data", "mysql"),
+  app("Google Ads", "ads", "googleads"),
+  app("Meta Ads", "ads", "meta"),
+  app("Amazon Ads", "ads", "amazon"),
+  app("LinkedIn Ads", "ads", "linkedin"),
+  app("Klaviyo", "ads"),
+  app("Shopify", "commerce", "shopify"),
+  app("Square", "commerce", "square"),
+  app("ShipBob", "commerce"),
+  app("Meta Catalog", "commerce", "meta"),
+  app("Seller Central", "commerce", "amazon"),
+  app("Merchant Center", "commerce", "googlemerchant"),
+  app("QuickBooks", "finance", "quickbooks"),
+  app("Plaid", "finance"),
+  app("SAP S/4HANA", "finance", "sap"),
+  app("NetSuite", "finance"),
+  app("Salesforce", "crm", "salesforce"),
+  app("Amplemarket", "crm"),
+  app("Zendesk", "support", "zendesk"),
+  app("Genesys Cloud", "support"),
+  app("Slack", "support", "slack"),
+  app("Google Drive", "files", "googledrive"),
+  app("Jira", "dev", "jira"),
+  app("GitHub", "dev", "github"),
 ];
 
 const ONE: Record<Kind, string> = {

@@ -1,7 +1,7 @@
 import { APPS } from "./apps";
 import "./preview.css";
 
-const LOGOS = APPS.filter((a) => a.logo && a.mine);
+const LOGOS = APPS.filter((a) => a.logo);
 
 /** The project card's picture for the switchboard: apps drifting past, all feeding one line */
 function Apps() {
