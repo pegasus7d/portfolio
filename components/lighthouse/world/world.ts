@@ -212,10 +212,11 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     }
     if (chapter === HARBOUR) {
       const { x, y, high, tall: phone } = world.window;
+      // From low down the tower stands clear below the buttons and the ships above the bar.
       // In a low window the viewer stands further back: a wider lens would bend the ships
       const half = Math.tan(up(phone ? 27 : 17.6)) / high, back = Math.max(1, half / Math.tan(up(32)));
-      const from = inHarbour(0, (phone ? 14 : 11) * back, (phone ? -25 : -33) * back, end);
-      return { angle: 360 + down(Math.atan2(from.x, from.z)), far: Math.hypot(from.x, from.z), high: from.y, yaw: 180, pitch: phone ? -15.5 - 7 * smooth(0.38, 0.31, high) : -8.2, lens: 2 * down(Math.atan(half / back)), x: x - 0.5, y: 0.5 - y };
+      const from = inHarbour(0, (phone ? 9.4 : 11) * back, (phone ? -25 : -33) * back, end);
+      return { angle: 360 + down(Math.atan2(from.x, from.z)), far: Math.hypot(from.x, from.z), high: from.y, yaw: 180, pitch: phone ? -8 - 2 * smooth(0.38, 0.31, high) : -8.2, lens: 2 * down(Math.atan(half / back)), x: x - 0.5, y: 0.5 - y };
     }
     if (chapter === STORM) {
       // On a phone the tower and the boat share one picture. On a wide screen the tower is beside the title, and from

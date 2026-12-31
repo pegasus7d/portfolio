@@ -4,6 +4,15 @@ import sharp from "sharp";
 const HIDE = `html{scroll-behavior:auto!important} nextjs-portal,agentation-toolbar{display:none!important}
 html[data-bare] :is(main,footer) *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;transition:none!important}
 html[data-bare] .beam-text{background:none!important} html[data-bare] :is(main,footer) :is(img,svg:not(.vy-chart svg)){opacity:0!important} html[data-bare] .hl{display:none!important}`;
+/**
+ * Other work on this computer makes frames late, and then the 3D world gives up, as it should for a slow visitor.
+ * Here that would only hide what we came to see. So the page is told that no frame took longer than 20 ms.
+ */
+export const steady = (page) => page.addInitScript(() => {
+  const ask = window.requestAnimationFrame.bind(window);
+  let real = performance.now(), told = real;
+  window.requestAnimationFrame = (then) => ask((now) => { if (now > real) { told += Math.min(20, now - real); real = now; } then(told); });
+});
 export const prepare = (page) => page.addStyleTag({ content: HIDE });
 
 /** Every line of words on the screen: where it is, its colour, and what lies over it. Runs inside the page. */
@@ -33,6 +42,9 @@ function lines() {
   }
   return out;
 }
+
+/** How many lines of words can be read now */
+export const readable = async (page) => (await page.evaluate(lines)).filter((l) => !l.under).length;
 
 const PART = Array.from({ length: 256 }, (_, v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
 const light = (r, g, b) => 0.2126 * PART[r | 0] + 0.7152 * PART[g | 0] + 0.0722 * PART[b | 0];

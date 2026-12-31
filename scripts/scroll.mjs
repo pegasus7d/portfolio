@@ -8,7 +8,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
-import { look, prepare } from "./scroll/look.mjs";
+import { look, prepare, steady } from "./scroll/look.mjs";
 
 const [base, out, ...sizes] = process.argv.slice(2), only = process.env.ONLY;
 if (!sizes.length) { console.error("Give an address, a folder for the pictures, and sizes like 390x844t"); process.exit(1); }
@@ -26,6 +26,7 @@ async function visit(size) {
   const [, w, h, touch] = size.match(/(\d+)x(\d+)(t?)/), high = Number(h), found = new Map(), context = await browser.newContext({ viewport: { width: Number(w), height: high }, hasTouch: Boolean(touch), isMobile: Boolean(touch) });
   const page = await context.newPage();
   await page.addInitScript(() => sessionStorage.setItem("trip-offered", "1"));
+  await steady(page);
   await page.goto(base);
   await world(page, '[data-world="ready"], [data-world="afloat"]');
   await prepare(page);

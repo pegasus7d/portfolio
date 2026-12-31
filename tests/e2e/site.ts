@@ -37,6 +37,16 @@ export const test = plain.extend<Visitor & { troubles: string[] }>({
 });
 export { expect };
 
+/** Skips a test about the 3D world on a machine without a graphics chip */
+export async function needsChip(page: Page) {
+  const chip = await page.evaluate(() => {
+    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    return gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "none";
+  });
+  test.skip(/none|swiftshader|llvmpipe|software|basic render/i.test(chip), `This machine has no graphics chip (${chip}), so the site shows its flat picture. The tests in "flat" cover that.`);
+}
+
 /** Waits until a section has been at the top of the screen, below the menu, for half a second. A late correction comes after 160 ms */
 export async function landsOn(page: Page, id: string) {
   await expect(page, `The address should name the section, so a copied link opens at #${id}`).toHaveURL(new RegExp(`/#${id}$`));
