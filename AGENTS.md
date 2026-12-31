@@ -88,11 +88,12 @@ something. A part of a colour is `color-mix(in srgb, var(--gold) 30%, transparen
 above it: `/* by hand: the paint of the lighthouse */`. Media queries cannot read variables: use 360, 640, 768, 1024 or
 1280, and one less for `max-width`. `bun run lint:fix` writes the names for you.
 
-**Checks that run by themselves.** `bun run ci` runs everything on this computer and stops at the first failure:
-`lint:proof` and `test`, then `build` (which starts with `check`), then `test:e2e`. `bun run hooks` turns on two git hooks, once per clone:
-a commit checks the changed files, a push runs `bun run ci` on the exact commit. Vercel publishes a push to main
-at once, so that push hook is the gate. Never use `--no-verify` on your own; it is for the owner, in an emergency.
-The bun and Node.js versions are set in `package.json` only. A build must work without a network.
+**Checks that run by themselves.** `bun run ci` runs everything on this computer in about a minute and stops at the
+first failure: `lint:proof` and `test`, then `build` (which starts with `check`), then `test:e2e`. `bun run hooks`
+turns on two git hooks, once for all worktrees of a clone: a commit checks the changed files, and a push runs
+`bun run ci` on the exact commit. Vercel publishes a push to main at once, so that push hook is the gate. Never use
+`--no-verify` on your own; it is for the owner, in an emergency. The bun and Node.js versions are set in
+`package.json` only. A build must work without a network.
 
 When the same kind of error keeps coming back in one file, do not patch it a third time. Ask whether
 the code is in the wrong kind of file.
