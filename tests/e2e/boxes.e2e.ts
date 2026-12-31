@@ -53,6 +53,8 @@ test("the career card is only as tall as its words", async ({ page }) => {
   await jumpTo(page, BOXES.career);
   for (const port of ["IIT Kharagpur", "OneLot", "Ittiam", "Cimba.ai"]) {
     await page.getByRole("button", { name: port }).click();
+    // The boat sails there first; until then the old card is still the one on show
+    await expect(page.getByRole("group", { name: "What I did at each port" }).getByRole("heading", { name: port })).toBeVisible();
     await expect.poll(() => page.locator(BOXES.career).evaluate((el) => Math.abs((el.querySelector(".lit")?.getBoundingClientRect().height ?? 0) - (el.querySelector("article[data-on]")?.getBoundingClientRect().height ?? 0))),
       `The box around the port ${port} is not the height of its words. See fit in components/world/Lit.tsx.`).toBeLessThan(2);
   }
