@@ -161,8 +161,12 @@ function buildCottage(u: Shared) {
   const x = -13.5, z = 3.5;
   group.position.set(x, ground(x, z) - 0.15, z);
   group.rotation.y = 0.32;
+  group.name = "cottage";
   return group;
 }
+
+/** Rocks close to the opening camera: x, y, z, size */
+const CLOSE: [number, number, number, number][] = [[-25.6, 1.5, 85.4, 3.5], [-41.5, 0.7, 80.5, 3.6], [-29.5, -0.6, 81.5, 2.6], [-37.5, -0.9, 77.5, 2.4]];
 
 async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
   const next = random(7);
@@ -179,7 +183,7 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
     p.setXYZ(i, at.x, at.y, at.z);
   }
   stone.computeVertexNormals();
-  const rocks = new InstancedMesh(stone, surface(u, "rock", { roughness: 0.93 }, ROCK), 170);
+  const rocks = new InstancedMesh(stone, surface(u, "rock", { roughness: 0.93 }, ROCK), 170 + CLOSE.length);
   for (let i = 0; i < 170; i++) {
     const a = next() * Math.PI * 2;
     const onGrass = i > 150;
@@ -189,6 +193,11 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
     q.setFromAxisAngle(size.set(next() - 0.5, next(), next() - 0.5).normalize(), next() * 6);
     rocks.setMatrixAt(i, m.compose(at, q, size.set(s, s * (0.55 + next() * 0.4), s)));
   }
+  // A few right in front of the first view, for depth
+  CLOSE.forEach(([x, y, z, s], i) => {
+    q.setFromAxisAngle(size.set(0.3 * i - 0.5, 1, 0.2).normalize(), i * 2.1);
+    rocks.setMatrixAt(170 + i, m.compose(at.set(x, y, z), q, size.set(s, s * 0.78, s)));
+  });
   rocks.castShadow = rocks.receiveShadow = true;
 
   // Wind-blown grass
@@ -196,8 +205,8 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
     const a = i * 1.26;
     return new ConeGeometry(0.045, 0.75 + (i % 3) * 0.22, 3, 2).translate(0, 0.38, 0).rotateZ(0.32 * Math.cos(a)).rotateX(0.32 * Math.sin(a)).translate(Math.cos(a) * 0.12, 0, Math.sin(a) * 0.12);
   }));
-  const count = 3600;
-  const grass = new InstancedMesh(blade, surface(u, "grass", { color: 0x565a2c, roughness: 1 }, GRASS, true), count);
+  const count = 3600, near = 190;
+  const grass = new InstancedMesh(blade, surface(u, "grass", { color: 0x565a2c, roughness: 1 }, GRASS, true), count + near);
   for (let i = 0; i < count; i++) {
     if (i % 100 === 0) await breathe();
     const a = next() * Math.PI * 2;
@@ -207,6 +216,13 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
     const s = (0.45 + next() * 0.75) * smooth(0.18, 0.5, thick);
     q.setFromAxisAngle(up, next() * 6.3);
     grass.setMatrixAt(i, m.compose(at.set(x, ground(x, z) - 0.05, z), q, size.set(s, s, s)));
+  }
+  for (let i = 0; i < near; i++) {
+    const [x, y, z, s] = CLOSE[i % 3 === 0 ? 1 : 0];
+    const a = next() * Math.PI * 2, r = Math.sqrt(next()) * s * 0.62;
+    const px = Math.cos(a) * r, pz = Math.sin(a) * r, k = 0.55 + next() * 0.7;
+    q.setFromAxisAngle(up, next() * 6.3);
+    grass.setMatrixAt(count + i, m.compose(at.set(x + px, y + Math.sqrt(s * s - r * r) * 0.72 - 0.25, z + pz), q, size.set(k, k, k)));
   }
   grass.receiveShadow = true;
 

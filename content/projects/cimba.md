@@ -2,7 +2,11 @@
 title: "Building Cimba"
 slug: "cimba"
 summary: "An AI workspace where businesses ask questions, approve actions and see results"
-outcome: "462 merged pull requests in seven months, across the product, the backend and the AI agents"
+outcome: "719 commits since May 2025, across the product, the backend and the AI agents"
+proof:
+  - { label: "Opening a month of questions", before: 8.5, after: 0.1, from: "8–9 s", to: "0.1 s" }
+  - { label: "Exporting a month", before: 38, after: 6, from: "37–39 s", to: "5–7 s" }
+  - { label: "Restarting everything for development", before: 121, after: 50, from: "121 s", to: "50 s" }
 stack: ["Java", "React", "PostgreSQL", "DuckDB", "Redis", "LLM APIs"]
 date: "2026-07-20"
 status: "active"
@@ -11,12 +15,10 @@ featured: true
 
 ## Results
 
-- 462 merged pull requests from June to December 2026
-- The page listing a month of questions went from 8–9 seconds to about 0.1
-- A one-month export went from 37–39 seconds to 5–7 seconds
-- Restarting everything on a developer's computer went from about 121 seconds to about 50
+- 719 commits since my first change was merged on 15 May 2025
+- 462 merged pull requests in the last seven months of 2026
 
-The speed figures were measured on my own computer.
+The speed figures above were measured on my own computer.
 
 ## What I built
 

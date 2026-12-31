@@ -8,7 +8,7 @@ import {
   GraphChunkFallback,
 } from "@/components/ui/ChunkFallbacks";
 import { getAllProjects, getAllPosts } from "@/lib/content";
-import { buildOverviewGraph, buildEvolutionGraph } from "@/lib/graph";
+import { buildOverviewGraph } from "@/lib/graph";
 import { getPersonSchema } from "@/lib/jsonld";
 
 const About = dynamic(() => import("@/components/sections/About"), {
@@ -32,7 +32,6 @@ export default function Home() {
   const posts = getAllPosts().slice(0, 3);
   const jsonLd = getPersonSchema();
   const overviewData = buildOverviewGraph();
-  const exploreData = buildEvolutionGraph();
   return (
     <>
       <HomeScrollBridge />
@@ -41,7 +40,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero />
-      <About overviewData={overviewData} exploreData={exploreData} />
+      <About overviewData={overviewData} />
       <Projects projects={projects} />
       <Skills />
       <GraphSection projects={projects} />

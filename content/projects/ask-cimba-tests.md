@@ -8,6 +8,9 @@ diagram:
   - - { name: "Ask Cimba", note: "answers it for real" }
   - - { name: "AI judge", note: "compares the meaning" }
   - - { name: "Report", note: "result, cost and time" }
+proof:
+  - { label: "Waiting for a pull request build", before: 31, after: 10, from: "31 min", to: "10 min" }
+  - { label: "Question files to look after", before: 55, after: 11, from: "55", to: "11" }
 stack: ["Java", "GitHub Actions", "LLM as judge", "Slack"]
 date: "2026-05-01"
 status: "active"
@@ -17,8 +20,6 @@ featured: true
 ## Results
 
 - 104 regression tests across 5 AI providers
-- Pull request builds cut from 31 to 10 minutes by splitting the pipeline
-- 55 question files reduced to 11 shared sets
 
 ## Problem
 

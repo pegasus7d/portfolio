@@ -9,6 +9,9 @@ diagram:
   - - { name: "Analytics API", note: "Java, OAuth 2.0, Redis" }
     - { name: "DuckDB pipeline", note: "files, processed async" }
   - - { name: "Dashboard", note: "React, ECharts, CSV export" }
+proof:
+  - { label: "Finding a user, slowest 1%", before: 210, after: 55, from: "210 ms", to: "55 ms" }
+  - { label: "Backend code covered by tests", before: 10, after: 80, from: "10%", to: "80%" }
 stack: ["Java", "React", "ECharts", "Redis", "DuckDB", "Azure AI Search"]
 date: "2025-08-01"
 status: "active"
@@ -18,9 +21,7 @@ featured: true
 ## Results
 
 - Gave 10 enterprise customers first-time visibility into agent latency, failures, and LLM spend
-- Cut p99 user-lookup latency from 210 to 55 ms by removing a redundant service hop
 - Moved vector search from Pinecone to Azure AI Search with zero downtime for all 10 customers
-- Raised analytics backend test coverage from 10% to 80%, then refactored with zero regressions
 
 ## Problem
 

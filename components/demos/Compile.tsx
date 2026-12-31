@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import "./demos.css";
 
 interface Step { id: string; col: number; row: number; title: string; tool: string; words: string; after: string[]; result: string }
 const PLANS: { name: string; sentence: string; steps: Step[] }[] = [

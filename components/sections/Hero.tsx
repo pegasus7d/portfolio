@@ -90,6 +90,11 @@ export default function Hero() {
           </dl>
         </div>
 
+        <p data-intro className="steer-hint absolute inset-x-0 bottom-8 text-center text-sm text-foreground/80" aria-hidden="true">
+          <span className="pointer-coarse:hidden">Move your mouse to steer the light</span>
+          <span className="hidden pointer-coarse:inline">Tap anywhere to steer the light</span>
+        </p>
+
         {STOPS.map((stop) => (
           <div
             key={stop.value}

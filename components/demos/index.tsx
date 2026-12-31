@@ -4,7 +4,6 @@ import Judge from "./Judge";
 import Switchboard from "./Switchboard";
 import Week from "./Week";
 import Workspace from "./Workspace";
-import "./demos.css";
 
 const DEMOS: Record<string, ComponentType> = {
   cimba: Workspace,

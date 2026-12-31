@@ -1,0 +1,183 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import type { GraphNode } from "@/lib/graph-types";
+import JobDemo from "./JobDemos";
+import "./play.css";
+import "./voyage.css";
+
+type Point = [number, number];
+interface Chart { w: number; h: number; ports: Point[]; size: number }
+/** The same voyage drawn twice: wide for a desk, tall for a phone */
+const WIDE: Chart = { w: 1000, h: 400, ports: [[112, 276], [372, 122], [622, 270], [880, 116]], size: 40 };
+const TALL: Chart = { w: 360, h: 320, ports: [[50, 236], [136, 86], [226, 226], [310, 78]], size: 22 };
+
+/** Control points for a smooth line through every port */
+function legs({ ports }: Chart) {
+  return ports.slice(0, -1).map((a, i) => {
+    const b = ports[i + 1], before = ports[i - 1] ?? a, after = ports[i + 2] ?? b;
+    const k = 0.24;
+    return [a, [a[0] + (b[0] - before[0]) * k, a[1] + (b[1] - before[1]) * k], [b[0] - (after[0] - a[0]) * k, b[1] - (after[1] - a[1]) * k], b] as Point[];
+  });
+}
+function along(chart: Chart, p: number) {
+  const all = legs(chart), i = Math.min(all.length - 1, Math.floor(p)), t = p - i, u = 1 - t, [a, b, c, d] = all[i];
+  const mix = (k: 0 | 1) => u ** 3 * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t ** 3 * d[k];
+  const slope = (k: 0 | 1) => 3 * u * u * (b[k] - a[k]) + 6 * u * t * (c[k] - b[k]) + 3 * t * t * (d[k] - c[k]);
+  return { x: mix(0), y: mix(1), turn: (Math.atan2(slope(1), slope(0)) * 180) / Math.PI };
+}
+/** A coastline that is different for each port and the same on every visit */
+function coast([x, y]: Point, r: number, seed: number) {
+  const n = 40;
+  return Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    const k = r * (1 + 0.2 * Math.sin(a * 2 + seed) + 0.13 * Math.sin(a * 3 + seed * 2.3) + 0.07 * Math.sin(a * 7 + seed * 4.1));
+    return `${i ? "L" : "M"}${(x + Math.cos(a) * k * 1.25).toFixed(1)} ${(y + Math.sin(a) * k * 0.86).toFixed(1)}`;
+  }).join("") + "Z";
+}
+const line = (l: Point[]) => `M${l[0]}C${l[1]} ${l[2]} ${l[3]}`;
+
+function Sea({ chart, p, at }: { chart: Chart; p: number; at: number }) {
+  const { w, h, ports, size } = chart;
+  const boat = along(chart, p);
+  const step = w / 10;
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      <defs>
+        <radialGradient id={`vy-beam-${w}`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="120"><stop offset="0" stopColor="#fff0cf" stopOpacity=".75" /><stop offset="1" stopColor="#ffd79a" stopOpacity="0" /></radialGradient>
+      </defs>
+      <g className="vy-grid">
+        {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${(i + 1) * step} 0V${h}`} />)}
+        {Array.from({ length: Math.floor(h / step) }, (_, i) => <path key={i} d={`M0 ${(i + 1) * step}H${w}`} />)}
+      </g>
+      {ports.map((port, i) => (
+        <g key={i}>
+          {[2.1, 1.7, 1.34].map((k) => <path key={k} className="vy-depth" d={coast(port, size * k, i * 1.7 + 1)} />)}
+          <path className="vy-land" data-on={i === at || undefined} d={coast(port, size, i * 1.7 + 1)} />
+        </g>
+      ))}
+      {legs(chart).map((l, i) => (
+        <g key={i}>
+          <path className="vy-route" d={line(l)} />
+          <path className="vy-wake" d={line(l)} pathLength={1} style={{ strokeDashoffset: 1 - Math.min(1, Math.max(0, p - i)) }} />
+        </g>
+      ))}
+      {ports.map(([x, y], i) => {
+        const s = size / 40;
+        return (
+          <g key={i} transform={`translate(${x} ${y - 24 * s}) scale(${s})`} className="vy-light" data-on={i === at || undefined}>
+            <g transform="translate(0 -30)"><g className="vy-beam" fill={`url(#vy-beam-${w})`}><path d="M0 0L120 -17V17Z" /><path d="M0 0L-120 -17V17Z" /></g></g>
+            <path className="vy-tower" d="M-8 14L-5 -22H5L8 14Z" />
+            <path className="vy-band" d="M-7 4L-6.2 -5H6.2L7 4Z" />
+            <path className="vy-tower" d="M-7 -23H7V-25H-7Z M-5 -34H5L0 -41Z" />
+            <circle cy="-29.5" r="4" />
+          </g>
+        );
+      })}
+      <g transform={`translate(${boat.x} ${boat.y}) rotate(${boat.turn}) scale(${size / 34})`} className="vy-boat">
+        <circle r="26" className="vy-ring" />
+        <path d="M-15 -7C-4 -10 9 -7 17 0C9 7 -4 10 -15 7Z" /><path d="M-9 -4H1V4H-9Z" className="vy-cabin" />
+      </g>
+    </svg>
+  );
+}
+
+/** Four ports, one route. Drag the boat, use the slider, or pick a port. */
+export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
+  const last = jobs.length - 1;
+  const [p, setP] = useState(last);
+  const root = useRef<HTMLDivElement>(null);
+  const now = useRef(last);
+  const frame = useRef(0);
+  const at = Math.round(p);
+
+  const set = useCallback((to: number) => { now.current = to; setP(to); }, []);
+  const sail = useCallback((to: number, perLeg = 700) => {
+    cancelAnimationFrame(frame.current);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return set(to);
+    const from = now.current, start = performance.now(), ms = Math.max(400, Math.abs(to - from) * perLeg);
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - start) / ms), e = k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
+      set(from + (to - from) * e);
+      if (k < 1) frame.current = requestAnimationFrame(tick);
+    };
+    frame.current = requestAnimationFrame(tick);
+  }, [set]);
+
+  // The first time it is seen, sail the whole route once
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = root.current?.querySelector(".vy-chart");
+    if (!el) return;
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      seen.disconnect();
+      set(0);
+      sail(last, 1500);
+    }, { threshold: 0.5 });
+    seen.observe(el);
+    return () => { seen.disconnect(); cancelAnimationFrame(frame.current); };
+  }, [last, sail, set]);
+
+  const drag = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.type === "pointerdown") {
+      if ((e.target as Element).closest("button")) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      cancelAnimationFrame(frame.current);
+    } else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const box = e.currentTarget.getBoundingClientRect(), chart = box.width < 640 ? TALL : WIDE;
+    const x = ((e.clientX - box.left) / box.width) * chart.w, y = ((e.clientY - box.top) / box.height) * chart.h;
+    let best = 0, near = Infinity;
+    for (let i = 0; i <= last * 40; i++) {
+      const q = along(chart, i / 40), d = (q.x - x) ** 2 + (q.y - y) ** 2;
+      if (d < near) { near = d; best = i / 40; }
+    }
+    set(best);
+  };
+  const drop = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) sail(Math.round(now.current), 500);
+  };
+
+  return (
+    <div className="vy" ref={root}>
+      <div className="vy-chart" onPointerDown={drag} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop}>
+        <div className="vy-wide"><Sea chart={WIDE} p={p} at={at} /></div>
+        <div className="vy-tall"><Sea chart={TALL} p={p} at={at} /></div>
+        {jobs.map((job, i) => (
+          <button
+            key={job.id} type="button" className="vy-port" aria-pressed={i === at} onClick={() => sail(i)}
+            style={{ "--wx": WIDE.ports[i][0] / WIDE.w, "--wy": WIDE.ports[i][1] / WIDE.h, "--tx": TALL.ports[i][0] / TALL.w, "--ty": TALL.ports[i][1] / TALL.h } as React.CSSProperties}
+          >
+            <b>{job.company?.replace(" Systems", "")}</b><span>{job.period?.split(" — ")[0]}</span>
+          </button>
+        ))}
+      </div>
+      <label className="vy-slider">
+        <span>Sail through my career</span>
+        <input type="range" min={0} max={last} step={0.01} value={p} onChange={(e) => { cancelAnimationFrame(frame.current); set(Number(e.target.value)); }} onPointerUp={() => sail(Math.round(now.current), 500)} aria-valuetext={`${jobs[at].company}, ${jobs[at].period}`} />
+      </label>
+
+      <div className="vy-jobs">
+        {jobs.map((job, i) => (
+          <article key={job.id} data-on={i === at || undefined} inert={i !== at}>
+            <header>
+              {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
+              {job.logo && <img src={job.logo} alt="" width={64} height={40} loading="lazy" />}
+              <h3>{job.company}</h3>
+              <p>{job.jobTitle}</p>
+              <p>{job.period}</p>
+            </header>
+            <div>
+              <p className="vy-impact">{job.impact}</p>
+              <JobDemo id={job.id} />
+              <details>
+                <summary>What else I did there</summary>
+                <ul>{job.highlights?.slice(0, 4).map((h) => <li key={h}>{h}</li>)}</ul>
+              </details>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}

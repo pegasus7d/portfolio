@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { APPS, question, type App } from "./apps";
+import "./demos.css";
 
 const STEPS = ["Sign in", "Check access", "Read the data", "Ready to ask"];
 
@@ -78,12 +79,8 @@ export default function Switchboard() {
             onClick={() => toggle(app)}
           >
             <span className="sb-logo">
-              {app.logo ? (
-                // eslint-disable-next-line @next/next/no-img-element -- small local SVG
-                <img src={`/icons/apps/${app.logo}.svg`} alt="" width={24} height={24} loading="lazy" />
-              ) : (
-                <b>{app.name.slice(0, 2)}</b>
-              )}
+              {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
+              <img src={`/icons/apps/${app.logo}`} alt="" width={32} height={32} loading="lazy" />
             </span>
             <span className="sb-name">{app.name}</span>
           </button>

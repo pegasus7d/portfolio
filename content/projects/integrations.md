@@ -1,5 +1,5 @@
 ---
-title: "Cimba Integrations"
+title: "Integrations"
 slug: "integrations"
 summary: "The apps and databases Cimba's AI agents can work with"
 outcome: "28 built-in integrations, so one question can draw on ads, sales, finance and support"

@@ -82,7 +82,7 @@ export default function ProjectCard({ project, highlighted, lead }: ProjectCardP
         )}
 
         <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
-          <h3 className="w-fit text-xl font-semibold">{project.title}</h3>
+          <h4 className="w-fit text-xl font-semibold">{project.title}</h4>
         </ViewTransition>
 
         <p className="mt-2 text-sm text-foreground/60">{project.summary}</p>

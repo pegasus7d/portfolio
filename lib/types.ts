@@ -1,3 +1,6 @@
+/** One measured result: numbers for the bars, words for the reader */
+export interface ProofItem { label: string; before: number; after: number; from: string; to: string }
+
 export interface ProjectMeta {
   title: string;
   slug: string;
@@ -8,6 +11,8 @@ export interface ProjectMeta {
   repo?: string;
   /** The system as ordered steps, drawn on the case study */
   diagram?: { name: string; note: string }[][];
+  /** Results that can be compared before and after */
+  proof?: ProofItem[];
   /** A film the project made, shown on the case study */
   video?: { src: string; poster: string; caption: string };
   stack: string[];

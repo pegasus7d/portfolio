@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import "./demos.css";
 
 const STEPS = [
   { name: "Connect", todo: "Connect the shop's apps.", built: "I built the integrations pages and the first import, with live progress." },
@@ -16,6 +17,9 @@ const QUESTIONS = [
   { ask: "What sold best this week?", say: "Maple candles sold best this week, with 48 sold. Six regulars who love them have not ordered yet.", bars: [["Candles", 48], ["Mugs", 31], ["Throws", 22], ["Soap", 18], ["Cards", 11], ["Trays", 7]] },
 ] as const;
 const DRAFT = "Hi {name}, we miss you at Maple & Co! Here is 10% off your next order.";
+
+/** What "Play it for me" presses, in order, and how long to look at each result */
+const TOUR: [string, number][] = [["Connect all", 500], ["Ask a question", 600], ["Which regulars", 2600], ["Write to them", 1700], ["Farid", 900], ["Approve and", 2600], ["Switch off", 900], ["See the results", 1100], ["Refresh", 400]];
 
 /** A small shop's working day, in five steps, inside something that behaves like the product. */
 export default function Workspace() {
@@ -34,7 +38,11 @@ export default function Workspace() {
   const downNow = useRef(false);
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
   const pane = useRef<HTMLDivElement>(null);
-  useEffect(() => () => clearInterval(timer.current), []);
+  const root = useRef<HTMLDivElement>(null);
+  const hand = useRef<HTMLSpanElement>(null);
+  const tour = useRef(0);
+  const [touring, setTouring] = useState(false);
+  useEffect(() => () => { clearInterval(timer.current); tour.current++; }, []);
 
   const list = PEOPLE.filter((p) => !skip.includes(p));
   const sending = step === 3 && sentBy.length < batch.length;
@@ -78,14 +86,48 @@ export default function Workspace() {
     setSkip([]); setBatch([]); setSentBy([]); setDown(false); setFresh(false);
   };
 
+  const stopTour = () => { tour.current++; setTouring(false); };
+  const play = async () => {
+    again();
+    const mine = ++tour.current;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    setTouring(true);
+    await wait(300);
+    for (const [label, look] of TOUR) {
+      let button: HTMLButtonElement | undefined;
+      // Wait for the button to exist and be ready, as a person would
+      for (let i = 0; i < 100 && tour.current === mine; i++) {
+        button = [...(root.current?.querySelectorAll<HTMLButtonElement>(".ws-pane button") ?? [])].find((b) => !b.disabled && b.textContent?.trim().startsWith(label));
+        if (button) break;
+        await wait(100);
+      }
+      if (tour.current !== mine || !button || !hand.current || !root.current) break;
+      const to = button.getBoundingClientRect(), base = root.current.getBoundingClientRect();
+      hand.current.style.transform = `translate(${to.left - base.left + Math.min(to.width / 2, 72)}px, ${to.top - base.top + to.height / 2}px)`;
+      await wait(720);
+      if (tour.current !== mine) break;
+      hand.current.dataset.press = "";
+      await wait(140);
+      delete hand.current?.dataset.press;
+      if (tour.current !== mine) break;
+      button.click();
+      await wait(look);
+    }
+    if (tour.current === mine) setTouring(false);
+  };
+
   const q = asked === null ? null : QUESTIONS[asked];
   const most = q ? Math.max(...q.bars.map((b) => b[1])) : 1;
 
   return (
-    <div className="demo ws">
+    <div className="demo ws" ref={root} onPointerDownCapture={(e) => { if (touring && !(e.target as Element).closest(".ws-play")) stopTour(); }}>
+      <span ref={hand} className="ws-hand" data-on={touring || undefined} aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 2l14 11-6.4 1L9.4 20z" fill="#111" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg></span>
       <div className="demo-bar">
         <p className="demo-hint" aria-live="polite">{STEPS[step].todo}</p>
-        <p className="demo-count">Step {step + 1} of {STEPS.length}</p>
+        <div className="ws-top">
+          <p className="demo-count">Step {step + 1} of {STEPS.length}</p>
+          <button type="button" className="ws-play" onClick={touring ? stopTour : play}>{touring ? "Stop" : "Play it for me"}</button>
+        </div>
       </div>
 
       <div className="ws-app">

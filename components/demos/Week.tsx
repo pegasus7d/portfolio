@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import "./demos.css";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const PER_DAY = 12;

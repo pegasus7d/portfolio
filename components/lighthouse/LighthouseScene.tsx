@@ -95,10 +95,22 @@ export default function LighthouseScene({ dawn = 0, flight }: LighthouseScenePro
         if (!gone) setMode("flat");
       }
     };
+    let letGo: ReturnType<typeof setTimeout> | undefined;
     const onMove = (e: PointerEvent) => {
-      if (!world || e.pointerType !== "mouse") return;
-      world.pointer.x = e.clientX / window.innerWidth - 0.5;
-      world.pointer.y = 0.5 - e.clientY / window.innerHeight;
+      if (!world || !seen || reduced.matches) return;
+      if (e.type === "pointermove" && e.pointerType !== "mouse") return;
+      if (e.pointerType === "mouse") {
+        world.pointer.x = e.clientX / window.innerWidth - 0.5;
+        world.pointer.y = 0.5 - e.clientY / window.innerHeight;
+      }
+      // The light follows a mouse, or goes to a tap, then returns to its own rhythm
+      const box = host.getBoundingClientRect();
+      const x = ((e.clientX - box.left) / box.width) * 2 - 1, y = 1 - ((e.clientY - box.top) / box.height) * 2;
+      if (Math.abs(x) > 1 || Math.abs(y) > 1) return;
+      world.steer = { x, y };
+      host.dataset.steered = "";
+      clearTimeout(letGo);
+      letGo = setTimeout(() => { if (world) world.steer = null; }, 2600);
     };
     const onLost = (e: Event) => {
       e.preventDefault();
@@ -121,6 +133,7 @@ export default function LighthouseScene({ dawn = 0, flight }: LighthouseScenePro
     document.addEventListener("visibilitychange", play);
     reduced.addEventListener("change", play);
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onMove, { passive: true });
     return () => {
       gone = true;
       cancelAnimationFrame(frame);
@@ -131,6 +144,8 @@ export default function LighthouseScene({ dawn = 0, flight }: LighthouseScenePro
       document.removeEventListener("visibilitychange", play);
       reduced.removeEventListener("change", play);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onMove);
+      clearTimeout(letGo);
       world?.dispose();
     };
   }, [dawn, flight, flat]);

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SectionWrapper } from "@/components/layout";
 import { SectionContinue } from "@/components/journey";
+import Playground from "@/components/play/Playground";
 import ProjectCard from "@/components/projects/ProjectCard";
 import {
   HIGHLIGHT_PROJECT_EVENT,
@@ -47,10 +48,14 @@ export default function Projects({ projects }: ProjectsSectionProps) {
     <SectionWrapper id="projects" staggerChildren>
       <h2 className="text-3xl font-bold sm:text-4xl">Projects</h2>
       <p className="mt-2 max-w-2xl text-base text-[var(--text-muted)]">
-        Systems I have designed, built, and shipped.
+        Try them here. No sign-up, and nothing is really sent.
       </p>
 
-      <div className="mt-10 grid min-w-0 gap-6 md:grid-cols-2">
+      <Playground />
+
+      <h3 className="mt-20 text-xl font-semibold">All projects</h3>
+
+      <div className="mt-6 grid min-w-0 gap-6 md:grid-cols-2">
         {projects.map((project, i) => (
           <ProjectCard
             key={project.slug}

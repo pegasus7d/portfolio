@@ -1,5 +1,7 @@
 import { SectionWrapper } from "@/components/layout";
 import { SectionContinue } from "@/components/journey";
+import SkillFinder from "@/components/play/SkillFinder";
+import { getAllProjects } from "@/lib/content";
 
 const SKILL_GROUPS = [
   {
@@ -42,29 +44,28 @@ const SKILL_GROUPS = [
   },
 ] as const;
 
+/** Skills whose project tag is worded differently, or that the project page describes in words */
+const ALSO: Record<string, string[]> = {
+  Go: ["intentflow"], "REST APIs": ["usage-insights", "intentflow"], React: ["cimba"], Docker: ["distributed-encode"],
+  "Distributed Systems": ["distributed-encode"], "Event-Driven Workers": ["distributed-encode", "ai-video-studio"], "CI/CD": ["ask-cimba-tests", "intentflow"],
+  Azure: ["usage-insights"], Kubernetes: ["distributed-encode"], SQL: ["cimba"], "System Design": ["intentflow", "distributed-encode"],
+};
+
 export default function Skills() {
+  const projects = getAllProjects();
+  const used = Object.fromEntries(
+    SKILL_GROUPS.flatMap((g) => [...g.items]).map((skill) => [
+      skill,
+      projects
+        .filter((p) => p.stack.includes(skill) || ALSO[skill]?.includes(p.slug))
+        .map(({ slug, title }) => ({ slug, title })),
+    ]),
+  );
   return (
     <SectionWrapper id="skills">
       <h2 className="text-3xl font-bold sm:text-4xl">Skills</h2>
-
-      <div className="mt-10 grid min-w-0 gap-6 sm:grid-cols-2">
-        {SKILL_GROUPS.map((group) => (
-          <div key={group.label} className="min-w-0 rounded-3xl bg-[var(--surface)]/60 p-6">
-            <h3 className="text-xl font-semibold">{group.label}</h3>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {group.items.map((skill) => (
-                <li
-                  key={skill}
-                  className="rounded-full bg-white/[0.08] px-4 py-1 text-sm text-foreground/80"
-                >
-                  {skill}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-
+      <p className="mt-2 text-base text-[var(--text-muted)]">Tap one to see where I used it.</p>
+      <SkillFinder groups={SKILL_GROUPS.map((g) => ({ label: g.label, items: g.items }))} used={used} />
       <SectionContinue cta="See systems I designed" toId="graph" />
     </SectionWrapper>
   );

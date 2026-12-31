@@ -3,7 +3,7 @@
 Which AI design skills are used on [debayan.vercel.app](https://debayan.vercel.app), what each one does, and how changes are checked.
 Update this file whenever a skill is added, dropped or used in a new way.
 
-## Skills used on the site (19)
+## Skills used on the site (20)
 
 | # | Skill | What it did | From |
 |---|---|---|---|
@@ -26,6 +26,7 @@ Update this file whenever a skill is added, dropped or used in a new way.
 | 17 | `agentation-self-driving` | Pins design notes on the page | [benjitaylor/agentation](https://github.com/benjitaylor/agentation) |
 | 18 | `3d-website-builder` | Rules for the 3D island: light, camera stops, speed | [Motionsites-AI/claude-skill](https://github.com/Motionsites-AI/claude-skill) |
 | 19 | `break-ui` | Tests the demos like an awkward real visitor | emilkowalski/skills |
+| 20 | `frontend-atlas` | One big effect per page, a stop button on anything that plays by itself, touch equals mouse | [flash-hero/GOATED-UI-SKILL](https://github.com/flash-hero/GOATED-UI-SKILL) |
 
 The main Taste Skill was used as a checklist only. It is not installed, because it adds a script that runs after every reply.
 
@@ -72,3 +73,6 @@ Visitors never see that button.
 | 31 Dec 2026 | Four demos to play with instead of watch: plug in an app, judge an AI answer, find the bad day, compile a sentence. Two new projects | `agentation-self-driving` (four notes fixed), `taste-copywriting`, `accessible-animation` | `components/demos/`, `content/projects/` |
 | 31 Dec 2026 | Building Cimba: one small working product, played in five steps with a made-up shop. New picture on the Integrations card | `taste-copywriting`, `accessible-animation` | `components/demos/Workspace.tsx`, `content/projects/cimba.md` |
 | 31 Dec 2026 | Tried to break the five demos: odd messages, going back mid-way, keyboard only, tiny phones, 200% zoom. Fixed what broke | `break-ui` | `components/demos/` |
+| 31 Dec 2026 | Lighthouse: visitors steer the light. Added rocks close to the camera, mist, window glow, gulls and a boat | `3d-website-builder`, `frontend-atlas` | `components/lighthouse/world/` |
+| 31 Dec 2026 | Plain text made playable: a sea chart of my career, before/after results, skills that show where they were used, all demos on the home page, "Play it for me" | `frontend-atlas`, `taste-copywriting`, `accessible-animation` | `components/play/`, `components/sections/About.tsx` |
+| 31 Dec 2026 | Moved from npm to bun: a clean install takes 0.4 s instead of 3.9 s | None | `bun.lock`, `package.json` |

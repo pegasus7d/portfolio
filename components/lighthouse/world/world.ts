@@ -3,8 +3,9 @@ import {
   PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Material,
 } from "three";
 import { shared, type Shared } from "./glsl";
-import { LAMP_Y, buildIsland } from "./island";
+import { LAMP_Y, TOP, buildIsland } from "./island";
 import { aim, buildBeams, buildGlare, buildSea, buildSky } from "./scenery";
+import { buildBirds, buildBoat, buildMist, halo } from "./life";
 import { smooth } from "./noise";
 import { slices } from "./breathe";
 
@@ -26,6 +27,8 @@ export interface World {
   progress: number;
   dawn: number;
   pointer: { x: number; y: number };
+  /** Point the light at a spot in the frame (-1 to 1 each way), or null to let it turn by itself */
+  steer: { x: number; y: number } | null;
   resize(width: number, height: number, ratio: number): void;
   render(seconds: number): void;
   /** Where the beam crosses the frame, 0 left to 1 right */
@@ -51,9 +54,25 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   await breathe();
   const beams = buildBeams(u);
   beams.position.copy(u.uLamp.value);
-  const glare = buildGlare();
+  const { glare, map } = buildGlare();
   glare.position.copy(u.uLamp.value);
-  scene.add(buildSky(u), buildSea(u, shore), group, beams, glare);
+  await breathe();
+  const boat = buildBoat(u, map);
+  boat.position.set(-12, 0, 53);
+  boat.rotation.y = 1.15;
+  scene.add(buildSky(u), buildSea(u, shore), group, beams, glare, boat, buildBirds(u, u.uLamp.value), buildMist(u, shore));
+  // Light spilling from the windows
+  const cottage = group.getObjectByName("cottage");
+  for (const x of [-2.7, 1.5, 3.0]) {
+    const light = halo(map, 4.6, 0.55);
+    light.position.set(x, 1.75, 2.7);
+    cottage?.add(light);
+  }
+  for (const [t, a] of [[0.24, 0.5], [0.5, 1.15], [0.76, 0.7]] as const) {
+    const light = halo(map, 3.4, 0.5), r = 3.7 - 1.3 * t;
+    light.position.set(Math.cos(a) * r, TOP + t * 19, Math.sin(a) * r);
+    scene.add(light);
+  }
 
   const sun = new DirectionalLight(0xffffff, 1);
   sun.castShadow = true;
@@ -76,11 +95,14 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   let width = 1, height = 1, lit = -1;
   const target = new Vector3(), toCamera = new Vector3();
   const lean = { x: 0, y: 0 };
+  const free = new Vector3(), wanted = new Vector3(), beam = new Vector3(0, 0, 1);
+  let turn = 0.9, before = -1, hold = 0;
 
   const world: World = {
     progress: 0,
     dawn: options.dawn,
     pointer: { x: 0, y: 0 },
+    steer: null,
     resize(w, h, ratio) {
       width = w; height = h;
       renderer.setPixelRatio(ratio);
@@ -109,10 +131,35 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       camera.setViewOffset(width, height, -MathUtils.lerp(ax, bx, f) * width, MathUtils.lerp(ay, by, f) * height, width, height);
       camera.lookAt(target);
 
-      const angle = 0.9 + (seconds / TURN) * Math.PI * 2;
+      // The beam turns by itself until someone takes hold of it, and carries on from where they let go
+      const step = before < 0 ? 0 : Math.min(seconds - before, 0.1);
+      if (before < 0) turn += (seconds / TURN) * Math.PI * 2;
+      before = seconds;
+      const ease = 1 - Math.exp(-step * 5);
+      hold += ((world.steer ? 1 : 0) - hold) * ease;
+      turn += (step / TURN) * Math.PI * 2 * (1 - hold);
+      free.set(Math.sin(turn), -0.022, Math.cos(turn)).normalize();
+      if (world.steer) {
+        // Aim at a point on the pointer's own line of sight, a little nearer than the tower
+        camera.updateMatrixWorld();
+        camera.updateProjectionMatrix();
+        wanted.set(world.steer.x, world.steer.y, 0.5).unproject(camera).sub(camera.position).normalize();
+        toCamera.copy(camera.position).sub(u.uLamp.value).setY(0);
+        const away = toCamera.length();
+        toCamera.divideScalar(away);
+        const reach = -away / Math.min(-0.2, wanted.dot(toCamera));
+        wanted.multiplyScalar(reach * 0.78).add(camera.position).sub(u.uLamp.value);
+        wanted.normalize();
+        beam.lerp(wanted, ease).normalize();
+        turn = Math.atan2(beam.x, beam.z);
+      } else beam.lerp(free, before < 0 || hold < 0.02 ? 1 : ease).normalize();
       u.uTime.value = seconds;
-      u.uBeamA.value.set(Math.sin(angle), -0.022, Math.cos(angle)).normalize();
-      u.uBeamB.value.set(-Math.sin(angle), -0.022, -Math.cos(angle)).normalize();
+      u.uBeamA.value.copy(beam);
+      u.uBeamB.value.copy(beam).negate();
+      if (hold < 0.02) u.uBeamB.value.y = beam.y;
+      boat.position.y = Math.sin(seconds * 0.9) * 0.14 - 0.12;
+      boat.rotation.z = Math.sin(seconds * 0.7) * 0.05;
+      boat.rotation.x = Math.sin(seconds * 0.53 + 1) * 0.03;
       for (const beam of beams.children) aim(beam, u[beam.name].value);
 
       if (lit !== world.dawn) {
@@ -135,8 +182,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     },
     beamX() {
       const v = new Vector3();
-      const beam = toCamera.dot(u.uBeamA.value) > toCamera.dot(u.uBeamB.value) ? u.uBeamA.value : u.uBeamB.value;
-      v.copy(u.uLamp.value).addScaledVector(beam, 42).project(camera);
+      const nearest = toCamera.dot(u.uBeamA.value) > toCamera.dot(u.uBeamB.value) ? u.uBeamA.value : u.uBeamB.value;
+      v.copy(u.uLamp.value).addScaledVector(nearest, 42).project(camera);
       return v.z > 1 ? -2 : MathUtils.clamp(v.x * 0.5 + 0.5, -2, 3);
     },
     dispose() {

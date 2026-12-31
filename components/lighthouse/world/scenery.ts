@@ -143,7 +143,8 @@ export function buildGlare() {
   fade.addColorStop(1, "rgba(255,150,60,0)");
   g.fillStyle = fade;
   g.fillRect(0, 0, 256, 256);
-  const glare = new Sprite(new SpriteMaterial({ map: new CanvasTexture(c), blending: AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }));
+  const map = new CanvasTexture(c);
+  const glare = new Sprite(new SpriteMaterial({ map, blending: AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }));
   glare.renderOrder = 6;
-  return glare;
+  return { glare, map };
 }

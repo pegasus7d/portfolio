@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import "./demos.css";
 
 type Verdict = "pass" | "warn" | "fail";
 const LABEL: Record<Verdict, string> = { pass: "Passed", warn: "Warned", fail: "Failed" };

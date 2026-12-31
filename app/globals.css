@@ -389,6 +389,12 @@ h1, h2, h3 { text-wrap: balance; }
 /* The scene's own sky, on screen before the 3D has loaded */
 .night { background: linear-gradient(180deg, #050b18 0%, #0c1a30 62%, #0a1626 63%, #050a12 100%); }
 
+/* Offered once the island is ready, and gone as soon as someone has tried it */
+.steer-hint span { opacity: 0; transition: opacity 900ms ease; }
+canvas[data-scene="ready"] ~ .steer-hint span { opacity: 1; }
+[data-steered] canvas[data-scene="ready"] ~ .steer-hint span { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .steer-hint { display: none; } }
+
 /* The name is moonlit until the beam crosses it, then warm. --beam-x comes from the scene */
 .beam-text {
   color: transparent;

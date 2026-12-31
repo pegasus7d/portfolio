@@ -7,6 +7,8 @@ import Link from "next/link";
 import SystemDiagram from "@/components/projects/SystemDiagram";
 import Demo from "@/components/demos";
 import { hasDemo } from "@/components/demos/slugs";
+import Chapters from "@/components/play/Chapters";
+import Proof from "@/components/play/Proof";
 import LazyScene from "@/components/stageshow/LazyScene";
 import FilmStory from "@/components/story/FilmStory";
 import { getAllProjects, getProjectBySlug, getProjectSlugs } from "@/lib/content";
@@ -92,6 +94,20 @@ export default async function ProjectPage({ params }: Props) {
       )}
 
       <div className="mx-auto w-full min-w-0 max-w-3xl px-4 sm:px-6">
+
+      {project.proof && (
+        <section className="mt-10">
+          <h2 className="mb-4 text-xl font-semibold">What changed</h2>
+          <Proof items={project.proof} />
+        </section>
+      )}
+
+      {slug === "cimba" && (
+        <section className="mt-16">
+          <h2 className="mb-4 text-xl font-semibold">The story so far</h2>
+          <Chapters />
+        </section>
+      )}
 
       {project.diagram && (
         <section className="mt-10">

@@ -8,6 +8,9 @@ diagram:
   - - { name: "Redis queue", note: "BullMQ encode jobs" }
     - { name: "KEDA", note: "scales workers on queue depth" }
   - - { name: "1 to 5 workers", note: "FFmpeg on Kubernetes" }
+proof:
+  - { label: "Time workers spend idle", before: 100, after: 65, from: "100%", to: "65%" }
+  - { label: "Time to set up a dev machine", before: 100, after: 50, from: "100%", to: "50%" }
 stack: ["Kubernetes", "Docker", "Redis", "BullMQ", "NFS", "KEDA", "FFmpeg"]
 date: "2024-07-01"
 status: "archived"
@@ -19,7 +22,6 @@ featured: false
 - Distributed 10–20 concurrent encode jobs across worker instances
 - Scaled workers from 1 to 5 on queue depth, reducing idle worker time by 35%
 - Eliminated A/V sync failures across 20+ production videos
-- Halved environment setup time with a 5-service Kubernetes dev stack
 
 ## Problem
 

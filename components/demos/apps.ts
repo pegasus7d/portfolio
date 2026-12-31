@@ -1,40 +1,40 @@
 type Kind = "data" | "crm" | "finance" | "commerce" | "ads" | "files" | "support" | "dev";
-export interface App { id: string; name: string; kind: Kind; logo?: string }
+export interface App { id: string; name: string; kind: Kind; logo: string }
 
-const app = (name: string, kind: Kind, logo?: string): App => ({
+const app = (name: string, kind: Kind, logo: string): App => ({
   id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, kind, logo,
 });
 
 /** Every built-in integration */
 export const APPS: App[] = [
-  app("BigQuery", "data", "bigquery"),
-  app("Snowflake", "data", "snowflake"),
-  app("Databricks", "data", "databricks"),
-  app("PostgreSQL", "data", "postgresql"),
-  app("MySQL", "data", "mysql"),
-  app("Google Ads", "ads", "googleads"),
-  app("Meta Ads", "ads", "meta"),
-  app("Amazon Ads", "ads", "amazon"),
-  app("LinkedIn Ads", "ads", "linkedin"),
-  app("Klaviyo", "ads"),
-  app("Shopify", "commerce", "shopify"),
-  app("Square", "commerce", "square"),
-  app("ShipBob", "commerce"),
-  app("Meta Catalog", "commerce", "meta"),
-  app("Seller Central", "commerce", "amazon"),
-  app("Merchant Center", "commerce", "googlemerchant"),
-  app("QuickBooks", "finance", "quickbooks"),
-  app("Plaid", "finance"),
-  app("SAP S/4HANA", "finance", "sap"),
-  app("NetSuite", "finance"),
-  app("Salesforce", "crm", "salesforce"),
-  app("Amplemarket", "crm"),
-  app("Zendesk", "support", "zendesk"),
-  app("Genesys Cloud", "support"),
-  app("Slack", "support", "slack"),
-  app("Google Drive", "files", "googledrive"),
-  app("Jira", "dev", "jira"),
-  app("GitHub", "dev", "github"),
+  app("BigQuery", "data", "bigquery.svg"),
+  app("Snowflake", "data", "snowflake.svg"),
+  app("Databricks", "data", "databricks.svg"),
+  app("PostgreSQL", "data", "postgresql.svg"),
+  app("MySQL", "data", "mysql.svg"),
+  app("Google Ads", "ads", "googleads.svg"),
+  app("Meta Ads", "ads", "meta.svg"),
+  app("Amazon Ads", "ads", "amazon.svg"),
+  app("LinkedIn Ads", "ads", "linkedin.svg"),
+  app("Klaviyo", "ads", "klaviyo.png"),
+  app("Shopify", "commerce", "shopify.svg"),
+  app("Square", "commerce", "square.svg"),
+  app("ShipBob", "commerce", "shipbob.png"),
+  app("Meta Catalog", "commerce", "meta.svg"),
+  app("Seller Central", "commerce", "amazon.svg"),
+  app("Merchant Center", "commerce", "googlemerchant.svg"),
+  app("QuickBooks", "finance", "quickbooks.svg"),
+  app("Plaid", "finance", "plaid.png"),
+  app("SAP S/4HANA", "finance", "sap.svg"),
+  app("NetSuite", "finance", "netsuite.png"),
+  app("Salesforce", "crm", "salesforce.svg"),
+  app("Amplemarket", "crm", "amplemarket.png"),
+  app("Zendesk", "support", "zendesk.svg"),
+  app("Genesys Cloud", "support", "genesys.png"),
+  app("Slack", "support", "slack.svg"),
+  app("Google Drive", "files", "googledrive.svg"),
+  app("Jira", "dev", "jira.svg"),
+  app("GitHub", "dev", "github.svg"),
 ];
 
 const ONE: Record<Kind, string> = {
