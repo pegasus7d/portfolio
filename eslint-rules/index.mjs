@@ -323,6 +323,36 @@ export const rules = {
     };
   }),
 
+  "shared-effect": rule({
+    own: say("This component has its own {{what}}.", "There were 13 copies of the same observer and 6 of the same timer until c450df9, each with its own way to stop. A repair in one never reached the others.", "Use {{hook}}. If it has to measure or move things in its own way, make it an engine: a plain .ts file that returns the way to stop it, like components/demos/cables.ts."),
+  }, (context) => {
+    if (!/\.(t|j)sx$/.test(context.filename)) return {};
+    const HOOKS = {
+      IntersectionObserver: "useInView to know whether something is in view, or useWhileInView to start and stop something. Both are in @/hooks/useInView",
+      ResizeObserver: "useWidth from @/hooks/useWidth",
+      setInterval: "useTimer from @/hooks/useTimer: timer.start(ms, tick). It stops by itself when the part leaves the page",
+      scroll: "useScroll from @/hooks/useScroll", resize: "useScroll from @/hooks/useScroll, which also follows the size of the window",
+    };
+    const tell = (node, key, what = key) => { if (Object.hasOwn(HOOKS, key ?? "")) context.report({ node, messageId: "own", data: { what, hook: HOOKS[key] } }); };
+    return {
+      NewExpression(node) { tell(node, nameOf(node.callee)); },
+      CallExpression(node) {
+        const f = nameOf(node.callee), type = node.arguments[0]?.value;
+        if (f === "setInterval") tell(node, f);
+        if (f === "addEventListener" && ["scroll", "resize"].includes(type)) tell(node, type, `${type} listener`);
+      },
+    };
+  }),
+
+  "effect-says-when": rule({
+    always: say("This {{name}} does not say when it has to run again.", "Without a list it runs after every render. While the page scrolls that can be many times a second.", "Add the list at the end: [] for once, or the values it reads. If it really must run every time, write why above it, like components/story/FilmStory.tsx."),
+  }, (context) => ({
+    CallExpression(node) {
+      const name = nameOf(node.callee);
+      if (/^use(Layout|Insertion)?Effect$/.test(name ?? "") && node.arguments.length === 1) context.report({ node, messageId: "always", data: { name } });
+    },
+  })),
+
   "scene-cleanup": rule({
     byHand: say("This 3D scene cannot give everything back to the graphics chip ({{missing}} is missing).", "Each scene had its own way to clean up until d83a3b9, and all of them forgot the textures and the shadows. Phones close the page when that memory runs out.", "In dispose(), call clear(scene) from components/lighthouse/world/clear.ts, and then renderer.dispose()."),
   }, (context) => {

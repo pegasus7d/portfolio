@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { wantsCalm } from "@/lib/motion";
 import { onTrip } from "@/components/journey/trip";
 import { tell } from "@/components/world/orders";
@@ -11,8 +12,9 @@ import Safe from "@/components/ui/Safe";
 import { isLight } from "@/lib/light";
 import type { ProjectMeta } from "@/lib/types";
 import Lit from "@/components/world/Lit";
-import "@/components/world/boxes.css";
+import { useInView } from "@/hooks/useInView";
 import { useTurn } from "@/hooks/useTurn";
+import "@/components/world/boxes.css";
 import "@/components/world/scene.css";
 import "./showcase.css";
 
@@ -32,18 +34,9 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
   const reading = useReading();
-  const [seen, setSeen] = useState(false);
-  const [near, setNear] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
+  const { ref: root, inView: near } = useInView<HTMLDivElement>({ rootMargin: "600px 0px" });
+  const { inView: seen } = useInView({ ref: root, once: false, threshold: 0.4 });
 
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const close = new IntersectionObserver(([e]) => { if (e.isIntersecting) setNear(true); }, { rootMargin: "600px 0px" });
-    const sight = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.4 });
-    close.observe(el); sight.observe(el);
-    return () => { close.disconnect(); sight.disconnect(); };
-  }, []);
   useEffect(() => {
     if (!seen || !playing || reading || wantsCalm()) return;
     // On the guided trip all three have to fit in the time we stay

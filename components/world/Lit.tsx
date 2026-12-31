@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { OUT } from "@/hooks/useTurn";
 import { readyToBeLit } from "./boxes";
+import { followHeight } from "./fit";
 import "./boxes.css";
 
 /**
@@ -20,12 +21,9 @@ export default function Lit({ fit, round, over }: { fit?: number; round?: "card"
   useEffect(() => {
     const box = root.current?.parentElement;
     if (fit === undefined || !box) return;
-    const shown = [...box.querySelectorAll<HTMLElement>("[data-on]")].filter((el) => el.offsetParent === box);
-    const measure = () => setHigh(Math.max(...shown.map((el) => el.offsetTop + el.offsetHeight)));
-    const grown = new ResizeObserver(measure);
-    const timer = setTimeout(() => shown.forEach((el) => grown.observe(el)), begun.current ? OUT : 0);
+    const stop = followHeight(box, begun.current ? OUT : 0, setHigh);
     begun.current = true;
-    return () => { clearTimeout(timer); grown.disconnect(); };
+    return stop;
   }, [fit]);
   return (
     <span ref={root} className="lit" data-round={round} data-over={over || undefined} aria-hidden="true" style={high ? { height: high } : undefined}>

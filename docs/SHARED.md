@@ -19,7 +19,7 @@ words are the comment above each function. Something shared that is missing here
 | `useWhileInView` | Starts something when an element comes into view. `start` may give back the way to stop it: that runs when the element leaves the screen, or the page. | `hooks/useInView.ts` |
 | `useInView` | Is it in view? | `hooks/useInView.ts` |
 | `useReducedMotion` | Follows the system setting live. | `hooks/useReducedMotion.ts` |
-| `useScroll` | Calls `onMove` once at the start, and then whenever the page scrolls or the window changes size. | `hooks/useScroll.ts` |
+| `useScroll` | Calls `onMove` once at the start, and then whenever the page scrolls or the window changes size, as long as `on` is true. | `hooks/useScroll.ts` |
 | `useTimer` | One repeating timer, for a press or for an effect. | `hooks/useTimer.ts` |
 | `OUT` | As long as --time-out in app/globals.css: the old words are gone, then the new ones come | `hooks/useTurn.ts` |
 | `useTurn` | For a box whose content is too heavy to keep twice: the old content stays until it has faded out, then the new one takes its place | `hooks/useTurn.ts` |
