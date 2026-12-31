@@ -12,13 +12,14 @@ export type JourneyStepId =
 
 /**
  * The page as one night at sea. Each chapter answers one question and leads to the next.
- * `say` is read out on the guided trip, and `stay` is how many seconds the trip waits there.
+ * `say` is read out on the guided trip, and `stay` is how many seconds the trip spends there. The opening has
+ * no fixed time: trip.ts sails through it.
  */
 export const CHAPTERS: { id: JourneyStepId; hour: string; question: string; say: string; stay: number }[] = [
-  { id: "intro", hour: "Dusk", question: "Who is this?", say: "I build AI systems, and the backend behind them.", stay: 18 },
+  { id: "intro", hour: "Dusk", question: "Who is this?", say: "I build AI systems, and the backend behind them.", stay: 0 },
   { id: "about", hour: "Night", question: "Where have I worked?", say: "Two internships during my degree, then Cimba.ai.", stay: 9 },
   { id: "projects", hour: "Midnight", question: "What have I built?", say: "Three projects to remember.", stay: 13.5 },
-  { id: "skills", hour: "In harbour", question: "Can I do the job you have?", say: "Pick a role, and the best projects come in.", stay: 8 },
+  { id: "skills", hour: "In harbour", question: "Can I do the job you have?", say: "Pick a role, and the best projects come in.", stay: 7 },
   { id: "graph", hour: "Rough weather", question: "What if things go wrong?", say: "Good systems are ready for a bad day.", stay: 10 },
   { id: "contact", hour: "Sunrise", question: "Shall we talk?", say: "That is the trip. I would love to chat.", stay: 3 },
 ];
@@ -50,6 +51,14 @@ export function scrollToSectionId(
   settleOn(id);
 }
 
+/** How far a section is from where a jump puts it: below the menu bar, by scroll-padding-top in globals.css */
+const offBy = (el: Element) => el.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || "0");
+/** Where the page stands when a chapter has been reached. Links, the Next button and the trip all end here. */
+export function restOf(id: JourneyStepId) {
+  const el = document.getElementById(id), last = document.documentElement.scrollHeight - window.innerHeight;
+  return el ? Math.min(last, Math.max(0, window.scrollY + offBy(el))) : null;
+}
+
 let settling: (() => void) | null = null;
 /** True while a jump to a section is still finding its place */
 export const isSettling = () => settling !== null;
@@ -66,8 +75,7 @@ export function settleOn(id: string) {
     // Asked again each time: a placeholder may have been replaced by the real section
     const el = document.getElementById(id);
     if (!el) return;
-    // Where a jump stops: below the menu bar, by scroll-padding-top in globals.css
-    const off = el.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || "0");
+    const off = offBy(el);
     if (Math.abs(off) > 4) el.scrollIntoView({ behavior: "instant", block: "start" });
   };
   // Wait for a smooth scroll to finish before correcting it

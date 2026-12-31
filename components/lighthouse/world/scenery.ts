@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, BackSide, ConeGeometry, DataTexture, FloatType, Group, Mesh, NearestFilter, PlaneGeometry,
+  AdditiveBlending, BackSide, BufferGeometry, ConeGeometry, DataTexture, Float32BufferAttribute, FloatType, Group, Mesh, NearestFilter,
   type Quaternion, RedFormat, RepeatWrapping, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, CanvasTexture, Vector3,
 } from "three";
 import { COMMON, type Shared } from "./glsl";
@@ -12,7 +12,7 @@ vec3 skyFull(vec3 d){
   if(d.y>0.){
     vec2 q = d.xz/(d.y+.12);
     float n = fbm2(q*.9+vec2(uTime*.004,0.)+fbm2(q*.5)*1.4);
-    float cl = smoothstep(.44,.80,n)*smoothstep(.0,.14,d.y);
+    float cl = smoothstep(.44-.26*uStorm,.80-.24*uStorm,n)*smoothstep(.0,.14,d.y);
     float lit = smoothstep(.75,.35,fbm2(q*.9+uSun.xz*.22+fbm2(q*.5)*1.4));
     vec3 cc = mix(mix(vec3(.008,.014,.026),vec3(.040,.058,.086),lit), mix(vec3(.115,.085,.135),vec3(.92,.36,.19),lit), uDawn);
     c = mix(c,cc,cl*.72);
@@ -33,19 +33,37 @@ export function buildSky(u: Shared) {
         vec2 id=floor(q); float r=h21(id+.5); vec2 o=vec2(h21(id+3.1),h21(id+7.7))*.6+.2;
         float star=smoothstep(.10*fract(r*57.)+.035,0.,length(fract(q)-o))*step(.93,r);
         star*=(.6+.4*sin(uTime*(.6+r*2.)+r*40.))*(.3+1.6*fract(r*91.));
-        c+=vec3(.80,.90,1.)*star*(1.-uDawn)*smoothstep(.02,.32,d.y)*smoothstep(.075,.02,c.g);
+        c+=vec3(.80,.90,1.)*star*(1.-uDawn)*smoothstep(.02,.32,d.y)*smoothstep(.075,.02,c.g)*(1.-uStorm);
         // A shooting star every few seconds, somewhere new each time
         float shot=floor(uTime/5.5), t=fract(uTime/5.5)*5.5; vec2 rnd=vec2(h21(vec2(shot,3.1)),h21(vec2(shot,8.7)));
         vec2 sky2=vec2(atan(d.x,-d.z),d.y), head=vec2(rnd.x*2.4-1.2,.34+rnd.y*.3)+vec2(.55,-.26)*t*.9, away=normalize(vec2(.55,-.26));
         vec2 rel=sky2-head; float along=-dot(rel,away), side=abs(dot(rel,vec2(-away.y,away.x)));
-        c+=vec3(.85,.92,1.)*smoothstep(.0035,0.,side)*smoothstep(.22,0.,along)*step(0.,along)*smoothstep(0.,.12,t)*smoothstep(.75,.35,t)*(1.-uDawn)*1.8;
+        c+=vec3(.85,.92,1.)*smoothstep(.0035,0.,side)*smoothstep(.22,0.,along)*step(0.,along)*smoothstep(0.,.12,t)*smoothstep(.75,.35,t)*(1.-uDawn)*(1.-uStorm)*1.8;
         float disc=dot(d,uSun);
-        c+=mix(vec3(.85,.92,1.)*smoothstep(.99972,.99980,disc)*1.6, vec3(9.,5.2,2.4)*smoothstep(.9993,.9997,disc), uDawn);
+        c+=mix(vec3(.85,.92,1.)*smoothstep(.99972,.99980,disc)*1.6, vec3(9.,5.2,2.4)*smoothstep(.9993,.9997,disc), uDawn)*(1.-uStorm);
         gl_FragColor=vec4(c,1.); ${OUTPUT} }`,
     }),
   );
   sky.renderOrder = -10;
   return sky;
+}
+
+/** The water as rings around the viewer: fine close by, where storm waves have a shape, and coarse at the horizon */
+function rings() {
+  const around = 120, out = 64, at: number[] = [0, 0, 0], index: number[] = [];
+  for (let r = 1; r <= out; r++) {
+    const far = r <= 48 ? r * 5 : 240 * 1.13 ** (r - 48);
+    for (let s = 0; s < around; s++) { const a = (s / around) * Math.PI * 2; at.push(Math.sin(a) * far, 0, Math.cos(a) * far); }
+  }
+  const id = (r: number, s: number) => (r ? 1 + (r - 1) * around + (s % around) : 0);
+  for (let r = 0; r < out; r++) for (let s = 0; s < around; s++) {
+    if (r) index.push(id(r, s), id(r + 1, s), id(r, s + 1));
+    index.push(id(r, s + 1), id(r + 1, s), id(r + 1, s + 1));
+  }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new Float32BufferAttribute(at, 3));
+  g.setIndex(index);
+  return g;
 }
 
 /** Waves, sky and island reflections, the lamp's path on the water, and foam that follows the real shoreline */
@@ -55,10 +73,11 @@ export function buildSea(u: Shared, shore: Float32Array) {
   line.minFilter = line.magFilter = NearestFilter;
   line.needsUpdate = true;
   const sea = new Mesh(
-    new PlaneGeometry(2800, 2800).rotateX(-Math.PI / 2),
+    rings(),
     new ShaderMaterial({
       uniforms: Object.assign({ uShore: { value: line } }, u),
-      vertexShader: "varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }",
+      vertexShader: /* glsl */ `${COMMON} varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.);
+        w.y+=swell(w.xz)*smoothstep(230.,120.,length(position.xz)); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
       fragmentShader: /* glsl */ `${COMMON}${CLOUDS} varying vec3 vP; uniform sampler2D uShore;
       float edgeAt(vec2 p){ float a=atan(p.y,p.x)/6.2831853*${shore.length}.; float i=floor(a), f=fract(a);
         return mix(texture2D(uShore,vec2((i+.5)/${shore.length}.,.5)).r, texture2D(uShore,vec2((i+1.5)/${shore.length}.,.5)).r, f); }
@@ -69,7 +88,9 @@ export function buildSea(u: Shared, shore: Float32Array) {
         vec3 v=vP-cameraPosition; float dist=length(v); vec3 rd=v/dist; vec2 p=vP.xz;
         float e=.10+dist*.0035; float w0=wave(p), wx=wave(p+vec2(e,0.)), wz=wave(p+vec2(0.,e));
         float calm=1./(1.+dist*.0035);
-        vec3 n=normalize(vec3((w0-wx)/e*.85*calm,1.,(w0-wz)/e*.85*calm));
+        float rough=.85+.75*uStorm;
+        vec2 lean=uStorm>.01 ? vec2(swell(p)-swell(p+vec2(1.,0.)), swell(p)-swell(p+vec2(0.,1.))) : vec2(0.);
+        vec3 n=normalize(vec3((w0-wx)/e*rough*calm+lean.x*calm,1.,(w0-wz)/e*rough*calm+lean.y*calm));
         vec3 rf=reflect(rd,n); rf.y=abs(rf.y)+.004;
         float fres=.025+.975*pow(1.-max(dot(-rd,n),0.),5.);
         vec3 mir=skyBase(rf);
@@ -85,8 +106,8 @@ export function buildSea(u: Shared, shore: Float32Array) {
         // Moon or sun glitter
         float g=max(dot(rf,uSun),0.); c+=mix(vec3(.55,.70,.90)*pow(g,240.)*1.6, vec3(3.,1.45,.55)*(pow(g,120.)*1.5+pow(g,16.)*.10), uDawn);
         // The lamp seen in the water, and the pool of light under each beam
-        vec3 L=normalize(uLamp-vP); c+=uWarm*pow(max(dot(rf,L),0.),260.)*2.4*mix(1.,.12,uDawn);
-        c+=uWarm*beamOn(vP)*(.020+.10*w0*w0*.25+.30*pow(max(dot(rf,L),0.),7.));
+        vec3 L=normalize(uLamp-vP); c+=uWarm*pow(max(dot(rf,L),0.),260.)*2.4*uPool*mix(1.,.12,uDawn);
+        c+=uWarm*beamOn(vP)*uPool*(.020+.10*w0*w0*.25+.30*pow(max(dot(rf,L),0.),7.));
         // Foam: a broken line at the rocks, then lines rolling in
         float br=fbm2(p*.55+vec2(uTime*.10,-uTime*.07)), fi=fbm2(p*2.1-uTime*.12);
         float roll=sin(off*1.15+uTime*.85+br*7.)*.5+.5;
@@ -94,9 +115,15 @@ export function buildSea(u: Shared, shore: Float32Array) {
         foam*=smoothstep(.26,.60,fi+br*.32);
         vec3 fc=mix(vec3(.15,.19,.24),vec3(.95,.70,.58),uDawn)+uWarm*beamOn(vP)*.30;
         c=mix(c,fc,clamp(foam,0.,1.)*.85);
+        // Wind tears the tops off the waves
+        if(uStorm>.01){ float crest=smoothstep(.5,2.1,swell(p)/max(uStorm,.2)+w0*.5)*smoothstep(.46,.72,fbm2(p*vec2(.55,.9)+uTime*vec2(.35,.2)));
+          c=mix(c,vec3(.17,.21,.25)+uWarm*beamOn(vP)*.2,crest*uStorm*.7*calm); }
         gl_FragColor=vec4(haze(c,vP),1.); ${OUTPUT} }`,
     }),
   );
+  sea.frustumCulled = false;
+  // After everything solid: it covers most of the screen, so what is hidden is never worked out
+  sea.renderOrder = 1;
   return sea;
 }
 

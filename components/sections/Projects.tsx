@@ -21,8 +21,7 @@ export default function Projects({ projects }: ProjectsSectionProps) {
 
   return (
     <SectionWrapper id="projects">
-      <ChapterTitle id="projects">Three to remember. They turn by themselves, or pick one.</ChapterTitle>
-      <Showcase projects={projects} />
+      <Showcase projects={projects}><ChapterTitle id="projects">Three to remember. They turn by themselves, or pick one.</ChapterTitle></Showcase>
 
       <details className="more-work">
         <summary>See all {projects.length} projects</summary>

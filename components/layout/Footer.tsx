@@ -23,47 +23,19 @@ const SOCIAL_LINKS: { label: string; href: string; icon: ComponentType<SVGProps<
 
 export default function Footer() {
   return (
-    <footer className="relative bg-bg">
-      {/* Wide diffused glow bleed — extends well above footer */}
-      <div
-        className="pointer-events-none absolute inset-x-0 -top-28 h-40"
-        aria-hidden="true"
-        style={{
-          background: "radial-gradient(ellipse 70% 100% at 50% 100%, color-mix(in srgb, var(--accent-glow) 17%, transparent) 0%, transparent 70%)",
-        }}
-      />
-
-      {/* Soft gradient fade — removes hard boundary */}
-      <div
-        className="pointer-events-none absolute inset-x-0 -top-12 h-16"
-        aria-hidden="true"
-        style={{
-          background: "linear-gradient(to bottom, transparent, var(--bg))",
-        }}
-      />
-
-      {/* Barely visible gradient line */}
-      <div
-        className="absolute inset-x-0 top-0 h-px opacity-40"
-        aria-hidden="true"
-        style={{
-          background: "linear-gradient(90deg, transparent 20%, var(--accent-glow) 40%, color-mix(in srgb, var(--violet) 8%, transparent) 60%, transparent 80%)",
-          filter: "blur(0.5px)",
-        }}
-      />
-
+    <footer className="relative">
       <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-col items-center gap-6 px-4 py-10 sm:flex-row sm:justify-between sm:px-6">
         <div className="flex items-center gap-4">
           <Link
             href="/"
-            className="group text-sm font-semibold text-muted transition-colors duration-fast hover:text-primary"
+            className="group flex items-center text-sm font-semibold text-[var(--text-soft)] transition-colors duration-fast hover:text-primary"
           >
             <span className="inline-block text-primary">
               Debayan.dev
             </span>
           </Link>
           <span className="text-xs text-fill-strong">/</span>
-          <p className="text-xs text-muted">
+          <p className="text-xs text-[var(--text-soft)]">
             &copy; 2025 Debayan Biswas
           </p>
         </div>
@@ -77,7 +49,7 @@ export default function Footer() {
                   href={link.href}
                   {...(link.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                   aria-label={link.label}
-                  className="group flex items-center gap-2 rounded-small px-4 py-2 text-muted transition-colors duration-fast hover:text-primary hover:bg-fill"
+                  className="group flex items-center gap-2 rounded-small px-4 py-2 text-[var(--text-soft)] transition-colors duration-fast hover:text-primary hover:bg-fill"
                 >
                   <Icon
                     size={14}

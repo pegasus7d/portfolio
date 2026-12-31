@@ -1,35 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { wantsCalm } from "@/lib/motion";
 import { onTrip } from "@/components/journey/trip";
 import Safe from "@/components/ui/Safe";
-import type { GraphNode } from "@/lib/graph-types";
+import type { Job } from "@/lib/jobs";
+import { tell } from "@/components/world/orders";
+import { useReading } from "@/components/world/useWorldMode";
+import { TALL, WIDE, along, legs, type Chart, type Point } from "./chart";
 import { glide } from "./glide";
 import JobDemo from "./JobDemos";
+import "@/components/world/scene.css";
 import "./play.css";
 import "./voyage.css";
 
-type Point = [number, number];
-interface Chart { w: number; h: number; ports: Point[]; size: number }
-/** The same voyage drawn twice: wide for a desk, tall for a phone */
-const WIDE: Chart = { w: 1000, h: 400, ports: [[112, 276], [372, 122], [622, 270], [880, 116]], size: 40 };
-const TALL: Chart = { w: 360, h: 320, ports: [[50, 236], [136, 86], [226, 226], [310, 78]], size: 22 };
-
-/** Control points for a smooth line through every port */
-function legs({ ports }: Chart) {
-  return ports.slice(0, -1).map((a, i) => {
-    const b = ports[i + 1], before = ports[i - 1] ?? a, after = ports[i + 2] ?? b;
-    const k = 0.24;
-    return [a, [a[0] + (b[0] - before[0]) * k, a[1] + (b[1] - before[1]) * k], [b[0] - (after[0] - a[0]) * k, b[1] - (after[1] - a[1]) * k], b] as Point[];
-  });
-}
-function along(chart: Chart, p: number) {
-  const all = legs(chart), i = Math.min(all.length - 1, Math.floor(p)), t = p - i, u = 1 - t, [a, b, c, d] = all[i];
-  const mix = (k: 0 | 1) => u ** 3 * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t ** 3 * d[k];
-  const slope = (k: 0 | 1) => 3 * u * u * (b[k] - a[k]) + 6 * u * t * (c[k] - b[k]) + 3 * t * t * (d[k] - c[k]);
-  return { x: mix(0), y: mix(1), turn: (Math.atan2(slope(1), slope(0)) * 180) / Math.PI };
-}
 /** A coastline that is different for each port and the same on every visit */
 function coast([x, y]: Point, r: number, seed: number) {
   const n = 40;
@@ -40,7 +24,7 @@ function coast([x, y]: Point, r: number, seed: number) {
   }).join("") + "Z";
 }
 /** "Jun to Jul 2024" started in Jun 2024 */
-const started = (period = "") => `${period.slice(0, 3)} ${period.match(/20\d\d/)?.[0] ?? ""}`;
+const started = (period: string) => `${period.slice(0, 3)} ${period.match(/20\d\d/)?.[0] ?? ""}`;
 /** How long the boat waits at each port, long enough to watch what happens there */
 const STAY = 7000;
 const line = (l: Point[]) => `M${l[0]}C${l[1]} ${l[2]} ${l[3]}`;
@@ -101,8 +85,8 @@ function Mark({ src, round }: { src: string; round: boolean }) {
   );
 }
 
-/** Four ports, one route. Drag the boat, use the slider, or pick a port. */
-export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
+/** Four ports, one route. Drag the boat, use the slider, or pick a port. `children` is the chapter's title. */
+export default function Voyage({ jobs, children }: { jobs: Job[]; children: ReactNode }) {
   const last = jobs.length - 1;
   const [p, setP] = useState(last);
   const root = useRef<HTMLDivElement>(null);
@@ -113,6 +97,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
   /** Out of sight, the turning beams and logos hold still: they made the browser lay out the page on every frame */
   const [away, setAway] = useState(true);
   const [touring, setTouring] = useState(true);
+  const reading = useReading();
   const at = Math.round(p);
 
   const set = useCallback((to: number) => { now.current = to; setP(to); }, []);
@@ -130,6 +115,8 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
     sight.observe(el);
     return () => sight.disconnect();
   }, []);
+  // In the 3D world the boat is a real one on the water below the chart
+  useEffect(() => { tell({ port: p }); }, [p]);
   // While the chart is on screen the boat sails from port to port, until someone takes over
   useEffect(() => {
     const el = root.current;
@@ -139,7 +126,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
     return () => { near.disconnect(); halt.current?.(); };
   }, []);
   useEffect(() => {
-    if (!inView || !touring) return;
+    if (!inView || !touring || reading) return;
     let timer: ReturnType<typeof setTimeout>;
     if (!begun.current) { begun.current = true; set(0); }
     const next = () => {
@@ -152,7 +139,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
     };
     timer = setTimeout(next, onTrip() ? 1300 : STAY - 2000);
     return () => clearTimeout(timer);
-  }, [inView, touring, last, sail, set]);
+  }, [inView, touring, reading, last, sail, set]);
 
   const drag = (e: PointerEvent<HTMLDivElement>) => {
     if (e.type === "pointerdown") {
@@ -161,8 +148,8 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
       setTouring(false);
       halt.current?.();
     } else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-    // The styles show the tall map until the screen is 768 wide, and the page keeps 24 free on each side
-    const box = e.currentTarget.getBoundingClientRect(), chart = box.width < 720 ? TALL : WIDE;
+    // The styles show the tall map until the screen is 768 wide
+    const box = e.currentTarget.getBoundingClientRect(), chart = window.innerWidth < 768 ? TALL : WIDE;
     const x = ((e.clientX - box.left) / box.width) * chart.w, y = ((e.clientY - box.top) / box.height) * chart.h;
     let best = 0, near = Infinity;
     for (let i = 0; i <= last * 40; i++) {
@@ -176,7 +163,9 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
   };
 
   return (
-    <div className="vy" ref={root} data-away={away || undefined} data-trip data-trip-skip={120}>
+    <div className="vy" ref={root} data-away={away || undefined} data-trip>
+      <div className="scene">
+      {children}
       <div className="vy-chart" onPointerDown={drag} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop}>
         <div className="vy-wide"><Sea chart={WIDE} p={p} at={at} /></div>
         <div className="vy-tall"><Sea chart={TALL} p={p} at={at} /></div>
@@ -187,8 +176,8 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
             key={job.id} type="button" className="vy-port" aria-pressed={i === at} onClick={() => { setTouring(false); sail(i); }}
             style={{ "--wx": WIDE.ports[i][0] / WIDE.w, "--wy": WIDE.ports[i][1] / WIDE.h, "--tx": TALL.ports[i][0] / TALL.w, "--ty": TALL.ports[i][1] / TALL.h } as React.CSSProperties}
           >
-            {job.logo && <Mark src={job.logo} round={i === 0} />}
-            <b>{job.company?.replace(" Systems", "")}</b><span>{started(job.period)}</span>
+            <Mark src={job.logo} round={i === 0} />
+            <b>{job.company.replace(" Systems", "")}</b><span>{started(job.period)}</span>
           </button>
         ))}
       </div>
@@ -198,13 +187,14 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
         </button>
         <input type="range" min={0} max={last} step={0.01} value={p} onChange={(e) => { setTouring(false); halt.current?.(); set(Number(e.target.value)); }} onPointerUp={() => sail(Math.round(now.current), 500)} aria-label="Sail through my career" style={{ "--sailed": p / last } as React.CSSProperties} aria-valuetext={`${jobs[at].company}, ${jobs[at].period}`} />
       </div>
+      </div>
 
       <div className="vy-jobs" role="group" aria-label="What I did at each port" onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)}>
         {jobs.map((job, i) => (
           <article key={job.id} data-on={i === at || undefined} inert={i !== at}>
             <header>
               {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
-              {job.logo && <img src={job.logo} alt="" width={64} height={40} loading="lazy" />}
+              <img src={job.logo} alt="" width={64} height={40} loading="lazy" />
               <h3>{job.company}</h3>
               <p>{job.jobTitle}</p>
               <p>{job.period}</p>
@@ -213,8 +203,8 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
               <p className="vy-impact">{job.impact}</p>
               <Safe><JobDemo id={job.id} auto={inView && i === at} /></Safe>
               <details>
-                <summary>{Math.min(4, job.highlights?.length ?? 0)} things I did there</summary>
-                <ul>{job.highlights?.slice(0, 4).map((h) => <li key={h}>{h}</li>)}</ul>
+                <summary>{Math.min(4, job.highlights.length)} things I did there</summary>
+                <ul>{job.highlights.slice(0, 4).map((h) => <li key={h}>{h}</li>)}</ul>
               </details>
             </div>
           </article>

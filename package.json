@@ -17,6 +17,7 @@
     "test:mutants": "node scripts/mutants.mjs",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && eslint --max-warnings 0 && node scripts/resume.mjs --check && bun run dead",
+    "scroll": "node scripts/scroll.mjs",
     "dead": "node scripts/dead.mjs",
     "ci": "node scripts/ci.mjs",
     "coverage": "node scripts/health/coverage.mjs",

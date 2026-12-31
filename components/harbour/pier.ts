@@ -1,56 +1,35 @@
-import { runScene } from "@/lib/scene";
-import type { Harbour, Ship } from "./harbour";
+import { orders, tell } from "@/components/world/orders";
+import type { Harbour } from "./harbour";
 
-export interface Orders { ships: Ship[]; chosen: string }
-
-/** Puts each name above its ship. Better matches go first; later ones step up out of the way. */
-function nameplates(host: HTMLElement) {
+/** Puts each name above its ship. Better matches go first; later ones step up out of the way. Returns the way to stop. */
+export function openPier(host: HTMLElement) {
   const plates = [...host.querySelectorAll<HTMLElement>("[data-ship]")], half = new Map<Element, number>();
   const measure = new ResizeObserver((all) => { for (const e of all) half.set(e.target, (e.target as HTMLElement).offsetWidth / 2); });
   plates.forEach((p) => measure.observe(p));
-  return {
-    place(harbour: Harbour) {
-      const taken: { x: number; y: number; half: number }[] = [];
-      // Read the size before writing any style: a read after a write makes the browser lay the page out again
-      const width = host.clientWidth, height = host.clientHeight;
-      for (const plate of plates.toSorted((a, b) => Number(a.style.order) - Number(b.style.order))) {
-        const at = harbour.labels.get(plate.dataset.ship ?? ""), own = half.get(plate) ?? 0;
-        plate.style.visibility = at?.seen ? "visible" : "hidden";
-        if (!at?.seen) continue;
-        // Names stay whole at the edges
-        const x = Math.min(width - own - 8, Math.max(own + 8, at.x * width));
-        let y = at.y * height;
-        for (let again = 0; again < 8; again++) {
-          const hit = taken.find((t) => Math.abs(t.x - x) < t.half + own + 4 && Math.abs(t.y - y) < 44);
-          if (!hit) break;
-          y = hit.y - 44;
-        }
-        taken.push({ x, y, half: own });
-        plate.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  const names = (harbour: Harbour) => {
+    const taken: { x: number; y: number; half: number }[] = [];
+    // Read the size before writing any style: a read after a write makes the browser lay the page out again
+    const box = host.getBoundingClientRect(), width = box.width;
+    for (const plate of plates.toSorted((a, b) => Number(a.style.order) - Number(b.style.order))) {
+      const at = harbour.labels.get(plate.dataset.ship ?? ""), own = half.get(plate) ?? 0;
+      // The picture fills the screen; the names live in the harbour's part of the page
+      let x = at ? at.x * window.innerWidth - box.left : 0, y = at ? at.y * window.innerHeight - box.top : 0;
+      const seen = at?.seen && y > 24 && y < box.height && x > -own && x < width + own;
+      plate.style.visibility = seen ? "visible" : "hidden";
+      if (!seen) continue;
+      // Names stay whole at the edges
+      x = Math.min(width - own - 8, Math.max(own + 8, x));
+      for (let again = 0; again < 8; again++) {
+        const hit = taken.find((t) => Math.abs(t.x - x) < t.half + own + 4 && Math.abs(t.y - y) < 44);
+        if (!hit) break;
+        y = hit.y - 44;
       }
-    },
-    stop: () => measure.disconnect(),
+      // No room left above the ship: the harbour's own buttons are there. The name is in the list of the card as well
+      if (y < plate.offsetHeight) { plate.style.visibility = "hidden"; continue; }
+      taken.push({ x, y, half: own });
+      plate.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    }
   };
-}
-
-/** The harbour on a page. React says which ships and who is chosen; everything that moves is in here. */
-export function openPier(canvas: HTMLCanvasElement, host: HTMLElement, slugs: string[], onMode: (mode: "ready" | "flat") => void) {
-  let orders: Orders = { ships: [], chosen: "" };
-  const names = nameplates(host);
-  const give = (harbour: Harbour) => { harbour.load(orders.ships); harbour.choose(orders.chosen); };
-  const scene = runScene<Harbour>({
-    host, canvas, onMode, near: "80% 0px", ratio: Math.min(window.devicePixelRatio || 1, host.clientWidth < 640 ? 1.5 : 1.75),
-    async load() {
-      const { createHarbour } = await import("./harbour");
-      const harbour = await createHarbour(canvas, slugs, () => scene.refresh());
-      harbour.resize(host.clientWidth, host.clientHeight, 1);
-      give(harbour);
-      return harbour;
-    },
-    draw(harbour, seconds, still) { harbour.render(seconds, still); names.place(harbour); },
-  });
-  return {
-    order(next: Orders) { orders = next; const harbour = scene.picture(); if (harbour) { give(harbour); scene.refresh(); } },
-    stop() { names.stop(); scene.stop(); },
-  };
+  tell({ names });
+  return () => { measure.disconnect(); if (orders.names === names) tell({ names: undefined }); };
 }

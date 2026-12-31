@@ -7,8 +7,8 @@ import { route, sail, type Vessel } from "@/components/harbour/traffic";
  * after another, often before the ships have arrived. Hulls may never touch, and everyone must arrive.
  */
 const SEED = Number(process.env.SEED ?? 5), CHANGES = 60;
-/** About 1 change in 100 has no way through. The harbour then lets every ship go straight, and they may cross. */
-const MOST_WITHOUT_ROUTE = 4;
+/** When there is no way through at once, every ship waits and the harbour asks again on each frame. Longer than this looks stuck. */
+const LONGEST_WAIT = 60;
 const FRAME = 1 / 60, HULL_WIDTH = 4, HALF_KEEL = 4, ARRIVED = 1.2, PATIENCE = 20;
 
 /** The same numbers for the same seed, so a failure can be seen again */
@@ -36,15 +36,15 @@ const away = (s: Vessel) => Math.hypot(s.goalX - s.x, s.goalZ - s.z);
 for (const [screen, berths] of [["wide", WIDE], ["phone", TALL]] as const) {
   test(`ships never touch and always arrive on a ${screen} screen`, () => {
     const roll = dice(SEED);
-    let lost = 0;
     const fleet: Vessel[] = berths.map(([x, z]) => ({ x, z, vx: 0, vz: 0, goalX: x, goalZ: z, turn: Math.PI }));
     for (let change = 1; change <= CHANGES; change++) {
       const where = `Change ${change} on the ${screen} screen. See it again with: SEED=${SEED} bun run test`;
       shuffled(berths, roll).forEach(([x, z], i) => { fleet[i].goalX = x; fleet[i].goalZ = z; });
-      if (!route(fleet)) {
-        if (++lost > MOST_WITHOUT_ROUTE) throw new Error(`Harbour control found no way through ${lost} times, so ships cut across each other too often. ${where}`);
-        for (const s of fleet) { s.x = s.goalX; s.z = s.goalZ; s.vx = s.vz = 0; s.path = undefined; }
-        continue;
+      for (let round = 0; !route(fleet, round); round++) {
+        if (round >= LONGEST_WAIT) throw new Error(`Harbour control found no way through in ${LONGEST_WAIT} frames, so the ships are stuck. ${where}`);
+        const before = fleet.map((s) => [s.x, s.z]);
+        sail(fleet, 0, FRAME);
+        if (fleet.some((s, i) => Math.hypot(s.x - before[i][0], s.z - before[i][1]) > 0.01)) throw new Error(`A ship sails although it has no route, so it can cross another one. It has to wait. ${where}`);
       }
       // Every third time the visitor changes their mind while the ships are still under way
       const leaveAt = change % 3 === 0 && change < CHANGES ? 1 + roll() * 3 : PATIENCE;

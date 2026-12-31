@@ -6,9 +6,12 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import Safe from "@/components/ui/Safe";
 import { followScroll } from "@/components/lighthouse/flight";
+import { orders } from "@/components/world/orders";
+import { useWorldMode } from "@/components/world/useWorldMode";
+import "@/components/world/world.css";
 import "./hero.css";
 
-const LighthouseScene = dynamic(() => import("@/components/lighthouse/LighthouseScene"), { ssr: false });
+const FlatScene = dynamic(() => import("@/components/lighthouse/FlatScene"), { ssr: false });
 
 const RESULTS = [
   { value: "8 s → 0.1 s", label: "to open a month of questions" },
@@ -18,29 +21,29 @@ const RESULTS = [
 
 /** One per stop on the flight. The lighthouse changes sides each time, and so do the words. */
 const STOPS = [
-  { value: "8 s → 0.1 s", text: "to open a month of questions at Cimba.ai, measured on my own computer.", side: "md:ml-auto" },
+  { value: "8 s → 0.1 s", text: "to open a month of questions at Cimba.ai, measured on my own computer.", side: "landscape:ml-auto" },
   { value: "28 integrations", text: "so one question can reach a company's ads, sales and finance.", side: "" },
-  { value: "719 commits", text: "at Cimba.ai since May 2025, across the product, the backend and the AI agents.", side: "md:ml-auto" },
+  { value: "719 commits", text: "at Cimba.ai since May 2025, across the product, the backend and the AI agents.", side: "landscape:ml-auto" },
 ];
 
 /** Scrolling flies the camera from the sea up to the lamp, stopping at each result, then high above the island. */
 export default function Hero() {
-  const flight = useRef(0);
+  const flat = useWorldMode() === "flat";
   const stage = useRef<HTMLDivElement>(null);
 
   // Given to the section itself, so a new section element always gets its own start and stop
-  const follow = useCallback((section: HTMLElement) => followScroll(section, flight, STOPS.length), []);
+  const follow = useCallback((section: HTMLElement) => followScroll(section, orders.flight, STOPS.length), []);
 
   return (
     <section id="intro" ref={follow} className="relative -mt-16 h-[480svh] motion-reduce:h-auto">
-      <div ref={stage} className="sticky top-0 flex h-[100svh] flex-col overflow-hidden px-4 pt-28 sm:px-6 motion-reduce:relative md:justify-center md:pt-16">
+      <div ref={stage} data-opening="" className="sticky top-0 flex h-[100svh] flex-col overflow-hidden px-4 pt-28 sm:px-6 motion-reduce:relative landscape:justify-center landscape:pt-16">
         <div className="night world-end absolute inset-0" aria-hidden="true" />
-        <Safe><LighthouseScene flight={flight} /></Safe>
+        {flat && <Safe><FlatScene /></Safe>}
         {/* The flat picture cannot climb, so it goes dark before the map comes. The 3D scene does not need this. */}
         <div data-dusk className="dusk world-end absolute inset-0 bg-bg" aria-hidden="true" />
         <div
           data-ends
-          className="world-end absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-bg via-bg/50 to-transparent md:h-40 md:via-transparent"
+          className="world-end absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-bg via-bg/50 to-transparent landscape:h-40 landscape:via-transparent"
           aria-hidden="true"
         />
 
@@ -54,7 +57,7 @@ export default function Hero() {
             Biswas
           </h1>
           <p
-            className="rise mt-4 max-w-md text-base text-primary/85 sm:text-xl"
+            className="on-shore rise mt-4 max-w-md text-base text-primary/85 sm:text-xl"
             style={{ "--rise-delay": "100ms" } as CSSProperties}
           >
             Backend engineer specialized in AI systems and integrations.
@@ -90,10 +93,10 @@ export default function Hero() {
             key={stop.value}
             data-stop
             style={{ "--shown": `var(--stop-${i + 1})`, "--seen": `var(--stop-${i + 1}-seen)`, "--move": `var(--stop-${i + 1}-move)` } as CSSProperties}
-            className="absolute inset-x-0 bottom-44 px-4 motion-reduce:hidden sm:px-6 md:bottom-auto md:top-1/2 md:-translate-y-1/2"
+            className="absolute inset-x-0 bottom-44 px-4 motion-reduce:hidden sm:px-6 landscape:bottom-auto landscape:top-1/2 landscape:-translate-y-1/2"
           >
             <div className="mx-auto max-w-5xl">
-              <div className={`max-w-sm ${stop.side}`}>
+              <div className={`on-shore max-w-sm ${stop.side}`}>
                 <p className="text-balance text-4xl font-bold sm:text-5xl">{stop.value}</p>
                 <p className="mt-4 text-base text-primary/85 sm:text-xl">{stop.text}</p>
               </div>
