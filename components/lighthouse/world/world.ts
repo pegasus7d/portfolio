@@ -3,6 +3,8 @@ import {
   PerspectiveCamera, Scene, Vector3, WebGLRenderer,
 } from "three";
 import type { Texture } from "three";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { smooth } from "@/lib/smooth";
 import { HARBOUR, MAP, MIDNIGHT, STORM, SUNRISE, rooms } from "@/components/world/course";
 import type { Room } from "@/components/world/course";
@@ -22,7 +24,7 @@ import type { Night } from "./night";
  * lighthouse sits in the frame (x: right, y: up) so the words have room.
  */
 interface Shot { from: [number, number, number]; to: [number, number, number]; shift: [number, number]; phone: [number, number]; lens: number; /** On a tall screen the words are below, so there the whole tower has to stand above them */ tall?: Pick<Shot, "from" | "to"> }
-const SHOTS: Shot[] = [
+const SHOTS: Filled<Shot> = [
   { from: [-34, 7, 98], to: [0, 19, 0], shift: [0.25, 0.02], phone: [0.14, -0.21], lens: 36 },
   { from: [44, 10, 46], to: [-2, 17, 0], shift: [-0.2, -0.02], phone: [0, -0.03], lens: 42 },
   { from: [17, 38, 21], to: [0, 33, 0], shift: [0.22, 0.02], phone: [0, 0.13], lens: 44, tall: { from: [22, 40, 50], to: [0, 24, 0] } },
@@ -71,7 +73,7 @@ export interface Light {
 type Subject = [number, number, number, number];
 /** The lens and the place in the frame that put a subject exactly in the free part of the picture, as large as fits */
 function fit([l, r, t, b]: Subject, room: Room, width: number, height: number, widest = 64) {
-  const [x1, x2, y1, y2] = [l, r, b, t].map((a) => Math.tan(up(a)));
+  const from = (a: number) => Math.tan(up(a)), x1 = from(l), x2 = from(r), y1 = from(b), y2 = from(t);
   const lens = MathUtils.clamp(2 * down(Math.atan(height / 2 / Math.min((room.wide * width) / (x2 - x1), (room.high * height) / (y2 - y1)))), 22, widest);
   const size = height / 2 / Math.tan(up(lens / 2));
   return { lens, x: room.x - 0.5 - ((x1 + x2) / 2) * (size / width), y: 0.5 - room.y - ((y1 + y2) / 2) * (size / height) };
@@ -89,7 +91,7 @@ export interface World {
   route: { x: number; z: number; turn: number };
   /** Where the harbour's window is on screen: its middle, and its height, as shares of the frame */
   window: { x: number; y: number; high: number; tall: boolean };
-  mood?: "good" | "bad";
+  mood?: "good" | "bad" | undefined;
   /** The chest that holds the resume: is it open now, and has it been found before? */
   chest: { open: boolean; found: boolean };
   /** Where the chest is in the frame, 0 to 1, how wide it is there, and whether it can be seen */
@@ -141,8 +143,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   await breathe();
   const { group, shore, foreground } = await buildIsland(u, breathe);
   await breathe();
-  const beams = buildBeams(u);
-  beams.position.copy(u.uLamp.value);
+  const { group: lamp, beams } = buildBeams(u);
+  lamp.position.copy(u.uLamp.value);
   const { glare, map } = buildGlare();
   glare.position.copy(u.uLamp.value);
   await breathe();
@@ -150,7 +152,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   boat.position.set(-12, 0, 53);
   boat.rotation.y = 1.15;
   const sea = buildSea(u, shore), birds = buildBirds(u, u.uLamp.value), mist = buildMist(u, shore);
-  scene.add(buildSky(u), sea, group, beams, glare, boat, birds, mist);
+  scene.add(buildSky(u), sea, group, lamp, glare, boat, birds, mist);
   // Light spilling from the windows
   const cottage = group.getObjectByName("cottage");
   for (const x of [-2.7, 1.5, 3.0]) {
@@ -201,7 +203,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     const from = camera.position;
     from.set(MathUtils.lerp(from.x, end.x, f), from.y * (end.y / from.y) ** f, MathUtils.lerp(from.z, end.z, f));
     target.multiplyScalar(1 - f);
-    const last = SHOTS[SHOTS.length - 1], [x, y] = placed(last);
+    const last = itemAt(SHOTS, SHOTS.length - 1), [x, y] = placed(last);
     camera.fov = MathUtils.lerp(last.lens, lens, f);
     camera.setViewOffset(width, height, -MathUtils.lerp(x, mark.x - 0.5, f) * width, MathUtils.lerp(y, 0.5 - mark.y, f) * height, width, height);
   };
@@ -218,11 +220,13 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     paths.from.getPoint(k, camera.position);
     paths.to.getPoint(k, target);
     if (tall) camera.position.sub(target).multiplyScalar(1.28 * (1 + short())).add(target);
-    const a = SHOTS[i], b = SHOTS[i + 1];
+    const a = itemAt(SHOTS, i), b = itemAt(SHOTS, i + 1);
     const [ax, ay] = placed(a), [bx, by] = placed(b);
     camera.fov = MathUtils.lerp(a.lens, b.lens, f);
     camera.setViewOffset(width, height, -MathUtils.lerp(ax, bx, f) * width, MathUtils.lerp(ay, by, f) * height, width, height);
   };
+  /** The direction of the boat while it passes the three lights, in degrees around the lighthouse */
+  const bearing = () => { const i = Math.min(STATIONS.length - 2, Math.floor(station)); return MathUtils.lerp(itemAt(STATIONS, i), itemAt(STATIONS, i + 1), station - i); };
   /** The four rests after the map. The map itself is the end of the climb. */
   const rest = (chapter: number): Pose => {
     const tall = width < height;
@@ -231,7 +235,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       return { angle: 0, far: camera.position.z, high: camera.position.y, yaw: 0, pitch: -down(Math.atan2(camera.position.y, camera.position.z)), lens: camera.fov, x: camera.view ? -camera.view.offsetX / width : 0, y: camera.view ? camera.view.offsetY / height : 0 };
     }
     if (chapter === MIDNIGHT) {
-      const i = Math.min(STATIONS.length - 2, Math.floor(station)), angle = MathUtils.lerp(STATIONS[i], STATIONS[i + 1], station - i);
+      const angle = bearing();
       // The lighthouse far away on the left, the project's light on the right, and the boat in front of both
       return { angle, far: LOOKOUT.far, high: 11, yaw: angle + LOOKOUT.turned, pitch: -4, ...fit([-13, 15, 13, -13], rooms[MIDNIGHT] ?? MIDDLE, width, height) };
     }
@@ -299,15 +303,15 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   const voyage = (place: number, seconds: number, step: number) => {
     if (!night) return;
     const ship = night.boat, i = Math.min(SUNRISE - 1, Math.floor(place)), f = smooth(0, 1, place - i);
-    const home = { x: world.route.x, z: world.route.z }, k = Math.min(STATIONS.length - 2, Math.floor(station));
+    const home = { x: world.route.x, z: world.route.z };
     // From above the angle of a boat close to the island means little, so the first leg starts from the chart's last port
-    const here = MathUtils.lerp(STATIONS[k], STATIONS[k + 1], station - k);
+    const here = bearing();
     const round = (p: Vector3): [number, number] => [(down(Math.atan2(p.x, p.z)) + 360) % 360, Math.hypot(p.x, p.z)];
     // In harbour it waits beside the picture: cut in half by the edge it looked like a mistake. At sunrise it lies on
     // the open water left of the island, away from the footer's words.
     const dawn = rest(SUNRISE);
-    const stops = [[102, 335] as [number, number], round(seenFrom(here, LOOKOUT.far, here + LOOKOUT.turned, 46, -2, end)), [182, 162] as [number, number], round(seenFrom(250, 190, 250, 42, 7, end)), round(seenFrom(dawn.angle, dawn.far, dawn.yaw, 125, -74, end))];
-    const [a, b] = [stops[i], stops[i + 1]];
+    const stops: Filled<[number, number]> = [[102, 335], round(seenFrom(here, LOOKOUT.far, here + LOOKOUT.turned, 46, -2, end)), [182, 162], round(seenFrom(250, 190, 250, 42, 7, end)), round(seenFrom(dawn.angle, dawn.far, dawn.yaw, 125, -74, end))];
+    const a = itemAt(stops, i), b = itemAt(stops, i + 1);
     spot(MathUtils.lerp(a[0], b[0], f), MathUtils.lerp(a[1], b[1], f), 0, next);
     if (i === MAP) next.lerp(end.set(home.x, 0, home.z), 1 - f);
     const moved = step ? next.distanceTo(berth) / step : 0;
@@ -434,7 +438,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       boat.position.y = Math.sin(seconds * 0.9) * 0.14 - 0.12;
       boat.rotation.z = Math.sin(seconds * 0.7) * 0.05;
       boat.rotation.x = Math.sin(seconds * 0.53 + 1) * 0.03;
-      for (const beam of beams.children) aim(beam, u[beam.name].value);
+      for (const { beam, way } of beams) aim(beam, way);
 
       const lit = smooth(STORM + 0.25, SUNRISE, place), docked = smooth(1.2, 1.9, place) * (1 - smooth(2.2, 2.9, place));
       // Rough weather rises on the way there. Then the visitor's own system decides how bad it gets.
@@ -484,12 +488,13 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       glare.scale.setScalar((7 + facing ** 40 * 46) * MathUtils.lerp(1, 0.4, lit) * Math.min(1.1, near / 60 + 0.25));
       renderer.render(scene, camera);
       places.forEach((place, n) => {
-        const spot = world.found[n];
+        const spot = world.found[n], home = spots[n];
+        if (!spot || !home) return;
         look.copy(place).project(camera);
         spot.x = look.x * 0.5 + 0.5;
         spot.y = 0.5 - look.y * 0.5;
         // Only near the stop it belongs to, so far-off views stay clean
-        spot.seen = look.z < 1 && Math.abs(look.x) < 1.1 && Math.abs(look.y) < 1.1 && !away && Math.abs(at - spots[n].stop) < 0.36;
+        spot.seen = look.z < 1 && Math.abs(look.x) < 1.1 && Math.abs(look.y) < 1.1 && !away && Math.abs(at - home.stop) < 0.36;
         look.copy(place).sub(u.uLamp.value).normalize();
         spot.light = smooth(0.965, 0.992, Math.max(look.dot(u.uBeamA.value), look.dot(u.uBeamB.value)));
       });

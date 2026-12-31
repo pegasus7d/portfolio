@@ -7,7 +7,7 @@ import { smooth } from "@/lib/smooth";
  */
 type Part = "storm" | "dawn" | "left" | "right" | "gleam" | "rim" | "flash";
 const PARTS: Part[] = ["storm", "dawn", "left", "right", "gleam", "rim", "flash"];
-interface Box { parts: Record<Part, HTMLElement | null>; said: Record<string, string> }
+interface Box { parts: Map<Part, HTMLElement | null>; said: Record<string, string> }
 interface Seen { box: Box; x: number; y: number; width: number; height: number }
 
 /** How far to each side of the viewer a passing beam still reaches a box, in degrees */
@@ -27,7 +27,7 @@ export function lightBoxes() {
   const boxOf = (el: Element) => {
     const old = known.get(el);
     if (old) return old;
-    const box: Box = { said: {}, parts: Object.fromEntries(PARTS.map((p) => [p, el.querySelector<HTMLElement>(`[data-part="${p}"]`)])) as Box["parts"] };
+    const box: Box = { said: {}, parts: new Map(PARTS.map((p) => [p, el.querySelector<HTMLElement>(`[data-part="${p}"]`)])) };
     known.set(el, box);
     return box;
   };
@@ -35,7 +35,7 @@ export function lightBoxes() {
   const say = (box: Box, part: Part, name: "opacity" | "transform", value: string) => {
     if (box.said[part + name] === value) return;
     box.said[part + name] = value;
-    const el = box.parts[part];
+    const el = box.parts.get(part);
     if (el) el.style[name] = value;
   };
 
@@ -50,7 +50,7 @@ export function lightBoxes() {
     },
     /** The world gives up or is left: the boxes go back to their calm look */
     stop() {
-      for (const el of all) for (const part of Object.values(boxOf(el).parts)) part?.removeAttribute("style");
+      for (const el of all) for (const part of boxOf(el).parts.values()) part?.removeAttribute("style");
     },
     light(now: Light) {
       const night = 1 - now.dawn;

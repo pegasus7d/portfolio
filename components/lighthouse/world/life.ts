@@ -18,13 +18,13 @@ export function buildMist(u: Shared, shore: Float32Array) {
   const at = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) {
     const a = ((i + next() * 0.6) / count) * Math.PI * 2;
-    const r = shore[Math.floor((a / (Math.PI * 2)) * shore.length) % shore.length] + 7 + next() * 12;
+    const r = (shore[Math.floor((a / (Math.PI * 2)) * shore.length) % shore.length] ?? 0) + 7 + next() * 12;
     at.set([Math.cos(a) * r, Math.sin(a) * r, 30 + next() * 22, next() * 50], i * 4);
   }
   const quad = new PlaneGeometry(1, 1);
   const geometry = new InstancedBufferGeometry();
   geometry.index = quad.index;
-  geometry.setAttribute("position", quad.attributes.position);
+  geometry.setAttribute("position", quad.getAttribute("position"));
   geometry.setAttribute("aAt", new InstancedBufferAttribute(at, 4));
   const mist = new Mesh(geometry, new ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false,
@@ -58,7 +58,7 @@ export function buildBirds(u: Shared, centre: Vector3) {
     0, 0.03, 0.75, 0.1, 0, 0, -0.1, 0, 0, 0.1, 0, 0, 0, 0.02, -0.75, -0.1, 0, 0,
   ]), 3));
   const geometry = new InstancedBufferGeometry();
-  geometry.setAttribute("position", wing.attributes.position);
+  geometry.setAttribute("position", wing.getAttribute("position"));
   const path = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) path.set([13 + next() * 26, -6 + next() * 17, next() * 6.28, 0.13 + next() * 0.1], i * 4);
   geometry.setAttribute("aPath", new InstancedBufferAttribute(path, 4));
@@ -86,7 +86,7 @@ export function buildBirds(u: Shared, centre: Vector3) {
 /** A small fishing boat at anchor, with a lantern */
 export function buildBoat(u: Shared, glow: Texture) {
   const hull = new BoxGeometry(2.2, 1.15, 6.4, 6, 3, 14);
-  const p = hull.attributes.position;
+  const p = hull.getAttribute("position");
   for (let i = 0; i < p.count; i++) {
     const t = p.getZ(i) / 3.2, y = p.getY(i) / 0.575;
     const pinch = Math.sqrt(Math.max(0.02, 1 - Math.max(0, t) ** 2.4)) * (t < 0 ? 1 - 0.18 * t * t : 1);
@@ -95,7 +95,7 @@ export function buildBoat(u: Shared, glow: Texture) {
   }
   hull.computeVertexNormals();
   const paint = (g: BufferGeometry, hex: number) => {
-    const c = new Color(hex), n = g.attributes.position.count, colors = new Float32Array(n * 3);
+    const c = new Color(hex), n = g.getAttribute("position").count, colors = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) colors.set([c.r, c.g, c.b], i * 3);
     g.setAttribute("color", new BufferAttribute(colors, 3));
     g.deleteAttribute("uv");

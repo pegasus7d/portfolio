@@ -1,11 +1,12 @@
 import { MathUtils, Vector3 } from "three";
+import type { Filled } from "@/lib/list";
 
 /**
  * Where things are in the one world. The lighthouse is the middle, and the night is one lap around it: south at
  * dusk, east at midnight, north in harbour, west in the storm, and south again at sunrise. Places are an angle
  * around the lighthouse (0 is south, 90 is east) and a distance from it. Small, because the opening loads it too.
  */
-export const STATIONS = [62, 82, 102];
+export const STATIONS: Filled<number> = [62, 82, 102];
 export function spot(angle: number, far: number, y = 0, out = new Vector3()) {
   const a = MathUtils.degToRad(angle);
   return out.set(Math.sin(a) * far, y, Math.cos(a) * far);
