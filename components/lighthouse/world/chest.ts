@@ -88,7 +88,7 @@ export function buildChest(u: Shared, glow: Texture) {
       // Breathing slowly, like embers
       const breath = 0.9 + 0.1 * Math.sin(seconds * 1.1), light = (0.55 + open * 1.3) * breath;
       gold.color.setRGB(3.2, 1.9, 0.72).multiplyScalar(light);
-      near.material.color.setRGB(1, 0.72, 0.4).multiplyScalar((0.34 + open * 0.9 + day * 0.12) * breath);
+      near.material.color.setRGB(1, 0.72, 0.4).multiplyScalar((0.5 + open * 0.8 + day * 0.12) * breath);
       near.scale.setScalar(1.9 + open * 2.4);
       shaft.material.color.setRGB(1, 0.74, 0.42).multiplyScalar(Math.max(0, open - 0.1) * 0.75);
       shaft.position.set(0, HIGH + 0.4 + open * 1.1, 0);

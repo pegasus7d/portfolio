@@ -233,11 +233,11 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     camera.updateProjectionMatrix();
     end.copy(u.uLamp.value).project(camera);
     if (end.z > 1) return;
-    const x = end.x * 0.5 + 0.5, y = 0.5 - end.y * 0.5, f = smooth(0.35, 1, much);
+    const x = end.x * 0.5 + 0.5, y = 0.5 - end.y * 0.5, f = smooth(0.72, 1, much);
     camera.setViewOffset(width, height, view.offsetX - ((x < 0.5 ? margin : 1 - margin) - x) * width * f, view.offsetY - (MathUtils.clamp(y, 0.24, 0.5) - y) * height * f, width, height);
   };
   /** The chest is placed by what the viewer sees at sunrise: this far right and down from the middle of their view, and this far away */
-  const CHEST = { right: -4.8, down: 8.6, away: 15 };
+  const CHEST = { right: -4.8, down: 7.7, away: 15 };
   const showChest = ({ treasure, chest }: Night) => {
     const p = rest(SUNRISE), yaw = up(p.yaw - CHEST.right), pitch = up(p.pitch - CHEST.down), flat = Math.cos(pitch) * CHEST.away;
     spot(p.angle, p.far, p.high, treasure.position);
