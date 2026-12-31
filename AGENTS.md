@@ -99,6 +99,13 @@ style names and pictures nobody uses, parts imported but never shown, and code b
 - Something must stay? Add it to `scripts/dead/exceptions.mjs`, with the reason. A line that is no longer needed is reported too.
 - It cannot see conditions that depend on data, fields nobody reads, or two class names that never meet.
 
+**Checks that run by themselves.** `bun run ci` runs everything on this computer in about a minute and stops at the
+first failure: `lint:proof` and `test`, then `build` (which starts with `check`), then `test:e2e`. `bun run hooks`
+turns on two git hooks, once for all worktrees of a clone: a commit checks the changed files, and a push runs
+`bun run ci` on the exact commit. Vercel publishes a push to main at once, so that push hook is the gate. Never use
+`--no-verify` on your own; it is for the owner, in an emergency. The bun and Node.js versions are set in
+`package.json` only. A build must work without a network.
+
 When the same kind of error keeps coming back in one file, do not patch it a third time. Ask whether
 the code is in the wrong kind of file.
 

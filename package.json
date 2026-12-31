@@ -2,6 +2,7 @@
   "name": "portfolio",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "bun@1.3.14",
   "scripts": {
     "dev": "next dev",
     "build": "bun run check && next build",
@@ -16,7 +17,9 @@
     "test:mutants": "node scripts/mutants.mjs",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && eslint --max-warnings 0 && node scripts/resume.mjs --check && bun run dead",
-    "dead": "node scripts/dead.mjs"
+    "dead": "node scripts/dead.mjs",
+    "ci": "node scripts/ci.mjs",
+    "hooks": "git config core.hooksPath .githooks && echo 'Quick checks now run before a commit, and all checks before a push.'"
   },
   "dependencies": {
     "framer-motion": "^12.38.0",
