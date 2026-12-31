@@ -1,0 +1,126 @@
+- main:
+  - article:
+    - navigation "Page":
+      - link "Projects":
+        - /url: /#projects
+      - 'link "Previous: AI Video Studio"':
+        - /url: /projects/ai-video-studio
+      - 'link "Next: Command Center"':
+        - /url: /projects/command-center
+    - heading "AI Workspace" [level=1]
+    - paragraph: "The Cimba.ai product: ask your business a question, and act on the answer. I work on the screens, the server and the AI behind them"
+    - paragraph: Why it matters A shop owner can ask a question in plain English and act on the answer, without writing code.
+    - text: Java React PostgreSQL DuckDB Redis LLM APIs
+    - region "Try AI Workspace":
+      - paragraph: Try it yourself, or just watch.
+      - button "Play it for me"
+      - paragraph: Connect the shop's apps.
+      - paragraph: Step 1 of 5
+      - navigation "Demo steps":
+        - paragraph: Maple & Co
+        - button "Connect"
+        - button "Ask" [disabled]
+        - button "Approve" [disabled]
+        - button "Send" [disabled]
+        - button "Results" [disabled]
+      - heading "Connections" [level=2]
+      - list:
+        - listitem:
+          - text: Shopify Orders and customers
+          - emphasis: Not connected
+        - listitem:
+          - text: QuickBooks Payments
+          - emphasis: Not connected
+        - listitem:
+          - text: WhatsApp Messages to customers
+          - emphasis: Not connected
+      - button "Connect all three"
+      - group: Every look at the data is on record 0
+      - paragraph: My part I built the integrations pages and the first import, with live progress.
+      - paragraph: A simplified copy with a made-up shop and made-up numbers. Nothing is really sent.
+    - region "The story in short":
+      - group "The story in three steps":
+        - button "The problem" [pressed]
+        - button "The idea"
+        - button "Now"
+      - paragraph: Business answers are buried in a dozen tools.
+    - heading "What changed" [level=2]
+    - group "Compare before and after my change":
+      - button "Before" [pressed]
+      - button "After"
+    - term: Opening a month of questions
+    - definition: "Before: 8–9 s After: 0.1 s"
+    - term: Exporting a month
+    - definition: "Before: 37–39 s After: 5–7 s"
+    - term: Restarting everything for development
+    - definition: "Before: 121 s After: 50 s"
+    - heading "The story so far" [level=2]
+    - group "Chapters":
+      - button "May to Dec 2025" [pressed]
+      - button "Jan to Jun 2026"
+      - button "Jun to Dec 2026"
+    - paragraph: Learning the product
+    - list:
+      - listitem: The first Usage Insights page
+      - listitem: Google Sheets connector
+      - listitem: Scheduled workflows, screen and server
+      - listitem: Live updates while the AI works
+      - listitem: Caching that made the chat app faster
+      - listitem: Browser tests
+    - heading "Skills I wrote for Claude Code" [level=2]
+    - paragraph: Try it yourself, or just watch.
+    - button "Play it for me"
+    - paragraph: Pick a skill and watch it work.
+    - paragraph: For the team
+    - group "Claude Code skills":
+      - button "Ask the product" [pressed]
+      - button "Ship a change"
+      - button "Fast restart"
+      - button "Double-check a review"
+      - button "Fix until it works"
+      - button "Write my standup"
+    - paragraph: Asks our AI a question on the test site, without opening it.
+    - list:
+      - listitem: "> ask \"What sold best last week?\""
+    - button "Run it"
+    - paragraph: A skill is a saved set of instructions that Claude Code follows for a repeated job. The output here is made up.
+    - heading "Results" [level=2]
+    - list:
+      - listitem: 719 commits since my first change was merged on 15 May 2025
+      - listitem: 462 merged pull requests in the last seven months of 2026
+    - paragraph: The speed figures above were measured on my own computer.
+    - group:
+      - text: Read the full story
+      - heading "What I built" [level=2]
+      - list:
+        - listitem:
+          - strong: Connections
+          - text: ": pages where an admin chooses who can use each app and what it may do"
+        - listitem:
+          - strong: An assistant for usage questions
+          - text: ": ask in plain English, get the same numbers as the dashboard"
+        - listitem:
+          - strong: Review before writing
+          - text: ": people see, edit and approve every change before it happens"
+        - listitem:
+          - strong: Dashboards on live business data
+          - text: ", with CSV and Excel export"
+        - listitem:
+          - strong: An online shop workspace
+          - text: ": connect a store, watch the first import, invite the team"
+        - listitem:
+          - strong: WhatsApp
+          - text: ": messages that arrive in order and only once, even if a server stops"
+      - heading "How I like to build" [level=2]
+      - list:
+        - listitem:
+          - strong: Make the next one easy.
+          - text: Every connector shares one engine, so adding a new source is much less work.
+        - listitem:
+          - strong: Pay for AI once.
+          - text: When a result can be repeated, it is saved and run again without the AI.
+        - listitem:
+          - strong: Keep people in charge.
+          - text: The AI suggests, and a person decides.
+    - link "Next project Command Center One page to run several AI coding helpers and see what they cost":
+      - /url: /projects/command-center

@@ -1,0 +1,82 @@
+- main:
+  - article:
+    - navigation "Page":
+      - link "Projects":
+        - /url: /#projects
+      - 'link "Previous: Usage Insights"':
+        - /url: /projects/usage-insights
+      - 'link "Next: AI Video Studio"':
+        - /url: /projects/ai-video-studio
+    - heading "Distributed Encode Pipeline" [level=1]
+    - paragraph: Cuts videos into pieces and switches machines on only when they are needed
+    - paragraph: Why it matters Machines sat idle 35% less, so less computer time was wasted.
+    - text: Kubernetes Docker Redis BullMQ NFS KEDA FFmpeg
+    - region "Try Distributed Encode Pipeline":
+      - paragraph: Try it yourself, or just watch.
+      - button "Play it for me"
+      - paragraph: Add videos. Then switch scaling off and compare the waste.
+      - group "Scaling":
+        - button "Scaling on" [pressed]
+        - button "Off"
+      - img "6 pieces waiting"
+      - text: Worker 1 Waiting Worker 2 Switched off Worker 3 Switched off Worker 4 Switched off Worker 5 Switched off
+      - term: Pieces finished
+      - definition: "0"
+      - term: Machines on
+      - definition: "1"
+      - term: Time wasted waiting
+      - definition: 0%
+      - button "Add a video"
+      - button "Rush hour"
+      - paragraph: A small simulation. In the real pipeline, scaling cut idle time by 35%.
+    - region "The story in short":
+      - group "The story in three steps":
+        - button "The problem" [pressed]
+        - button "The idea"
+        - button "Now"
+      - paragraph: Machines sat idle, then drowned in work.
+    - heading "What changed" [level=2]
+    - group "Compare before and after my change":
+      - button "Before" [pressed]
+      - button "After"
+    - term: Time workers spend idle
+    - definition: "Before: Fixed size After: 35% less"
+    - term: Time to set up a dev machine
+    - definition: "Before: By hand After: Half"
+    - heading "How it works" [level=2]
+    - group "How Distributed Encode Pipeline works":
+      - paragraph: Video chunks
+      - paragraph: on shared NFS storage
+      - paragraph: Redis queue
+      - paragraph: BullMQ encode jobs
+      - paragraph: KEDA
+      - paragraph: scales workers on queue depth
+      - paragraph: 1 to 5 workers
+      - paragraph: FFmpeg on Kubernetes
+    - heading "Results" [level=2]
+    - list:
+      - listitem: Distributed 10–20 concurrent encode jobs across worker instances
+      - listitem: Scaled workers from 1 to 5 on queue depth, reducing idle worker time by 35%
+      - listitem: Eliminated A/V sync failures across 20+ production videos
+    - group:
+      - text: Read the full story
+      - heading "Problem" [level=2]
+      - paragraph: Video encoding at Ittiam Systems ran on static fleet sizes. Scaling was manual and wasteful — idle workers during low traffic, bottlenecks during spikes.
+      - heading "Approach" [level=2]
+      - paragraph: "Built an event-driven encode pipeline on Minikube:"
+      - list:
+        - listitem:
+          - strong: NFS-backed shared storage
+          - text: for media chunks across pods
+        - listitem:
+          - strong: KEDA
+          - text: autoscaling based on Redis queue depth (not CPU)
+        - listitem:
+          - strong: Redis + BullMQ
+          - text: workers consuming encode jobs from the queue
+        - listitem:
+          - strong: Docker images
+          - text: and a full K8s dev stack (Ingress, metrics server, registry) for repeatable integration tests
+      - paragraph: Also fixed A/V sync issues in a production video pipeline using FFmpeg split-and-stitch over chunked media.
+    - link "Next project AI Video Studio Turns a page of notes into a narrated film, all on one computer":
+      - /url: /projects/ai-video-studio

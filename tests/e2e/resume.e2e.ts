@@ -1,0 +1,58 @@
+import { devices, type Page } from "@playwright/test";
+import { expect, test } from "./site";
+
+/** Opens the resume by keyboard, tries to leave it by keyboard, closes it, and looks for the way back */
+async function readAndClose(page: Page, link: ReturnType<Page["locator"]>) {
+  await link.focus();
+  await page.keyboard.press("Enter");
+  const sheet = page.getByRole("dialog", { name: "Resume" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator("[data-paper]"), "The paper should get the keyboard, so the arrow keys scroll it").toBeFocused();
+  await expect(sheet).toContainText("Cimba.ai");
+  expect(await sheet.evaluate((d) => d.scrollWidth - d.clientWidth), "The resume is wider than the screen").toBeLessThanOrEqual(0);
+
+  const stops = await sheet.locator("a[href], button").count();
+  for (const key of ["Tab", "Shift+Tab"]) {
+    for (let i = 0; i < stops + 2; i++) {
+      await page.keyboard.press(key);
+      expect(await sheet.evaluate((d) => d.contains(document.activeElement)), `The keyboard left the resume after ${i + 1} times ${key}`).toBe(true);
+    }
+  }
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(link, "The keyboard should be back on the link that opened the resume").toBeFocused();
+}
+
+test("the resume keeps the keyboard inside and gives it back", async ({ page }) => {
+  await page.goto("/");
+  await readAndClose(page, page.locator("header").getByRole("link", { name: "Resume", exact: true }));
+});
+
+test("a press beside the paper closes the resume, a press on it does not", async ({ page }) => {
+  await page.goto("/blog");
+  await page.locator("header").getByRole("link", { name: "Resume", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Resume" });
+  await sheet.getByRole("heading", { level: 3 }).click();
+  await expect(sheet).toBeVisible();
+  await page.mouse.click(8, 400);
+  await expect(sheet).toBeHidden();
+});
+
+test("the download is the real PDF", async ({ page, request }) => {
+  await page.goto("/");
+  await page.locator("header").getByRole("link", { name: "Resume", exact: true }).click();
+  const save = page.getByRole("link", { name: "Download PDF" }).first();
+  const file = await request.get((await save.getAttribute("href")) ?? "");
+  expect((await file.body()).subarray(0, 5).toString()).toBe("%PDF-");
+});
+
+test.describe("on a phone", () => {
+  const { viewport, hasTouch, isMobile, userAgent } = devices["Pixel 7"];
+  test.use({ viewport, hasTouch, isMobile, userAgent });
+  test("the resume opens from the menu, and Escape closes only the resume", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open menu" }).tap();
+    await readAndClose(page, page.locator("#mobile-menu").getByRole("link", { name: "Resume", exact: true }));
+    await expect(page.locator("#mobile-menu")).toBeVisible();
+  });
+});
