@@ -68,9 +68,9 @@ test("every section is seen after a jump, also when the page got shorter on the 
   }
 });
 
-test.describe("on a phone", () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  test("the keyboard never lands on something behind the bar or the menu", async ({ page }) => {
+test.describe("on a phone, without the glide", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, contextOptions: { reducedMotion: "reduce" } });
+  test("someone who uses the keyboard always sees where they are", async ({ page }) => {
     await page.goto("/#about");
     await landsOn(page, "about");
     const hidden = new Set<string>();
@@ -78,7 +78,9 @@ test.describe("on a phone", () => {
       await page.keyboard.press("Tab");
       const lost = await page.evaluate(async () => {
         await new Promise(requestAnimationFrame);
-        const el = document.activeElement, bar = document.querySelector(".gu")?.getBoundingClientRect(), menu = document.querySelector("header nav")?.getBoundingClientRect();
+        const el = document.activeElement,
+          // by class: this is about what lies over the page, not about what it says
+          bar = document.querySelector(".gu")?.getBoundingClientRect(), menu = document.querySelector("header nav")?.getBoundingClientRect();
         if (!el || !bar || !menu || !el.closest("main") || el.closest("#intro")) return "";
         const { top, bottom } = el.getBoundingClientRect(), middle = (top + bottom) / 2;
         return middle > bar.top || middle < menu.bottom ? (el.textContent || el.getAttribute("aria-label") || el.tagName).trim().slice(0, 40) : "";

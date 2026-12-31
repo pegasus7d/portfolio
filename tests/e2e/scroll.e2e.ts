@@ -7,6 +7,7 @@ import { expect, jumpTo, landsOn, needsChip, test } from "./site";
 const STOPS = CHAPTERS.slice(1).map((c) => c.id);
 const SIZES = [[390, 844, "a phone"], [320, 640, "a small phone"], [844, 390, "a phone turned sideways"], [768, 1024, "an upright tablet"], [1024, 768, "a tablet"], [1300, 860, "a laptop"], [1920, 1080, "a large screen"]] as const;
 
+// by class: the world behind the page is a picture without words, and .gu is the bar over it
 const afloat = (page: Page) => expect(page.locator(".world")).toHaveAttribute("data-world", "afloat", { timeout: 20_000 });
 const open = async (page: Page) => { await needsChip(page); await steady(page); await page.goto("/"); await expect(page.locator(".world")).toHaveAttribute("data-world", /ready|afloat/, { timeout: 20_000 }); await prepare(page); };
 
@@ -38,8 +39,9 @@ for (const [i, [width, height, name]] of SIZES.entries()) {
 
 test("the Next button stops where the links stop", async ({ page }) => {
   await open(page);
+  const guide = page.getByRole("complementary", { name: "Your guide through this page" });
   for (const { id, question } of CHAPTERS.slice(1)) {
-    await page.locator(".gu-next", { hasText: question }).click();
+    await guide.getByRole("button", { name: question }).click();
     await landsOn(page, id);
   }
   await page.getByRole("button", { name: "Back to the start" }).click();
