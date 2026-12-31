@@ -7,6 +7,7 @@ import { tell } from "@/components/world/orders";
 import { useWorldMode } from "@/components/world/useWorldMode";
 import { openPier } from "./pier";
 import "../play/play.css";
+import "@/components/world/world.css";
 import "./harbour.css";
 
 interface Project { slug: string; title: string }
@@ -59,7 +60,7 @@ export default function SkillHarbour({ groups, projects, used }: Props) {
   return (
     <div className="hb" data-trip>
       <div className="hb-roles" role="group" aria-label="What are you hiring for?">
-        <span>I need someone for</span>
+        <span className="on-sea">I need someone for</span>
         {ROLES.map((r) => <button key={r.name} type="button" aria-pressed={r.needs.length === picks.length && r.needs.every((n) => picks.includes(n))} onClick={() => { setAsked(null); setPicks(r.needs); }}>{r.name}</button>)}
       </div>
 

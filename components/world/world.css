@@ -11,6 +11,8 @@ body:has(.world:not([data-world="flat"])) #intro .dusk { display: none; }
 /* Room to travel between two chapters, only where there is a journey to see */
 @media (prefers-reduced-motion: no-preference) {
   body:has(.world:not([data-world="flat"])) :is(#projects, #skills, #graph, #contact) { margin-top: 40svh; }
+  /* On a phone the sections are long already, and more water would only be empty */
+  @media (max-width: 767px) { body:has(.world:not([data-world="flat"])) :is(#projects, #skills, #graph, #contact) { margin-top: 16svh; } }
   /* What have I built? The words keep to the right, and the light they are about is at sea on the left */
   @media (min-width: 1024px) { body:has(.world:not([data-world="flat"])) .sw article { width: 47%; margin-left: auto; grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 1023px) { body:has(.world:not([data-world="flat"])) .sw-tabs { margin-bottom: 38svh; } }
@@ -18,10 +20,18 @@ body:has(.world:not([data-world="flat"])) #intro .dusk { display: none; }
   body:has(.world:not([data-world="flat"])) .hb-stage { background: none; box-shadow: none; overflow: visible; }
 }
 
-/* Words that stand on the world itself, not on a panel */
+/* Words that stand on the world itself, not on a panel: a bank of night cloud goes with them, so the lamp, a ship or the
+   light on the water can pass behind. Soft on all sides, and drawn once: only its place moves. */
+body:has(.world:not([data-world="flat"])) .on-sea { position: relative; isolation: isolate; width: fit-content; max-width: 100%; }
+body:has(.world:not([data-world="flat"])) .on-sea::before { content: ""; position: absolute; inset: -12px -20px; z-index: -1; border-radius: var(--radius-stage); background: color-mix(in srgb, var(--bg) 80%, transparent); filter: blur(16px); pointer-events: none; }
 body:has(.world:not([data-world="flat"])) :is(#about, #projects, #skills, #graph) { --text-muted: var(--text-soft); text-shadow: 0 1px 12px color-mix(in srgb, var(--bg) 85%, transparent); }
 body:has(.world:not([data-world="flat"])) :is(.sw article, .vy-jobs, .hb-card, .fl-sky, .sw-tabs, .hb-roles, .fl-tabs, .fl-do button) { text-shadow: none; }
 body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) button:not([aria-pressed="true"]), body:has(.world:not([data-world="flat"])) :is(.more-work > summary, .hb-more > summary, .fl-twist:not([data-next])) { background: color-mix(in srgb, var(--panel) 86%, transparent); }
+
+/* The cloud stays behind the buttons beside it */
+.hb-roles button { position: relative; }
+/* On a phone the results of the opening lie on the bright tower and the grass */
+@media (max-width: 767px) { .on-shore { background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 45%, transparent), transparent); } #intro .btn-secondary { background: color-mix(in srgb, var(--panel) 72%, transparent); } }
 
 /* The page ends in the morning: the footer lies on the sunrise water, in the last light of the same picture */
 body:has(#contact) { position: relative; }

@@ -73,6 +73,8 @@ export interface World {
   found: { x: number; y: number; light: number; seen: boolean }[];
   resize(width: number, height: number, ratio: number): void;
   render(seconds: number): void;
+  /** Called when nothing is drawn for a while. The next render wakes everything. */
+  rest(): void;
   /** Is something in view still on its way, so the picture may not rest yet? */
   busy(): boolean;
   /** Where the beam crosses the frame, 0 left to 1 right */
@@ -138,7 +140,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   const day = { sun: new Color(1, 0.60, 0.34), sky: new Color(0.62, 0.55, 0.66), ground: new Color(0.25, 0.17, 0.14) };
 
   const port = { sun: new Color(0.84, 0.82, 0.86), sky: new Color(0.3, 0.44, 0.7), ground: new Color(0.05, 0.06, 0.08) };
-  let width = 1, height = 1, night: Night | undefined, station = 0, storm = 0, trouble = 0.7, speed = 0;
+  let width = 1, height = 1, night: Night | undefined, station = 0, storm = 0, trouble = 0.78, speed = 0;
   const target = new Vector3(), toCamera = new Vector3();
   const lean = { x: 0, y: 0 };
   const free = new Vector3(), wanted = new Vector3(), beam = new Vector3(0, 0, 1);
@@ -296,7 +298,11 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       camera.position.y += (lean.y * 1.4 + Math.sin(seconds * 0.31) * 0.22) * sway;
       camera.position.y = Math.max(camera.position.y, 2.2);
       if (!away) camera.lookAt(target);
-      if (place > 2.5 && place < 3.6) camera.position.y += swell(u, camera.position.x, camera.position.z) * 0.45;
+      if (place > 2.5 && place < 3.6) {
+        // The viewer is at sea as well
+        camera.position.y += swell(u, camera.position.x, camera.position.z) * 0.45;
+        camera.rotation.z += Math.sin(seconds * 0.62) * 0.014 * storm;
+      }
 
       // The beam turns by itself until someone takes hold of it, and carries on from where they let go
       if (before < 0) turn += (seconds / TURN) * Math.PI * 2;
@@ -324,14 +330,14 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
 
       const lit = smooth(STORM + 0.25, SUNRISE, place), docked = smooth(1.2, 1.9, place) * (1 - smooth(2.2, 2.9, place));
       // Rough weather rises on the way there. Then the visitor's own system decides how bad it gets.
-      trouble += ((world.mood === "bad" ? 1 : world.mood === "good" ? 0.1 : 0.7) - trouble) * (1 - Math.exp(-step * 0.9));
+      trouble += ((world.mood === "bad" ? 1 : world.mood === "good" ? 0.1 : 0.78) - trouble) * (1 - Math.exp(-step * 0.9));
       storm = trouble * smooth(HARBOUR + 0.3, STORM, place) * (1 - smooth(STORM + 0.1, SUNRISE - 0.25, place));
       u.uStorm.value = storm;
       u.uFlash.value = lightning(seconds, storm);
       u.uDawn.value = lit;
       // The moon crosses the sky once. It stays out of the view, so its path on the water is never behind the words.
       u.uSun.value.lerpVectors(moon, high, smooth(0, 0.6, place)).lerp(late, smooth(MIDNIGHT, 1.9, place)).lerp(rise, lit).normalize();
-      u.uPool.value = 1 - 0.85 * Math.max(docked, away ? 0.7 * (1 - lit) : 0);
+      u.uPool.value = 1 - 0.85 * Math.max(docked, away ? (0.72 + 0.2 * Math.sin(Math.PI * (place % 1))) * (1 - lit) : 0);
       // The shadows are worked out only around what the camera looks at
       sun.target.position.set(0, 0, 0);
       if (docked > 0.3) inHarbour(0, 0, 14, sun.target.position); else if (place > 0.5 && place < 3.5) sun.target.position.copy(berth);
@@ -340,7 +346,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       sun.intensity = MathUtils.lerp(MathUtils.lerp(1.15, 2.8, docked) * (1 - storm * 0.4), 4.6, lit) + u.uFlash.value * 1.5;
       fill.color.lerpColors(dark.sky, port.sky, docked).lerp(day.sky, lit);
       fill.groundColor.lerpColors(dark.ground, port.ground, docked).lerp(day.ground, lit);
-      fill.intensity = MathUtils.lerp(MathUtils.lerp(0.42, 0.9, docked), 0.62, lit) + storm * 0.25;
+      fill.intensity = MathUtils.lerp(MathUtils.lerp(0.42, 0.9, docked), 0.62, lit) - storm * 0.12 * (1 - lit) + u.uFlash.value * 0.5;
 
       // Only what is near is drawn. The rings of the sea go with the camera; the waves stay where they are.
       sea.position.set(camera.position.x, 0, camera.position.z);
@@ -351,6 +357,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
         night.boat.group.visible = asea;
         if (asea) voyage(place, seconds, step);
         night.lights.forEach((l) => { l.visible = place > 0.25 && place < 1.9; });
+        night.film.show(place > 0.4 && place < 1.6 && station > 1.1);
         night.rain.visible = storm > 0.02;
         night.harbour.group.visible = place > 1.25 && place < 2.85;
         if (night.harbour.group.visible) { camera.updateMatrixWorld(); camera.updateProjectionMatrix(); night.harbour.setTall(world.window.tall); night.harbour.update(seconds, step, camera); }
@@ -372,6 +379,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
         spot.light = smooth(0.965, 0.992, Math.max(look.dot(u.uBeamA.value), look.dot(u.uBeamB.value)));
       });
     },
+    rest() { night?.film.show(false); },
     beamX() {
       const v = new Vector3();
       const nearest = toCamera.dot(u.uBeamA.value) > toCamera.dot(u.uBeamB.value) ? u.uBeamA.value : u.uBeamB.value;
@@ -380,6 +388,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     },
     dispose() {
       night?.harbour.dispose();
+      night?.film.stop();
       clear(scene);
       renderer.dispose();
     },

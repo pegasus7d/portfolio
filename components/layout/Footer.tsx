@@ -28,7 +28,7 @@ export default function Footer() {
         <div className="flex items-center gap-4">
           <Link
             href="/"
-            className="group text-sm font-semibold text-[var(--text-soft)] transition-colors duration-fast hover:text-primary"
+            className="group flex items-center text-sm font-semibold text-[var(--text-soft)] transition-colors duration-fast hover:text-primary"
           >
             <span className="inline-block text-primary">
               Debayan.dev

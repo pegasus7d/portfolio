@@ -122,6 +122,8 @@ export function buildSea(u: Shared, shore: Float32Array) {
     }),
   );
   sea.frustumCulled = false;
+  // After everything solid: it covers most of the screen, so what is hidden is never worked out
+  sea.renderOrder = 1;
   return sea;
 }
 

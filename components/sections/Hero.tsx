@@ -8,6 +8,7 @@ import Safe from "@/components/ui/Safe";
 import { followScroll } from "@/components/lighthouse/flight";
 import { orders } from "@/components/world/orders";
 import { useWorldMode } from "@/components/world/useWorldMode";
+import "@/components/world/world.css";
 import "./hero.css";
 
 const FlatScene = dynamic(() => import("@/components/lighthouse/FlatScene"), { ssr: false });
@@ -56,7 +57,7 @@ export default function Hero() {
             Biswas
           </h1>
           <p
-            className="rise mt-4 max-w-md text-base text-primary/85 sm:text-xl"
+            className="on-shore rise mt-4 max-w-md text-base text-primary/85 sm:text-xl"
             style={{ "--rise-delay": "100ms" } as CSSProperties}
           >
             Backend engineer specialized in AI systems and integrations.
@@ -95,7 +96,7 @@ export default function Hero() {
             className="absolute inset-x-0 bottom-44 px-4 motion-reduce:hidden sm:px-6 md:bottom-auto md:top-1/2 md:-translate-y-1/2"
           >
             <div className="mx-auto max-w-5xl">
-              <div className={`max-w-sm ${stop.side}`}>
+              <div className={`on-shore max-w-sm ${stop.side}`}>
                 <p className="text-balance text-4xl font-bold sm:text-5xl">{stop.value}</p>
                 <p className="mt-4 text-base text-primary/85 sm:text-xl">{stop.text}</p>
               </div>

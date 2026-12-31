@@ -1,4 +1,4 @@
-import { BoxGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type BufferGeometry, type Texture } from "three";
+import { BoxGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, VideoTexture, type BufferGeometry, type Texture } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { shipyard } from "@/components/harbour/ship";
 import { buildHarbour } from "@/components/harbour/harbour";
@@ -66,7 +66,7 @@ function buildLights(u: Shared, map: Texture) {
     new CylinderGeometry(0.14, 0.18, 11, 8).translate(-5.4, 6.6, 0), new CylinderGeometry(0.14, 0.18, 11, 8).translate(5.4, 6.6, 0),
     new CylinderGeometry(0.1, 0.1, 11, 8).rotateZ(Math.PI / 2).translate(0, 11.6, 0), new BoxGeometry(1.2, 0.9, 1.6).translate(0, 2.6, 5.4),
   ]), wood);
-  const sail = new Mesh(new PlaneGeometry(10.2, 5.8).translate(0, 8.4, 0), lit(0.42, 0.62, 0.78)), beam = halo(map, 17, 0.35);
+  const sail = new Mesh(new PlaneGeometry(10.2, 4.5).translate(0, 9.2, 0), lit(0.2, 0.28, 0.36)), beam = halo(map, 17, 0.16);
   sail.name = "sail";
   beam.position.set(0, 8.4, 0.6);
   frame.castShadow = true;
@@ -81,6 +81,38 @@ function buildLights(u: Shared, map: Texture) {
   return all;
 }
 
+/**
+ * The studio's own film on the sail. It is asked for when the boat comes near, never before, and stands still
+ * whenever the world rests. Weak devices and people who want less motion have no world, so they never load it.
+ */
+function buildFilm(sail: Mesh) {
+  let video: HTMLVideoElement | undefined, showing = false;
+  const paint = sail.material as MeshBasicMaterial;
+  return {
+    show(on: boolean) {
+      if (on === showing) return;
+      showing = on;
+      if (!on) { video?.pause(); return; }
+      if (!video) {
+        video = document.createElement("video");
+        Object.assign(video, { src: "/videos/lighthouse-loop.mp4", muted: true, loop: true, playsInline: true, preload: "auto" });
+        // The plain lit sail stays until there is a first picture
+        video.addEventListener("loadeddata", () => {
+          if (!video) return;
+          const map = new VideoTexture(video);
+          map.colorSpace = SRGBColorSpace;
+          paint.map = map;
+          paint.color.setScalar(1.25);
+          paint.needsUpdate = true;
+        }, { once: true });
+      }
+      // Some browsers do not let a film start by itself. Then the sail shows its first picture.
+      video.play().catch(() => undefined);
+    },
+    stop() { if (!video) return; video.pause(); video.removeAttribute("src"); video.load(); video = undefined; },
+  };
+}
+
 export async function buildNight(u: Shared, map: Texture, slugs: string[], breathe: Breathe) {
   // The lamp is far away here, so the light it throws on a ship is soft
   const soft = { ...u, uWarm: { value: u.uWarm.value.clone().multiplyScalar(0.16) } } as Shared;
@@ -93,6 +125,7 @@ export async function buildNight(u: Shared, map: Texture, slugs: string[], breat
   await breathe();
   const harbour = await buildHarbour(build, map, slugs, breathe), rain = buildRain(u), group = new Group();
   group.add(boat.group, ...lights, harbour.group, rain);
-  return { group, boat, lights, harbour, rain };
+  const sail = lights[2].getObjectByName("sail");
+  return { group, boat, lights, harbour, rain, film: buildFilm(sail as Mesh) };
 }
 export type Night = Awaited<ReturnType<typeof buildNight>>;

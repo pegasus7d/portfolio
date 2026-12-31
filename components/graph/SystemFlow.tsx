@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { tell } from "@/components/world/orders";
 import { SYSTEMS, type Beat, type Glyph } from "./systems";
+import "@/components/world/world.css";
 import "./flow.css";
 
 const PATHS: Record<Glyph, string> = {
@@ -94,11 +95,11 @@ export default function SystemFlow() {
         </ol>
       </div>
 
-      <p className="fl-say" data-mood={beat?.mood} aria-live="polite"><span key={beat?.say}>{beat?.say ?? "Send something through, and follow the light."}</span></p>
+      <p className="fl-say on-sea" data-mood={beat?.mood} aria-live="polite"><span key={beat?.say}>{beat?.say ?? "Send something through, and follow the light."}</span></p>
       <div className="fl-do">
         <button type="button" className="btn-primary" disabled={playing === "run"} onClick={() => play(which, "run")}>{system.send}</button>
         <button type="button" className="fl-twist" data-next={(!playing && beat !== null && system.run.includes(beat)) || undefined} disabled={playing === "twist"} onClick={() => play(which, "twist")}>{system.twist.ask}</button>
-        <Link href={`/projects/${system.slug}`}>How I built it <span aria-hidden="true">&rarr;</span></Link>
+        <Link className="on-sea" href={`/projects/${system.slug}`}>How I built it <span aria-hidden="true">&rarr;</span></Link>
       </div>
     </div>
   );

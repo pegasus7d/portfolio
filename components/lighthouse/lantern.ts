@@ -79,7 +79,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       quiet = still ? quiet + step : 0;
       const alive = place === 0 && world.progress < 0.95 || place > 3.95;
       pace += ((alive || quiet < QUIET ? 1 : 0) - pace) * (1 - Math.exp(-step * (quiet < QUIET ? 6 : 1.2)));
-      if (pace < 0.02 && quiet > QUIET) return;
+      if (pace < 0.02 && quiet > QUIET) { world.rest(); return; }
       clock += step * pace;
 
       // Read the sizes before writing any style: a read after a write makes the browser lay the page out again
