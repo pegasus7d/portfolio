@@ -50,6 +50,19 @@ that uses React is a hook: name it `use….ts`. A component may not have a loop 
 same one in the function the effect returns. This is also true for a timer that starts in a click handler.
 Every 3D scene ends with `clear(scene)` and then `renderer.dispose()`.
 
+**Which effect for which job.** Use the shared hook. Two rules stop a new copy, and an effect without a list.
+
+| Job | Use |
+| --- | --- |
+| Is it on the screen? | `useInView` |
+| Start when it comes into view, stop when it leaves | `useWhileInView`, in `hooks/useInView.ts` |
+| Something every few moments | `useTimer`: `start(ms, tick)`, `stop()` |
+| How wide is it? | `useWidth` |
+| Follow the scroll or the window size | `useScroll` |
+| Let the old content fade out before the new one comes | `useTurn` |
+| Move, measure or draw in its own way | An engine in a `.ts` file, started in one effect |
+| Wait once, or listen to a key | `useEffect` by hand, with a list and a way to stop |
+
 **Scroll scenes.** What is visible follows from where the page is. An animation that holds on to elements goes on
 moving the old ones after React has swapped them. Write numbers on the section and let the styles read them, like
 `components/lighthouse/flight.ts` and `components/sections/hero.css`. In such a number write `visible`, never
@@ -77,6 +90,17 @@ through another file. Read the data in a page or a server section and pass it do
 
 **Styles.** Import the style file of every class you use, in the file that uses it. Give each `<img>` its real
 `width` and `height`, and each `<video>` a `preload`.
+
+**Imports.** One order: packages, then `@/`, then `./`, styles last. `./` is this folder and what lies in it, `@/` is
+everything else, and never `../`. Types have a line of their own: `import type { … }`. `bun run lint:fix` does all of this.
+A page may not bring three.js, the 3D world or a demo into its first load, not even through another file: use `next/dynamic`,
+or `await import()` in an effect. `bun run dead` finds files that import each other in a circle.
+
+**What a page shows.** A key belongs to the part, like its name. The place in the list is only right for a list that never
+changes order or length; say so above it: `// never changes: the words of one sentence`. Write `{list.length > 0 && …}`,
+or the page shows a lonely 0. An engine is given its elements by the component that is ready, like `readyToBeLit()`; it may look
+up where something is, but not change what it found. `bun run test:dev` opens every page on the development server, because only
+there React says that the server and the browser made different pages.
 
 **Links and words.** Link to a section as `/#about`, never `#about`. The words in `content/` are checked too.
 Write "Select" or "Pick", not "Click" or "Hover".
@@ -164,7 +188,7 @@ places, and the shared one to use if there is one.
 - It cannot see two functions that do the same thing in a different way. Only reading the list helps against that.
 
 **Checks that run by themselves.** `bun run ci` runs everything on this computer in about a minute and a half and stops at the
-first failure: `check` and `lint:proof`, then the build and `test`, then `test:e2e`, then `coverage`. `bun run hooks`
+first failure: `check` and `lint:proof`, then the build, then `test:dev` and `test`, then `test:e2e`, then `coverage`. `bun run hooks`
 turns on two git hooks, once for all worktrees of a clone: a commit checks the changed files, and a push runs
 `bun run ci` on the exact commit. Vercel publishes a push to main at once, so that push hook is the gate. Never use
 `--no-verify` on your own; it is for the owner, in an emergency. The bun and Node.js versions are set in
@@ -186,7 +210,8 @@ against good code that must stay quiet. A rule without a case fails.
 | --- | --- | --- |
 | `bun run test` | The logic: ships, dates, content files, problem reports, the search for dead code | 3 s |
 | `bun run test:e2e` | Builds the site and uses it like a visitor. `BUILT=1` skips the build, only if you just made it | 50 s |
-| `bun run test:mutants` | Makes 15 deliberate mistakes in a copy, and shows that a test notices each | 4 min |
+| `bun run test:dev` | Opens every page on the development server, and fails when React complains | 15 s |
+| `bun run test:mutants` | Makes 33 deliberate mistakes in a copy, and shows that a test notices each | 9 min |
 
 Run one part with `bun run test:e2e hero`. After changing words on purpose, run `bun run test:e2e calm --update-snapshots`
 and read the difference in `tests/e2e/golden/`: it holds every word and number of every page. A new browser test imports

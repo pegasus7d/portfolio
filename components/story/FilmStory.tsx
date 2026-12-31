@@ -32,6 +32,7 @@ export default function FilmStory() {
 
   // No list at the end: the scene holds on to its elements, so it is built again whenever React may have swapped them.
   // Visitors never see that happen, because this part has no state and is drawn once.
+  // eslint-disable-next-line house/effect-says-when -- it must run after every drawing, see above
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -140,6 +141,7 @@ export default function FilmStory() {
               ))}
             </div>
             <p>
+              {/* never changes: the words of the first sentence */}
               {SHOTS[0].line.split(" ").map((word, i) => (
                 <span key={i} className="fs-word">
                   {word}{" "}

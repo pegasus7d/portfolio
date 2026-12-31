@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { TALL, WIDE } from "@/components/harbour/harbour";
-import { route, sail, type Vessel } from "@/components/harbour/traffic";
+import { route, sail } from "@/components/harbour/traffic";
+import type { Vessel } from "@/components/harbour/traffic";
 
 /**
  * Sails the real ships with the real harbour control, without a picture. A visitor picks one role

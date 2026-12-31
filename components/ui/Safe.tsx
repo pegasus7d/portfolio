@@ -1,6 +1,7 @@
 "use client";
 
-import { Component, useEffect, type ReactNode } from "react";
+import { Component, useEffect } from "react";
+import type { ReactNode } from "react";
 import { report } from "@/lib/report";
 
 interface Note {

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import type { RefObject } from "react";
 
 interface Where {
   /** How much of it must show: 0 is the first pixel, 1 is all of it */
@@ -40,9 +41,9 @@ export function useWhileInView(
   }, [ref, threshold, rootMargin, once]);
 }
 
-/** Is it in view? Stays true after the first time, unless `once` is false. */
-export function useInView<T extends HTMLElement>({ once = true, ...where }: Where = {}) {
-  const ref = useRef<T>(null);
+/** Is it in view? Stays true after the first time, unless `once` is false. Give it a `ref` to ask a second question about one element. */
+export function useInView<T extends HTMLElement>({ ref: given, once = true, ...where }: Where & { ref?: RefObject<T | null> } = {}) {
+  const own = useRef<T>(null), ref = given ?? own;
   const [inView, setInView] = useState(false);
   useWhileInView(ref, () => {
     setInView(true);

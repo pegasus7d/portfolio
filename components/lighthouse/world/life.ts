@@ -1,9 +1,11 @@
 import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, Group, InstancedBufferAttribute,
-  InstancedBufferGeometry, Mesh, MeshBasicMaterial, PlaneGeometry, ShaderMaterial, Sprite, SpriteMaterial, type Texture, type Vector3,
+  InstancedBufferGeometry, Mesh, MeshBasicMaterial, PlaneGeometry, ShaderMaterial, Sprite, SpriteMaterial,
 } from "three";
+import type { Texture, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { COMMON, type Shared } from "./glsl";
+import { COMMON } from "./glsl";
+import type { Shared } from "./glsl";
 import { PLAIN, surface } from "./materials";
 import { random } from "./noise";
 

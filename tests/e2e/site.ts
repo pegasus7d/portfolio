@@ -1,5 +1,6 @@
 import { readdirSync } from "node:fs";
-import { expect, test as plain, type Locator, type Page } from "@playwright/test";
+import { expect, test as plain } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { noteWhatRan } from "./ran";
 
 const slugs = (kind: string) => readdirSync(`content/${kind}`).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();

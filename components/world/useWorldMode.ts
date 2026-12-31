@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { orders, watchWorld, worldMode, type WorldMode } from "./orders";
+import { orders, watchWorld, worldMode } from "./orders";
+import type { WorldMode } from "./orders";
 
 const before = (): WorldMode => "waiting";
 /** Is the 3D world there, or does this visitor get the plain page? */

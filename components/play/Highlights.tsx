@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { STAR_FOUND } from "@/components/lighthouse/lantern";
 import Lit from "@/components/world/Lit";
 import "@/components/world/boxes.css";

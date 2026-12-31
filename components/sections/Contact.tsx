@@ -2,14 +2,14 @@
 
 import dynamic from "next/dynamic";
 import { Mail } from "lucide-react";
+import type { ComponentType, SVGProps } from "react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import Lit from "@/components/world/Lit";
-import "@/components/world/boxes.css";
 import { useWorldMode } from "@/components/world/useWorldMode";
-import "@/components/world/scene.css";
 import Chest from "@/components/resume/Chest";
 import Safe from "@/components/ui/Safe";
-import type { ComponentType, SVGProps } from "react";
+import "@/components/world/boxes.css";
+import "@/components/world/scene.css";
 
 const FlatScene = dynamic(() => import("@/components/lighthouse/FlatScene"), { ssr: false });
 

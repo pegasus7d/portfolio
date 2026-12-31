@@ -16,7 +16,10 @@ const STEPS = [
   ["install --frozen-lockfile"],
   // `check` and `next build` are the two halves of `bun run build`
   ["run check", "run lint:proof"],
-  ["run next build", `run test --coverage --coverage-reporter=lcov --coverage-dir=${RAN}`],
+  ["run next build"],
+  // The server and the browser must make the same page. React only says so on the development server.
+  // Not beside `check` or the build: they read the types that this server writes
+  ["run test:dev --forbid-only", `run test --coverage --coverage-reporter=lcov --coverage-dir=${RAN}`],
   // A forgotten test.only would skip all the other tests without a word
   ["run test:e2e --forbid-only"],
   // May not fall. See scripts/health/coverage.mjs
@@ -51,6 +54,7 @@ const run = (args) => new Promise((done) => {
     running.delete(child);
     // `bun run health` shows the last result of the slow checks
     if (!stopped && name === "test:e2e") save("browser", tests(code === 0, said, "bun run test:e2e"), env.HEALTH_PRINT);
+    if (!stopped && name === "test:dev" && code) save("browser", { word: BROKEN, says: "the server and the browser do not make the same page", fix: "Run `bun run test:dev`. React names the part and shows both versions.", numbers: {} }, env.HEALTH_PRINT);
     if (!stopped && name === "next" && code) save("browser", { word: BROKEN, says: "the site could not be built", fix: "Run `bun run build` and read the first message.", numbers: {} }, env.HEALTH_PRINT);
     if (code === 0) console.log(`ok    ${name}  ${seconds(start)}`);
     else if (!stopped) {

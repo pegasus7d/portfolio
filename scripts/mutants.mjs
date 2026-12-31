@@ -16,6 +16,7 @@ import { load, print, save } from "./health/saved.mjs";
 
 /** `test` is "logic", or the title of a browser test. `from` must be in the file exactly once. */
 const MISTAKES = [
+  { name: "light falls on a box before React has it", file: "components/world/boxes.ts", from: "for (const el of all) {", to: "for (const el of document.querySelectorAll<HTMLElement>(\".lit\")) {", test: "no light falls on a box before React has it" },
   { name: "two career cards are visible at once", file: "components/world/boxes.css", from: "opacity var(--time-fast) ease var(--time-out), visibility 0s var(--time-out); }\n.box-one", to: "opacity var(--time-fast) ease, visibility 0s; }\n.box-one", test: "one content at a time in the box: career card" },
   { name: "new words come before the old ones have left", file: "hooks/useTurn.ts", from: "return { shown, leaving: shown !== wanted };", to: "return { shown: wanted, leaving: false };", test: "one content at a time in the box: ranked card" },
   { name: "a box keeps the size of its tallest content", file: "components/world/Lit.tsx", from: "style={high ? { height: high } : undefined}", to: "style={high ? { minHeight: high } : undefined}", test: "the career card is only as tall as its words" },
@@ -41,6 +42,14 @@ const MISTAKES = [
   { name: "the space bar only scrolls past the chest", file: "components/resume/ResumeLink.tsx", from: "e.preventDefault(); e.currentTarget.click(); };", to: "};", test: "the space bar opens it" },
   { name: "the chest forgets that it was opened", file: "components/resume/ResumeLink.tsx", from: "tell({ chest: { open: false, found: true } });", to: "tell({ chest: { open: false, found: false } });", test: "a press opens it, and it stays ajar" },
   { name: "the page takes a reader along when the world gives up", file: "components/world/course.ts", from: "if (Math.abs(off) > 1) window.scrollBy", to: "if (Math.abs(off) > 99999) window.scrollBy", test: "a reader keeps their place" },
+  { name: "what plays in view goes on out of view", file: "hooks/useInView.ts", from: "        leave();\n", to: "", test: "a story waits for the reader" },
+  { name: "something in view never starts", file: "hooks/useInView.ts", from: "stop = begin();", to: "stop = undefined;", test: "a story waits for the reader" },
+  { name: "a timer goes on beside the new one", file: "hooks/useTimer.ts", from: "{ stop(); id = setInterval", to: "{ id = setInterval", test: "a second press starts the demo again" },
+  { name: "a timer goes on after its part has left", file: "hooks/useTimer.ts", from: "useEffect(() => timer.stop, [timer]);", to: "useEffect(() => {}, [timer]);", test: "a timer stops when its part leaves the page" },
+  { name: "the width is measured only once", file: "hooks/useWidth.ts", from: "setWidth(el.clientWidth)", to: "setWidth((w) => w || el.clientWidth)", test: "a film fits its card" },
+  { name: "nobody looks where the page is at the start", file: "hooks/useScroll.ts", from: "    onChange();\n", to: "", test: "a page opened half way" },
+  { name: "nobody follows the scroll", file: "hooks/useScroll.ts", from: "window.addEventListener(\"scroll\", onChange, { passive: true });", to: "", test: "the bar names the page" },
+  { name: "nobody follows the size of the window", file: "hooks/useScroll.ts", from: "window.addEventListener(\"resize\", onChange);", to: "", test: "when the window changes size" },
 ];
 
 const wanted = MISTAKES.filter((m) => m.name.includes(process.argv[2] ?? "") || m.test.includes(process.argv[2] ?? ""));
@@ -65,12 +74,13 @@ function run(test) {
   const said = stdout + stderr;
   if (status === 0) return { result: "passes" };
   // The test itself has to fail. A build that breaks or a browser that is missing proves nothing.
-  const failed = /^\s*[1-9]\d* (failed|fail)\b/m.test(said), why = said.match(/^\s*(?:\w*Error|error): .+/m)?.[0].trim().slice(0, 160);
-  return failed && why ? { result: "fails", why } : { result: `could not run:\n${said.slice(-1500)}` };
+  const failed = /^\s*[1-9]\d* (failed|fail)\b/m.test(said), why = said.match(/^\s*(?:\w*Error|error): .+/m)?.[0].trim().slice(0, 160), which = said.match(/^ {2}1\) (.+)/m)?.[1];
+  return failed && why ? { result: "fails", why, which } : { result: `could not run:\n${said.slice(-1500)}` };
 }
 
 const code = print();
-let noticed = [];
+const noticed = [];
+let proven = true;
 let holes = 0;
 const complain = (text) => { holes++; console.error(text); };
 for (const { name, file, from, to, test } of wanted) {
@@ -87,14 +97,14 @@ for (const { name, file, from, to, test } of wanted) {
 }
 // Without a mistake the same tests must pass, or "caught" means nothing
 for (const test of holes ? [] : new Set(wanted.map((m) => m.test === "logic" ? "logic" : "(" + wanted.filter((w) => w.test !== "logic").map((w) => w.test).join("|") + ")"))) {
-  const { result } = run(test);
-  if (result !== "passes") noticed = [];
-  if (result !== "passes") complain(`The tests fail without any mistake too, so this run proves nothing: ${result}`);
+  const { result, why = "", which = "" } = run(test);
+  if (result !== "passes") proven = false;
+  if (result !== "passes") complain(`The tests fail without any mistake too, so this run proves nothing: ${result}\n        ${which}\n        ${why}`);
 }
 // For `bun run health`. A part of the list may run alone, so what earlier runs did with the same code counts too.
 const last = load("mistakes"), old = last?.print === code ? last : { noticed: [], tried: [] }, now = wanted.map((m) => m.name);
 const joined = (before, new_) => MISTAKES.map((m) => m.name).filter((n) => (now.includes(n) ? new_ : before).includes(n));
-const caught = joined(old.noticed, noticed), tried = joined(old.tried, now);
+const caught = joined(old.noticed, proven ? noticed : []), tried = joined(old.tried, proven ? now : []);
 save("mistakes", { ...mistakes(caught.length, tried.length, MISTAKES.length), noticed: caught, tried }, code);
 if (holes) process.exit(1);
 console.warn(`All ${wanted.length} mistakes were caught, and the tests pass without them.`);

@@ -1,9 +1,10 @@
 "use client";
 
-import Highlights from "@/components/play/Highlights";
-import { useCallback, useRef, type CSSProperties } from "react";
+import { useCallback, useRef } from "react";
+import type { CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import Highlights from "@/components/play/Highlights";
 import Safe from "@/components/ui/Safe";
 import { followScroll } from "@/components/lighthouse/flight";
 import { orders } from "@/components/world/orders";

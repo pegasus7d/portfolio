@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { orders, tell } from "@/components/world/orders";
-import { SYSTEMS, type Beat, type Glyph } from "./systems";
 import Lit from "@/components/world/Lit";
+import { useWhileInView } from "@/hooks/useInView";
 import { useTurn } from "@/hooks/useTurn";
+import { SYSTEMS } from "./systems";
+import type { Beat, Glyph } from "./systems";
 import "@/components/world/boxes.css";
 import "@/components/world/world.css";
 import "@/components/world/scene.css";
@@ -30,7 +33,7 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
   const [playing, setPlaying] = useState<"run" | "twist" | null>(null);
   const system = SYSTEMS[which], turn = useTurn(which);
 
-  const play = useCallback((n: number, kind: "run" | "twist") => {
+  const play = (n: number, kind: "run" | "twist") => {
     clearTimeout(timer.current);
     const beats = kind === "run" ? SYSTEMS[n].run : SYSTEMS[n].twist.run;
     setPlaying(kind);
@@ -44,21 +47,12 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
     // While the resume is open the system waits, and so does its weather
     const later = (i: number) => { if (orders.reading) timer.current = setTimeout(() => later(i), 300); else next(i); };
     next(0);
-  }, []);
+  };
   const pick = (n: number) => { setWhich(n); play(n, "run"); };
 
   // The first one plays by itself when it comes into view
-  useEffect(() => {
-    const el = box.current;
-    if (!el || reduced) return () => clearTimeout(timer.current);
-    const near = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      near.disconnect();
-      play(0, "run");
-    }, { threshold: 0.6 });
-    near.observe(el);
-    return () => { near.disconnect(); clearTimeout(timer.current); };
-  }, [play, reduced]);
+  useWhileInView(box, () => { if (!reduced) play(0, "run"); }, { threshold: 0.6, once: true });
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   // The weather behind the page follows the system: it storms when something breaks and calms when it recovers
   const mood = beat?.mood;

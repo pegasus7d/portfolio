@@ -3,15 +3,16 @@
 /// <reference types="react/canary" />
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ViewTransition, type PointerEvent } from "react";
+import { ViewTransition } from "react";
+import type { PointerEvent } from "react";
 import { motion, useMotionTemplate, useSpring } from "framer-motion";
 import Safe from "@/components/ui/Safe";
 import Lit from "@/components/world/Lit";
-import "@/components/world/boxes.css";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { hasDemo } from "@/components/demos/slugs";
 import type { ProjectMeta } from "@/lib/types";
+import "@/components/world/boxes.css";
 
 interface ProjectCardProps {
   project: ProjectMeta;

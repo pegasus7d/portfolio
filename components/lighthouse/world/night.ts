@@ -1,4 +1,5 @@
-import { BoxGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, VideoTexture, type BufferGeometry, type Texture } from "three";
+import { BoxGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, VideoTexture } from "three";
+import type { BufferGeometry, Texture } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { shipyard } from "@/components/harbour/ship";
 import { buildHarbour } from "@/components/harbour/harbour";

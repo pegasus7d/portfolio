@@ -10,6 +10,7 @@ import { openSheet } from "./sheet";
 import "./resume.css";
 
 /** Bold words sit between ** marks */
+// never changes: the words of the resume
 const Marked = ({ text }: { text: string }) => text.split("**").map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
 
 const outside = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {});
@@ -40,15 +41,15 @@ const Lighthouse = () => (
 
 /** The resume as paper in the lighthouse's light. The words come from the PDF, by `bun run resume`. */
 export default function ResumeSheet({ open, onClosed }: { open: boolean; onClosed: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null), paper = useRef<HTMLElement>(null);
   useEffect(() => (open && dialog.current ? openSheet(dialog.current, onClosed) : undefined), [open, onClosed]);
 
   // On the home page it opens inside the world: the page steps back, and the real lamp turns to the paper
   const world = useWorldMode(), atSea = world === "ready" || world === "afloat";
   useEffect(() => {
     if (!open) return;
-    tell({ reading: true });
-    return () => tell({ reading: false });
+    tell({ reading: true, paper: paper.current ?? undefined });
+    return () => tell({ reading: false, paper: undefined });
   }, [open]);
 
   return (
@@ -61,7 +62,7 @@ export default function ResumeSheet({ open, onClosed }: { open: boolean; onClose
           <button type="button" className="rs-close pressable" aria-label="Close resume" onClick={() => dialog.current?.close()}><X size={24} aria-hidden="true" /></button>
         </div>
       </div>
-      <article className="rs-paper" data-paper="" tabIndex={-1} aria-label="Resume of Debayan Biswas">
+      <article ref={paper} className="rs-paper" data-paper="" tabIndex={-1} aria-label="Resume of Debayan Biswas">
         <header>
           <h3>{resume.name}</h3>
           <p>{resume.role}</p>

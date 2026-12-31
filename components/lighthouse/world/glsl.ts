@@ -1,4 +1,5 @@
-import { Color, Vector2, Vector3, type IUniform } from "three";
+import { Color, Vector2, Vector3 } from "three";
+import type { IUniform } from "three";
 
 /** Shared by every material, so one change moves the light everywhere at once. */
 export const shared = () => ({

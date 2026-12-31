@@ -1,4 +1,4 @@
-import { siteUrl } from "@/lib/site";
+import { siteUrl } from "./site";
 
 /** Who I am, in the form search engines read */
 export function getPersonSchema() {

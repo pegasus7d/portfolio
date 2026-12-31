@@ -20,6 +20,9 @@ interface Orders {
   chest: { open: boolean; found: boolean };
   /** Where the chest is on screen, in pixels. Undefined when it is out of view: then the paper comes from below the screen. */
   chestAt?: { x: number; y: number };
+  /** The button that lies over the chest, and the paper of the open resume. Both hand themselves over when they are ready. */
+  chestButton?: HTMLElement;
+  paper?: HTMLElement;
   ships: Ship[];
   chosen: string;
   /** Puts the names over the ships. Set while the harbour is on the page. */

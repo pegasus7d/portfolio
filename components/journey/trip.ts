@@ -1,5 +1,6 @@
 import { holds } from "@/lib/invariant";
-import { CHAPTERS, restOf, type JourneyStepId } from "@/lib/journey";
+import { CHAPTERS, restOf } from "@/lib/journey";
+import type { JourneyStepId } from "@/lib/journey";
 import { FIRST_WORDS, READ, RESULTS, middleOf } from "@/components/lighthouse/results";
 
 /** Set on <html> while the trip runs, so parts that play by themselves can keep pace */

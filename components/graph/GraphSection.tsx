@@ -1,9 +1,9 @@
 import Link from "next/link";
 import ChapterTitle from "@/components/journey/ChapterTitle";
 import SectionWrapper from "@/components/layout/SectionWrapper";
+import SystemFlow from "./SystemFlow";
 import "@/components/world/world.css";
 import "@/components/world/scene.css";
-import SystemFlow from "./SystemFlow";
 
 export default function GraphSection() {
   return (

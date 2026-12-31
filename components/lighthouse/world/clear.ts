@@ -1,4 +1,5 @@
-import { Light, Mesh, ShaderMaterial, Sprite, Texture, type Material, type Object3D } from "three";
+import { Light, Mesh, ShaderMaterial, Sprite, Texture } from "three";
+import type { Material, Object3D } from "three";
 
 /** A material does not give back its pictures by itself, neither its own nor those in its uniforms */
 function empty(material: Material) {

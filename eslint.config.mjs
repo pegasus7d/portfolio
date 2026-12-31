@@ -3,10 +3,11 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { cssRules, plainText, pluginRules, rules } from "./eslint-rules/index.mjs";
+import { partRules } from "./eslint-rules/parts.mjs";
 import { testRules } from "./eslint-rules/tests.mjs";
 
 const a11y = nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"];
-const code = { ...rules, ...pluginRules(a11y) };
+const code = { ...rules, ...partRules, ...pluginRules(a11y) };
 const TS = ["**/*.{ts,tsx}"];
 const on = (names, prefix) => Object.fromEntries(Object.keys(names).map((n) => [`${prefix}/${n}`, "error"]));
 
@@ -29,7 +30,9 @@ export default defineConfig([
       // An option that no longer does anything: SectionWrapper passed one on for months
       "@typescript-eslint/no-deprecated": "error",
       // Types leave the bundle, and the import rules can tell them from real code
-      "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
+      "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "separate-type-imports" }],
+      // One way for types: import type { … } on a line of its own, so everyone sees that nothing is loaded
+      "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
       "react-hooks/exhaustive-deps": "error",
       "react-hooks/incompatible-library": "error",
       "react-hooks/unsupported-syntax": "error",

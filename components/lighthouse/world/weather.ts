@@ -1,5 +1,6 @@
 import { DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, MathUtils, Mesh, PlaneGeometry, ShaderMaterial } from "three";
-import { COMMON, type Shared } from "./glsl";
+import { COMMON } from "./glsl";
+import type { Shared } from "./glsl";
 import { random } from "./noise";
 
 /** The height of the long waves at one spot. The same sum as swell() in glsl.ts. */

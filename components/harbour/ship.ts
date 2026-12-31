@@ -1,10 +1,12 @@
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry,
-  ShaderMaterial, SphereGeometry, TorusGeometry, TubeGeometry, Vector3, type Texture,
+  ShaderMaterial, SphereGeometry, TorusGeometry, TubeGeometry, Vector3,
 } from "three";
+import type { Texture } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { COMMON, type Shared } from "@/components/lighthouse/world/glsl";
+import { COMMON } from "@/components/lighthouse/world/glsl";
+import type { Shared } from "@/components/lighthouse/world/glsl";
 import { surface } from "@/components/lighthouse/world/materials";
 import { halo } from "@/components/lighthouse/world/life";
 

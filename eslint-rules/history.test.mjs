@@ -10,11 +10,13 @@ import { readFileSync } from "node:fs";
 import css from "@eslint/css";
 import { ESLint, Linter } from "eslint";
 import nextVitals from "eslint-config-next/core-web-vitals";
+import ts from "typescript";
 import tseslint from "typescript-eslint";
 import { cssRules, plainText, pluginRules, rules } from "./index.mjs";
+import { partRules } from "./parts.mjs";
 import { testRules } from "./tests.mjs";
 
-const code = { ...rules, ...pluginRules(nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"]), ...testRules };
+const code = { ...rules, ...pluginRules(nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"]), ...partRules, ...testRules };
 
 /** [rule, commit that fixed it, file, what went wrong]. "added" and "today": it came with that commit and was only fixed later. */
 const CASES = [
@@ -37,10 +39,15 @@ const CASES = [
   ["engine-in-view", "d83a3b9", "components/journey/Guide.tsx", "The trip ran inside its component"],
   ["engine-in-view", "d83a3b9", "components/harbour/SkillHarbour.tsx", "So did the harbour"],
   ["declarative-dom", "d83a3b9", "components/journey/Guide.tsx", "Trip marked on the page by hand"],
+  ["shared-effect", "c450df9", "components/play/Story.tsx", "Its own observer and timer"],
+  ["shared-effect", "c450df9", "components/stageshow/PostScene.tsx", "Its own copy of measuring the width"],
+  ["shared-effect", "c450df9", "components/layout/PageBar.tsx", "Its own scroll listener"],
   ["scene-cleanup", "d83a3b9", "components/harbour/harbour.ts", "Textures and shadows never given back"],
   ["shared-colour", "d83a3b9", "components/journey/ChapterTitle.tsx", "Gold typed by hand"],
   ["scene-keeps-up", "283af3d", "components/sections/Hero.tsx", "The first words stayed on top of the career map", "added", "today"],
   ["image-size", "5e215b6", "components/play/Highlights.tsx", "Logos without a size", "added", "today"],
+  ["import-order", "ca9c437", "components/harbour/SkillHarbour.tsx", "Imports in any order, and one with ../", "added", "today"],
+  ["engine-is-given", "ca9c437", "components/lighthouse/lantern.ts", "Moved a button it had looked up in the document", "added", "today"],
   ["test-waits", "25eb820", "tests/e2e/pages.e2e.ts", "Waited for a quiet network", "added", "today"],
   ["test-steps", "25eb820", "tests/e2e/pages.e2e.ts", "Its own way to scroll", "added", "today"],
   ["test-finds", "25eb820", "tests/e2e/hero.e2e.ts", "Found a button by its class", "added", "today"],
@@ -72,6 +79,9 @@ const SMALL = [
   ["effect-cleanup", "instrumentation-client.ts", 1, "export function onRouterTransitionStart() { window.addEventListener('scroll', f); }", "window.addEventListener('error', (e) => f(e));"],
   ["effect-cleanup", "components/x/engine.ts", 2, "export function start() { const later = () => { clearTimeout(t); t = setTimeout(f, 9); }; let t; window.addEventListener('scroll', later); }", "export function start() { const later = () => { clearTimeout(t); t = setTimeout(f, 9); }; let t; window.addEventListener('scroll', later); return () => { clearTimeout(t); window.removeEventListener('scroll', later); }; } const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });"],
   ["engine-in-view", "loop.tsx", 1, "function A() { const go = () => { const tick = () => { requestAnimationFrame(tick); }; tick(); }; }", "function A() { const later = () => { frame ||= requestAnimationFrame(() => { frame = 0; place(); }); }; }"],
+  ["shared-effect", "components/x/copy.tsx", 6, "function A() { useEffect(() => { const a = new IntersectionObserver(f), b = new window.ResizeObserver(f); const t = window.setInterval(f, 9); addEventListener('scroll', f); window.addEventListener('resize', f, { passive: true }); return stop; }, []); const go = () => { setInterval(f, 9); }; }", "function A() { const timer = useTimer(); useScroll(f); useEffect(() => { const t = setTimeout(f, 9); addEventListener('keydown', f); return () => { clearTimeout(t); removeEventListener('keydown', f); removeEventListener('scroll', f); }; }, []); }"],
+  ["shared-effect", "components/x/engine.ts", 0, "", "export function start(f) { const seen = new ResizeObserver(f), t = setInterval(f, 9); return () => { seen.disconnect(); clearInterval(t); }; }"],
+  ["effect-says-when", "always.tsx", 3, "function A() { useEffect(() => { f(); }); React.useLayoutEffect(f); useInsertionEffect(() => f()); }", "function A() { useEffect(() => { f(); }, []); useLayoutEffect(f, [a]); const g = useEffectEvent(() => f()); useWhileInView(a, f); }"],
   ["declarative-dom", "hooks/useThing.ts", 4, "import { useRef } from 'react'; function useA() { box.current.open = true; box.current.style.color = 'red'; delete box.current.dataset.on; document.getElementsByClassName('a'); }", "import type { RefObject } from 'react'; export function start(el) { el.style.color = 'red'; }"],
   ["declarative-dom", "view.tsx", 2, "function A() { Object.assign(box.current.style, { top: 0 }); el['style'].color = 'red'; }", "function A() { held.current = true; now.current.speed = 2; Object.assign(settings, { top: 0 }); }"],
   ["same-markup", "chance.tsx", 3, "function A() { const [n] = useState(() => Math.random()); const year = new Date().getFullYear(); return list.map((x) => <i key={Date.now()} />); }", "function A() { const [n, setN] = useState(0); useEffect(() => { setN(Math.random()); }, []); return <b onClick={() => setN((all) => [...all, Date.now()])} />; }"],
@@ -89,15 +99,26 @@ const SMALL = [
   ["test-no-way-out", "tests/e2e/a.e2e.ts", 7, "test(\"the menu opens for everyone\", async ({ page }) => { if (await a.isVisible()) { await expect(page.getByRole(\"dialog\")).toBeVisible(); } if (!a) return; for (const x of y) { if (x) continue; expect(x).toBe(1); } a && expect(a).toBe(1); a ? expect(a).toBe(1) : 0; try { await expect(page.getByRole(\"dialog\")).toBeVisible(); } catch { } await a.click().catch(() => {}); });", "const near = (a) => { if (!a) return 0; return 1; };\ntest(\"the menu opens for everyone\", async ({ page }) => { if (!a) throw new Error(\"no menu\"); if (a > 1) lost.push(a); await page.evaluate(() => { if (!a) return; }); const b = a ? 1 : 2; try { f(); } catch (e) { throw e; }\n// on purpose: a phone has no menu bar\nif (phone) return;\nawait expect(page.getByRole(\"dialog\")).toBeVisible(); });"],
   ["test-names", "tests/e2e/a.e2e.ts", 7, "test(\"should open the menu\", f1(() => {})); test(\"should open the menu\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test(\"test the menu now\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test(\"the menu works on phones\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test(\"landsOn finds the part\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test(\"the .hl-button opens a list\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test(\"menu\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test.describe(\"menu\", () => { test(\"opens\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); });", "test.describe(\"the menu on a phone\", () => { test(\"opens\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); }); test(\"the menu closes with Escape\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test.beforeEach(async () => {});"],
   ["test-steps", "tests/e2e/a.e2e.ts", 5, "import { expect, test } from \"@playwright/test\"; page.goto(\"https://debayan.vercel.app/\"); part.scrollIntoViewIfNeeded(); page.evaluate(() => window.scrollTo(0, 0));", "import { devices, type Page } from \"@playwright/test\"; import { expect, jumpTo, test } from \"./site\"; page.goto(\"/blog\"); jumpTo(page, \"#about\"); page.mouse.wheel(0, 200);"],
+  ["import-order", "components/play/a.tsx", 4, "import \"./a.css\"; import { b } from \"../demos/b\"; import React from \"react\"; import { c } from \"@/components/play/c\"; import { d } from \"./d\"; export * from \"../e\";", "import React from \"react\";\n// a note about b\nimport { b } from \"@/components/demos/b\";\nimport { d } from \"./d\";\nimport \"@/components/world/world.css\";\nimport \"./a.css\"; const lazy = () => import(\"./sub/e\");"],
+  ["layers", "app/x/page.tsx", 3, "import { Scene } from \"three\"; import { runTrip } from \"@/components/lighthouse/world/world\"; import Judge from \"@/components/demos/Judge\";", "import type { Scene } from \"three\"; import type { World } from \"@/components/lighthouse/world/world\"; import Demo from \"@/components/demos\"; const World = dynamic(() => import(\"@/components/lighthouse/world/world\"));"],
+  ["steady-keys", "keys.tsx", 3, "const a = list.map((x, i) => <li key={i}>{x}</li>); const b = Array.from(names, (x, i) => <li key={`row-${i}`} />); const c = all.filter(Boolean).map((x, n) => <i key={n} />);", "const a = Array.from({ length: n }, (_, i) => <i key={i} />); const b = DOTS.map((d, i) => <i key={i} />); const c = [1, 2].map((d, i) => <i key={i} />); const d = list.map((x, i) => <i key={x.id} style={{ order: i }} />); const e = rows.map((r) => <b key={r.id}>{CHART.ports.map((p, i) => <i key={i} />)}</b>);\n// never changes: the words of one sentence\nconst f = words.map((w, i) => <i key={i} />);"],
+  ["no-zero-shown", "zero.tsx", 3, "const a = <p>{list.length && <b />}</p>; const b = <p>{open && set.size && <b />}</p>; const c = () => list.length && <b />;", "const a = <p data-n={list.length && 1}>{list.length > 0 && <b />}{!!set.size && <b />}{open && <b>{list.length}</b>}</p>;"],
+  ["no-zero-shown", "typed.tsx", 3, "const count: number = 0; const some = count > 0 ? count : undefined; const a = <p>{count && <b />}{some && <b />}</p>; const b = <p>{count > 1 && count && \"x\"}</p>;", "const count: number = 0; const name: string | undefined = \"a\"; const a = <p>{count > 0 && <b />}{name && <b />}{Boolean(count) && <b />}</p>;"],
+  ["engine-is-given", "components/x/engine.ts", 5, "const all = document.getElementsByClassName(\"lit\"); document.querySelectorAll<HTMLElement>(\".a\").forEach(f); const box = document.querySelector<HTMLElement>(\"[data-a]\"); if (box) box.style.color = \"red\"; document.getElementById(\"b\")?.setAttribute(\"x\", \"1\"); const c = document.querySelector(\".c\")!; c.classList.add(\"on\");", "export function start(box: HTMLElement) { box.style.color = \"red\"; box.querySelectorAll(\"i\").forEach(f); const top = document.getElementById(\"about\")?.getBoundingClientRect().top; const bar = document.querySelector(\".gu\"); return bar?.clientHeight; }\n// on purpose: only after a visitor moved\nconst stage = document.querySelector<HTMLElement>(\"[data-b]\"); if (stage) stage.dataset.on = \"\";"],
 ];
 
 const show = (ref, file) => execFileSync("git", ["show", `${ref}:${file}`], { encoding: "utf8", maxBuffer: 1e8 });
 const linter = new Linter();
+/** Some rules ask for the types. This is a program of one small file, so it costs nothing. */
+const typed = (file, text) => {
+  const options = { jsx: ts.JsxEmit.Preserve, noLib: true, strict: true }, host = ts.createCompilerHost(options), tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  return ts.createProgram([file], options, { ...host, getSourceFile: (name) => (name === file ? tree : undefined), fileExists: (name) => name === file });
+};
 const count = (name, file, text) => {
   const only = { rules: { [`house/${name}`]: "error" }, linterOptions: { reportUnusedDisableDirectives: "off" } };
   const config = file.endsWith(".css") ? { files: ["**/*.css"], language: "css/css", languageOptions: { tolerant: true }, plugins: { css, house: { rules: cssRules } }, ...only }
     : file.endsWith(".md") ? { files: ["**/*.md"], languageOptions: { parser: plainText }, plugins: { house: { rules } }, ...only }
-    : { files: ["**/*.{ts,tsx}"], languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: file.endsWith("x") } } }, plugins: { house: { rules: code } }, ...only };
+    : { files: ["**/*.{ts,tsx}"], languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: file.endsWith("x") }, ...(file === "typed.tsx" ? { programs: [typed(`${process.cwd()}/${file}`, text)] } : {}) } }, plugins: { house: { rules: code } }, ...only };
   const found = linter.verify(text, [config], { filename: `${process.cwd()}/${file}` });
   const broken = found.find((m) => m.fatal || !m.ruleId);
   if (broken) throw new Error(`${name} on ${file}: ${broken.message}`);

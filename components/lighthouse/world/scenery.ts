@@ -1,8 +1,10 @@
 import {
   AdditiveBlending, BackSide, BufferGeometry, ConeGeometry, DataTexture, Float32BufferAttribute, FloatType, Group, Mesh, NearestFilter,
-  type Quaternion, RedFormat, RepeatWrapping, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, CanvasTexture, Vector3,
+   RedFormat, RepeatWrapping, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, CanvasTexture, Vector3,
 } from "three";
-import { COMMON, type Shared } from "./glsl";
+import type { Quaternion } from "three";
+import { COMMON } from "./glsl";
+import type { Shared } from "./glsl";
 
 const OUTPUT = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n";
 

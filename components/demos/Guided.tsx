@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useRef, useState } from "react";
+import type { ComponentType, ReactNode } from "react";
 import Safe from "@/components/ui/Safe";
 import { useWhileInView } from "@/hooks/useInView";
 import { playTour } from "./player";
-import { isTour, TOURS, type TourName } from "./tours";
+import { isTour, TOURS } from "./tours";
+import type { TourName } from "./tours";
 // Both files, for every demo. A demo is loaded from the home page and from its project page, and the bundler
 // keeps one loader for the two. If only one of the pages had these styles, the other would show the demo without them.
 import "./demos.css";

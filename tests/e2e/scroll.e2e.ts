@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { apart, look, lookAtParts, prepare, readable, steady } from "../../scripts/scroll/look.mjs";
+import { apart, look, lookAtParts, prepare, readable, steady } from "@/scripts/scroll/look.mjs";
 import { CHAPTERS } from "@/lib/journey";
 import { expect, jumpTo, landsOn, needsChip, scrollToY, test } from "./site";
 import { worldIs } from "./world";

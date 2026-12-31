@@ -1,4 +1,5 @@
-import { TOURS, type TourName } from "@/components/demos/tours";
+import { TOURS } from "@/components/demos/tours";
+import type { TourName } from "@/components/demos/tours";
 import { bringUp, demoOn, expect, playUntil, POSTS, PROJECTS, test } from "./site";
 
 const tours = Object.keys(TOURS) as TourName[];

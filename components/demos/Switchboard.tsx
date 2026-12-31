@@ -2,8 +2,10 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTimer } from "@/hooks/useTimer";
-import { APPS, question, type App } from "./apps";
-import { followCables, type Cables } from "./cables";
+import { APPS, question } from "./apps";
+import type { App } from "./apps";
+import { followCables } from "./cables";
+import type { Cables } from "./cables";
 import "./demos.css";
 import "./more.css";
 
