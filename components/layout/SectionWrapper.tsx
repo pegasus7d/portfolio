@@ -1,22 +1,20 @@
 "use client";
 
 import { type ReactNode } from "react";
-import { useScrollTrigger, type ScrollTriggerOptions } from "@/hooks/useScrollTrigger";
+import { useEntrance } from "@/hooks/useEntrance";
 
 interface SectionWrapperProps {
   id: string;
   children: ReactNode;
   className?: string;
-  animation?: ScrollTriggerOptions;
 }
 
 export default function SectionWrapper({
   id,
   children,
   className = "",
-  animation,
 }: SectionWrapperProps) {
-  const ref = useScrollTrigger<HTMLElement>(animation);
+  const ref = useEntrance<HTMLElement>();
 
   return (
     <section

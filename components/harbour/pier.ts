@@ -24,6 +24,8 @@ export function openPier(host: HTMLElement) {
         if (!hit) break;
         y = hit.y - 44;
       }
+      // No room left above the ship: the harbour's own buttons are there. The name is in the list of the card as well
+      if (y < plate.offsetHeight) { plate.style.visibility = "hidden"; continue; }
       taken.push({ x, y, half: own });
       plate.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }

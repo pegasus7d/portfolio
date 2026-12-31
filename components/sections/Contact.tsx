@@ -6,6 +6,7 @@ import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import LiquidGlass from "@/components/ui/LiquidGlass";
 import { useWorldMode } from "@/components/world/useWorldMode";
 import Chest from "@/components/resume/Chest";
+import "@/components/world/scene.css";
 import Safe from "@/components/ui/Safe";
 import type { ComponentType, SVGProps } from "react";
 
@@ -51,7 +52,7 @@ export default function Contact() {
     >
       <Safe><Chest /></Safe>
       {flat && <Safe><FlatScene dawn={1} /></Safe>}
-      <div className="relative mx-auto w-full max-w-5xl">
+      <div className="scene relative mx-auto w-full max-w-5xl">
       <div className="relative isolate max-w-md px-6 py-10 sm:px-10">
         <LiquidGlass radius={32} bezel={28} strength={64} />
         <div className="absolute inset-0 -z-10 rounded-stage bg-black/40" aria-hidden="true" />
@@ -99,6 +100,7 @@ export default function Contact() {
           })}
         </div>
       </div>
+      <i data-view="" aria-hidden="true" />
       </div>
     </section>
   );

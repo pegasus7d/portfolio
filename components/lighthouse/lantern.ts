@@ -91,17 +91,16 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
         if (mark && map) {
           const { x, y: rest } = within(mark, map);
           // The island rides with the map, so it is on its mark wherever the page stops
-          world.landing = { x: x / width, y: (rest + Math.min(160, map.getBoundingClientRect().top)) / height, wide: mark.offsetWidth / width };
+          world.landing = { x: x / width, y: (rest + Math.min(height * 0.5, map.getBoundingClientRect().top)) / height, wide: mark.offsetWidth / width };
         }
         const small = window.innerWidth < 768, chart = small ? TALL : WIDE, [px, py] = chart.ports[0], boat = along(chart, orders.port);
         const metres = ISLAND / (chart.w * (small ? SHARE.tall : SHARE.wide)), turn = (boat.turn * Math.PI) / 180;
         world.route = { x: (boat.x - px) * metres, z: (boat.y - py) * metres, turn: Math.atan2(Math.cos(turn), Math.sin(turn)) };
       }
       const dock = place > 1 && place < 3 ? document.querySelector<HTMLElement>("[data-stage]")?.getBoundingClientRect() : undefined;
-      // The ships ride with the page while they are the main thing. Before and after, the page moves over them.
-      if (dock?.height) world.window = { x: (dock.left + dock.width / 2) / width, y: Math.min(0.7, Math.max(0.34, (dock.top + dock.height / 2) / height)), high: dock.height / height, tall: dock.width < 720 };
+      // The ships ride with their part of the page, so they never pass under its title
+      if (dock?.height) world.window = { x: (dock.left + dock.width / 2) / width, y: Math.min(1.15, Math.max(0.2, (dock.top + dock.height / 2) / height)), high: dock.height / height, tall: window.innerWidth < 768 };
       world.place = place;
-      world.tail = course.tail();
       world.project = orders.project;
       world.mood = orders.mood;
       world.chest = orders.chest;

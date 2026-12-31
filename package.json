@@ -17,6 +17,7 @@
     "test:mutants": "node scripts/mutants.mjs",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && eslint --max-warnings 0 && node scripts/resume.mjs --check && bun run dead",
+    "scroll": "node scripts/scroll.mjs",
     "dead": "node scripts/dead.mjs",
     "ci": "node scripts/ci.mjs",
     "hooks": "git config core.hooksPath .githooks && echo 'Quick checks now run before a commit, and all checks before a push.'"

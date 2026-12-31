@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { orders, tell } from "@/components/world/orders";
 import { SYSTEMS, type Beat, type Glyph } from "./systems";
 import "@/components/world/world.css";
+import "@/components/world/scene.css";
 import "./flow.css";
 
 const PATHS: Record<Glyph, string> = {
@@ -15,8 +16,8 @@ const PATHS: Record<Glyph, string> = {
 };
 const STEP = 1900;
 
-/** Pick a system I built, send something through it, then ask what happens when it goes wrong. */
-export default function SystemFlow() {
+/** Pick a system I built, send something through it, then ask what happens when it goes wrong. `children` is the chapter's title. */
+export default function SystemFlow({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -69,11 +70,16 @@ export default function SystemFlow() {
   const at = beat?.at ?? 0;
 
   return (
-    <div ref={box} className="fl" data-trip>
+    <div className="fl" data-trip>
+      <div className="scene">
+      {children}
+      <i data-view="" aria-hidden="true" />
       <div className="fl-tabs" role="group" aria-label="Pick a system">
         {SYSTEMS.map((s, i) => <button key={s.slug} type="button" aria-pressed={i === which} onClick={() => pick(i)}>{s.name}</button>)}
       </div>
 
+      </div>
+      <div ref={box} className="fl-card">
       <div className="fl-sky" data-mood={beat?.mood} style={{ "--at": at } as CSSProperties}>
         <i className="fl-line" aria-hidden="true" />
         <i className="fl-done" aria-hidden="true" />
@@ -102,6 +108,7 @@ export default function SystemFlow() {
         <button type="button" className="btn-primary" disabled={playing === "run"} onClick={() => play(which, "run")}>{system.send}</button>
         <button type="button" className="fl-twist" data-next={(!playing && beat !== null && system.run.includes(beat)) || undefined} disabled={playing === "twist"} onClick={() => play(which, "twist")}>{system.twist.ask}</button>
         <Link className="on-sea" href={`/projects/${system.slug}`}>How I built it <span aria-hidden="true">&rarr;</span></Link>
+      </div>
       </div>
     </div>
   );
