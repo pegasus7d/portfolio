@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { look, prepare, readable, steady } from "../../scripts/scroll/look.mjs";
+import { apart, look, lookAtParts, prepare, readable, steady } from "../../scripts/scroll/look.mjs";
 import { CHAPTERS } from "@/lib/journey";
 import { expect, jumpTo, landsOn, needsChip, test } from "./site";
 
@@ -18,13 +18,20 @@ for (const [i, [width, height, name]] of SIZES.entries()) {
     test("every chapter can be read where a link stops, and there is always something to read", async ({ page }) => {
       test.setTimeout(60_000);
       await open(page);
+      const pairs: unknown[] = [];
       // Every second size comes from below: the way there may make no difference
       for (const id of i % 2 ? STOPS.toReversed() : STOPS) {
         await jumpTo(page, `#${id}`);
         await afloat(page);
         // The world sails there first, and the lamp turns. A word under the bar or over another one never becomes right.
         await expect.poll(async () => (await look(page, { rest: true })).wrong.map((w) => w.filter(Boolean).join(" | ")), { message: `At #${id} these words cannot be read well on ${name}. See components/world/scene.css for places and rest() in components/lighthouse/world/world.ts for the camera.`, intervals: [300, 700, 1000] }).toEqual([]);
+        await expect.poll(() => lookAtParts(page, pairs, id, { rest: true }), { message: `At #${id} a logo, a picture or a button is covered on ${name}.`, intervals: [300, 700, 1000] }).toEqual([]);
+        // The second stop of the trip: the card, where it does not fit on the first screen
+        await page.locator(`#${id}`).evaluate((el) => { const card = el.querySelector("[data-rest]"), r = card?.getBoundingClientRect(), before = card?.previousElementSibling; if (r && r.bottom > window.innerHeight - 80) window.scrollBy(0, r.top - (before?.role === "group" ? before.clientHeight + 16 : 0) - 80); });
+        await expect.poll(async () => { await lookAtParts(page, pairs, `${id}, the card`); return page.locator(".world").getAttribute("data-world"); }).toBe("afloat");
       }
+      // A phone turned sideways is too low for some cards, and shows them in two turns
+      if (height >= 500) expect(apart(pairs), "The map and its card, or the buttons and what they change, are not whole on the screen together. See components/world/scene.css.").toEqual([]);
       const from = await page.locator("#about").evaluate((el) => el.getBoundingClientRect().top + window.scrollY), to = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
       let empty = 0, longest = 0;
       for (let y = from; y <= to; y += height / 4) {

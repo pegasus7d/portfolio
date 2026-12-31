@@ -31,7 +31,8 @@ export function plotCourse() {
     const stage = document.querySelector<HTMLElement>("[data-stage]");
     legs = [
       // Each one ends when the next title is half way up the screen, soon after it begins to show (scene.css)
-      [end(chart) - high * 0.4, top(byId("projects")) - high * 0.5],
+      // The island is the first port of the map, so it stays there until the map has gone under the menu
+      [end(chart) - Math.max(120, high * 0.2), top(byId("projects")) - high * 0.5],
       [end(main("projects")) - high * 0.5, top(byId("skills")) - high * 0.5],
       [end(stage) - high * 0.3, top(byId("graph")) - high * 0.5],
       [end(main("graph")) - high * 0.6, top(byId("contact")) - high * 0.3],

@@ -3,7 +3,7 @@
  * the test that should catch it. A mistake that no test notices is a hole in the tests, and fails this script.
  * It works in a copy in the temporary folder, so your own files are never touched.
  *
- * bun run test:mutants            all of them, about three minutes
+ * bun run test:mutants            all of them, about five minutes
  * bun run test:mutants resume     only those with "resume" in their name
  * PORT=3702 bun run test:mutants  when somebody else is already using it
  */
@@ -31,6 +31,11 @@ const MISTAKES = [
   { name: "the trip does not listen to a scroll on its own button", file: "components/journey/trip.ts", from: "e.type !== \"wheel\" && !(", to: "!(", test: "a scroll stops the trip" },
   { name: "the trip does not listen to the visitor", file: "components/journey/trip.ts", from: "n.matches(\".gu\")", to: "n.matches(\"html\")", test: "a scroll stops the trip" },
   { name: "the demo hand looks for the wrong words", file: "components/demos/player.ts", from: "b.textContent.trim().startsWith(press)", to: "b.textContent.trim() === press", test: "reaches the end: ask-cimba-test-infra" },
+  { name: "the trip stands still after a press", file: "components/journey/trip.ts", from: "if (at < FIRST_WORDS.stay) return 0.024;", to: "if (at < FIRST_WORDS.stay) return 0.0001;", test: "the page moves at once when the trip starts" },
+  { name: "a turned phone lands in another chapter", file: "components/journey/hold.ts", from: "rest + place.share * el.offsetHeight", to: "window.scrollY", test: "a window that changes size keeps the reader in the same place" },
+  { name: "the first view reaches under the bar", file: "components/world/scene.css", from: "--bar-room: 104px; --scene:", to: "--bar-room: 0px; --scene:", test: "a phone, 390x844" },
+  { name: "the career card stands below its map again", file: "components/world/scene.css", from: ".vy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);", to: ".vy { display: grid; grid-template-columns: minmax(0, 1fr);", test: "a laptop, 1300x860" },
+  { name: "sections wait for a place that has moved", file: "hooks/useEntrance.ts", from: "if (!entry.isIntersecting) return;", to: "if (!entry.isIntersecting || window.scrollY > 0) return;", test: "every section is seen after a jump" },
   { name: "a section is pushed away after a jump", file: "lib/journey.ts", from: "if (Math.abs(off) > 4) el.scrollIntoView", to: "if (Math.abs(off) > 9999) el.scrollIntoView", test: "a section stays in place when a part above it grows late" },
   { name: "the opening stays on top of the map", file: "components/lighthouse/flight.ts", from: "\"--intro-seen\": seen(intro)", to: "\"--intro-seen\": seen(1)", test: "the opening is gone when the map is opened" },
   { name: "a menu link only works on the home page", file: "components/layout/Navbar.tsx", from: "href: \"/#skills\"", to: "href: \"#skills\"", test: "the link to Skills" },

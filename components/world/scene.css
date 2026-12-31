@@ -26,6 +26,8 @@
   body:has(.world:not([data-world="flat"])) {
     /* Room to travel between two chapters. Never a whole screen, or there is only water. */
     & :is(#projects, #skills, #graph, #contact) { margin-top: 36svh; }
+    /* The longest way down, from high above the map to the water */
+    @media (min-width: 768px) { & #projects { margin-top: 44svh; } }
     @media (max-width: 767px) { & :is(#projects, #skills, #graph, #contact) { margin-top: 20svh; } }
     & :is(#about, #projects, #skills, #graph, #contact) { padding-block: 0; }
     & .scene > header { margin-bottom: 0; }
@@ -133,6 +135,8 @@
     /* What stands beside the title comes together with it */
     @media (min-width: 768px) { body:has(.world:not([data-world="flat"])) :is(.vy-jobs, .sw article) { animation: scene-in linear both; animation-timeline: --scene-in; animation-range: entry 24svh entry 42svh; } }
     body:has(.world:not([data-world="flat"])) :is(.scene > *, .sw-tabs, .fl-tabs) { animation: scene-in linear both; animation-timeline: --scene-in; animation-range: entry 24svh entry 42svh; }
+    /* The camera leaves the map late, so this title waits a little longer */
+    @media (min-width: 768px) { body:has(.world:not([data-world="flat"])) .sw :is(.scene > *, .sw-tabs, article) { animation-range: entry 36svh entry 52svh; } }
   }
 }
 @keyframes scene-in { from { opacity: 0; } to { opacity: 1; } }

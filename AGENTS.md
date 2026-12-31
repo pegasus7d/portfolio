@@ -39,6 +39,7 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | `components/harbour/pier.ts` | The names over the ships |
 | `components/demos/player.ts` | "Play it for me" |
 | `components/journey/trip.ts` | The guided trip through the page |
+| `components/journey/hold.ts` | Keeps the reader at the same place when the window changes size |
 | `components/resume/sheet.ts` | Opening and closing the resume, and where the keyboard goes |
 | `components/play/glide.ts` | The boat sailing from port to port |
 
@@ -64,6 +65,12 @@ background, line or shadow of its own. `over` is for a box that lies on other wo
 `var(--glass-chip)` with `var(--shadow-chip)`; pages without the world take `var(--pane)` with `var(--shadow-pane)`. No `backdrop-filter` over the
 world: it moves on every frame. The resume stays paper. When a box changes its content, the old words go first: `box-each` when every content is
 in the page, or `box-one` with `useTurn()` when it is replaced.
+
+**Places on the home page.** Every chapter opens with a `.scene`: the title just below the menu, and a first view that fills the room
+above the guide bar. All places and sizes are in `components/world/scene.css`; what a box is made of is not. `data-view` marks the
+free part of the picture, and the camera puts the tower and the boat there (`rooms` in `course.ts`, `rest()` in `world.ts`). `data-rest` marks
+the card where the trip stops a second time on a phone. Two parts that change each other, like the map and its card, are seen together.
+After a change of place or size run `bun run scroll <address> <folder> 390x844t 1440x900` and look at the pictures, not only at the list.
 
 **Server and browser.** A file with `"use client"` may not reach `lib/content.ts`, not even
 through another file. Read the data in a page or a server section and pass it down.
