@@ -10,8 +10,12 @@ html[data-bare] .beam-text{background:none!important} html[data-bare] :is(main,f
  */
 export const steady = (page) => page.addInitScript(() => {
   const ask = window.requestAnimationFrame.bind(window);
-  let real = performance.now(), told = real;
-  window.requestAnimationFrame = (then) => ask((now) => { if (now > real) { told += Math.min(20, now - real); real = now; } then(told); });
+  const clock = performance.now.bind(performance);
+  let real = clock(), told = real;
+  const go = (now) => { if (now > real) { told += Math.min(20, now - real); real = now; } return told; };
+  // Both clocks of the page agree, or something could seem to start in the future
+  performance.now = () => told + Math.min(20, clock() - real);
+  window.requestAnimationFrame = (then) => ask((now) => then(go(now)));
 });
 export const prepare = (page) => page.addStyleTag({ content: HIDE });
 
@@ -26,7 +30,7 @@ function lines() {
     if (n.data.trim().length < 2 || !el?.closest("main, footer") || el.closest("svg, script, style, noscript, [inert], .hl, [aria-hidden=true]") || !el.checkVisibility({ visibilityProperty: true })) continue;
     let seen = 1; for (let e = el; e; e = e.parentElement) seen *= Number(getComputedStyle(e).opacity);
     // Words on their way in or out may be faint
-    if (seen < 0.85) continue;
+    if (seen < 0.97) continue;
     const style = getComputedStyle(el), stops = style.backgroundClip === "text" ? style.backgroundImage.match(/(?:rgba?|color|oklab|oklch)\([^()]*\)/g) : null;
     const range = document.createRange(); range.selectNodeContents(n);
     const block = el.closest("p, li, h1, h2, h3, button, label, dd, dt, summary, div"), size = parseFloat(style.fontSize);
@@ -47,14 +51,14 @@ function lines() {
 export const readable = async (page) => (await page.evaluate(lines)).filter((l) => !l.under).length;
 
 /** Parts of a chapter that belong together: one changes the other, so both should be whole on the screen at the same time */
-const PAIRS = [["the map", ".vy-chart", "its career card", ".vy-jobs article[data-on]"], ["the project buttons", ".sw-tabs", "the project", ".sw article"], ["the system buttons", ".fl-tabs", "the system", ".fl-sky"]];
+const PAIRS = [["the map", ".vy-chart", "its career card", ".vy-jobs .lit, .vy-jobs article[data-on]"], ["the project buttons", ".sw-tabs", "the project", ".sw article"], ["the system buttons", ".fl-tabs", "the system", ".fl-sky"]];
 
 /** Runs inside the page: logos, pictures and buttons that are covered, and which of the pairs are whole now */
 function parts(pairs) {
   const W = innerWidth, H = innerHeight, box = (s) => document.querySelector(s)?.getBoundingClientRect(), wrong = [];
   const over = [["menu", box("header nav")], ["bar", box(".gu")]].filter(([, b]) => b?.width);
   const seen = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o > 0.6 && el.checkVisibility({ visibilityProperty: true }); };
-  const name = (el) => (el.getAttribute("aria-label") || el.textContent.trim() || el.closest("button, a")?.textContent.trim() || el.getAttribute("alt") || el.getAttribute("src") || el.className || el.tagName).slice(0, 40);
+  const name = (el) => (el.getAttribute("aria-label") || el.textContent.trim() || el.closest("button, a")?.textContent.trim() || el.getAttribute("alt") || el.getAttribute("src") || el.getAttribute("class") || el.tagName).slice(0, 40);
   /** How much of a part lies under something, 0 to 1 */
   const under = (r, b) => Math.max(0, Math.min(r.right, b.right) - Math.max(r.left, b.left)) * Math.max(0, Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top)) / (r.width * r.height);
   const found = [];

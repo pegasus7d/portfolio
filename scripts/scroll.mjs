@@ -28,6 +28,7 @@ async function world(page) {
 async function visit(size) {
   const [, w, h, touch] = size.match(/(\d+)x(\d+)(t?)/), wide = Number(w), high = Number(h), found = new Map(), pairs = [], context = await browser.newContext({ viewport: { width: wide, height: high }, hasTouch: Boolean(touch), isMobile: Boolean(touch) });
   const page = await context.newPage();
+  page.on("console", (m) => { if (m.type() === "error") console.warn(`${size}: the page says ${m.text().slice(0, 300)}`); });
   await page.addInitScript(() => sessionStorage.setItem("trip-offered", "1"));
   await steady(page);
   await page.goto(base);
@@ -79,7 +80,8 @@ async function visit(size) {
     const further = await page.evaluate((to) => { const card = document.querySelector(`#${to} [data-rest]`), r = card?.getBoundingClientRect(), before = card?.previousElementSibling; return r && r.bottom > innerHeight - 80 ? r.top - (before?.role === "group" ? before.clientHeight + 16 : 0) - 80 : 0; }, id);
     if (further > 4) { await page.evaluate((y) => scrollBy(0, y), further); await page.waitForTimeout(700); await see(`at-${id}-card`); }
   }
-  note(apart(pairs), "-");
+  // Only the places where the page stops can show whether two parts are ever whole together
+  if (only !== "hand" && only !== "walk") note(apart(pairs), "-");
   const plain = await world(page);
   await context.close();
   writeFileSync(`${out}/${size}.json`, JSON.stringify(Object.fromEntries(found), null, 1));

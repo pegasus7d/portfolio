@@ -248,7 +248,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     }
     // The same picture as at the top of the page, on the other side of the night
     const shot = SHOTS[0], k = tall ? 1.28 : 1, [x, z] = [shot.from[0] * k, shot.from[2] * k], high = shot.to[1] + (shot.from[1] - shot.to[1]) * k, far = Math.hypot(x, z), angle = 360 + down(Math.atan2(x, z));
-    return { angle, far, high, yaw: angle, pitch: down(Math.atan2(shot.to[1] - high, far)), ...fit([-12, 9, 13, -10], rooms[SUNRISE] ?? MIDDLE, width, height) };
+    return { angle, far, high, yaw: angle, pitch: down(Math.atan2(shot.to[1] - high, far)), ...fit(tall ? [-17, 9, 13, -12] : [-12, 9, 13, -10], rooms[SUNRISE] ?? MIDDLE, width, height, tall ? 80 : undefined) };
   };
   /** Puts the camera where it stands for a place in the night */
   const stand = (place: number) => {

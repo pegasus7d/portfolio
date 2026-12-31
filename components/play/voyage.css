@@ -69,3 +69,9 @@
 @media (min-width: 640px) and (max-width: 767px) { .vy-chart { width: 480px; margin-inline: auto; } }
 /* Once the whole world is there, the boat is a real one on the water below */
 body:has([data-world="afloat"]) .vy-boat { visibility: hidden; }
+/* A phone turned sideways: the wide map is low there, so its signs and names are small and stay inside it */
+@media (min-width: 768px) and (max-height: 499px) {
+  .vy-port { top: calc(var(--wy) * 100% + 20px); padding-top: 0; padding-bottom: 0; } .vy-port b { font-size: var(--text-xs); line-height: var(--text-xs--line-height); }
+  /* by hand: the same logos, smaller */
+  .vy-mark { width: 72px; height: 34px; margin-left: -36px; bottom: calc(100% + 26px); } .vy-mark[data-round] { width: 56px; height: 56px; margin-left: -28px; bottom: calc(100% + 22px); } .vy-mark img { padding: 2px var(--spacing-1); } .vy-mark img[src*="ittiam"] { padding: 7px 9px; } .vy-mark img[src*="iitkgp"] { padding: 6px; }
+}
