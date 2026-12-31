@@ -25,8 +25,8 @@ body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) but
 
 /* The page ends in the morning: the footer lies on the sunrise water, in the last light of the same picture */
 body:has(#contact) { position: relative; }
-/* by hand: the light of the sunrise itself, bright enough for dark words on any part of the water */
-body:has(#contact) footer { --text-muted: var(--paper-ink); --text-primary: var(--paper-ink); position: absolute; inset: auto 0 0; background: linear-gradient(transparent, rgba(255, 220, 192, .72) 36%); }
+/* by hand: morning mist in the light of the sunrise. It is at its full before the first word, so dark words can be read on any part of the shore */
+body:has(#contact) footer { --text-soft: var(--paper-ink); --text-primary: var(--paper-ink); position: absolute; inset: auto 0 0; padding-top: var(--spacing-14); background: linear-gradient(transparent, rgba(255, 222, 196, .5) 40px, rgba(255, 222, 196, .82) 84px); }
 /* by hand: the height of the footer, which lies on the end of this section */
 #contact { padding-bottom: 256px; }
 /* by hand: on a phone its words stand below each other */

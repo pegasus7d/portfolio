@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 
 test("the island is drawn, and the opening is gone once the map is up", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#intro canvas")).toHaveAttribute("data-scene", "ready", { timeout: 20_000 });
+  await expect(page.locator(".world")).toHaveAttribute("data-world", /ready|afloat/, { timeout: 20_000 });
   await jumpTo(page, "#about");
   await expect(page.locator("#intro h1")).toBeHidden();
   await expect(page.locator(".hl-box")).toBeHidden();
@@ -28,4 +28,17 @@ test("the harbour is drawn, and a role brings its best ships in", async ({ page 
   const best = page.locator(".hb-names button[data-place='1']");
   await expect(best).toBeVisible();
   await expect(best).toContainText("Distributed");
+});
+
+test("a reader keeps their place when the graphics chip gives out", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".world")).toHaveAttribute("data-world", /ready|afloat/, { timeout: 20_000 });
+  await jumpTo(page, "#graph");
+  const top = () => page.locator("#graph").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  await expect.poll(async () => { const a = await top(); await page.waitForTimeout(300); return Math.abs(a - (await top())); }).toBeLessThan(2);
+  const before = await top();
+  await page.locator(".world canvas").evaluate((el) => el.dispatchEvent(new Event("webglcontextlost", { cancelable: true })));
+  await expect(page.locator(".world")).toHaveAttribute("data-world", "flat");
+  await expect.poll(async () => Math.abs((await top()) - before), "The page got shorter and took the reader to another chapter. See keepPlace() in components/world/course.ts.").toBeLessThan(8);
+  await expect(page.locator(".hb-stage")).toHaveAttribute("data-mode", "list");
 });

@@ -28,14 +28,14 @@ export default function Footer() {
         <div className="flex items-center gap-4">
           <Link
             href="/"
-            className="group text-sm font-semibold text-muted transition-colors duration-fast hover:text-primary"
+            className="group text-sm font-semibold text-[var(--text-soft)] transition-colors duration-fast hover:text-primary"
           >
             <span className="inline-block text-primary">
               Debayan.dev
             </span>
           </Link>
           <span className="text-xs text-fill-strong">/</span>
-          <p className="text-xs text-muted">
+          <p className="text-xs text-[var(--text-soft)]">
             &copy; 2025 Debayan Biswas
           </p>
         </div>
@@ -49,7 +49,7 @@ export default function Footer() {
                   href={link.href}
                   {...(link.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                   aria-label={link.label}
-                  className="group flex items-center gap-2 rounded-small px-4 py-2 text-muted transition-colors duration-fast hover:text-primary hover:bg-fill"
+                  className="group flex items-center gap-2 rounded-small px-4 py-2 text-[var(--text-soft)] transition-colors duration-fast hover:text-primary hover:bg-fill"
                 >
                   <Icon
                     size={14}

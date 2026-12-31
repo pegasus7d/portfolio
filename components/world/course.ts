@@ -1,3 +1,5 @@
+import { CHAPTERS } from "@/lib/journey";
+
 /**
  * The course of the night: which chapter the world shows at each place of the scroll. Whole numbers are a rest,
  * the fractions in between are the way there. The same place on the page always gives the same answer.
@@ -19,7 +21,7 @@ export function plotCourse() {
     const chart = document.querySelector<HTMLElement>("[data-landing]")?.parentElement ?? null;
     const stage = document.querySelector<HTMLElement>("[data-stage]");
     legs = [
-      [end(chart) - high * 0.62, top(byId("projects")) - high * 0.4],
+      [end(chart) - high * 0.4, top(byId("projects")) - high * 0.4],
       [end(main("projects")) - high * 0.5, top(byId("skills")) - high * 0.25],
       [end(stage) - high * 0.3, top(byId("graph")) - high * 0.3],
       [end(main("graph")) - high * 0.6, top(byId("contact")) - high * 0.1],
@@ -43,4 +45,16 @@ export function plotCourse() {
     tail: () => Math.min(1, Math.max(0, 1 - (last - window.scrollY) / 260)),
     stop() { grown.disconnect(); window.removeEventListener("resize", measure); },
   };
+}
+
+/**
+ * Without the world the chapters stand closer together, so the page gets shorter. Whoever is reading further down
+ * keeps the same chapter in the same place while that happens.
+ */
+export function keepPlace(change: () => void) {
+  const line = window.innerHeight * 0.45, here = window.scrollY > 0 ? CHAPTERS.map((c) => byId(c.id)).findLast((el) => el && el.getBoundingClientRect().top <= line) : null;
+  const before = here?.getBoundingClientRect().top ?? 0;
+  change();
+  // Right after React has put the new page there, and before anyone sees it
+  if (here) queueMicrotask(() => { const off = here.getBoundingClientRect().top - before; if (Math.abs(off) > 1) window.scrollBy({ top: off, behavior: "instant" }); });
 }

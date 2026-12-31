@@ -83,7 +83,13 @@
     - button "AI engineer"
     - button "Full stack"
     - button "Platform"
-  - group "Projects, best match first"
+  - group "Projects, best match first":
+    - button "AI Workspace 3 of 4"
+    - button "Integrations 3 of 4"
+    - button "Ask Cimba Tests 1 of 4"
+    - button "IntentFlow 2 of 4"
+    - button "Usage Insights 3 of 4" [pressed]
+    - button "Distributed Encode Pipeline 1 of 4"
   - paragraph: Usage Insights used 3 of the 4 skills you need
   - link "See the project":
     - /url: /projects/usage-insights
