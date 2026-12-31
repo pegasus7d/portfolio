@@ -5,7 +5,7 @@ export function AboutChunkFallback() {
   return (
     <section
       id="about"
-      className="relative motion-safe:-mt-[100svh] scroll-mt-20 overflow-hidden py-16 sm:py-24 md:py-28"
+      className="relative motion-safe:-mt-[100svh] overflow-hidden py-16 sm:py-24 md:py-28"
       aria-busy="true"
       aria-label="Loading about section"
     >
@@ -22,7 +22,7 @@ export function GraphChunkFallback() {
   return (
     <section
       id="graph"
-      className="relative w-full scroll-mt-20 overflow-hidden py-24 sm:py-28"
+      className="relative w-full overflow-hidden py-24 sm:py-28"
       aria-busy="true"
       aria-label="Loading system map"
     >
@@ -41,7 +41,7 @@ export function BlogChunkFallback() {
   return (
     <section
       id="blog"
-      className="relative mx-auto max-w-5xl scroll-mt-20 overflow-hidden px-4 py-20 sm:px-6 sm:py-24 md:py-32"
+      className="relative mx-auto max-w-5xl overflow-hidden px-4 py-20 sm:px-6 sm:py-24 md:py-32"
       aria-busy="true"
       aria-label="Loading blog section"
     >
@@ -62,7 +62,7 @@ export function ContactChunkFallback() {
   return (
     <section
       id="contact"
-      className="relative mx-auto max-w-5xl scroll-mt-20 overflow-hidden px-4 py-20 sm:px-6 sm:py-24 md:py-32"
+      className="relative mx-auto max-w-5xl overflow-hidden px-4 py-20 sm:px-6 sm:py-24 md:py-32"
       aria-busy="true"
       aria-label="Loading contact section"
     >

@@ -106,7 +106,6 @@ html {
 #main-content > section,
 #main-content > section[id] {
   scroll-snap-align: start;
-  scroll-margin-top: 5rem;
 }
 
 body {

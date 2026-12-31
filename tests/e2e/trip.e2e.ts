@@ -18,9 +18,7 @@ test("the one-minute trip tells every chapter and ends at Contact", async ({ pag
   await expect(guide).toContainText("Back to the start");
 });
 
-/** The guide itself never stops the trip, so the mouse and the keyboard have to leave its button first */
-const leaveGuide = async (page: Page) => { await page.mouse.move(640, 300); await page.getByRole("button", { name: "Stop", exact: true }).blur(); };
-
+/** The mouse and the keyboard are still on the button that started it, as they are for a real visitor */
 for (const [name, act] of [
   ["a scroll", (page: Page) => page.mouse.wheel(0, 200)],
   ["a key", (page: Page) => page.keyboard.press("ArrowDown")],
@@ -30,7 +28,6 @@ for (const [name, act] of [
     await page.clock.install();
     await start(page);
     await moving(page);
-    await leaveGuide(page);
     await act(page);
     await expect(sailing(page)).not.toBeAttached();
     await expect(page.getByRole("button", { name: /trip|Sail on/ })).toBeVisible();
