@@ -1,74 +1,87 @@
 "use client";
 
+/// <reference types="react/canary" />
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRef, useCallback } from "react";
+import { ViewTransition, type PointerEvent } from "react";
+import { motion, useMotionTemplate, useSpring } from "framer-motion";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { ProjectMeta } from "@/lib/types";
 
 interface ProjectCardProps {
   project: ProjectMeta;
   /** Pulsed when linked from the career graph or system map */
   highlighted?: boolean;
+  /** The first card spans the full row */
+  lead?: boolean;
 }
 
-export default function ProjectCard({ project, highlighted }: ProjectCardProps) {
-  const cardRef = useRef<HTMLDivElement>(null);
+const ProjectScene = dynamic(() => import("@/components/stageshow/ProjectScene"), { ssr: false });
 
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const card = cardRef.current;
-    if (!card) return;
+const TILT_DEG = 3;
+const SPRING = { stiffness: 260, damping: 28 };
 
+export default function ProjectCard({ project, highlighted, lead }: ProjectCardProps) {
+  const reduced = useReducedMotion();
+  const rotateX = useSpring(0, SPRING);
+  const rotateY = useSpring(0, SPRING);
+  const lift = useSpring(0, SPRING);
+  const transform = useMotionTemplate`perspective(1000px) translateY(${lift}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const card = e.currentTarget;
     const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    card.style.setProperty("--mouse-x", `${x * 100}%`);
+    card.style.setProperty("--mouse-y", `${y * 100}%`);
+    if (reduced) return;
+    rotateX.set((0.5 - y) * 2 * TILT_DEG);
+    rotateY.set((x - 0.5) * 2 * TILT_DEG);
+    lift.set(-4);
+  };
 
-    const rotateX = ((y - centerY) / centerY) * -4;
-    const rotateY = ((x - centerX) / centerX) * 4;
-
-    card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-3px) scale3d(1.02, 1.02, 1.02)`;
-
-    // Feed cursor position to CSS variable for the glow
-    card.style.setProperty("--mouse-x", `${(x / rect.width) * 100}%`);
-    card.style.setProperty("--mouse-y", `${(y / rect.height) * 100}%`);
-  }, []);
-
-  const handleMouseLeave = useCallback(() => {
-    const card = cardRef.current;
-    if (!card) return;
-    card.style.transform = "perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0) scale3d(1, 1, 1)";
-  }, []);
+  const onPointerLeave = () => {
+    rotateX.set(0);
+    rotateY.set(0);
+    lift.set(0);
+  };
 
   return (
     <Link
       href={`/projects/${project.slug}`}
       data-project-slug={project.slug}
       className={[
-        "block h-full rounded-lg transition-[box-shadow,ring-color] duration-500 ease-out",
+        "pressable block h-full rounded-3xl",
+        lead ? "md:col-span-2" : "",
         highlighted
           ? "ring-2 ring-[var(--accent)]/90 ring-offset-2 ring-offset-[var(--bg)] shadow-[0_0_36px_-6px_rgba(59,130,246,0.5)]"
           : "",
       ].join(" ")}
     >
-      <div
-        ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        className="card-glow group flex h-full min-w-0 flex-col rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 transition-all duration-300 ease-out sm:p-6"
+      <motion.div
+        onPointerMove={onPointerMove}
+        onPointerLeave={onPointerLeave}
+        style={{ transform }}
+        className="card-glow group flex h-full min-w-0 flex-col rounded-3xl"
       >
+        <div className="h-60 overflow-hidden rounded-t-3xl bg-[#0b0b0d]" aria-hidden="true">
+          <ProjectScene slug={project.slug} />
+        </div>
+
+        <div className="flex flex-1 flex-col p-6">
         {project.featured && (
-          <span className="mb-4 self-start rounded-full bg-[var(--accent)] px-2 py-1 text-xs font-medium uppercase tracking-wider text-white">
+          <span className="mb-4 self-start rounded-full bg-[var(--accent)]/15 px-2 py-1 text-xs font-medium text-blue-300">
             Featured
           </span>
         )}
 
-        <h3 className="text-xl font-semibold tracking-tight transition-colors group-hover:text-[var(--accent)]">
-          {project.title}
-        </h3>
+        <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
+          <h3 className="w-fit text-xl font-semibold">{project.title}</h3>
+        </ViewTransition>
 
-        <p className="mt-2 text-sm text-[var(--text-muted)]">
-          {project.summary}
-        </p>
+        <p className="mt-2 text-sm text-foreground/60">{project.summary}</p>
 
         {project.outcome && (
           <p className="mt-4 border-l-2 border-[var(--accent)] pl-4 text-sm text-foreground/85">
@@ -80,18 +93,21 @@ export default function ProjectCard({ project, highlighted }: ProjectCardProps) 
           {project.stack.slice(0, 5).map((tech) => (
             <span
               key={tech}
-              className="rounded-full bg-[var(--bg)] px-2 py-1 text-xs text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-primary)]"
+              className="rounded-full bg-white/[0.06] px-2 py-1 text-xs text-foreground/70"
             >
               {tech}
             </span>
           ))}
         </div>
 
-        <div className="mt-auto flex items-center gap-1 pt-6 text-sm text-[var(--accent)]">
+        <div className="mt-auto flex items-center gap-1 pt-6 text-sm text-blue-400">
           <span>Read case study</span>
-          <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">&rarr;</span>
+          <span aria-hidden="true" className="card-arrow">
+            &rarr;
+          </span>
         </div>
-      </div>
+        </div>
+      </motion.div>
     </Link>
   );
 }

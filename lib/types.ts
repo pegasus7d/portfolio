@@ -4,6 +4,8 @@ export interface ProjectMeta {
   summary: string;
   /** One-line result shown on the project card */
   outcome?: string;
+  /** Public repository, linked from the case study */
+  repo?: string;
   stack: string[];
   date: string;
   status: "active" | "archived";

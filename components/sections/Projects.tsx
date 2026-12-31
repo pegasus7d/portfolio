@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SectionWrapper } from "@/components/layout";
-import { Textify } from "@/components/textify";
 import { SectionContinue } from "@/components/journey";
 import ProjectCard from "@/components/projects/ProjectCard";
 import {
@@ -46,29 +45,27 @@ export default function Projects({ projects }: ProjectsSectionProps) {
 
   return (
     <SectionWrapper id="projects" staggerChildren>
-      <Textify
-        variant="reveal"
-        content="Projects"
-        tag="h2"
-        className="text-3xl font-bold tracking-tight sm:text-4xl"
-        trigger="scroll"
-        duration={0.8}
-      />
+      <h2 className="text-3xl font-bold sm:text-4xl">Projects</h2>
       <p className="mt-2 max-w-2xl text-base text-[var(--text-muted)]">
         Systems I have designed, built, and shipped.
       </p>
 
-      <div className="mt-10 grid min-w-0 gap-6 sm:grid-cols-2">
-        {projects.map((project) => (
+      <div className="mt-10 grid min-w-0 gap-6 md:grid-cols-2">
+        {projects.map((project, i) => (
           <ProjectCard
             key={project.slug}
+            lead={i === 0}
             project={project}
             highlighted={highlightSlugs.includes(project.slug)}
           />
         ))}
       </div>
 
-      <SectionContinue cta="Explore skills & stack ↓" toId="skills" />
+      <p className="mt-6 text-center text-xs text-[var(--text-muted)]">
+        Pictures are illustrations of each project, not screenshots.
+      </p>
+
+      <SectionContinue cta="Explore skills & stack" toId="skills" />
     </SectionWrapper>
   );
 }

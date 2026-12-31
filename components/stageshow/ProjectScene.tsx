@@ -1,0 +1,269 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Stage } from "./kit/stage";
+import type { Act } from "./kit/act";
+import { Bar, Caret, Text, Window } from "./kit/window";
+import { Chart } from "./kit/chart";
+import { Check } from "./kit/parts/Check";
+import { Spinner } from "./kit/parts/Spinner";
+import { Tabs } from "./kit/controls/Tabs";
+import "./scenes.css";
+
+/**
+ * Small product illustrations for the project cards, built with the Stageshow
+ * kit (MIT, see LICENSE). They show what each case study describes. They are
+ * drawings, not screenshots, so they carry no figures.
+ */
+
+const HEIGHT = 240;
+
+function useWidth() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width] as const;
+}
+
+interface Step {
+  step: number;
+}
+
+/** Plays once, moving through the numbered beats, then rests on the last one. */
+function Scene({ beats, children }: { beats: number[]; children: (step: number, width: number) => ReactNode }) {
+  const [ref, width] = useWidth();
+  const script = async (a: Act<Step>) => {
+    for (let i = 0; i < beats.length; i++) {
+      await a.wait(beats[i]);
+      await a.set({ step: i + 1 });
+    }
+  };
+  return (
+    <div ref={ref} style={{ height: HEIGHT }}>
+      {width > 0 && (
+        <Stage<Step>
+          width={width}
+          height={HEIGHT}
+          theme="dark"
+          accent="#0a84ff"
+          initial={{ step: 0 }}
+          poster={{ step: beats.length }}
+          play="once"
+          script={script}
+          className="pj"
+        >
+          {(s) => children(s.step, width)}
+        </Stage>
+      )}
+    </div>
+  );
+}
+
+const SESSIONS = [
+  { name: "Fix login redirect", use: [0.2, 0.5, 0.5], done: 2 },
+  { name: "Write API tests", use: [0.1, 0.4, 0.8], done: 3 },
+  { name: "Update the docs", use: [0, 0.2, 0.45], done: 9 },
+];
+
+function CommandCenter() {
+  return (
+    <Scene beats={[500, 900, 1000, 900]}>
+      {(step, width) => {
+        const at = Math.min(Math.max(step - 1, 0), 2);
+        return (
+          <Window url="localhost:5757" className="pj-win" style={{ width: width - 48 }}>
+            <div className="pj-cockpit">
+              <div className="pj-rail">
+                {["Needs review", "CI", "Cost"].map((name, i) => (
+                  <span key={name} className="pj-kpi">
+                    <span className="pj-label">{name}</span>
+                    <Bar w={[28, 20, 36][i]} h={8} r={4} tone={5} />
+                  </span>
+                ))}
+              </div>
+              <span className="pj-label">Sessions</span>
+              {SESSIONS.map((s) => (
+                <span key={s.name} className="pj-session">
+                  <Check on={step >= s.done} pending={step >= 1} size={14} />
+                  <Text className="pj-session__name">{s.name}</Text>
+                  <span className="pj-meter">
+                    <span style={{ transform: `scaleX(${step ? s.use[at] : 0})` }} />
+                  </span>
+                </span>
+              ))}
+            </div>
+          </Window>
+        );
+      }}
+    </Scene>
+  );
+}
+
+function IntentFlow() {
+  const command = "list all files in frontend";
+  return (
+    <Scene beats={[500, 700, 900, 700, 700]}>
+      {(step) => (
+        <Window chrome="terminal" lights="grey" title="intentflow" className="pj-term">
+          <div>
+            <span className="pj-sigil">&gt;</span> <span className="pj-cmd">{command}</span>
+          </div>
+          <div className="pj-in" data-on={step >= 1 || undefined}>
+            {"  Planned workflow:"}
+          </div>
+          <div className="pj-in" data-on={step >= 2 || undefined}>
+            {"    step_1  "}
+            <span className="pj-tool">filesystem/list_directory</span>
+          </div>
+          <div className="pj-in pj-gap" data-on={step >= 3 || undefined}>
+            {"  Run? [y/n] "}
+            <span className="pj-answer">
+              <span data-on={step < 4 || undefined}>
+                <Caret />
+              </span>
+              <span className="pj-cmd" data-on={step >= 4 || undefined}>
+                y
+              </span>
+            </span>
+          </div>
+          <div className="pj-in pj-ok" data-on={step >= 5 || undefined}>
+            {"  Workflow completed successfully"}
+          </div>
+          <div className="pj-in" data-on={step >= 5 || undefined}>
+            {"    "}
+            <span className="pj-ok">●</span>
+            {" Step 1: filesystem/list_directory"}
+          </div>
+        </Window>
+      )}
+    </Scene>
+  );
+}
+
+const METRICS = ["Latency", "Tokens", "Failures", "Users"];
+const SHAPES = [
+  [52, 58, 50, 62, 55, 48, 51, 42, 44, 36, 38, 30],
+  [22, 28, 26, 38, 36, 48, 52, 50, 64, 70, 78, 88],
+];
+
+function UsageInsights() {
+  return (
+    <Scene beats={[300, 1900]}>
+      {(step, width) => {
+        const tokens = step >= 2;
+        return (
+          <div className="pj-panel" style={{ width: width - 48 }}>
+            <div className="pj-panel__head">
+              <Text className="pj-title">Agent usage</Text>
+              <span className="pj-export">Export CSV</span>
+            </div>
+            <Tabs items={METRICS} value={tokens ? 1 : 0} className="pj-tabs" />
+            <div className="pj-plot">
+              <Chart data={SHAPES[tokens ? 1 : 0]} max={100} width={width - 80} height={112} show={step >= 1} />
+            </div>
+          </div>
+        );
+      }}
+    </Scene>
+  );
+}
+
+const QUEUED = [2, 6, 8, 8, 4, 1];
+const WORKERS = [1, 1, 3, 5, 5, 1];
+
+function EncodePipeline() {
+  return (
+    <Scene beats={[500, 900, 900, 1200, 1200]}>
+      {(step, width) => (
+        <div className="pj-pipe" data-small={width < 336 || undefined}>
+          <div className="pj-stack">
+            <span className="pj-label">Redis queue</span>
+            <div className="pj-queue">
+              {Array.from({ length: 8 }, (_, i) => (
+                <span
+                  key={i}
+                  className="pj-chunk"
+                  data-on={i < QUEUED[step] || undefined}
+                  style={{ "--i": i } as CSSProperties}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="pj-flow" data-on={step >= 1 || undefined}>
+            <span className="pj-label">KEDA</span>
+            <span className="pj-wire" />
+          </div>
+          <div className="pj-stack">
+            <span className="pj-label">Encode workers</span>
+            <div className="pj-workers">
+              {Array.from({ length: 5 }, (_, i) => {
+                const on = i < WORKERS[step];
+                return (
+                  <span key={i} className="pj-pod" data-on={on || undefined} style={{ "--i": i } as CSSProperties}>
+                    <Spinner size={16} />
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </Scene>
+  );
+}
+
+// The studio's own seven stages, in order
+const STAGES = ["script", "beats", "tts", "stt", "image", "compose", "render"];
+const CAPTION = ["One", "page", "of", "notes", "becomes", "a", "film"];
+
+function VideoStudio() {
+  return (
+    <Scene beats={[500, 450, 450, 450, 450, 900, 450, 900]}>
+      {(step, width) => {
+        const wide = width >= 640;
+        return (
+          <div className="pj-studio" data-wide={wide || undefined}>
+            {wide && (
+              <div className="pj-film" data-on={step >= 6 || undefined}>
+                <span className="pj-caption">
+                  {CAPTION.map((word, i) => (
+                    <span key={word} data-on={step >= 8 || undefined} style={{ "--i": i } as CSSProperties}>
+                      {word}
+                    </span>
+                  ))}
+                </span>
+              </div>
+            )}
+            <div className="pj-stages">
+              {STAGES.map((name, i) => (
+                <span key={name} className="pj-stage" data-on={step > i || undefined}>
+                  <Check on={step >= i + 2} pending={step === i + 1} size={14} />
+                  {name}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      }}
+    </Scene>
+  );
+}
+
+const SCENES: Record<string, () => ReactNode> = {
+  "ai-video-studio": VideoStudio,
+  "command-center": CommandCenter,
+  intentflow: IntentFlow,
+  "usage-insights": UsageInsights,
+  "distributed-encode": EncodePipeline,
+};
+
+export default function ProjectScene({ slug }: { slug: string }) {
+  const Picture = SCENES[slug];
+  return Picture ? <Picture /> : null;
+}
