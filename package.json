@@ -4,14 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "eslint --max-warnings 0 && next build",
+    "build": "bun run check && next build",
     "start": "next start",
     "lint": "eslint --max-warnings 0",
     "lint:fix": "eslint --fix",
     "lint:proof": "node eslint-rules/history.test.mjs",
     "resume": "node scripts/resume.mjs",
     "icons": "node scripts/icons.mjs",
-    "check": "tsc --noEmit && eslint --max-warnings 0 && node scripts/resume.mjs --check"
+    "typecheck": "tsc --noEmit",
+    "check": "bun run typecheck && eslint --max-warnings 0 && node scripts/resume.mjs --check"
   },
   "dependencies": {
     "framer-motion": "^12.38.0",

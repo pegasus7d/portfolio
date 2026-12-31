@@ -38,9 +38,9 @@ export const PageError = ({ error }: { error: unknown }) => <Broken page error={
  * Next.js has catchError for this, but it brings its old error page along, which is too heavy for the home page.
  */
 export default class Safe extends Component<Note & { children: ReactNode }, { broke?: { error: unknown } }> {
-  state: { broke?: { error: unknown } } = {};
+  override state: { broke?: { error: unknown } } = {};
   static getDerivedStateFromError(error: unknown) { return { broke: { error } }; }
-  render() {
+  override render() {
     const { broke } = this.state, { children, ...note } = this.props;
     return broke ? <Broken {...broke} {...note} /> : children;
   }
