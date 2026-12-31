@@ -160,7 +160,7 @@ export default function Voyage({ jobs }: { jobs: Job[] }) {
   };
 
   return (
-    <div className="vy" ref={root} data-away={away || undefined} data-trip data-trip-skip={120}>
+    <div className="vy" ref={root} data-away={away || undefined} data-trip>
       <div className="vy-chart" onPointerDown={drag} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop}>
         <div className="vy-wide"><Sea chart={WIDE} p={p} at={at} /></div>
         <div className="vy-tall"><Sea chart={TALL} p={p} at={at} /></div>

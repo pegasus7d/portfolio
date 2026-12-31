@@ -166,7 +166,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     if (at > last) { pose(last); climb(at - last); return; }
     const i = Math.min(Math.floor(at), last - 1);
     // Hold still where there are words, travel in between
-    const f = smooth(0.2, 0.8, at - i);
+    // Except at the very start, where the camera sets off with the first bit of scrolling: standing still there feels broken.
+    const s = Math.min(1, (at - i) / 0.8), f = i === 0 ? 0.5 * s + 2 * s ** 2 - 1.5 * s ** 3 : smooth(0.2, 0.8, at - i);
     const k = (i + f) / last;
     const tall = width < height;
     paths.from.getPoint(k, camera.position);

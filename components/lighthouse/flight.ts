@@ -1,8 +1,6 @@
 import type { RefObject } from "react";
 import { gsap, whenMotionAllowed } from "@/lib/gsap";
-
-/** The share of the scroll for the three results. The rest is the climb, until the sea is a map. */
-const RESULTS_END = 0.64;
+import { FIRST_WORDS, READ, RESULTS_END, middleOf } from "./results";
 
 /** How far something is that begins at `start` and takes `length`: 0 before it, 1 after it */
 const part = (at: number, start: number, length: number) => Math.min(1, Math.max(0, (at - start) / length));
@@ -13,14 +11,15 @@ const up = (px: number) => (px ? `translateY(${px.toFixed(2)}px)` : "none");
 /** Everything the opening shows at one place on the way, 0 to 1. The same place always gives the same answer. */
 function pictureAt(at: number, stops: number) {
   const last = stops / (stops + 1);
-  const intro = 1 - part(at, 0.05, 0.07), ends = 1 - part(at, RESULTS_END + 0.04, 0.06), dusk = part(at, RESULTS_END + 0.06, 0.12);
+  const intro = 1 - part(at, FIRST_WORDS.stay, FIRST_WORDS.gone - FIRST_WORDS.stay), ends = 1 - part(at, RESULTS_END + 0.04, 0.06), dusk = part(at, RESULTS_END + 0.06, 0.12);
+  // The words move with the very first bit of scrolling. The screen itself is pinned here, so nothing else shows that the page answers.
   const look: Record<string, string> = {
-    "--intro": intro.toFixed(3), "--intro-seen": seen(intro), "--intro-move": up(-48 * (1 - intro)),
+    "--intro": intro.toFixed(3), "--intro-seen": seen(intro), "--intro-move": up(-80 * part(at, 0, FIRST_WORDS.gone)),
     "--ends": ends.toFixed(3), "--ends-seen": seen(ends),
     "--dusk": dusk.toFixed(3), "--dusk-seen": seen(dusk),
   };
   for (let i = 1; i <= stops; i++) {
-    const middle = (i / stops) * RESULTS_END, come = part(at, middle - 0.065, 0.04), go = part(at, middle + 0.04, 0.035);
+    const middle = middleOf(i), come = part(at, middle - READ.before, 0.04), go = part(at, middle + READ.after - 0.035, 0.035);
     look[`--stop-${i}`] = (come - go).toFixed(3);
     look[`--stop-${i}-seen`] = seen(come - go);
     look[`--stop-${i}-move`] = up(32 * (1 - come) - 32 * go);

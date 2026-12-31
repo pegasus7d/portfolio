@@ -1,12 +1,13 @@
 import { holds } from "@/lib/invariant";
-import { CHAPTERS, type JourneyStepId } from "@/lib/journey";
+import { CHAPTERS, restOf, type JourneyStepId } from "@/lib/journey";
+import { FIRST_WORDS, READ, RESULTS, middleOf } from "@/components/lighthouse/results";
 
 /** Set on <html> while the trip runs, so parts that play by themselves can keep pace */
 const ON_TRIP = "data-trip-on";
 export const onTrip = () => document.documentElement.hasAttribute(ON_TRIP);
 
 /** The part of the screen that decides which chapter you are in */
-const LINE = 0.45, MENU = 80, DOCK = 88;
+const LINE = 0.45;
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 const top = (id: JourneyStepId) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity;
 
@@ -19,14 +20,22 @@ export function whereabouts() {
   return i + (Number.isFinite(span) && span > 0 ? Math.min(0.999, Math.max(0, (line - tops[i]) / span)) : 0);
 }
 
-/** Where the page has to stand to show a chapter's main picture */
-function stand(id: JourneyStepId) {
-  const section = document.getElementById(id);
-  if (!section) return null;
-  const main = section.querySelector<HTMLElement>("[data-trip]") ?? section, r = main.getBoundingClientRect(), room = window.innerHeight - MENU - DOCK;
-  // Centre it if it fits. A taller one starts at its top, and may say how much of that can slip under the menu.
-  const spare = r.height > room ? Number(main.dataset.tripSkip ?? 0) : 0;
-  return Math.max(0, window.scrollY + r.top - MENU - Math.max(0, (room - r.height) / 2) + spare);
+/**
+ * How much of a chapter lies below the screen when it has been reached. While the trip waits there the page goes on
+ * slowly through that part, so it never stands still, and the visitor sees all of it.
+ */
+function below(id: JourneyStepId) {
+  const main = document.getElementById(id)?.querySelector("[data-trip]"), at = restOf(id);
+  if (!main || at === null) return 0;
+  const bar = document.querySelector(".gu")?.getBoundingClientRect().top ?? 0, foot = bar > window.innerHeight / 2 ? bar : window.innerHeight;
+  return Math.min(window.innerHeight * 0.8, Math.max(0, main.getBoundingClientRect().bottom + window.scrollY - at - foot + 16));
+}
+
+/** The opening, in shares of its scroll per second: slow at first and at each result, quicker in between */
+function pace(at: number) {
+  if (at < FIRST_WORDS.stay) return 0.024;
+  for (let i = 1; i <= RESULTS; i++) if (at > middleOf(i) - READ.before && at < middleOf(i) + READ.after) return 0.052;
+  return 0.12;
 }
 
 /**
@@ -36,10 +45,12 @@ function stand(id: JourneyStepId) {
 export function startTrip(onEnd: () => void) {
   const lost = CHAPTERS.filter((c) => !document.getElementById(c.id)).map((c) => c.id);
   holds(!lost.length, `The trip stops half way: no section has the id ${lost} from lib/journey.ts`);
-  const here = Math.floor(whereabouts());
-  let i = here === CHAPTERS.length - 1 ? 0 : here;
-  let from = window.scrollY, own = from, began = performance.now(), moving = i > 0 || from > 40, frame = 0;
-  const inputs = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+  const found = Math.floor(whereabouts()), end = CHAPTERS.length - 1, rest = restOf(CHAPTERS[found].id) ?? 0;
+  // Someone who has already arrived at a chapter wants to go on, not to wait there. At the end the trip begins again.
+  let i = found === end ? 0 : found > 0 && window.scrollY > rest - window.innerHeight * 0.1 ? found + 1 : found;
+  let from = window.scrollY, own = from, began = performance.now(), last = began, speed = 0, moving = i > 0 || found === end, frame = 0;
+  // A click can come alone: a screen reader presses a button without a finger or a key
+  const inputs = ["wheel", "touchstart", "pointerdown", "keydown", "click"] as const;
 
   const stop = () => {
     cancelAnimationFrame(frame);
@@ -52,21 +63,30 @@ export function startTrip(onEnd: () => void) {
   const presses = (e: Event) => e.type !== "wheel" && !(e instanceof KeyboardEvent && !["Enter", " ", "Tab", "Shift"].includes(e.key));
   const taken = (e: Event) => { if (!(presses(e) && e.target instanceof Element && e.target.closest(".gu"))) stop(); };
   const tick = (now: number) => {
-    const chapter = CHAPTERS[i], t = (now - began) / 1000, to = stand(chapter.id);
+    const chapter = CHAPTERS[i], t = (now - began) / 1000, step = Math.min(0.1, Math.max(0, now - last) / 1000), to = restOf(chapter.id);
+    last = now;
     if (to === null) { stop(); return; }
+    const next = () => {
+      if (i === end) { stop(); return false; }
+      i++; from = own; moving = true; began = now; speed = 0;
+      return true;
+    };
     if (moving) {
-      const k = Math.min(1, t / 1.7);
-      own = from + ((i === 0 ? 0 : to) - from) * ease(k);
+      // A longer way takes a little longer, so the world behind has time to sail there
+      const k = Math.min(1, t / Math.min(3, Math.max(1.6, Math.abs(to - from) / window.innerHeight)));
+      own = from + (to - from) * ease(k);
       if (k === 1) { moving = false; began = now; }
+    } else if (i === 0) {
+      // The opening is a flight through its own scenes. It sets off at once; the time to read comes from going slowly.
+      const flight = document.getElementById(chapter.id), way = flight ? flight.offsetHeight - window.innerHeight : 0, at = way > 0 ? own / way : 1;
+      speed += (pace(at) - speed) * (1 - Math.exp(-step * 5));
+      own += way * speed * step;
+      if (at >= 1 && !next()) return;
     } else {
-      // The opening is a flight through its own scenes; the other chapters play by themselves while we wait
-      const flight = i === 0 ? document.getElementById(chapter.id) : null;
-      if (flight) own = Math.max(0, flight.offsetHeight - window.innerHeight) * ease(Math.max(0, Math.min(1, (t - 3) / (chapter.stay - 3))));
-      else if (Math.abs(to - own) > 1) own += (to - own) * 0.12;
-      if (t >= chapter.stay) {
-        if (i === CHAPTERS.length - 1) { stop(); return; }
-        i++; from = window.scrollY; moving = true; began = now;
-      }
+      // The parts of a chapter play by themselves while we are there, and the page goes on softly
+      const goal = to + below(chapter.id) * ease(Math.min(1, t / chapter.stay));
+      own += (goal - own) * (1 - Math.exp(-step * 8));
+      if (t >= chapter.stay && !next()) return;
     }
     window.scrollTo({ top: own, behavior: "instant" });
     frame = requestAnimationFrame(tick);
@@ -91,7 +111,7 @@ export function offerTrip(onArm: (armed: boolean) => void, onStart: () => void) 
   let known = true;
   try { known = sessionStorage.getItem(OFFERED) !== null; } catch { /* private window: just do not start by itself */ }
   if (known || window.scrollY > 8 || window.location.hash || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return () => undefined;
-  const inputs = ["wheel", "touchstart", "pointerdown", "keydown", "scroll", "pointermove"] as const;
+  const inputs = ["wheel", "touchstart", "pointerdown", "keydown", "click", "scroll", "pointermove"] as const;
   let at: { x: number; y: number } | null = null, show: ReturnType<typeof setTimeout> | undefined, go: ReturnType<typeof setTimeout> | undefined;
   const off = () => { clearTimeout(show); clearTimeout(go); inputs.forEach((n) => window.removeEventListener(n, touched)); };
   const done = () => { off(); onArm(false); try { sessionStorage.setItem(OFFERED, "1"); } catch { /* nothing to remember */ } };
