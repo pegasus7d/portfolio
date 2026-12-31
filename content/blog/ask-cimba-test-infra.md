@@ -3,7 +3,7 @@ title: "Cutting 71% Duplicate YAML: Re-architecting LLM Test Infrastructure"
 slug: "ask-cimba-test-infra"
 date: "2026-02-15"
 tags: ["testing", "java", "ci-cd", "llm"]
-summary: "How I replaced a 700-line Python test runner with modular Java and consolidated 55 provider files into 11 shared question sets."
+summary: "Five AI providers, five copies of the same test questions. I folded 55 files into 11, so adding a provider is one small file."
 draft: false
 ---
 

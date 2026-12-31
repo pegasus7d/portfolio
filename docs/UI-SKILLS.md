@@ -85,6 +85,7 @@ Visitors never see that button.
 | 31 Dec 2026 | A "Why it matters" line on every project, written for someone who does not write code | `taste-copywriting` | `content/projects/` |
 | 31 Dec 2026 | Fixed the phone that left its place when a page was opened from the home page | `break-ui` | `components/demos/CustomerPhone.tsx` |
 | 31 Dec 2026 | Skills became a sky: pick a role or a skill and the projects that used it light up. The dot menu became a lamp on a rope | `frontend-atlas`, `choreograph`, `accessible-animation` | `components/play/SkillSky.tsx`, `components/journey/` |
+| 31 Dec 2026 | The blog cards act out their idea in a short film that can be paused, with a plain summary | `stageshow`, `taste-copywriting` | `components/stageshow/PostScene.tsx`, `components/play/PostCard.tsx` |
 
 ## Where things stand
 

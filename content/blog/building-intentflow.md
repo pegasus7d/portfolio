@@ -3,7 +3,7 @@ title: "Building IntentFlow: Why I Chose a Compiler Model Over Agent Loops"
 slug: "building-intentflow"
 date: "2026-03-01"
 tags: ["go", "llm", "system-design", "mcp"]
-summary: "How I designed a deterministic LLM execution system in Go using a compiler-style pipeline instead of open-ended agent loops."
+summary: "Most AI agents make it up as they go. Mine writes a plan first, you approve it, and it runs the same steps each time."
 draft: false
 ---
 
