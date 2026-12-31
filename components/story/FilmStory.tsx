@@ -8,9 +8,9 @@ import "./story.css";
 /** From one real run of the studio: its topic, voice and pictures. The narration is shortened to three lines. */
 const TOPIC = "how a lighthouse works";
 const SHOTS = [
-  { line: "A lighthouse is a tall tower with a powerful light at the top.", image: "/videos/shots/1.jpg" },
-  { line: "The light is magnified and projected by a Fresnel lens.", image: "/videos/shots/2.jpg" },
-  { line: "Mechanical systems control the flashing of the light.", image: "/videos/shots/3.jpg" },
+  { line: "A lighthouse is a tall tower with a powerful light at the top.", image: "/videos/shots/1.webp" },
+  { line: "The light is magnified and projected by a Fresnel lens.", image: "/videos/shots/2.webp" },
+  { line: "Mechanical systems control the flashing of the light.", image: "/videos/shots/3.webp" },
 ];
 /** Peaks of the recorded narration */
 const VOICE = [
@@ -151,7 +151,7 @@ export default function FilmStory() {
             <video
               ref={video}
               src="/videos/lighthouse-loop.mp4"
-              poster="/videos/lighthouse-loop.jpg"
+              poster="/videos/lighthouse-loop.webp"
               muted
               loop
               playsInline
