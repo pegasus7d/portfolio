@@ -81,6 +81,8 @@
     /* by hand: the footer on a phone */
     @media (orientation: portrait) { & #contact .scene { padding-bottom: 304px; } & #contact [data-view]:empty { min-height: 44svh; } }
     @media (orientation: landscape) { & #contact [data-view]:empty { position: absolute; inset: 0 0 128px 52%; min-height: 0; } }
+    /* by hand: on a low screen, like a phone on its side, only what lies between the menu and the footer can be seen at the end */
+    @media (orientation: landscape) and (max-height: 500px) { & #contact [data-view]:empty { top: auto; bottom: 152px; height: calc(100svh - 224px); } }
   }
 
   /* A title arrives when the world has arrived, so nothing sails through its words on the way */
