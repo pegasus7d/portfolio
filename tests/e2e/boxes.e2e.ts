@@ -50,6 +50,8 @@ test("the career card is only as tall as its words", async ({ page }) => {
   await jumpTo(page, ".vy-jobs");
   for (const port of [0, 1, 2, 3]) {
     await page.locator(".vy-port").nth(port).click();
+    // The boat sails there first; until then the old card is still the one on show
+    await expect(page.locator(".vy-jobs > article").nth(port)).toHaveAttribute("data-on");
     await expect.poll(() => page.locator(".vy-jobs").evaluate((el) => Math.abs((el.querySelector(".lit")?.getBoundingClientRect().height ?? 0) - (el.querySelector("article[data-on]")?.getBoundingClientRect().height ?? 0))),
       `The box around port ${port + 1} is not the height of its words. See fit in components/world/Lit.tsx.`).toBeLessThan(2);
   }
