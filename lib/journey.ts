@@ -85,15 +85,15 @@ export const isSettling = () => settling !== null;
 export function settleOn(id: string, past?: number) {
   settling?.();
   if (!document.getElementById(id)) return;
+  const back = past !== undefined, root = document.documentElement;
   let quiet: ReturnType<typeof setTimeout> | undefined;
   const fix = () => {
     // Asked again each time: a placeholder may have been replaced by the real section
     const el = document.getElementById(id);
     if (!el) return;
     const off = offBy(el) + (past ?? 0);
-    if (Math.abs(off) > (past === undefined ? 4 : 1)) window.scrollBy({ top: off, behavior: "instant" });
+    if (Math.abs(off) > (back ? 1 : 4)) window.scrollBy({ top: off, behavior: "instant" });
   };
-  const back = past !== undefined, root = document.documentElement;
   // Wait for a smooth scroll to finish before correcting it. A return does not glide: the browser may still go to the
   // section in the address by itself, and that is put right before anyone sees it.
   const later = () => { if (back) { fix(); return; } clearTimeout(quiet); quiet = setTimeout(fix, 160); };
