@@ -3,11 +3,10 @@ import { Hero, Projects, Skills } from "@/components/sections";
 import { HomeScrollBridge } from "@/components/journey";
 import {
   AboutChunkFallback,
-  BlogChunkFallback,
   ContactChunkFallback,
   GraphChunkFallback,
 } from "@/components/ui/ChunkFallbacks";
-import { getAllProjects, getAllPosts } from "@/lib/content";
+import { getAllProjects } from "@/lib/content";
 import { buildOverviewGraph } from "@/lib/graph";
 import { getPersonSchema } from "@/lib/jsonld";
 
@@ -19,17 +18,12 @@ const GraphSection = dynamic(() => import("@/components/graph/GraphSection"), {
   loading: () => <GraphChunkFallback />,
 });
 
-const BlogPreview = dynamic(() => import("@/components/sections/BlogPreview"), {
-  loading: () => <BlogChunkFallback />,
-});
-
 const Contact = dynamic(() => import("@/components/sections/Contact"), {
   loading: () => <ContactChunkFallback />,
 });
 
 export default function Home() {
   const projects = getAllProjects();
-  const posts = getAllPosts().slice(0, 3);
   const jsonLd = getPersonSchema();
   const overviewData = buildOverviewGraph();
   return (
@@ -44,7 +38,6 @@ export default function Home() {
       <Projects projects={projects} />
       <Skills />
       <GraphSection />
-      <BlogPreview posts={posts} />
       <Contact />
     </>
   );

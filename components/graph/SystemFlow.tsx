@@ -61,7 +61,7 @@ export default function SystemFlow() {
   const at = beat?.at ?? 0;
 
   return (
-    <div ref={box} className="fl">
+    <div ref={box} className="fl" data-trip>
       <div className="fl-tabs" role="group" aria-label="Pick a system">
         {SYSTEMS.map((s, i) => <button key={s.slug} type="button" aria-pressed={i === which} onClick={() => pick(i)}>{s.name}</button>)}
       </div>

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SectionWrapper } from "@/components/layout";
-import { SectionContinue } from "@/components/journey";
+import { ChapterTitle } from "@/components/journey";
+import Showcase from "@/components/play/Showcase";
 import Playground from "@/components/play/Playground";
 import ProjectCard from "@/components/projects/ProjectCard";
 import {
@@ -19,11 +20,13 @@ interface ProjectsSectionProps {
 
 export default function Projects({ projects }: ProjectsSectionProps) {
   const [highlightSlugs, setHighlightSlugs] = useState<string[]>([]);
+  const all = useRef<HTMLDetailsElement>(null);
   const clearTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     const arm = (slugs: string[]) => {
       if (clearTimer.current) clearTimeout(clearTimer.current);
+      if (all.current) all.current.open = true;
       setHighlightSlugs(slugs);
       clearTimer.current = setTimeout(() => setHighlightSlugs([]), 5000);
     };
@@ -45,32 +48,30 @@ export default function Projects({ projects }: ProjectsSectionProps) {
   }, []);
 
   return (
-    <SectionWrapper id="projects" staggerChildren>
-      <h2 className="text-3xl font-bold sm:text-4xl">Projects</h2>
-      <p className="mt-2 max-w-2xl text-base text-[var(--text-muted)]">
-        Try them here. No sign-up, and nothing is really sent.
-      </p>
+    <SectionWrapper id="projects">
+      <ChapterTitle id="projects">Three to remember. They turn by themselves, or pick one.</ChapterTitle>
+      <Showcase projects={projects} />
 
-      <Playground />
-
-      <h3 className="mt-20 text-xl font-semibold">All projects</h3>
-
-      <div className="mt-6 grid min-w-0 gap-6 md:grid-cols-2">
-        {projects.map((project, i) => (
-          <ProjectCard
-            key={project.slug}
-            lead={i === 0 || project.slug === "cimba"}
-            project={project}
-            highlighted={highlightSlugs.includes(project.slug)}
-          />
-        ))}
-      </div>
-
-      <p className="mt-6 text-center text-xs text-[var(--text-muted)]">
-        The AI Video Studio film is real. The other pictures are illustrations, not screenshots.
-      </p>
-
-      <SectionContinue cta="Explore skills & stack" toId="skills" />
+      <details className="more-work" ref={all}>
+        <summary>See all {projects.length} projects</summary>
+        <div className="mt-6 grid min-w-0 gap-6 md:grid-cols-2">
+          {projects.map((project, i) => (
+            <ProjectCard
+              key={project.slug}
+              lead={i === 0 || project.slug === "cimba"}
+              project={project}
+              highlighted={highlightSlugs.includes(project.slug)}
+            />
+          ))}
+        </div>
+        <p className="mt-6 text-center text-xs text-[var(--text-muted)]">
+          The AI Video Studio film is real. The other pictures are illustrations, not screenshots.
+        </p>
+      </details>
+      <details className="more-work">
+        <summary>Play with all nine demos here</summary>
+        <Playground />
+      </details>
     </SectionWrapper>
   );
 }

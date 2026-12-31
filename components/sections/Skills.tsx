@@ -1,5 +1,5 @@
 import { SectionWrapper } from "@/components/layout";
-import { SectionContinue } from "@/components/journey";
+import { ChapterTitle } from "@/components/journey";
 import SkillHarbour from "@/components/harbour/SkillHarbour";
 import CompareSkills from "@/components/harbour/CompareSkills";
 import { getAllProjects } from "@/lib/content";
@@ -68,10 +68,8 @@ export default function Skills() {
   const Skillful = process.env.NODE_ENV === "development" ? CompareSkills : SkillHarbour;
   return (
     <SectionWrapper id="skills">
-      <h2 className="text-3xl font-bold sm:text-4xl">Skills</h2>
-      <p className="mt-2 text-base text-[var(--text-muted)]">Say what you need. The projects that used it sail in, best match first.</p>
+      <ChapterTitle id="skills">Say what you need. The projects that used it sail in, best match first.</ChapterTitle>
       <Skillful groups={groups} projects={list} used={used} />
-      <SectionContinue cta="See systems I designed" toId="graph" />
     </SectionWrapper>
   );
 }

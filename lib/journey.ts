@@ -1,5 +1,5 @@
 /**
- * Single-page guided flow: section order, labels, and “what’s next” copy.
+ * Single-page guided flow: section order, questions, and the pace of the guided trip.
  */
 
 export type JourneyStepId =
@@ -8,92 +8,23 @@ export type JourneyStepId =
   | "projects"
   | "skills"
   | "graph"
-  | "blog"
   | "contact";
 
-export interface JourneyStep {
-  id: JourneyStepId;
-  /** Short label for dots / tooltips */
-  short: string;
-  /** Navbar-style name */
-  navLabel: string;
-  /** CTA at bottom of this section (null = last) */
-  nextCta: string | null;
-  /** Target id for the CTA anchor */
-  nextTargetId: JourneyStepId | null;
-}
-
-export const JOURNEY_STEPS: JourneyStep[] = [
-  {
-    id: "intro",
-    short: "Intro",
-    navLabel: "Intro",
-    nextCta: "See how my path connects ↓",
-    nextTargetId: "about",
-  },
-  {
-    id: "about",
-    short: "Path",
-    navLabel: "About",
-    nextCta: "See projects I built ↓",
-    nextTargetId: "projects",
-  },
-  {
-    id: "projects",
-    short: "Work",
-    navLabel: "Projects",
-    nextCta: "Explore skills & stack ↓",
-    nextTargetId: "skills",
-  },
-  {
-    id: "skills",
-    short: "Skills",
-    navLabel: "Skills",
-    nextCta: "See systems I designed ↓",
-    nextTargetId: "graph",
-  },
-  {
-    id: "graph",
-    short: "Systems",
-    navLabel: "Architecture",
-    nextCta: "Read my thinking ↓",
-    nextTargetId: "blog",
-  },
-  {
-    id: "blog",
-    short: "Blog",
-    navLabel: "Blog",
-    nextCta: "Get in touch ↓",
-    nextTargetId: "contact",
-  },
-  {
-    id: "contact",
-    short: "Contact",
-    navLabel: "Contact",
-    nextCta: null,
-    nextTargetId: null,
-  },
+/**
+ * The page as one night at sea. Each chapter answers one question and leads to the next.
+ * `say` is read out on the guided trip, and `stay` is how many seconds the trip waits there.
+ */
+export const CHAPTERS: { id: JourneyStepId; hour: string; question: string; say: string; stay: number }[] = [
+  { id: "intro", hour: "Dusk", question: "Who is this?", say: "I build AI systems, and the backend behind them.", stay: 15 },
+  { id: "about", hour: "Night", question: "Where have I worked?", say: "Two internships during my degree, then Cimba.ai.", stay: 9 },
+  { id: "projects", hour: "Midnight", question: "What have I built?", say: "Three projects to remember.", stay: 13.5 },
+  { id: "skills", hour: "In harbour", question: "Can I do the job you have?", say: "Pick a role, and the best projects come in.", stay: 8 },
+  { id: "graph", hour: "Rough weather", question: "What if things go wrong?", say: "Good systems are ready for a bad day.", stay: 10 },
+  { id: "contact", hour: "Sunrise", question: "Shall we talk?", say: "That is the trip. I would love to chat.", stay: 3 },
 ];
 
-/** Sections used for scroll-spy + progress (subset of journey; intro optional). */
-export const SCROLL_SPY_IDS: JourneyStepId[] = [
-  "intro",
-  "about",
-  "projects",
-  "skills",
-  "graph",
-  "blog",
-  "contact",
-];
-
-export const NAV_SCROLL_SPY_IDS: JourneyStepId[] = [
-  "about",
-  "projects",
-  "skills",
-  "graph",
-  "blog",
-  "contact",
-];
+/** Sections the menu and the address follow */
+export const SCROLL_SPY_IDS: JourneyStepId[] = CHAPTERS.map((c) => c.id);
 
 export type JourneyDetail = {
   activeId: JourneyStepId | "";

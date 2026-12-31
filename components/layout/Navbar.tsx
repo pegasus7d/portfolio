@@ -24,7 +24,7 @@ const NAV_LINKS = [
   { label: "Projects", href: "/#projects", sectionId: "projects" as const },
   { label: "Skills", href: "/#skills", sectionId: "skills" as const },
   { label: "Architecture", href: "/#graph", sectionId: "graph" as const },
-  { label: "Blog", href: "/#blog", sectionId: "blog" as const },
+  { label: "Blog", href: "/blog", sectionId: "blog" as const },
   { label: "Contact", href: "/#contact", sectionId: "contact" as const },
 ] as const;
 
@@ -58,8 +58,7 @@ export default function Navbar() {
   const { activeSection, scrollProgress } = useHomeJourney();
 
   const blogActive =
-    pathname.startsWith("/blog") ||
-    (pathname === "/" && activeSection === "blog");
+    pathname.startsWith("/blog");
 
   useEffect(() => {
     if (mobileOpen) {

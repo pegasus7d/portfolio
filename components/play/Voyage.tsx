@@ -136,10 +136,13 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
     if (!begun.current) { begun.current = true; set(0); }
     const next = () => {
       const here = Math.round(now.current), to = here === last ? 0 : here + 1;
-      sail(to, to ? 1700 : 700);
-      timer = setTimeout(next, STAY + (to ? 1700 : 2100));
+      // On the guided trip there is only time for a glance at each port
+      const quick = document.documentElement.hasAttribute("data-trip-on");
+      if (quick && here === last) { timer = setTimeout(next, STAY); return; }
+      sail(to, to ? (quick ? 900 : 1700) : 700);
+      timer = setTimeout(next, quick ? 2300 : STAY + (to ? 1700 : 2100));
     };
-    timer = setTimeout(next, STAY - 2000);
+    timer = setTimeout(next, document.documentElement.hasAttribute("data-trip-on") ? 1300 : STAY - 2000);
     return () => clearTimeout(timer);
   }, [inView, touring, last, sail, set]);
 
@@ -164,7 +167,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
   };
 
   return (
-    <div className="vy" ref={root}>
+    <div className="vy" ref={root} data-trip data-trip-skip={120}>
       <div className="vy-chart" onPointerDown={drag} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop}>
         <div className="vy-wide"><Sea chart={WIDE} p={p} at={at} /></div>
         <div className="vy-tall"><Sea chart={TALL} p={p} at={at} /></div>

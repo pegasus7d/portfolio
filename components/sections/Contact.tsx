@@ -54,7 +54,7 @@ export default function Contact() {
         <h2
           className="relative z-10 inline-block text-3xl font-bold sm:text-4xl"
         >
-          Get in touch
+          Shall we talk?
         </h2>
 
         <p

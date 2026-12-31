@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { inter, jetbrainsMono } from "@/lib/fonts";
 import { siteUrl, siteUrlObject } from "@/lib/site";
 import { Navbar, Footer } from "@/components/layout";
-import { JourneyRail } from "@/components/journey";
+import { Guide } from "@/components/journey";
 import MotionProvider from "@/components/ui/MotionProvider";
 import { DevAnnotations } from "@/components/DevAnnotations";
 import "./globals.css";
@@ -64,7 +64,7 @@ export default function RootLayout({
         <main id="main-content" className="min-w-0 max-w-full overflow-x-clip pt-16">
           {children}
         </main>
-        <JourneyRail />
+        <Guide />
         <Footer />
         </MotionProvider>
         <DevAnnotations />

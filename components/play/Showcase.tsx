@@ -1,0 +1,67 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { isLight } from "@/lib/light";
+import type { ProjectMeta } from "@/lib/types";
+import "./showcase.css";
+
+const ProjectScene = dynamic(() => import("@/components/stageshow/ProjectScene"), { ssr: false });
+
+/** The three to remember, each with the one result that says most */
+const BEST = [
+  { slug: "cimba", value: "38 s → 6 s", note: "to export a month of data, measured on my own computer" },
+  { slug: "integrations", value: "1 question", note: "answered from several business apps at once" },
+  { slug: "ai-video-studio", value: "Notes → film", note: "in seven steps, and a crash never means starting over" },
+];
+const STAY = 8000, HURRY = 4400;
+
+/** Three projects, one at a time. They turn by themselves until someone picks one. */
+export default function Showcase({ projects }: { projects: ProjectMeta[] }) {
+  const list = BEST.flatMap((b) => { const p = projects.find((q) => q.slug === b.slug); return p ? [{ ...p, ...b }] : []; });
+  const [at, setAt] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [seen, setSeen] = useState(false);
+  const [near, setNear] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const close = new IntersectionObserver(([e]) => { if (e.isIntersecting) setNear(true); }, { rootMargin: "600px 0px" });
+    const sight = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.4 });
+    close.observe(el); sight.observe(el);
+    return () => { close.disconnect(); sight.disconnect(); };
+  }, []);
+  useEffect(() => {
+    if (!seen || !playing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // On the guided trip all three have to fit in the time we stay
+    const timer = setTimeout(() => setAt((n) => (n + 1) % list.length), document.documentElement.hasAttribute("data-trip-on") ? HURRY : STAY);
+    return () => clearTimeout(timer);
+  }, [seen, playing, at, list.length]);
+
+  const now = list[at];
+  return (
+    <div className="sw" ref={root} data-trip data-running={(seen && playing) || undefined}>
+      <div className="sw-tabs" role="group" aria-label="My three best projects">
+        {list.map((p, i) => <button key={p.slug} type="button" aria-pressed={i === at} onClick={() => { setPlaying(false); setAt(i); }}><span>{p.title}</span><i aria-hidden="true" /></button>)}
+        <button type="button" className="sw-pause" onClick={() => setPlaying(!playing)} aria-label={playing ? "Stop turning" : "Turn by itself"}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{playing ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}</svg>
+        </button>
+      </div>
+      <article key={now.slug}>
+        <div className="sw-film" aria-hidden="true">{near && (now.slug === "ai-video-studio"
+          // The film itself says more than its steps
+          ? <video src="/videos/lighthouse-loop.mp4" poster="/videos/lighthouse-loop.jpg" autoPlay={!isLight()} preload={isLight() ? "none" : "auto"} muted loop playsInline />
+          : <ProjectScene slug={now.slug} />)}</div>
+        <div className="sw-words">
+          <h3>{now.title}</h3>
+          <p>{now.why}</p>
+          <p className="sw-result"><b>{now.value}</b>{now.note}</p>
+          <Link href={`/projects/${now.slug}`} className="btn-primary self-start">Try it <span aria-hidden="true">&rarr;</span></Link>
+        </div>
+      </article>
+    </div>
+  );
+}

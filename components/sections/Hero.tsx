@@ -50,7 +50,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section id="intro" ref={section} className="relative -mt-16 h-[420svh] motion-reduce:h-auto">
+    <section id="intro" ref={section} className="relative -mt-16 h-[340svh] motion-reduce:h-auto">
       <div ref={stage} className="night sticky top-0 flex h-[100svh] flex-col overflow-hidden px-4 pt-28 sm:px-6 motion-reduce:relative md:justify-center md:pt-16">
         <LighthouseScene flight={flight} />
         <div
@@ -94,7 +94,7 @@ export default function Hero() {
 
         <Highlights stage={stage} />
 
-        <p data-intro className="steer-hint absolute inset-x-0 bottom-24 sm:bottom-8 text-center text-sm text-foreground/80" aria-hidden="true">
+        <p data-intro className="steer-hint absolute inset-x-0 bottom-40 sm:bottom-28 text-center text-sm text-foreground/80" aria-hidden="true">
           <span className="pointer-coarse:hidden">Point the light at a star to see what I achieved</span>
           <span className="hidden pointer-coarse:inline">Tap a star to see what I achieved</span>
         </p>
@@ -103,7 +103,7 @@ export default function Hero() {
           <div
             key={stop.value}
             data-stop
-            className="invisible absolute inset-x-0 bottom-24 px-4 motion-reduce:hidden sm:px-6 md:bottom-auto md:top-1/2 md:-translate-y-1/2"
+            className="invisible absolute inset-x-0 bottom-44 px-4 motion-reduce:hidden sm:px-6 md:bottom-auto md:top-1/2 md:-translate-y-1/2"
           >
             <div className="mx-auto max-w-5xl">
               <div className={`max-w-sm ${stop.side}`}>
