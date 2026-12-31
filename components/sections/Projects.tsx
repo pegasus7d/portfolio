@@ -1,17 +1,23 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { SectionWrapper } from "@/components/layout";
 import { ChapterTitle } from "@/components/journey";
 import Showcase from "@/components/play/Showcase";
-import Playground from "@/components/play/Playground";
 import ProjectCard from "@/components/projects/ProjectCard";
+import { useInView } from "@/hooks/useInView";
 import type { ProjectMeta } from "@/lib/types";
+
+// Folded away, so it loads when a reader comes near it and is ready before they can open it
+const Playground = dynamic(() => import("@/components/play/Playground"), { ssr: false });
 
 interface ProjectsSectionProps {
   projects: ProjectMeta[];
 }
 
 export default function Projects({ projects }: ProjectsSectionProps) {
+  const { ref: demos, inView: nearDemos } = useInView<HTMLDetailsElement>({ threshold: 0, rootMargin: "800px 0px" });
+
   return (
     <SectionWrapper id="projects">
       <ChapterTitle id="projects">Three to remember. They turn by themselves, or pick one.</ChapterTitle>
@@ -32,9 +38,9 @@ export default function Projects({ projects }: ProjectsSectionProps) {
           The AI Video Studio film is real. The other pictures are illustrations, not screenshots.
         </p>
       </details>
-      <details className="more-work">
+      <details className="more-work" ref={demos}>
         <summary>Play with all nine demos here</summary>
-        <Playground />
+        {nearDemos && <Playground />}
       </details>
     </SectionWrapper>
   );

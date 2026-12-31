@@ -1,28 +1,30 @@
+"use client";
+
+import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
-import Cockpit from "./Cockpit";
-import Compile from "./Compile";
-import Encode from "./Encode";
 import Guided from "./Guided";
 import { isTour } from "./tours";
-import Judge from "./Judge";
-import Rerun from "./Rerun";
-import Switchboard from "./Switchboard";
-import Week from "./Week";
-import Workspace from "./Workspace";
 
+/** Each demo is its own download, so a project page only brings the one it shows. Their styles come with Guided. */
 const DEMOS: Partial<Record<string, ComponentType>> = {
-  cimba: Workspace,
-  integrations: Switchboard,
-  "ask-cimba-tests": Judge,
-  "usage-insights": Week,
-  intentflow: Compile,
-  "command-center": Cockpit,
-  "distributed-encode": Encode,
-  "ai-video-studio": Rerun,
+  cimba: dynamic(() => import("./Workspace")),
+  integrations: dynamic(() => import("./Switchboard")),
+  "ask-cimba-tests": dynamic(() => import("./Judge")),
+  "usage-insights": dynamic(() => import("./Week")),
+  intentflow: dynamic(() => import("./Compile")),
+  "command-center": dynamic(() => import("./Cockpit")),
+  "distributed-encode": dynamic(() => import("./Encode")),
+  "ai-video-studio": dynamic(() => import("./Rerun")),
 };
+const ClaudeSkills = dynamic(() => import("./ClaudeSkills"));
 
 /** Something the visitor can use, for the projects that have one */
 export default function Demo({ slug }: { slug: string }) {
   const Play = DEMOS[slug];
   return Play && isTour(slug) ? <Guided tour={slug}><Play /></Guided> : null;
+}
+
+/** The second demo on the AI Workspace page */
+export function SkillsDemo() {
+  return <Guided tour="skills"><ClaudeSkills /></Guided>;
 }

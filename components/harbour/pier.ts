@@ -11,13 +11,15 @@ function nameplates(host: HTMLElement) {
   return {
     place(harbour: Harbour) {
       const taken: { x: number; y: number; half: number }[] = [];
+      // Read the size before writing any style: a read after a write makes the browser lay the page out again
+      const width = host.clientWidth, height = host.clientHeight;
       for (const plate of plates.toSorted((a, b) => Number(a.style.order) - Number(b.style.order))) {
         const at = harbour.labels.get(plate.dataset.ship ?? ""), own = half.get(plate) ?? 0;
         plate.style.visibility = at?.seen ? "visible" : "hidden";
         if (!at?.seen) continue;
         // Names stay whole at the edges
-        const x = Math.min(host.clientWidth - own - 8, Math.max(own + 8, at.x * host.clientWidth));
-        let y = at.y * host.clientHeight;
+        const x = Math.min(width - own - 8, Math.max(own + 8, at.x * width));
+        let y = at.y * height;
         for (let again = 0; again < 8; again++) {
           const hit = taken.find((t) => Math.abs(t.x - x) < t.half + own + 4 && Math.abs(t.y - y) < 44);
           if (!hit) break;

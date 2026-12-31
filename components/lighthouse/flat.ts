@@ -16,6 +16,8 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string) {
 
 /** Draws the flat lighthouse and returns the way to stop it, or nothing when this device cannot draw it at all */
 export function startFlat(canvas: HTMLCanvasElement, host: HTMLElement, dawn: number, onReady: () => void) {
+  // Only the title is coloured by the beam; the rest of the host need not be restyled each frame
+  const name = host.querySelector<HTMLElement>(".beam-text");
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
   if (!gl) return;
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
@@ -81,7 +83,7 @@ export function startFlat(canvas: HTMLCanvasElement, host: HTMLElement, dawn: nu
     // Where the nearer beam crosses the frame, for text to catch
     const facing = Math.cos(angle) > 0 ? angle : angle + Math.PI;
     const x = (lampX + Math.tan(facing) * 0.9) / (box.width / box.height) + 0.5;
-    host.style.setProperty("--beam-x", Math.min(3, Math.max(-2, x)).toFixed(3));
+    name?.style.setProperty("--beam-x", Math.min(3, Math.max(-2, x)).toFixed(3));
   };
 
   // Time a small and a larger frame. Their difference is the cost of the pixels

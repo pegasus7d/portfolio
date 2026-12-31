@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ViewTransition, type PointerEvent } from "react";
 import { motion, useMotionTemplate, useSpring } from "framer-motion";
+import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { hasDemo } from "@/components/demos/slugs";
 import type { ProjectMeta } from "@/lib/types";
@@ -22,6 +23,8 @@ const SPRING = { stiffness: 260, damping: 28 };
 
 export default function ProjectCard({ project, lead }: ProjectCardProps) {
   const reduced = useReducedMotion();
+  // Inside a closed fold nothing is near, so the pictures and their logos wait until it opens
+  const { ref: picture, inView: near } = useInView<HTMLDivElement>({ threshold: 0, rootMargin: "600px 0px" });
   const rotateX = useSpring(0, SPRING);
   const rotateY = useSpring(0, SPRING);
   const lift = useSpring(0, SPRING);
@@ -62,12 +65,13 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
         className="card-glow group flex h-full min-w-0 flex-col rounded-3xl"
       >
         <div
+          ref={picture}
           className={`h-60 overflow-hidden rounded-t-3xl bg-[var(--panel)] bg-cover bg-center ${lead ? "md:h-80" : ""}`}
           // Something to see before the animation has loaded
           style={project.video ? { backgroundImage: "url(/videos/lighthouse-loop.jpg)" } : undefined}
           aria-hidden="true"
         >
-          <ProjectScene slug={project.slug} />
+          {near && <ProjectScene slug={project.slug} />}
         </div>
 
         <div className="flex flex-1 flex-col p-6">

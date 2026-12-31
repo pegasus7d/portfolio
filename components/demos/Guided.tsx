@@ -3,7 +3,10 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { playTour } from "./player";
 import { TOURS, type TourName } from "./tours";
+// Both files, for every demo. A demo is loaded from the home page and from its project page, and the bundler
+// keeps one loader for the two. If only one of the pages had these styles, the other would show the demo without them.
 import "./demos.css";
+import "./more.css";
 
 /**
  * Wraps any demo with "Play it for me". A hand presses the real buttons, one sentence

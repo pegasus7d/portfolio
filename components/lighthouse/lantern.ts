@@ -10,6 +10,8 @@ export const STAR_FOUND = "star-found";
 export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, { dawn, flight, onMode }: { dawn: number; flight?: RefObject<number>; onMode: (mode: "ready" | "flat") => void }) {
   const phone = window.matchMedia("(pointer: coarse)").matches;
   const stars = [...host.querySelectorAll<HTMLElement>("[data-secret]")];
+  // The one thing the beam colours. Set on the host instead, every element inside would be restyled each frame.
+  const name = host.querySelector<HTMLElement>(".beam-text");
   const scene = runScene<World>({
     host, canvas, onMode, near: "100% 0px", from: 3, ratio: Math.min(window.devicePixelRatio || 1, phone ? 1.25 : 1.5),
     async load() {
@@ -25,12 +27,14 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, { daw
     draw(world, seconds) {
       world.progress = flight?.current ?? 0;
       world.render(seconds);
-      host.style.setProperty("--beam-x", world.beamX().toFixed(3));
+      // Read the size before writing any style: a read after a write makes the browser lay the page out again
+      const width = host.clientWidth, height = host.clientHeight;
+      name?.style.setProperty("--beam-x", world.beamX().toFixed(3));
       stars.forEach((el, i) => {
         const spot = world.found[i];
         if (!spot) return;
         el.style.visibility = spot.seen ? "visible" : "hidden";
-        el.style.transform = `translate(-50%, -16px) translate(${(spot.x * host.clientWidth).toFixed(1)}px, ${(spot.y * host.clientHeight).toFixed(1)}px)`;
+        if (spot.seen) el.style.transform = `translate(-50%, -16px) translate(${(spot.x * width).toFixed(1)}px, ${(spot.y * height).toFixed(1)}px)`;
         el.style.setProperty("--light", spot.light.toFixed(2));
         // Only the visitor's own light opens a star, not the lamp turning by itself
         if (world.steer && spot.seen && spot.light > 0.5 && el.dataset.found === undefined) {

@@ -6,15 +6,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageBar from "@/components/layout/PageBar";
 import SystemDiagram from "@/components/projects/SystemDiagram";
-import Demo from "@/components/demos";
-import Guided from "@/components/demos/Guided";
-import ClaudeSkills from "@/components/demos/ClaudeSkills";
+import Demo, { SkillsDemo } from "@/components/demos";
 import { hasDemo } from "@/components/demos/slugs";
 import Chapters from "@/components/play/Chapters";
 import Proof from "@/components/play/Proof";
 import Story from "@/components/play/Story";
 import LazyScene from "@/components/stageshow/LazyScene";
-import FilmStory from "@/components/story/FilmStory";
+import FilmStory from "@/components/story";
 import { getAllProjects, getProjectBySlug, getProjectSlugs } from "@/lib/content";
 
 interface Props {
@@ -131,7 +129,7 @@ export default async function ProjectPage({ params }: Props) {
       {slug === "cimba" && (
         <section id="skills" className="mt-16 scroll-mt-24">
           <h2 className="mb-4 text-xl font-semibold">Skills I wrote for Claude Code</h2>
-          <Guided tour="skills"><ClaudeSkills /></Guided>
+          <SkillsDemo />
         </section>
       )}
 

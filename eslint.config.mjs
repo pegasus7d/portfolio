@@ -63,5 +63,5 @@ export default defineConfig([
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".agents/**", /* Copied from the Stageshow kit, kept as published */ "components/stageshow/kit/**",
     // Nobody imports these any more. They are only here until their owner says they can go.
-    "components/graph/{CareerGraph,GraphErrorBoundary,SystemVisualization}.tsx", "components/graph/index.ts", "components/particles/**", "components/textify/**", "hooks/useInView.ts", "lib/{stack-match,system-graph}.ts"]),
+    "components/graph/{CareerGraph,GraphErrorBoundary,SystemVisualization}.tsx", "components/graph/index.ts", "components/particles/**", "components/textify/**", "lib/{stack-match,system-graph}.ts"]),
 ]);

@@ -11,8 +11,8 @@ interface FlatSceneProps {
 
 /**
  * The lighthouse as a flat picture, for devices that can't draw the 3D island. It draws only while on screen, lowers its own resolution on
- * slow machines, and shows one still frame when motion is reduced. The section
- * around it gets --beam-x (0 to 1), so text can catch the light as it passes.
+ * slow machines, and shows one still frame when motion is reduced. The page
+ * title gets --beam-x (0 to 1), so it can catch the light as it passes.
  */
 export default function FlatScene({ dawn = 0, className = "" }: FlatSceneProps) {
   const ref = useRef<HTMLCanvasElement>(null);
