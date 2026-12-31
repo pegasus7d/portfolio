@@ -142,7 +142,7 @@ export default function Navbar() {
                     <Link
                       href={link.href}
                       aria-current={active ? "location" : undefined}
-                      className={`nav-link relative isolate block rounded-full px-4 py-2 text-sm font-medium ${
+                      className={`nav-link relative isolate block rounded-full px-4 py-2 text-sm font-semibold ${
                         active ? "text-white" : "text-foreground/75"
                       }`}
                     >
@@ -179,7 +179,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="pressable flex h-12 w-12 flex-col items-center justify-center gap-1.5 rounded-full lg:hidden"
+            className="pressable flex h-12 w-12 flex-col items-center justify-center gap-2 rounded-full lg:hidden"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
@@ -223,7 +223,7 @@ export default function Navbar() {
                     <Link
                       href={link.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`pressable flex h-12 items-center rounded-2xl px-4 text-base font-medium ${
+                      className={`pressable flex h-12 items-center rounded-2xl px-4 text-base font-semibold ${
                         linkIsActive(link.sectionId)
                           ? "bg-white/[0.12] text-white"
                           : "text-foreground/80"

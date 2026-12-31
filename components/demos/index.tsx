@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import Cockpit from "./Cockpit";
 import Compile from "./Compile";
 import Encode from "./Encode";
+import Guided from "./Guided";
 import Judge from "./Judge";
 import Rerun from "./Rerun";
 import Switchboard from "./Switchboard";
@@ -22,5 +23,5 @@ const DEMOS: Record<string, ComponentType> = {
 /** Something the visitor can use, for the projects that have one */
 export default function Demo({ slug }: { slug: string }) {
   const Play = DEMOS[slug];
-  return Play ? <Play /> : null;
+  return Play ? <Guided tour={slug}><Play /></Guided> : null;
 }

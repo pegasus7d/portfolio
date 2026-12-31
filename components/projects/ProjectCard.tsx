@@ -68,7 +68,7 @@ export default function ProjectCard({ project, highlighted, lead }: ProjectCardP
         className="card-glow group flex h-full min-w-0 flex-col rounded-3xl"
       >
         <div
-          className={`h-60 overflow-hidden rounded-t-3xl bg-[#0b0b0d] bg-cover bg-center ${lead ? "md:h-80" : ""}`}
+          className={`h-60 overflow-hidden rounded-t-3xl bg-[var(--panel)] bg-cover bg-center ${lead ? "md:h-80" : ""}`}
           // Something to see before the animation has loaded
           style={project.video ? { backgroundImage: "url(/videos/lighthouse-loop.jpg)" } : undefined}
           aria-hidden="true"
@@ -78,7 +78,7 @@ export default function ProjectCard({ project, highlighted, lead }: ProjectCardP
 
         <div className="flex flex-1 flex-col p-6">
         {project.featured && (
-          <span className="mb-4 self-start rounded-full bg-[var(--accent)]/15 px-2 py-1 text-xs font-medium text-blue-300">
+          <span className="mb-4 self-start rounded-full bg-[var(--accent)]/15 px-2 py-1 text-xs font-semibold text-blue-300">
             Featured
           </span>
         )}
@@ -89,11 +89,7 @@ export default function ProjectCard({ project, highlighted, lead }: ProjectCardP
 
         <p className="mt-2 text-sm text-foreground/60">{project.summary}</p>
 
-        {project.outcome && (
-          <p className="mt-4 border-l-2 border-[var(--accent)] pl-4 text-sm text-foreground/85">
-            {project.outcome}
-          </p>
-        )}
+        {project.why && <p className="why mt-4 text-base text-foreground"><b>Why it matters</b>{project.why}</p>}
 
         <div className="mt-4 flex flex-wrap gap-2">
           {project.stack.slice(0, 5).map((tech) => (

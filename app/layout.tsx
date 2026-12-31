@@ -53,15 +53,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-screen max-w-full overflow-x-clip bg-background font-sans text-foreground antialiased">
-        {/* Ambient background glow */}
+        {/* The sky */}
         <div className="ambient-glow" aria-hidden="true" />
-        <div
-          className="pointer-events-none fixed inset-0 -z-[15] overflow-x-hidden"
-          aria-hidden="true"
-        >
-          <div className="gradient-blob gradient-blob--blue" />
-          <div className="gradient-blob gradient-blob--purple" />
-        </div>
 
         <a href="#main-content" className="skip-to-content">
           Skip to content

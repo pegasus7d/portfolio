@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import Guided from "@/components/demos/Guided";
 import "./play.css";
 
 const DEMOS: { slug: string; name: string; Play: ReturnType<typeof dynamic>; hash?: string }[] = [
@@ -10,10 +11,10 @@ const DEMOS: { slug: string; name: string; Play: ReturnType<typeof dynamic>; has
   { slug: "integrations", name: "Plug in apps", Play: dynamic(() => import("@/components/demos/Switchboard"), { ssr: false }) },
   { slug: "ask-cimba-tests", name: "Judge an AI", Play: dynamic(() => import("@/components/demos/Judge"), { ssr: false }) },
   { slug: "usage-insights", name: "Find the bad day", Play: dynamic(() => import("@/components/demos/Week"), { ssr: false }) },
-  { slug: "intentflow", name: "Compile a sentence", Play: dynamic(() => import("@/components/demos/Compile"), { ssr: false }) },
-  { slug: "command-center", name: "Direct AI workers", Play: dynamic(() => import("@/components/demos/Cockpit"), { ssr: false }) },
-  { slug: "distributed-encode", name: "Scale a render farm", Play: dynamic(() => import("@/components/demos/Encode"), { ssr: false }) },
-  { slug: "ai-video-studio", name: "Crash a film", Play: dynamic(() => import("@/components/demos/Rerun"), { ssr: false }) },
+  { slug: "intentflow", name: "Turn words into steps", Play: dynamic(() => import("@/components/demos/Compile"), { ssr: false }) },
+  { slug: "command-center", name: "Manage AI helpers", Play: dynamic(() => import("@/components/demos/Cockpit"), { ssr: false }) },
+  { slug: "distributed-encode", name: "Handle a rush of videos", Play: dynamic(() => import("@/components/demos/Encode"), { ssr: false }) },
+  { slug: "ai-video-studio", name: "Survive a crash", Play: dynamic(() => import("@/components/demos/Rerun"), { ssr: false }) },
   { slug: "cimba", name: "Run my Claude skills", hash: "#skills", Play: dynamic(() => import("@/components/demos/ClaudeSkills"), { ssr: false }) },
 ];
 
@@ -37,7 +38,7 @@ export default function Playground() {
       <div className="pg-tabs" role="group" aria-label="Choose a demo">
         {DEMOS.map((d, i) => <button key={d.name} type="button" aria-pressed={i === at} onClick={() => setAt(i)}>{d.name}</button>)}
       </div>
-      <div className="pg-stage">{near && <Play key={name} />}</div>
+      <div className="pg-stage">{near && <Guided key={name} tour={hash ? "skills" : slug}><Play /></Guided>}</div>
       <Link href={`/projects/${slug}${hash}`} className="pg-more">How I built this <span aria-hidden="true">&rarr;</span></Link>
     </div>
   );

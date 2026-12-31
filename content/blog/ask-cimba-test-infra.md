@@ -5,6 +5,13 @@ date: "2026-02-15"
 tags: ["testing", "java", "ci-cd", "llm"]
 summary: "Five AI providers, five copies of the same test questions. I folded 55 files into 11, so adding a provider is one small file."
 draft: false
+ideas:
+  - { say: "Five AI companies. Five copies of the same test questions.", more: "That was 55 files, 11 for each company, and 71% of the content was repeated." }
+  - { say: "One old script of about 700 lines ran everything.", more: "I rebuilt it as small, separate parts in Java, so one can change without breaking the rest." }
+  - { say: "Now there are 11 question files, and everyone shares them.", more: "Each AI company adds one small file with its sign-in and settings." }
+  - { say: "Follow-up questions are tested on their own.", more: "They only make sense after an earlier chat, so they are kept apart from single questions." }
+  - { say: "The results arrive in team chat by themselves.", more: "Each AI company has its own report channel in Slack." }
+  - { say: "The result: adding a sixth AI company takes one small file.", more: "Before, it meant copying a whole folder and keeping it up to date by hand." }
 ---
 
 At Cimba.ai, our LLM regression tests had grown organically. A ~700-line Python runner, 55 separate YAML files (11 for each provider), and no isolation between follow-up and general test cases. Adding a new provider meant copying an entire file tree.

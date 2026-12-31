@@ -116,6 +116,41 @@ export function scrollToSectionId(
   const el = document.getElementById(id);
   if (!el) return;
   el.scrollIntoView({ behavior, block: "start" });
+  settleOn(id);
+}
+
+let settling: (() => void) | null = null;
+/** True while a jump to a section is still finding its place */
+export const isSettling = () => settling !== null;
+
+/**
+ * Demos above a section load late and push it down. For a few seconds after a jump, keep
+ * the section where it was asked for, until the page is still or the visitor takes over.
+ */
+export function settleOn(id: string) {
+  settling?.();
+  const el = document.getElementById(id);
+  if (!el) return;
+  let quiet: ReturnType<typeof setTimeout> | undefined;
+  const fix = () => {
+    const off = el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop || "0");
+    if (Math.abs(off) > 4) el.scrollIntoView({ behavior: "instant", block: "start" });
+  };
+  // Wait for a smooth scroll to finish before correcting it
+  const later = () => { clearTimeout(quiet); quiet = setTimeout(fix, 160); };
+  const grown = new ResizeObserver(later);
+  const taken = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+  const stop = () => {
+    clearTimeout(quiet); clearTimeout(end); grown.disconnect();
+    window.removeEventListener("scroll", later);
+    taken.forEach((t) => window.removeEventListener(t, stop));
+    settling = null;
+  };
+  const end = setTimeout(stop, 4000);
+  settling = stop;
+  grown.observe(document.body);
+  window.addEventListener("scroll", later, { passive: true });
+  taken.forEach((t) => window.addEventListener(t, stop, { passive: true }));
 }
 
 export const HIGHLIGHT_PROJECT_EVENT = "portfolio:highlight-project";

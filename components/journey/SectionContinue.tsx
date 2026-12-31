@@ -26,7 +26,7 @@ export default function SectionContinue({
         onClick={() => scrollToSectionId(toId, "smooth")}
         className="pressable group flex flex-col items-center gap-2 text-center text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
       >
-        <span className="max-w-[min(100%,22rem)] text-balance font-medium tracking-wide text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent)]">
+        <span className="max-w-[min(100%,22rem)] text-balance font-semibold tracking-wide text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent)]">
           {cta}
         </span>
         <span

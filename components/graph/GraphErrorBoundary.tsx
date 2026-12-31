@@ -23,7 +23,7 @@ export default class GraphErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] py-16 px-6 text-center">
+        <div className="flex items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] py-16 px-6 text-center">
           <div>
             <p className="text-sm text-[var(--text-muted)]">
               Graph could not load.

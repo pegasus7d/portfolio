@@ -29,7 +29,7 @@ Most AI video tools run in the cloud: they need API keys, charge by the minute, 
 
 ## Approach
 
-Built as a solo project (Dec 2026 — Present):
+Built as a solo project (Dec 2026 to now):
 
 - **Local-first pipeline** that turns a topic and source notes into a 1080p narrated MP4 with burned captions
 - **Seven typed stages over a generated provider registry**, so swapping a model or canvas is a profile change, guarded by module-boundary and schema-drift checks in CI

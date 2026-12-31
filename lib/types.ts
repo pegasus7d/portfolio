@@ -39,6 +39,8 @@ export interface PostMeta {
   date: string;
   tags: string[];
   summary: string;
+  /** The post in a few plain sentences, each with the detail behind it */
+  ideas?: { say: string; more: string }[];
   draft?: boolean;
 }
 

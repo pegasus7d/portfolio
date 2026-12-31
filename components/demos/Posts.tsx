@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import Guided from "./Guided";
 import "./demos.css";
 import "./more.css";
 
@@ -38,7 +39,7 @@ export function MergeFiles() {
   const rows = six ? 6 : 5;
   return (
     <div className="demo">
-      <div className="demo-bar"><p className="demo-hint">{merged ? "One shared set. Every provider reads the same questions." : "Every provider had its own copy of the same questions."}</p><p className="demo-count">{merged ? 11 : rows * 11} question files</p></div>
+      <div className="demo-bar"><p className="demo-hint">{merged ? "One shared set. Every AI company gets the same questions." : "Every AI company had its own copy of the same questions."}</p><p className="demo-count">{merged ? 11 : rows * 11} question files</p></div>
       <div className="mf" data-merged={merged || undefined} role="img" aria-label={`${merged ? 11 : rows * 11} files`}>
         {NAMES.slice(0, rows).map((name, r) => (
           <div key={name} style={{ "--r": r } as CSSProperties}><span>{name}</span><p>{Array.from({ length: 11 }, (_, i) => <i key={i} style={{ "--h": i * 33, "--i": i } as CSSProperties} />)}</p></div>
@@ -46,9 +47,9 @@ export function MergeFiles() {
       </div>
       <div className="ck-ideas">
         <button type="button" className="btn-primary" onClick={() => setMerged(!merged)}>{merged ? "Undo" : "Merge the copies"}</button>
-        <button type="button" className="btn-secondary" onClick={() => setSix(!six)}>{six ? "Remove the sixth provider" : "Add a sixth provider"}</button>
+        <button type="button" className="btn-secondary" onClick={() => setSix(!six)}>{six ? "Remove the sixth company" : "Add a sixth company"}</button>
       </div>
-      <p className="demo-foot" aria-live="polite">{six ? (merged ? "A sixth provider costs one small settings file." : "A sixth provider costs 11 more files.") : "Try adding a provider, before and after merging."}</p>
+      <p className="demo-foot" aria-live="polite">{six ? (merged ? "A sixth company costs one small settings file." : "A sixth company costs 11 more files.") : "Try adding a company, before and after merging."}</p>
     </div>
   );
 }
@@ -56,5 +57,5 @@ export function MergeFiles() {
 const POSTS: Record<string, () => React.ReactNode> = { "building-intentflow": LoopOrPlan, "ask-cimba-test-infra": MergeFiles };
 export default function PostDemo({ slug }: { slug: string }) {
   const Play = POSTS[slug];
-  return Play ? <Play /> : null;
+  return Play ? <Guided tour={slug}><Play /></Guided> : null;
 }

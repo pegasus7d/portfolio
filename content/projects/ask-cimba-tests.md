@@ -2,7 +2,7 @@
 title: "Ask Cimba Tests"
 slug: "ask-cimba-tests"
 summary: "Asks the AI real questions, and lets a second AI mark the answers"
-why: "Wrong answers can be caught in testing, before a customer sees them."
+why: "Wrong answers can be caught before a customer sees them, and builds take 10 minutes instead of 31."
 outcome: "104 tests across 5 providers, and pull request builds down from 31 to 10 minutes"
 diagram:
   - - { name: "Test question", note: "with an expected answer" }

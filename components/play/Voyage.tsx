@@ -35,6 +35,10 @@ function coast([x, y]: Point, r: number, seed: number) {
     return `${i ? "L" : "M"}${(x + Math.cos(a) * k * 1.25).toFixed(1)} ${(y + Math.sin(a) * k * 0.86).toFixed(1)}`;
   }).join("") + "Z";
 }
+/** "Jun to Jul 2024" started in Jun 2024 */
+const started = (period = "") => `${period.slice(0, 3)} ${period.match(/20\d\d/)?.[0] ?? ""}`;
+/** How long the boat waits at each port, long enough to watch what happens there */
+const STAY = 7000;
 const line = (l: Point[]) => `M${l[0]}C${l[1]} ${l[2]} ${l[3]}`;
 
 function Sea({ chart, p, at }: { chart: Chart; p: number; at: number }) {
@@ -100,6 +104,9 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
   const root = useRef<HTMLDivElement>(null);
   const now = useRef(last);
   const frame = useRef(0);
+  const begun = useRef(false);
+  const [inView, setInView] = useState(false);
+  const [touring, setTouring] = useState(true);
   const at = Math.round(p);
 
   const set = useCallback((to: number) => { now.current = to; setP(to); }, []);
@@ -115,25 +122,32 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
     frame.current = requestAnimationFrame(tick);
   }, [set]);
 
-  // The first time it is seen, sail the whole route once
+  // While the chart is on screen the boat sails from port to port, until someone takes over
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = root.current?.querySelector(".vy-chart");
-    if (!el) return;
-    const seen = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      seen.disconnect();
-      set(0);
-      sail(last, 1500);
-    }, { threshold: 0.5 });
-    seen.observe(el);
-    return () => { seen.disconnect(); cancelAnimationFrame(frame.current); };
-  }, [last, sail, set]);
+    const el = root.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const near = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: "-25% 0px -25% 0px" });
+    near.observe(el);
+    return () => { near.disconnect(); cancelAnimationFrame(frame.current); };
+  }, []);
+  useEffect(() => {
+    if (!inView || !touring) return;
+    let timer: ReturnType<typeof setTimeout>;
+    if (!begun.current) { begun.current = true; set(0); }
+    const next = () => {
+      const here = Math.round(now.current), to = here === last ? 0 : here + 1;
+      sail(to, to ? 1700 : 700);
+      timer = setTimeout(next, STAY + (to ? 1700 : 2100));
+    };
+    timer = setTimeout(next, STAY - 2000);
+    return () => clearTimeout(timer);
+  }, [inView, touring, last, sail, set]);
 
   const drag = (e: PointerEvent<HTMLDivElement>) => {
     if (e.type === "pointerdown") {
       if ((e.target as Element).closest("button")) return;
       e.currentTarget.setPointerCapture(e.pointerId);
+      setTouring(false);
       cancelAnimationFrame(frame.current);
     } else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const box = e.currentTarget.getBoundingClientRect(), chart = box.width < 640 ? TALL : WIDE;
@@ -156,20 +170,22 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
         <div className="vy-tall"><Sea chart={TALL} p={p} at={at} /></div>
         {jobs.map((job, i) => (
           <button
-            key={job.id} type="button" className="vy-port" aria-pressed={i === at} onClick={() => sail(i)}
+            key={job.id} type="button" className="vy-port" aria-pressed={i === at} onClick={() => { setTouring(false); sail(i); }}
             style={{ "--wx": WIDE.ports[i][0] / WIDE.w, "--wy": WIDE.ports[i][1] / WIDE.h, "--tx": TALL.ports[i][0] / TALL.w, "--ty": TALL.ports[i][1] / TALL.h } as React.CSSProperties}
           >
             {job.logo && <Mark src={job.logo} round={i === 0} />}
-            <b>{job.company?.replace(" Systems", "")}</b><span>{job.period?.split(" — ")[0]}</span>
+            <b>{job.company?.replace(" Systems", "")}</b><span>{started(job.period)}</span>
           </button>
         ))}
       </div>
-      <label className="vy-slider">
-        <span>Or slide to sail</span>
-        <input type="range" min={0} max={last} step={0.01} value={p} onChange={(e) => { cancelAnimationFrame(frame.current); set(Number(e.target.value)); }} onPointerUp={() => sail(Math.round(now.current), 500)} aria-valuetext={`${jobs[at].company}, ${jobs[at].period}`} />
-      </label>
+      <div className="vy-slider">
+        <button type="button" onClick={() => { cancelAnimationFrame(frame.current); if (touring) sail(Math.round(now.current), 400); setTouring(!touring); }} aria-label={touring ? "Pause the voyage" : "Play the voyage"}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{touring ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}</svg>
+        </button>
+        <input type="range" min={0} max={last} step={0.01} value={p} onChange={(e) => { setTouring(false); cancelAnimationFrame(frame.current); set(Number(e.target.value)); }} onPointerUp={() => sail(Math.round(now.current), 500)} aria-label="Sail through my career" style={{ "--fill": p / last } as React.CSSProperties} aria-valuetext={`${jobs[at].company}, ${jobs[at].period}`} />
+      </div>
 
-      <div className="vy-jobs">
+      <div className="vy-jobs" onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)}>
         {jobs.map((job, i) => (
           <article key={job.id} data-on={i === at || undefined} inert={i !== at}>
             <header>
@@ -181,7 +197,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
             </header>
             <div>
               <p className="vy-impact">{job.impact}</p>
-              <JobDemo id={job.id} />
+              <JobDemo id={job.id} auto={inView && i === at} />
               <details>
                 <summary>{Math.min(4, job.highlights?.length ?? 0)} things I did there</summary>
                 <ul>{job.highlights?.slice(0, 4).map((h) => <li key={h}>{h}</li>)}</ul>

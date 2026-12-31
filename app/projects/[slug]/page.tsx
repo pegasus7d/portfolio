@@ -7,6 +7,7 @@ import Link from "next/link";
 import PageBar from "@/components/layout/PageBar";
 import SystemDiagram from "@/components/projects/SystemDiagram";
 import Demo from "@/components/demos";
+import Guided from "@/components/demos/Guided";
 import ClaudeSkills from "@/components/demos/ClaudeSkills";
 import { hasDemo } from "@/components/demos/slugs";
 import Chapters from "@/components/play/Chapters";
@@ -130,7 +131,7 @@ export default async function ProjectPage({ params }: Props) {
       {slug === "cimba" && (
         <section id="skills" className="mt-16 scroll-mt-24">
           <h2 className="mb-4 text-xl font-semibold">Skills I wrote for Claude Code</h2>
-          <ClaudeSkills />
+          <Guided tour="skills"><ClaudeSkills /></Guided>
         </section>
       )}
 

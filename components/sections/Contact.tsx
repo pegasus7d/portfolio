@@ -84,7 +84,7 @@ export default function Contact() {
               >
                 <Icon size={20} className="shrink-0 text-foreground/80" />
                 <span className="min-w-0">
-                  <span className="block font-medium">{link.label}</span>
+                  <span className="block font-semibold">{link.label}</span>
                   <span className="block truncate text-xs text-foreground/70">{link.display}</span>
                 </span>
                 <span className="card-arrow ml-auto text-foreground/60" aria-hidden="true">

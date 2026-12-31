@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div className="flex min-h-[calc(100svh-8rem)] flex-col items-center justify-center px-4 text-center sm:px-6">
-      <p className="text-sm font-medium uppercase tracking-widest text-[var(--accent)]">
+      <p className="text-sm font-semibold uppercase tracking-widest text-[var(--accent)]">
         404
       </p>
       <h1 className="mt-2 text-3xl font-bold sm:text-4xl">

@@ -89,6 +89,26 @@ Visitors never see that button.
 | 31 Dec 2026 | Architecture is now four real systems. A light travels through each part, and a "What if" button shows what happens when something goes wrong | `frontend-atlas`, `choreograph`, `agentation-self-driving`, `accessible-animation` | `components/graph/SystemFlow.tsx`, `components/graph/systems.ts` |
 | 31 Dec 2026 | Styles travel inside the page, and logos are smaller, so slow phones show the page sooner | `frontend-atlas` | `next.config.ts` |
 | 31 Dec 2026 | The first words on the home page are visible from the first moment. They used to fade in, which made slow phones wait | `frontend-atlas` | `app/globals.css` |
+| 31 Dec 2026 | One design rule for the whole site, written below, and every page measured against it | `frontend-atlas`, `apple-design` | all style files |
+| 31 Dec 2026 | "Play it for me" on every demo: a hand presses the buttons, one plain sentence explains each step, and the last line says what it means in real life | `stageshow`, `taste-copywriting` | `components/demos/Guided.tsx`, `components/demos/tours.ts` |
+| 31 Dec 2026 | The boat sails by itself and each job shows its result. Anyone can take over or pause it | `choreograph`, `accessible-animation` | `components/play/Voyage.tsx`, `components/play/JobDemos.tsx` |
+| 31 Dec 2026 | One night sky behind every page that turns to dawn as you scroll | `frontend-atlas` | `app/globals.css` |
+| 31 Dec 2026 | Blog posts are a few plain sentences with the detail inside, and the full text folded away | `taste-copywriting` | `components/play/Ideas.tsx` |
+| 31 Dec 2026 | Links to a section land on it, and the address follows the reader | `frontend-atlas` | `lib/journey.ts`, `components/journey/HomeScrollBridge.tsx` |
+| 31 Dec 2026 | The pendulum became a line of time: a degree and two internships at once | `taste-copywriting` | `components/play/JobDemos.tsx` |
+
+## The design rules
+
+| What | Rule |
+| --- | --- |
+| Text sizes and line heights | 12/16, 14/24, 16/24, 20/32, 24/32, 32/40, 40/48, 56/64 |
+| Weight | 400 for reading, 600 up to size 20, 700 from size 24 |
+| Spacing | Steps of 8, with 4 for small gaps |
+| Corners | 8 small things, 16 inner boxes, 24 cards, 32 big stages, fully round for buttons |
+| Height | Buttons 48, small choices 40 |
+| Colour | Night blue behind, gold for the chosen or guiding thing, blue for the main action, green good, red bad |
+| Dates | 1 Mar 2026, and "May 2025 to now" |
+| Words | Short, and clear to someone who does not write code |
 
 ## Where things stand
 

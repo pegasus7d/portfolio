@@ -1,11 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  /* Apple dark palette: true black, elevation gets lighter, text dims by opacity */
-  --bg: #000000;
-  --bg-elevated: #1c1c1e;
-  --surface: #1c1c1e;
-  --border: rgba(84, 84, 88, 0.6);
+  /* Night by the sea: the page is the sky, and things in front of it get lighter */
+  --bg: #070d19;
+  --bg-elevated: #131d30;
+  --surface: #111a2c;
+  --panel: #0d1524;
+  --well: rgba(4, 8, 18, .5);
+  --border: rgba(130, 155, 200, 0.24);
   --text-primary: #f5f5f7;
   --text-muted: rgba(235, 235, 245, 0.6);
   --accent: #0a84ff;
@@ -108,7 +110,7 @@ body {
   color: white;
   border-radius: 0 0 6px 6px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   transition: top 0.2s;
 }
 
@@ -145,55 +147,19 @@ body {
   background: var(--text-muted);
 }
 
-/* ── Ambient background layer ───────────────────────────────── */
-.ambient-glow {
-  position: fixed;
-  inset: 0;
-  z-index: -20;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 60% 50% at 20% 20%, rgba(59, 130, 246, 0.06) 0%, transparent 70%),
-    radial-gradient(ellipse 50% 60% at 80% 80%, rgba(167, 139, 250, 0.04) 0%, transparent 70%);
-}
-
-/* ── Floating gradient blobs ────────────────────────────────── */
-.gradient-blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.12;
-  pointer-events: none;
-  will-change: transform;
-  animation: blob-drift 20s ease-in-out infinite alternate;
-}
-
-.gradient-blob--blue {
-  width: 400px;
-  height: 400px;
-  background: var(--accent);
-  top: 10%;
-  left: -5%;
-}
-
-.gradient-blob--purple {
-  width: 320px;
-  height: 320px;
-  background: #a78bfa;
-  bottom: 20%;
-  right: -5%;
-  animation-delay: -10s;
-  animation-direction: alternate-reverse;
-}
-
-@keyframes blob-drift {
-  0%   { transform: translate(0, 0) scale(1); }
-  50%  { transform: translate(30px, -20px) scale(1.05); }
-  100% { transform: translate(-20px, 15px) scale(0.97); }
-}
+/* ── The sky behind every page ──────────────────────────────── */
+/* Night at the top. As you scroll, first light comes up, and the home page ends at sunrise. */
+.ambient-glow { position: fixed; inset: 0; z-index: -20; pointer-events: none; background: linear-gradient(180deg, #060b16 0%, #0a1426 55%, #11203a 100%); }
+.ambient-glow::before, .ambient-glow::after { content: ""; position: absolute; inset: 0; }
+.ambient-glow::before { opacity: .55; background-image: radial-gradient(1px 1px at 42px 68px, #fff, transparent), radial-gradient(1px 1px at 188px 214px, #cfe0ff, transparent), radial-gradient(1.5px 1.5px at 301px 96px, #fff, transparent), radial-gradient(1px 1px at 402px 322px, #ffe9c4, transparent), radial-gradient(1px 1px at 96px 388px, #dbe7ff, transparent), radial-gradient(1px 1px at 268px 446px, #fff, transparent), radial-gradient(1.5px 1.5px at 466px 184px, #cfe0ff, transparent); background-size: 520px 480px; mask-image: linear-gradient(#000 30%, transparent 92%); }
+.ambient-glow::after { opacity: 0; background: radial-gradient(120% 60% at 50% 108%, rgba(255, 178, 110, .34), rgba(196, 110, 120, .18) 45%, transparent 75%), linear-gradient(180deg, transparent 30%, rgba(58, 70, 122, .32)); }
+@supports (animation-timeline: scroll()) { .ambient-glow::after { animation: first-light linear both; animation-timeline: scroll(root); } .ambient-glow::before { animation: stars-out linear both; animation-timeline: scroll(root); } }
+@keyframes first-light { 0%, 25% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes stars-out { 0%, 40% { opacity: .55; } 100% { opacity: .12; } }
 
 /* ── Liquid glass ───────────────────────────────────────────── */
 .glass {
-  background: rgba(28, 28, 30, 0.56);
+  background: rgba(17, 26, 44, 0.6);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
   box-shadow:
@@ -204,13 +170,13 @@ body {
 }
 
 .glass--thick {
-  background: rgba(28, 28, 30, 0.84);
+  background: rgba(17, 26, 44, 0.88);
   -webkit-backdrop-filter: blur(32px) saturate(180%);
   backdrop-filter: blur(32px) saturate(180%);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background: rgba(28, 28, 30, 0.96); }
+  .glass { background: rgba(17, 26, 44, 0.97); }
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -245,7 +211,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .rise { animation: none; }
-  .gradient-blob { animation: none; }
 }
 
 /* ── Touch and keyboard ─────────────────────────────────────── */
@@ -294,7 +259,7 @@ h1, h2, h3 { text-wrap: balance; }
   padding: 0.5rem 1.5rem;
   font-size: 0.875rem;
   line-height: 1.5rem;
-  font-weight: 500;
+  font-weight: 600;
   border-radius: 999px;
 }
 
@@ -551,17 +516,24 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
 }
 
 /* The way back: a small bar that stays under the menu */
-.pb { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; padding: 4px; border-radius: 28px; background: rgba(24, 25, 30, .82); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 12px 32px -12px rgba(0, 0, 0, .7); }
+.pb { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; padding: 4px; border-radius: 28px; background: rgba(17, 26, 44, .86); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 12px 32px -12px rgba(0, 0, 0, .7); }
 .pb { transition: transform 320ms var(--ease-out-strong), opacity 200ms ease; } .pb[data-hidden]:not(:focus-within) { transform: translateY(-64px); opacity: 0; pointer-events: none; }
 .pb a { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; border-radius: 24px; font-size: 14px; font-weight: 600; transition: background-color 160ms ease, transform 160ms var(--ease-out-strong); }
 .pb a:active { transform: scale(.96); }
 .pb-back { padding-right: 16px; } .pb-back span { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -8px; transition: transform 240ms var(--ease-out-strong); }
 @media (hover: hover) { .pb a:hover { background: rgba(255, 255, 255, .12); } .pb-back:hover span { transform: translateX(-3px); } }
 .pb > div { display: flex; border-left: 1px solid rgba(255, 255, 255, .12); padding-left: 8px; }
-.pb b { max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 500; color: var(--text-muted); opacity: 0; transition: max-width 420ms var(--ease-out-strong), opacity 240ms ease; } .pb[data-away] b { max-width: 40vw; opacity: 1; padding-right: 8px; }
+.pb b { line-height: 24px; max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 400; color: var(--text-muted); opacity: 0; transition: max-width 420ms var(--ease-out-strong), opacity 240ms ease; } .pb[data-away] b { max-width: 40vw; opacity: 1; padding-right: 8px; }
 
 /* The point of a project, for someone who does not write code */
 .why { padding-left: 16px; border-left: 2px solid #ffd79a; } .why b { display: block; font-size: 14px; line-height: 24px; font-weight: 600; color: #ffd79a; }
 
 /* Pause button on a card's film */
-.film-pause { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; color: rgba(255,255,255,.8); cursor: pointer; } .film-pause svg { box-sizing: content-box; padding: 8px; border-radius: 16px; background: rgba(40,40,46,.92); } .film-pause:focus-visible { outline: 2px solid #64a8ff; outline-offset: -4px; } @media (hover: hover) { .film-pause:hover { color: #fff; } } @media (prefers-reduced-motion: reduce) { .film-pause { display: none; } }
+.film-pause { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; color: rgba(255,255,255,.8); cursor: pointer; } .film-pause svg { box-sizing: content-box; padding: 8px; border-radius: 16px; background: rgba(38,50,76,.92); } .film-pause:focus-visible { outline: 2px solid #64a8ff; outline-offset: -4px; } @media (hover: hover) { .film-pause:hover { color: #fff; } } @media (prefers-reduced-motion: reduce) { .film-pause { display: none; } }
+
+/* Buttons use the same line heights as the text around them */
+@layer base { button, .btn-primary, .btn-secondary { line-height: 24px; } b, strong { font-weight: 600; } input[type="range"] { accent-color: #ffd79a; } }
+.skip-to-content, .pb a { line-height: 24px; }
+
+/* While a demo plays by itself, its caption takes the place of the back bar */
+body:has(.gd-bar[data-playing]) .pb { transform: translateY(-64px); opacity: 0; pointer-events: none; }

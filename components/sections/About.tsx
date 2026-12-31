@@ -12,7 +12,7 @@ export default function About({ overviewData }: { overviewData: GraphData }) {
     <SectionWrapper id="about">
       <h2 className="text-3xl font-bold sm:text-4xl">My voyage so far</h2>
       <p className="mt-2 max-w-2xl text-base text-[var(--text-muted)]">
-        Drag the boat, or pick a port. Every stop has something to try.
+        The boat sails by itself. Drag it, or pick a port, to steer.
       </p>
       <Voyage jobs={jobs} />
       <SectionContinue cta="See projects I built" toId="projects" />

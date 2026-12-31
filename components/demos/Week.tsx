@@ -25,7 +25,7 @@ type Key = keyof (typeof DATA)[number];
 const METRICS: { key: Key; name: string; show: (v: number) => string }[] = [
   { key: "speed", name: "Response time", show: (v) => `${v.toFixed(1)} s` },
   { key: "failures", name: "Failed tasks", show: (v) => String(v) },
-  { key: "tokens", name: "Tokens", show: (v) => `${Math.round(v)}K` },
+  { key: "tokens", name: "AI usage (tokens)", show: (v) => `${Math.round(v)}K` },
   { key: "people", name: "Active users", show: (v) => String(v) },
 ];
 const W = 960, H = 240;

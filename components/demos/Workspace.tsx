@@ -22,9 +22,6 @@ const CustomerPhone = dynamic(() => import("./CustomerPhone"), { ssr: false });
 
 const DRAFT = "Hi {name}, we miss you at Maple & Co! Here is 10% off your next order.";
 
-/** What "Play it for me" presses, in order, and how long to look at each result */
-const TOUR: [string, number][] = [["Connect all", 500], ["Ask a question", 600], ["Which regulars", 2600], ["Write to them", 1700], ["Farid", 900], ["Approve and", 2600], ["Switch off", 900], ["See the results", 1100], ["Refresh", 400]];
-
 /** A small shop's working day, in five steps, inside something that behaves like the product. */
 export default function Workspace() {
   const [step, setStep] = useState(0);
@@ -42,11 +39,7 @@ export default function Workspace() {
   const downNow = useRef(false);
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
   const pane = useRef<HTMLDivElement>(null);
-  const root = useRef<HTMLDivElement>(null);
-  const hand = useRef<HTMLSpanElement>(null);
-  const tour = useRef(0);
-  const [touring, setTouring] = useState(false);
-  useEffect(() => () => { clearInterval(timer.current); tour.current++; }, []);
+  useEffect(() => () => { clearInterval(timer.current); }, []);
 
   const list = PEOPLE.filter((p) => !skip.includes(p));
   const sending = step === 3 && sentBy.length < batch.length;
@@ -90,36 +83,6 @@ export default function Workspace() {
     setSkip([]); setBatch([]); setSentBy([]); setDown(false); setFresh(false);
   };
 
-  const stopTour = () => { tour.current++; setTouring(false); };
-  const play = async () => {
-    again();
-    const mine = ++tour.current;
-    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    setTouring(true);
-    await wait(300);
-    for (const [label, look] of TOUR) {
-      let button: HTMLButtonElement | undefined;
-      // Wait for the button to exist and be ready, as a person would
-      for (let i = 0; i < 100 && tour.current === mine; i++) {
-        button = [...(root.current?.querySelectorAll<HTMLButtonElement>(".ws-pane button") ?? [])].find((b) => !b.disabled && b.textContent?.trim().startsWith(label));
-        if (button) break;
-        await wait(100);
-      }
-      if (tour.current !== mine || !button || !hand.current || !root.current) break;
-      const to = button.getBoundingClientRect(), base = root.current.getBoundingClientRect();
-      hand.current.style.transform = `translate(${to.left - base.left + Math.min(to.width / 2, 72)}px, ${to.top - base.top + to.height / 2}px)`;
-      await wait(720);
-      if (tour.current !== mine) break;
-      hand.current.dataset.press = "";
-      await wait(140);
-      delete hand.current?.dataset.press;
-      if (tour.current !== mine) break;
-      button.click();
-      await wait(look);
-    }
-    if (tour.current === mine) setTouring(false);
-  };
-
   // Every read and write the shop has caused so far, newest first
   const log = [
     ...(load >= 100 ? [["Read orders and customers", "Shopify", "1.2 s"], ["Read payments", "QuickBooks", "0.8 s"]] : []),
@@ -132,14 +95,10 @@ export default function Workspace() {
   const most = q ? Math.max(...q.bars.map((b) => b[1])) : 1;
 
   return (
-    <div className="demo ws" ref={root} onPointerDownCapture={(e) => { if (touring && !(e.target as Element).closest(".ws-play")) stopTour(); }}>
-      <span ref={hand} className="ws-hand" data-on={touring || undefined} aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 2l14 11-6.4 1L9.4 20z" fill="#111" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg></span>
+    <div className="demo ws">
       <div className="demo-bar">
         <p className="demo-hint" aria-live="polite">{STEPS[step].todo}</p>
-        <div className="ws-top">
-          <p className="demo-count">Step {step + 1} of {STEPS.length}</p>
-          <button type="button" className="ws-play" onClick={touring ? stopTour : play}>{touring ? "Stop" : "Play it for me"}</button>
-        </div>
+        <p className="demo-count">Step {step + 1} of {STEPS.length}</p>
       </div>
 
       <div className="ws-app">
@@ -280,7 +239,7 @@ export default function Workspace() {
       </div>
 
       <details className="ws-log">
-        <summary>Every query is on record <span>{log.length}</span></summary>
+        <summary>Every look at the data is on record <span>{log.length}</span></summary>
         <ol>{log.length ? log.map(([what, where, time], i) => <li key={log.length - i}><b>{what}</b><span>{where}</span><span>{time}</span></li>) : <li><b>Nothing yet. Connect an app and look again.</b></li>}</ol>
       </details>
       <p className="ws-built"><b>My part</b>{STEPS[step].built}</p>

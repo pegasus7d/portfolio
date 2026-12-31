@@ -113,12 +113,12 @@ const IIT_NODE: GraphNode = {
   type: "role",
   company: "IIT Kharagpur",
   jobTitle: "Bachelor of Science, Physics",
-  period: "Nov 2021 — Apr 2025",
+  period: "Nov 2021 to Apr 2025",
   summary:
     "Bachelor of Science in Physics, Indian Institute of Technology, Kharagpur — built engineering skills through internships and production systems work.",
-  impact: "Foundation in physics-driven problem solving and systems thinking.",
+  impact: "A physics degree and two internships, at the same time.",
   highlights: [
-    "Bachelor of Science in Physics at IIT Kharagpur (Nov 2021 — Apr 2025).",
+    "Bachelor of Science in Physics at IIT Kharagpur (Nov 2021 to Apr 2025).",
     "Internships at OneLot and Ittiam while completing the degree.",
     "Open-source and project work as the bridge into production engineering.",
   ],
@@ -133,7 +133,7 @@ const ROLES: RoleEntry[] = [
     label: "SWE @ Cimba.ai",
     company: "Cimba.ai",
     jobTitle: "Software Engineer",
-    period: "May 2025 — Present",
+    period: "May 2025 to now",
     summary:
       "Agent analytics, LLM quality testing, file ingestion and vector search for 10 enterprise customers.",
     impact:
@@ -155,7 +155,7 @@ const ROLES: RoleEntry[] = [
     label: "SWE Intern @ Ittiam",
     company: "Ittiam Systems",
     jobTitle: "Software Engineer Intern",
-    period: "Jun 2024 — Jul 2024",
+    period: "Jun to Jul 2024",
     summary:
       "Built a distributed video encoding pipeline with queue-driven autoscaling, and fixed A/V sync in production videos.",
     impact:
@@ -177,7 +177,7 @@ const ROLES: RoleEntry[] = [
     label: "SWE Intern @ OneLot",
     company: "OneLot",
     jobTitle: "Software Engineer Intern",
-    period: "Dec 2023 — Apr 2024",
+    period: "Dec 2023 to Apr 2024",
     summary:
       "Built onboarding and identity verification: validated Node.js APIs and a guided multi-step React workflow.",
     impact:

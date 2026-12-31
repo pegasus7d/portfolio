@@ -11,7 +11,7 @@ export function AboutChunkFallback() {
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
         <div className="mb-6 h-9 max-w-[12rem] animate-pulse rounded-lg bg-white/[0.08] sm:h-11 sm:max-w-[16rem]" />
         <div className="mb-4 h-4 max-w-xl animate-pulse rounded bg-white/[0.06]" />
-        <div className="mx-auto mt-8 min-h-[min(320px,52svh)] w-full max-w-[1600px] animate-pulse rounded-xl border border-cyan-500/15 bg-[#030508] sm:min-h-[380px]" />
+        <div className="mx-auto mt-8 min-h-[min(320px,52svh)] w-full max-w-[1600px] animate-pulse rounded-2xl border border-cyan-500/15 bg-[#030508] sm:min-h-[380px]" />
       </div>
     </section>
   );
@@ -67,7 +67,7 @@ export function ContactChunkFallback() {
     >
       <div className="mx-auto h-10 max-w-[14rem] animate-pulse rounded-lg bg-white/[0.08]" />
       <div className="mx-auto mt-4 h-4 max-w-md animate-pulse rounded bg-white/[0.06]" />
-      <div className="mx-auto mt-10 h-32 max-w-md animate-pulse rounded-xl bg-white/[0.04]" />
+      <div className="mx-auto mt-10 h-32 max-w-md animate-pulse rounded-2xl bg-white/[0.04]" />
     </section>
   );
 }

@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { shortDate } from "@/lib/date";
 import PageBar from "@/components/layout/PageBar";
+import Ideas from "@/components/play/Ideas";
 import PostDemo from "@/components/demos/Posts";
 import { getAllPosts, getPostBySlug, getPostSlugs } from "@/lib/content";
 
@@ -41,13 +43,9 @@ export default async function BlogPost({ params }: Props) {
 
       <header className="mt-6">
         <time className="text-xs text-[var(--text-muted)]">
-          {new Date(post.date).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          })}
+          {shortDate(post.date)}
         </time>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
+        <h1 className="mt-2 text-balance text-4xl font-bold sm:text-5xl">
           {post.title}
         </h1>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -66,10 +64,11 @@ export default async function BlogPost({ params }: Props) {
         <PostDemo slug={slug} />
       </div>
 
-      <div
-        className="prose-custom mt-10"
-        dangerouslySetInnerHTML={{ __html: post.html }}
-      />
+      {post.ideas && <Ideas ideas={post.ideas} />}
+      <details className="full-story mt-6">
+        <summary>Read the technical version</summary>
+        <div className="prose-custom mt-4" dangerouslySetInnerHTML={{ __html: post.html }} />
+      </details>
     </article>
     </div>
   );

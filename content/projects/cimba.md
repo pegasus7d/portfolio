@@ -1,7 +1,7 @@
 ---
 title: "Building Cimba"
 slug: "cimba"
-summary: "The product, the backend and the AI agents of an AI workspace for businesses"
+summary: "An AI workspace for businesses. I work on the screens, the server and the AI behind them"
 why: "A shop owner can ask a question in plain English and act on the answer, without writing code."
 outcome: "719 commits since May 2025, across the product, the backend and the AI agents"
 proof:
