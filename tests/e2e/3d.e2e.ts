@@ -115,22 +115,22 @@ test.describe("the chest with the resume", () => {
 });
 
 test("no light falls on a box before React has it", async ({ page }) => {
-  // The career chart is held back, as on a slow line, until the world is there and has lit the menu
-  let arrive = () => {}, held = 0;
-  const later = new Promise<void>((go) => { arrive = go; });
-  await page.route("**/_next/static/chunks/*.js", async (route) => {
-    const answer = await route.fetch(), body = await answer.text();
-    if (body.includes("vy-jobs")) { held++; await later; }
-    await route.fulfill({ response: answer, body });
+  await page.goto("/#contact");
+  await worldIs(page, "drawn");
+  await jumpTo(page, BOXES.contact);
+  // The built site hands all its parts to React at once, so a late one is made here: a copy of a box as the server sends it, unknown to React
+  await glassOf(page, BOXES.contact).evaluate((glass) => {
+    const late = document.createElement("div");
+    late.id = "late";
+    late.style.cssText = "position: fixed; inset: 120px";
+    const copy = glass.cloneNode(true) as Element;
+    copy.querySelectorAll("[data-part]").forEach((part) => part.removeAttribute("style"));
+    late.append(copy);
+    document.body.append(late);
   });
-  /** React leaves a mark on every element it has taken over */
-  const taken = (box: string) => glassOf(page, box).evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactFiber$")));
-  const light = (box: string) => lightOn(page, box, "rim").evaluate((el: HTMLElement) => el.style.opacity);
-  await page.goto("/#about");
-  await jumpTo(page, BOXES.career);
-  await expect.poll(() => light("header nav"), { message: "The menu is not lit, so this test saw no light at all", timeout: 20_000 }).not.toBe("");
-  expect(await taken(BOXES.career), `The career card was not late (${held} files held back), so this test proves nothing`).toBe(false);
-  expect(await light(BOXES.career), "Light was written on a box that React had not taken over yet, so React reports that the page does not match. Only a box that called readyToBeLit() may be lit, see components/world/boxes.ts.").toBe("");
-  arrive();
-  await expect.poll(() => light(BOXES.career), "The career card has arrived and stays dark. See readyToBeLit() in components/world/Lit.tsx.").not.toBe("");
+  const rim = (box: string) => lightOn(page, box, "rim").evaluate((el: HTMLElement) => el.style.transform);
+  const places = new Set<string>();
+  await expect.poll(async () => { places.add(await rim(BOXES.contact)); return places.size; }, "The beam does not move over the contact box, so this test saw no light").toBeGreaterThan(3);
+  const early = await lightOn(page, "#late", "rim").or(lightOn(page, "#late", "gleam")).or(lightOn(page, "#late", "left")).evaluateAll((parts) => parts.filter((part) => part.hasAttribute("style")).length);
+  expect(early, "Light was written on a box that React has not taken over, so React would report that the page does not match. Only a box that called readyToBeLit() may be lit, see components/world/boxes.ts.").toBe(0);
 });
