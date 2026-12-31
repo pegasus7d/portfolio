@@ -3,13 +3,9 @@
  * or constant at the top of the file, or the selector in a style file. When a line here leaves nothing out any more,
  * `bun run twice` asks you to delete it.
  */
-const EFFECTS = "Being moved into one shared part on the branch effects (1 Jan 2027). Delete this line when that is merged";
-const CHOICES = "The buttons that let you choose get one style in the job \"sameness\", after effects (1 Jan 2027). Delete this line then";
+const CHOICES = "The buttons that let you choose get one style in the job \"sameness\" (1 Jan 2027). Delete this line then";
 const WORLD = "The branch world is rewriting this file (1 Jan 2027). Look again when that is merged";
 export const KNOWN = [
-  { places: ["components/projects/SystemDiagram.tsx#SystemDiagram", "hooks/useInView.ts#useInView"], why: EFFECTS },
-  { places: ["components/stageshow/PostScene.tsx#PostScene", "components/stageshow/ProjectScene.tsx#useWidth"], why: EFFECTS },
-  { places: ["components/play/Chapters.tsx#Chapters", "components/play/Story.tsx#Story"], why: EFFECTS },
   { places: ["components/demos/ClaudeSkills.tsx#ClaudeSkills", "components/demos/Compile.tsx#Compile", "components/play/Playground.tsx#Playground"], why: CHOICES },
   { places: ["components/graph/flow.css#.fl-tabs button", "components/harbour/harbour.css#.hb-roles button", "components/play/play.css#.pg-tabs button"], why: CHOICES },
   { places: ["components/play/play.css#.sk", "components/play/play.css#.st-tabs button"], why: CHOICES },

@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useRef, useState, type ComponentType, type ReactNode } from "react";
 import Safe from "@/components/ui/Safe";
+import { useWhileInView } from "@/hooks/useInView";
 import { playTour } from "./player";
 import { isTour, TOURS, type TourName } from "./tours";
 // Both files, for every demo. A demo is loaded from the home page and from its project page, and the bundler
@@ -22,18 +23,12 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
   const [at, setAt] = useState<number | "end" | null>(null);
   const playing = typeof at === "number";
 
-  const stop = useCallback(() => {
+  const stop = () => {
     going.current?.abort();
     setAt((now) => (now === "end" ? now : null));
-  }, []);
+  };
   // Leaving the page or scrolling the demo away ends the run
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const away = new IntersectionObserver(([entry]) => { if (!entry?.isIntersecting) stop(); });
-    away.observe(el);
-    return () => { away.disconnect(); going.current?.abort(); };
-  }, [stop]);
+  useWhileInView(root, () => stop);
 
   const play = async () => {
     going.current?.abort();

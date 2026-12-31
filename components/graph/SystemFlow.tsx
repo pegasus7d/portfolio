@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { orders, tell } from "@/components/world/orders";
 import { SYSTEMS, type Beat, type Glyph } from "./systems";
+import "@/components/world/world.css";
+import "@/components/world/scene.css";
 import "./flow.css";
 
 const PATHS: Record<Glyph, string> = {
@@ -13,8 +16,8 @@ const PATHS: Record<Glyph, string> = {
 };
 const STEP = 1900;
 
-/** Pick a system I built, send something through it, then ask what happens when it goes wrong. */
-export default function SystemFlow() {
+/** Pick a system I built, send something through it, then ask what happens when it goes wrong. `children` is the chapter's title. */
+export default function SystemFlow({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -32,9 +35,11 @@ export default function SystemFlow() {
     const next = (i: number) => {
       setBeat(beats[i]);
       setSeen((all) => [...all, beats[i].at]);
-      if (i + 1 < beats.length) timer.current = setTimeout(() => next(i + 1), STEP);
+      if (i + 1 < beats.length) timer.current = setTimeout(() => later(i + 1), STEP);
       else setPlaying(null);
     };
+    // While the resume is open the system waits, and so does its weather
+    const later = (i: number) => { if (orders.reading) timer.current = setTimeout(() => later(i), 300); else next(i); };
     next(0);
   }, []);
   const pick = (n: number) => { setWhich(n); play(n, "run"); };
@@ -52,6 +57,10 @@ export default function SystemFlow() {
     return () => { near.disconnect(); clearTimeout(timer.current); };
   }, [play, reduced]);
 
+  // The weather behind the page follows the system: it storms when something breaks and calms when it recovers
+  const mood = beat?.mood;
+  useEffect(() => { tell({ mood }); }, [mood]);
+
   const show = (i: number) => {
     clearTimeout(timer.current);
     setPlaying(null);
@@ -61,11 +70,16 @@ export default function SystemFlow() {
   const at = beat?.at ?? 0;
 
   return (
-    <div ref={box} className="fl" data-trip>
+    <div className="fl" data-trip>
+      <div className="scene">
+      {children}
+      <i data-view="" aria-hidden="true" />
       <div className="fl-tabs" role="group" aria-label="Pick a system">
         {SYSTEMS.map((s, i) => <button key={s.slug} type="button" aria-pressed={i === which} onClick={() => pick(i)}>{s.name}</button>)}
       </div>
 
+      </div>
+      <div ref={box} className="fl-card">
       <div className="fl-sky" data-mood={beat?.mood} style={{ "--at": at } as CSSProperties}>
         <i className="fl-line" aria-hidden="true" />
         <i className="fl-done" aria-hidden="true" />
@@ -89,11 +103,12 @@ export default function SystemFlow() {
         </ol>
       </div>
 
-      <p className="fl-say" data-mood={beat?.mood} aria-live="polite"><span key={beat?.say}>{beat?.say ?? "Send something through, and follow the light."}</span></p>
+      <p className="fl-say on-sea" data-mood={beat?.mood} aria-live="polite"><span key={beat?.say}>{beat?.say ?? "Send something through, and follow the light."}</span></p>
       <div className="fl-do">
         <button type="button" className="btn-primary" disabled={playing === "run"} onClick={() => play(which, "run")}>{system.send}</button>
         <button type="button" className="fl-twist" data-next={(!playing && beat !== null && system.run.includes(beat)) || undefined} disabled={playing === "twist"} onClick={() => play(which, "twist")}>{system.twist.ask}</button>
-        <Link href={`/projects/${system.slug}`}>How I built it <span aria-hidden="true">&rarr;</span></Link>
+        <Link className="on-sea" href={`/projects/${system.slug}`}>How I built it <span aria-hidden="true">&rarr;</span></Link>
+      </div>
       </div>
     </div>
   );

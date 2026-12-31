@@ -14,9 +14,13 @@ words are the comment above each function. Something shared that is missing here
 | `MotionProvider` | Makes every Framer Motion animation follow the system reduced-motion setting. | `components/ui/MotionProvider.tsx` |
 | `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |
 | `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |
-| `useInView` | Tells when an element comes near or on screen. `rootMargin` says how near; `once: false` also tells when it leaves. | `hooks/useInView.ts` |
+| `useEntrance` | Brings the parts of a section in once, when the section comes on screen. | `hooks/useEntrance.ts` |
+| `useWhileInView` | Starts something when an element comes into view. `start` may give back the way to stop it: that runs when the element leaves the screen, or the page. | `hooks/useInView.ts` |
+| `useInView` | Is it in view? | `hooks/useInView.ts` |
 | `useReducedMotion` | Follows the system setting live. | `hooks/useReducedMotion.ts` |
-| `useScrollTrigger` | Attaches a GSAP ScrollTrigger animation to direct children of the ref. | `hooks/useScrollTrigger.ts` |
+| `useScroll` | Calls `onMove` once at the start, and then whenever the page scrolls or the window changes size. | `hooks/useScroll.ts` |
+| `useTimer` | One repeating timer, for a press or for an effect. | `hooks/useTimer.ts` |
+| `useWidth` | The width of an element, also after it changes. | `hooks/useWidth.ts` |
 | `getAllProjects` | Every project, the newest first | `lib/content.ts` |
 | `getProjectBySlug` | One project with its text as HTML, or null | `lib/content.ts` |
 | `getProjectSlugs` | The address of every project | `lib/content.ts` |
@@ -29,17 +33,16 @@ words are the comment above each function. Something shared that is missing here
 | `shortDate` | One way to write a date everywhere: 1 Mar 2026 | `lib/date.ts` |
 | `inter` | Fonts live in the project, so a build never has to download them. | `lib/fonts.ts` |
 | `jetbrainsMono` |  | `lib/fonts.ts` |
-| `STORY_NODE_IDS` | All node IDs on the guided story path | `lib/graph-types.ts` |
-| `STORY_EDGES` | Directed story edges — represents the actual career graph: IIT ──┬── OneLot ──┐ └── Ittiam ──┴── Cimba | `lib/graph-types.ts` |
-| `buildOverviewGraph` |  | `lib/graph.ts` |
 | `DEFAULTS` |  | `lib/gsap.ts` |
 | `whenMotionAllowed` | Runs an entrance only when motion is allowed, and undoes it if that changes. | `lib/gsap.ts` |
 | `holds` | For something that must always be true, where a mistake would otherwise pass in silence. | `lib/invariant.ts` |
+| `JOBS` | My degree and my jobs, oldest first: the order the boat sails in | `lib/jobs.ts` |
 | `CHAPTERS` | The page as one night at sea. | `lib/journey.ts` |
 | `SCROLL_SPY_IDS` | Sections the menu and the address follow | `lib/journey.ts` |
 | `JOURNEY_EVENT` |  | `lib/journey.ts` |
 | `dispatchJourney` |  | `lib/journey.ts` |
 | `scrollToSectionId` |  | `lib/journey.ts` |
+| `restOf` | Where the page stands when a chapter has been reached. | `lib/journey.ts` |
 | `isSettling` | True while a jump to a section is still finding its place | `lib/journey.ts` |
 | `settleOn` | Demos above a section load late and push it down. | `lib/journey.ts` |
 | `getPersonSchema` | Who I am, in the form search engines read | `lib/jsonld.ts` |

@@ -1,40 +1,52 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 
-interface UseInViewOptions {
+interface Where {
+  /** How much of it must show: 0 is the first pixel, 1 is all of it */
   threshold?: number;
+  /** Makes the screen bigger or smaller for this check: "600px 0px" starts early */
   rootMargin?: string;
+  /** Only the first time. Leaving the screen then stops nothing. */
   once?: boolean;
 }
 
-/** Tells when an element comes near or on screen. `rootMargin` says how near; `once: false` also tells when it leaves. */
-export function useInView<T extends HTMLElement>(
-  options: UseInViewOptions = {}
+/**
+ * Starts something when an element comes into view. `start` may give back the way to stop it:
+ * that runs when the element leaves the screen, or the page.
+ */
+export function useWhileInView(
+  ref: RefObject<Element | null>,
+  start: () => void | (() => void),
+  { threshold = 0, rootMargin = "0px", once = false }: Where = {},
 ) {
-  const { threshold = 0.1, rootMargin = "0px", once = true } = options;
-  const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
-
+  const begin = useEffectEvent(start);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    let stop: void | (() => void);
+    const leave = () => { stop?.(); stop = undefined; };
+    const seen = new IntersectionObserver((entries) => {
+      // On a busy page several changes can arrive together
+      for (const entry of entries) {
+        leave();
+        if (!entry.isIntersecting) continue;
+        stop = begin();
+        if (once) { seen.disconnect(); return; }
+      }
+    }, { threshold, rootMargin });
+    seen.observe(el);
+    return () => { seen.disconnect(); leave(); };
+  }, [ref, threshold, rootMargin, once]);
+}
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          if (once) observer.unobserve(el);
-        } else if (!once) {
-          setInView(false);
-        }
-      },
-      { threshold, rootMargin }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold, rootMargin, once]);
-
+/** Is it in view? Stays true after the first time, unless `once` is false. */
+export function useInView<T extends HTMLElement>({ once = true, ...where }: Where = {}) {
+  const ref = useRef<T>(null);
+  const [inView, setInView] = useState(false);
+  useWhileInView(ref, () => {
+    setInView(true);
+    return once ? undefined : () => setInView(false);
+  }, { ...where, once });
   return { ref, inView };
 }

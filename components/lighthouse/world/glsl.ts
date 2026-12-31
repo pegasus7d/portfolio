@@ -10,11 +10,17 @@ export const shared = () => ({
   uSun: { value: new Vector3(-0.6, 0.5, -0.4).normalize() },
   uWarm: { value: new Color(1, 0.8, 0.52) },
   uRes: { value: new Vector2(1, 1) },
+  /** 0 is a calm night, 1 is the worst of the storm */
+  uStorm: { value: 0 },
+  /** Lightning far away, 0 to 1 */
+  uFlash: { value: 0 },
+  /** How bright the beam lies on the water. Less where words stand on it. */
+  uPool: { value: 1 },
 });
 export type Shared = ReturnType<typeof shared> & Record<string, IUniform>;
 
 export const COMMON = /* glsl */ `
-uniform float uTime, uDawn;
+uniform float uTime, uDawn, uStorm, uFlash, uPool;
 uniform vec3 uLamp, uBeamA, uBeamB, uSun, uWarm;
 
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
@@ -27,6 +33,9 @@ float vn3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
 float fbm2(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*vn(p); p=p*2.03+vec2(17.1,9.2); a*=.5; } return s; }
 float fbm3(vec3 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*vn3(p); p=p*2.03+7.3; a*=.5; } return s; }
 
+/** Long waves. swell() in weather.ts is the same sum, so a boat rides the water you see. */
+float swell(vec2 p){ return uStorm*(1.5*sin(p.x*.085+p.y*.040+uTime*1.05)+.95*sin(p.y*.150-p.x*.060+uTime*1.35)+.45*sin(p.x*.270+p.y*.210+uTime*1.90)); }
+
 /** Sky without stars or clouds. Also the colour of distant haze and of reflections. */
 vec3 skyBase(vec3 d){
   float h = clamp(d.y,0.,1.);
@@ -34,8 +43,11 @@ vec3 skyBase(vec3 d){
   vec3 dawn = mix(vec3(.80,.33,.15), vec3(.155,.185,.33), pow(clamp(h*1.9,0.,1.),.45));
   dawn = mix(dawn, vec3(.035,.06,.15), smoothstep(.18,.75,h));
   vec3 c = mix(night, dawn*.62, uDawn);
+  c = mix(c, mix(vec3(.017,.025,.034), vec3(.0030,.0050,.0085), pow(h,.35)), uStorm*.94*(1.-uDawn));
+  // Behind the clouds, low over the water, and never the whole sky
+  c += vec3(.115,.140,.190)*uFlash*exp(-h*6.5)*smoothstep(.45,1.,dot(normalize(d.xz+1e-4),vec2(.985,.17)));
   float s = max(dot(d,uSun),0.);
-  c += mix(vec3(.045,.065,.095)*pow(s,10.), vec3(1.3,.50,.16)*pow(s,14.)*.7, uDawn);
+  c += (1.-uStorm*.9*(1.-uDawn))* mix(vec3(.045,.065,.095)*pow(s,10.), vec3(1.3,.50,.16)*pow(s,14.)*.7, uDawn);
   return c;
 }
 /** Warm light from the two turning beams, landing on a point */

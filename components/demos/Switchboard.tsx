@@ -1,7 +1,9 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { useTimer } from "@/hooks/useTimer";
 import { APPS, question, type App } from "./apps";
+import { followCables, type Cables } from "./cables";
 import "./demos.css";
 import "./more.css";
 
@@ -15,47 +17,21 @@ export default function Switchboard() {
   const [step, setStep] = useState(0);
   const [may, setMay] = useState({ read: true, change: false });
   const [tried, setTried] = useState(false);
-  const [cables, setCables] = useState<Record<string, string>>({});
+  const [cables, setCables] = useState<Cables>({});
   const newest = plugged.at(-1);
   const ready = step >= STEPS.length - 1;
 
   // Measure each cable from its app to the hub
   useLayoutEffect(() => {
-    const el = board.current;
-    if (!el || !hub.current) return;
-    const measure = () => {
-      const base = el.getBoundingClientRect();
-      const end = hub.current?.getBoundingClientRect();
-      if (!end) return;
-      const paths: Record<string, string> = {};
-      plugged.forEach((app, i) => {
-        const from = el.querySelector(`[data-app="${app.id}"]`)?.getBoundingClientRect();
-        if (!from) return;
-        const x1 = from.left + from.width / 2 - base.left, y1 = from.bottom - base.top;
-        const spread = Math.min(48, end.width / 10);
-        const x2 = end.left + end.width / 2 - base.left + (i - (plugged.length - 1) / 2) * spread;
-        const y2 = end.top - base.top;
-        const sag = Math.max(40, (y2 - y1) * 0.55);
-        paths[app.id] = `M${x1} ${y1} C${x1} ${y1 + sag} ${x2} ${y2 - sag} ${x2} ${y2}`;
-      });
-      setCables(paths);
-    };
-    measure();
-    const sizes = new ResizeObserver(measure);
-    sizes.observe(el);
-    // The result box stays in view while the page scrolls, and the cables stay attached to it
-    let frame = 0;
-    const follow = () => { frame ||= requestAnimationFrame(() => { frame = 0; measure(); }); };
-    if (plugged.length) window.addEventListener("scroll", follow, { passive: true });
-    return () => { sizes.disconnect(); cancelAnimationFrame(frame); window.removeEventListener("scroll", follow); };
+    if (!board.current || !hub.current) return;
+    return followCables(board.current, hub.current, plugged.map((app) => app.id), setCables);
   }, [plugged]);
 
-  const run = useRef<ReturnType<typeof setInterval>>(undefined);
-  useLayoutEffect(() => () => clearInterval(run.current), []);
+  const timer = useTimer();
 
   const toggle = (app: App) => {
     setTried(false);
-    clearInterval(run.current);
+    timer.stop();
     if (plugged.includes(app)) {
       setPlugged(plugged.filter((p) => p !== app));
       setStep(STEPS.length - 1);
@@ -64,10 +40,10 @@ export default function Switchboard() {
     setPlugged([...plugged.slice(-3), app]);
     setStep(0);
     let at = 0;
-    run.current = setInterval(() => {
+    timer.start(620, () => {
       setStep(++at);
-      if (at >= STEPS.length - 1) clearInterval(run.current);
-    }, 620);
+      if (at >= STEPS.length - 1) timer.stop();
+    });
   };
 
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
 
@@ -13,11 +14,12 @@ export default function Cockpit() {
   const [jobs, setJobs] = useState<Job[]>([{ id: 0, name: IDEAS[0], at: 12, rate: 0.9 }]);
   const [said, setSaid] = useState<Partial<Record<number, "sent" | "held">>>({});
   const busy = jobs.some((j) => j.at < 100);
+  const timer = useTimer();
   useEffect(() => {
     if (!busy) return;
-    const timer = setInterval(() => setJobs((all) => all.map((j) => (j.at < 100 ? { ...j, at: Math.min(100, j.at + j.rate) } : j))), 160);
-    return () => clearInterval(timer);
-  }, [busy]);
+    timer.start(160, () => setJobs((all) => all.map((j) => (j.at < 100 ? { ...j, at: Math.min(100, j.at + j.rate) } : j))));
+    return timer.stop;
+  }, [busy, timer]);
   const cost = (j: Job) => (j.at / 100) * (0.18 + j.rate * 0.05);
   const total = jobs.reduce((sum, j) => sum + cost(j), 0);
   const left = IDEAS.filter((i) => !jobs.some((j) => j.name === i));

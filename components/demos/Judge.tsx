@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
 
@@ -42,8 +43,7 @@ export default function Judge() {
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(0);
   const [rerun, setRerun] = useState(false);
-  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
-  useEffect(() => () => clearInterval(timer.current), []);
+  const timer = useTimer();
 
   const suite = round >= ROUNDS.length;
   const now = ROUNDS[Math.min(round, ROUNDS.length - 1)];
@@ -59,13 +59,13 @@ export default function Judge() {
     if (round + 1 < ROUNDS.length) return;
     // Five batches side by side, so each tick finishes one test in every batch
     let tick = 0;
-    timer.current = setInterval(() => {
+    timer.start(260, () => {
       setDone(++tick);
-      if (tick >= BATCH) clearInterval(timer.current);
-    }, 260);
+      if (tick >= BATCH) timer.stop();
+    });
   };
   const again = () => {
-    clearInterval(timer.current);
+    timer.stop();
     setRound(0); setMark(null); setScore(0); setDone(0); setRerun(false);
   };
 

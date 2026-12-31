@@ -2,7 +2,7 @@
 
 import { isLight } from "@/lib/light";
 import { PREVIEWS } from "@/components/demos/Preview";
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Stage } from "./kit/stage";
 import type { Act } from "./kit/act";
 import { Bar, Caret, Text, Window } from "./kit/window";
@@ -11,6 +11,7 @@ import { Check } from "./kit/parts/Check";
 import { Spinner } from "./kit/parts/Spinner";
 import { Tabs } from "./kit/controls/Tabs";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useWidth } from "@/hooks/useWidth";
 import "./scenes.css";
 
 /**
@@ -20,19 +21,6 @@ import "./scenes.css";
  */
 
 const HEIGHT = 240;
-
-function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width] as const;
-}
 
 interface Step {
   step: number;

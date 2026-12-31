@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FACES, ROLES, SHORT, hasWhy, why } from "./cargo";
+import { tell } from "@/components/world/orders";
+import { useWorldMode } from "@/components/world/useWorldMode";
 import { openPier } from "./pier";
 import "../play/play.css";
+import "@/components/world/world.css";
+import "@/components/world/scene.css";
 import "./harbour.css";
 
 interface Project { slug: string; title: string }
@@ -13,6 +17,8 @@ interface Props {
   projects: Project[];
   /** The projects each skill was used in */
   used: Record<string, string[]>;
+  /** The chapter's title */
+  children: ReactNode;
 }
 
 /** Equal matches: the one whose use of the skills is described comes first */
@@ -23,13 +29,11 @@ const told = (p: { slug: string; crates: string[] }) => p.crates.filter((s) => h
  * and the best matches come in to dock, nearest first. Everything the picture shows is
  * also here as text, and weak or old devices get the same ranking as a list.
  */
-export default function SkillHarbour({ groups, projects, used }: Props) {
+export default function SkillHarbour({ groups, projects, used, children }: Props) {
   const [picks, setPicks] = useState<string[]>(ROLES[0].needs);
   const [asked, setAsked] = useState<string | null>(null);
-  const [mode, setMode] = useState<"wait" | "sea" | "list">("wait");
+  const world = useWorldMode(), mode = world === "afloat" ? "sea" : world === "flat" ? "list" : "wait";
   const stage = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const pier = useRef<ReturnType<typeof openPier>>(undefined);
 
   const fleet = useMemo(() => projects
     .map((p) => ({ ...p, crates: picks.filter((s) => used[s]?.includes(p.slug)) }))
@@ -38,16 +42,10 @@ export default function SkillHarbour({ groups, projects, used }: Props) {
   const matches = fleet.filter((s) => s.crates.length);
   const ship = matches.find((s) => s.slug === asked) ?? matches[0];
   const missing = ship ? picks.filter((s) => !ship.crates.includes(s)) : [];
-  const names = useMemo(() => projects.map((p) => p.slug), [projects]);
 
-  useEffect(() => {
-    if (!stage.current || !canvas.current) return;
-    const open = openPier(canvas.current, stage.current, names, (m) => setMode(m === "ready" ? "sea" : "list"));
-    pier.current = open;
-    return () => { pier.current = undefined; open.stop(); };
-  }, [names]);
-  // After the pier is open, so the first orders find it
-  useEffect(() => { pier.current?.order({ ships: fleet, chosen: ship?.slug ?? "" }); }, [fleet, ship]);
+  useEffect(() => (stage.current ? openPier(stage.current) : undefined), []);
+  // The ships themselves are in the world behind the page
+  useEffect(() => { tell({ ships: fleet, chosen: ship?.slug ?? "" }); }, [fleet, ship]);
 
   const toggle = (skill: string) => { setAsked(null); setPicks((all) => (all.includes(skill) ? all.filter((s) => s !== skill) : [...all, skill].slice(-6))); };
   // Always in the same order in the page, so the browser never has to move them about
@@ -64,14 +62,16 @@ export default function SkillHarbour({ groups, projects, used }: Props) {
 
   return (
     <div className="hb" data-trip>
+      <div className="scene">
+      {children}
       <div className="hb-roles" role="group" aria-label="What are you hiring for?">
-        <span>I need someone for</span>
+        <span className="on-sea">I need someone for</span>
         {ROLES.map((r) => <button key={r.name} type="button" aria-pressed={r.needs.length === picks.length && r.needs.every((n) => picks.includes(n))} onClick={() => { setAsked(null); setPicks(r.needs); }}>{r.name}</button>)}
       </div>
 
-      <div className="hb-stage" ref={stage} data-mode={mode}>
-        <canvas ref={canvas} aria-hidden="true" />
+      <div className="hb-stage" ref={stage} data-mode={mode} data-stage="" data-view="">
         <div className="hb-names" role="group" aria-label="Projects, best match first">{projects.map(card)}</div>
+      </div>
       </div>
 
       {ship ? (

@@ -221,7 +221,7 @@ export const rules = {
 
   "layers": rule({
     engine: say("This engine imports {{what}}.", "Engines are plain .ts files that know nothing about React, so any part of the page can start and stop them. Mixed files had to be taken apart in d83a3b9.", "Give the engine what it needs as an argument, such as an element or a callback, and let the component import the engine. A type is fine: import type { … }. If this file is really a hook, name it use….ts."),
-    server: say("This runs in the browser, but it imports code that reads files on the server ({{trail}}).", "The build fails, and names a file far away from the mistake. The first career graph was broken like this until 89d70c3.", "Read the data in the page or in a section without \"use client\" and pass it down as a prop. If you only need a type or a constant, import it from a file that reads nothing, like @/lib/graph-types."),
+    server: say("This runs in the browser, but it imports code that reads files on the server ({{trail}}).", "The build fails, and names a file far away from the mistake. The first career graph was broken like this until 89d70c3.", "Read the data in the page or in a section without \"use client\" and pass it down as a prop. If you only need a type or a constant, import it from a file that reads nothing, like @/lib/types."),
   }, (context) => {
     const file = context.filename, engine = /\.ts$/.test(file) && !/(^|\/)use[A-Z]\w*\.ts$|\/index\.ts$/.test(file) && /\/(components|lib)\//.test(file);
     const browser = context.sourceCode.ast.body.some((n) => n.directive === "use client");

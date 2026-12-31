@@ -1,3 +1,5 @@
+import { orders } from "@/components/world/orders";
+
 /**
  * Opens the resume over the page. The browser's own dialog keeps the keyboard inside, closes on
  * Escape and holds the page behind still. Gives back the way to clean up.
@@ -29,6 +31,10 @@ export function openSheet(dialog: HTMLDialogElement, onClosed: () => void) {
   dialog.addEventListener("click", click);
   dialog.addEventListener("keydown", key);
   dialog.addEventListener("close", closed);
+  // The paper comes out of the chest in the world, or from below the screen when the chest is somewhere else
+  const { x, y } = orders.chestAt ?? { x: window.innerWidth / 2, y: window.innerHeight * 1.04 };
+  dialog.style.setProperty("--from-x", `${Math.round(x - window.innerWidth / 2)}px`);
+  dialog.style.setProperty("--from-y", `${Math.round(y)}px`);
   dialog.showModal();
   dialog.scrollTo({ top: 0, behavior: "instant" });
   // The paper gets the keyboard first, so the arrow keys and Space scroll it at once

@@ -5,6 +5,7 @@
  *
  * bun run test:mutants            all of them, about three minutes
  * bun run test:mutants resume     only those with "resume" in their name
+ * PORT=3702 bun run test:mutants  when somebody else is already using it
  */
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -15,18 +16,22 @@ import { load, print, save } from "./health/saved.mjs";
 
 /** `test` is "logic", or the title of a browser test. `from` must be in the file exactly once. */
 const MISTAKES = [
-  { name: "ships may pass through each other", file: "components/harbour/traffic.ts", from: "export const CLEAR = 12.2;", to: "export const CLEAR = 5;", test: "logic" },
+  { name: "ships may pass through each other", file: "components/harbour/traffic.ts", from: "const CLEAR = 12.2;", to: "const CLEAR = 5;", test: "logic" },
   { name: "ships ignore who is already in a berth", file: "components/harbour/traffic.ts", from: "return false; return true; });", to: "return true; return true; });", test: "logic" },
   { name: "ships only look at where others were", file: "components/harbour/traffic.ts", from: "Math.max(0, Math.min(1, -(px * vx + pz * vz) / s))", to: "0", test: "logic" },
   { name: "ships follow their route too slowly", file: "components/harbour/traffic.ts", from: "Math.exp(-dt * 6)", to: "Math.exp(-dt * 0.1)", test: "logic" },
-  { name: "the boat leaves its line on the career chart", file: "components/play/Voyage.tsx", from: "3 * u * u * t * b[k] +", to: "3 * u * t * t * b[k] +", test: "the boat stays on its route on the wide" },
+  { name: "the boat leaves its line on the career chart", file: "components/play/chart.ts", from: "3 * u * u * t * b[k] +", to: "3 * u * t * t * b[k] +", test: "the boat stays on its route on the wide" },
   { name: "the resume forgets where the keyboard was", file: "components/resume/sheet.ts", from: "from.focus({ preventScroll: true });", to: "from.blur();", test: "the resume keeps the keyboard inside" },
   { name: "the resume lets the keyboard out", file: "components/resume/sheet.ts", from: "if (next) { e.preventDefault(); next.focus(); }", to: "if (next) from?.isConnected;", test: "the resume keeps the keyboard inside" },
   { name: "the trip does not listen to a scroll on its own button", file: "components/journey/trip.ts", from: "e.type !== \"wheel\" && !(", to: "!(", test: "a scroll stops the trip" },
+  { name: "the trip does not listen to the visitor", file: "components/journey/trip.ts", from: "n.matches(\".gu\")", to: "n.matches(\"html\")", test: "a scroll stops the trip" },
   { name: "the demo hand looks for the wrong words", file: "components/demos/player.ts", from: "b.textContent.trim().startsWith(press)", to: "b.textContent.trim() === press", test: "reaches the end: ask-cimba-test-infra" },
   { name: "a section is pushed away after a jump", file: "lib/journey.ts", from: "if (Math.abs(off) > 4) el.scrollIntoView", to: "if (Math.abs(off) > 9999) el.scrollIntoView", test: "a section stays in place when a part above it grows late" },
   { name: "the opening stays on top of the map", file: "components/lighthouse/flight.ts", from: "\"--intro-seen\": seen(intro)", to: "\"--intro-seen\": seen(1)", test: "the opening is gone when the map is opened" },
   { name: "a menu link only works on the home page", file: "components/layout/Navbar.tsx", from: "href: \"/#skills\"", to: "href: \"#skills\"", test: "the link to Skills" },
+  { name: "the space bar only scrolls past the chest", file: "components/resume/ResumeLink.tsx", from: "e.preventDefault(); e.currentTarget.click(); };", to: "};", test: "the space bar opens it" },
+  { name: "the chest forgets that it was opened", file: "components/resume/ResumeLink.tsx", from: "tell({ chest: { open: false, found: true } });", to: "tell({ chest: { open: false, found: false } });", test: "a press opens it, and it stays ajar" },
+  { name: "the page takes a reader along when the world gives up", file: "components/world/course.ts", from: "if (Math.abs(off) > 1) window.scrollBy", to: "if (Math.abs(off) > 99999) window.scrollBy", test: "a reader keeps their place" },
 ];
 
 const wanted = MISTAKES.filter((m) => m.name.includes(process.argv[2] ?? "") || m.test.includes(process.argv[2] ?? ""));
@@ -47,7 +52,7 @@ for (const name of readdirSync(".")) {
 /** Runs one test in the copy: did it pass, did it fail, and what did it say */
 function run(test) {
   const [command, args] = test === "logic" ? ["bun", ["test", "tests/logic"]] : ["node_modules/.bin/playwright", ["test", "-g", test, "--max-failures=1"]];
-  const { status, stdout, stderr } = spawnSync(command, args, { cwd: copy, encoding: "utf8", env: { ...process.env, BUILT: "", COVERAGE: "", PORT: "3701" } });
+  const { status, stdout, stderr } = spawnSync(command, args, { cwd: copy, encoding: "utf8", env: { ...process.env, BUILT: "", COVERAGE: "", PORT: process.env.PORT ?? "3701" } });
   const said = stdout + stderr;
   if (status === 0) return { result: "passes" };
   // The test itself has to fail. A build that breaks or a browser that is missing proves nothing.

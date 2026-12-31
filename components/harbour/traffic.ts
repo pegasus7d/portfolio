@@ -2,7 +2,7 @@
 export interface Vessel { x: number; z: number; vx: number; vz: number; goalX: number; goalZ: number; turn: number; path?: [number, number][] }
 
 /** Ships are about 12 long and 4 wide. Paths keep this much between any two centres. */
-export const CLEAR = 12.2;
+const CLEAR = 12.2;
 const TOP = 15;
 
 /** Shortest gap between two centres when both move in a straight line over the same time */
@@ -35,7 +35,7 @@ const TURNS = Array.from({ length: 16 }, (_, i) => [Math.sin((i / 16) * Math.PI 
  * routes already given, waiting or going round where it must, so no two ever cross.
  * Returns false if someone found no way through.
  */
-export function plan(fleet: Vessel[], order: number[]) {
+function plan(fleet: Vessel[], order: number[]) {
   const routes: number[][][] = [], horizon = 34;
   const where = (r: number[][], t: number) => r[Math.min(t, r.length - 1)];
   // Ships still without a route are where they are now, for the first moments
@@ -77,12 +77,29 @@ export function plan(fleet: Vessel[], order: number[]) {
   return true;
 }
 
-/** Everyone gets a route. If the first order of play has no solution, try others: ships in front leave first. */
-export function route(fleet: Vessel[]) {
+/** The same shuffle for the same number, so a problem can be seen again */
+function shuffle(ids: number[], seed: number) {
+  const out = ids.slice();
+  let now = seed * 7919 + 1;
+  for (let i = out.length - 1; i > 0; i--) { now = (now * 16807) % 2147483647; const j = now % (i + 1); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+
+/**
+ * Gives everyone a route and returns true. If no order of play has one, every ship waits where it is and this
+ * returns false: ask again on the next frame with the next `round`, which tries other orders. In 1,440 random
+ * changes 7 needed that, and all of them found their way. Ships never sail without a route, or they could cross.
+ */
+export function route(fleet: Vessel[], round = 0) {
   const ids = fleet.map((_, i) => i), far = (i: number) => Math.hypot(fleet[i].goalX - fleet[i].x, fleet[i].goalZ - fleet[i].z);
-  const orders = [ids.slice().sort((a, b) => far(a) - far(b)), ids.slice().sort((a, b) => fleet[b].goalZ - fleet[a].goalZ), ids.slice().sort((a, b) => far(b) - far(a)), ids, ids.slice().reverse(), ids.slice().sort((a, b) => fleet[a].goalZ - fleet[b].goalZ)];
-  for (let k = 1; k < 7; k++) orders.push([...orders[0].slice(k), ...orders[0].slice(0, k)]);
+  let orders = [shuffle(ids, round * 2), shuffle(ids, round * 2 + 1)];
+  if (round === 0) {
+    // Usually ships with a short way, or those in front, leave first
+    orders = [ids.slice().sort((a, b) => far(a) - far(b)), ids.slice().sort((a, b) => fleet[b].goalZ - fleet[a].goalZ), ids.slice().sort((a, b) => far(b) - far(a)), ids, ids.slice().reverse(), ids.slice().sort((a, b) => fleet[a].goalZ - fleet[b].goalZ)];
+    for (let k = 1; k < 7; k++) orders.push([...orders[0].slice(k), ...orders[0].slice(0, k)]);
+  }
   for (const order of orders) if (plan(fleet, order)) return true;
+  for (const ship of fleet) ship.path = [[ship.x, ship.z]];
   return false;
 }
 

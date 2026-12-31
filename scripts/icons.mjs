@@ -1,35 +1,28 @@
 /**
- * Draws the site's icon, a lighthouse with its beam, and writes every size of it.
- * Run `bun run icons` after changing a drawing here or a shared colour in app/globals.css.
- * There are two drawings: a small one on a 16 px grid with few parts, and a large one with round shapes.
+ * Draws the site's icon, a blue d on black, and writes every size of it.
+ * Run `bun run icons` after changing the drawing here.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const at = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
-const css = readFileSync(at("app/globals.css"), "utf8");
-const colour = (name) => {
-  const found = css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6});`));
-  if (!found) throw new Error(`--${name} is not a plain colour in app/globals.css any more. Pick another one in scripts/icons.mjs.`);
-  return found[1];
-};
-const night = colour("bg"), beam = colour("gold"), lamp = colour("gold-bright"), wall = colour("text-primary"), cap = colour("bad");
-if (!readFileSync(at("lib/site.ts"), "utf8").includes(`"${night}"`)) throw new Error(`nightBlue in lib/site.ts is not --bg (${night}). Change it there too, or the browser bar and the icon will not match.`);
 
-const svg = (size, corner, art) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><clipPath id="a"><rect width="${size}" height="${size}" rx="${corner}"/></clipPath><g clip-path="url(#a)"><path fill="${night}" d="M0 0h${size}v${size}H0z"/>${art}</g></svg>`;
+/** The letter d of the Geist font, as a shape, so the icon looks the same on every computer */
+const letter = "M268 -12Q199 -12 148 22Q98 56 71 118Q44 180 44 265Q44 350 71 412Q98 474 148 508Q199 542 268 542Q321 542 365 520Q409 497 431 456V710H515V0H439L436 80Q414 37 369 12Q324 -12 268 -12ZM285 68Q356 68 394 121Q431 174 431 265Q431 357 394 410Q356 462 285 462Q215 462 174 410Q132 357 132 265Q132 174 174 121Q215 68 285 68Z";
+const black = "#0a0a0a", blue = "#3b82f6";
+const svg = (ground, scale = 1) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${ground}<path fill="${blue}" transform="translate(16 16) scale(${scale}) translate(-5.18 6.75) scale(.019 -.019)" d="${letter}"/></svg>`;
 
-/** For tabs. Straight edges sit on whole pixels at 16, 32 and 48. The lamp is part of the beam, so red, gold and white never touch a near twin. */
-const small = svg(16, 3, `<path fill="${beam}" d="M4 4h4l8-3v8L8 7H4z"/><path fill="${cap}" d="M3 4V3l2-2h2l2 2v1z"/><path fill="${wall}" d="M3 8h6v3H3zM2 13h8v3H2z"/>`);
+/** For tabs and most home screens: round corners and a thin blue edge */
+const framed = svg(`<rect width="32" height="32" rx="7" fill="${black}"/><rect x=".75" y=".75" width="30.5" height="30.5" rx="6.25" fill="none" stroke="${blue}" stroke-opacity=".45" stroke-width="1.5"/>`);
+/** For phones that cut the corners themselves: black to the edge, no frame that could be cut */
+const full = svg(`<path fill="${black}" d="M0 0h32v32H0z"/>`, 1.1);
 
-/** For home screens. The tower keeps away from the edges, and only the light runs off the side. */
-const large = (corner, scale) => svg(512, corner, `<g transform="translate(256 256) scale(${scale}) translate(-256 -256)"><path fill="${beam}" d="M250 176L700-20V416L250 226z"/><path fill="${cap}" d="M180 44h20v24a88 88 0 0 1 78 88H102a88 88 0 0 1 78-88z"/><path fill="${lamp}" d="M128 164h124v74H128z"/><path fill="${wall}" d="M94 246h192v28H94zM128 282h124l5 46H123zM118 366h144l5 46H113zM108 452h164l3 24H105z"/></g>`);
-
-const png = (drawing, size, box) => sharp(Buffer.from(drawing), { density: (72 * size) / box }).resize(size, size).png({ compressionLevel: 9 });
+const png = (drawing, size) => sharp(Buffer.from(drawing), { density: (72 * size) / 32 }).resize(size, size).png({ compressionLevel: 9 });
 
 /** An .ico file is a short list of sizes followed by the pictures themselves */
 async function ico(sizes) {
-  const pictures = await Promise.all(sizes.map((size) => png(small, size, 16).toBuffer()));
+  const pictures = await Promise.all(sizes.map((size) => png(framed, size).toBuffer()));
   const head = Buffer.alloc(6 + 16 * sizes.length);
   head.writeUInt16LE(1, 2);
   head.writeUInt16LE(sizes.length, 4);
@@ -47,11 +40,10 @@ async function ico(sizes) {
   return Buffer.concat([head, ...pictures]);
 }
 
-writeFileSync(at("app/icon.svg"), `${small}\n`);
+writeFileSync(at("app/icon.svg"), `${framed}\n`);
 writeFileSync(at("app/favicon.ico"), await ico([16, 32, 48]));
-await png(large(0, 0.92), 180, 512).removeAlpha().toFile(at("app/apple-icon.png"));
-await png(large(96, 1), 192, 512).toFile(at("public/icons/site-192.png"));
-await png(large(96, 1), 512, 512).toFile(at("public/icons/site-512.png"));
-// Android may cut this one to a circle, so the tower stays inside the middle 80%
-await png(large(0, 0.76), 512, 512).removeAlpha().toFile(at("public/icons/site-maskable-512.png"));
+await png(full, 180).removeAlpha().toFile(at("app/apple-icon.png"));
+await png(framed, 192).toFile(at("public/icons/site-192.png"));
+await png(framed, 512).toFile(at("public/icons/site-512.png"));
+await png(full, 512).removeAlpha().toFile(at("public/icons/site-maskable-512.png"));
 console.log("Drew the icon in every size.");

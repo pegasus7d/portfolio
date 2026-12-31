@@ -20,7 +20,7 @@ const edge = (a: number) => {
 };
 
 /** Height of the grassy top, before the cliff starts */
-export function ground(x: number, z: number) {
+function ground(x: number, z: number) {
   const r = Math.hypot(x, z);
   const calm = smooth(5, 15, r);
   return TOP + calm * (fbm(x * 0.07 + 3, z * 0.07, 0, 3) - 0.45) * 5.4 - (r / 34) ** 2 * 2.6;
@@ -82,7 +82,7 @@ const tint = (g: BufferGeometry, hex: number) => {
 const box = (w: number, h: number, d: number, x: number, y: number, z: number, hex: number, turn = 0) =>
   tint(new BoxGeometry(w, h, d).rotateY(turn).translate(x, y, z), hex);
 
-export function buildTower(u: Shared) {
+function buildTower(u: Shared) {
   const group = new Group();
   const CREAM = 0xd8cfbf, DARK = 0x23262c, IRON = 0x17191d;
   const walls: BufferGeometry[] = [];
@@ -138,7 +138,7 @@ export function buildTower(u: Shared) {
   return group;
 }
 
-function buildCottage(u: Shared) {
+export function buildCottage(u: Shared) {
   const parts = [
     box(8, 3.1, 4.6, 0, 1.4, 0, 0xcfc7b8),
     box(1, 2.4, 1, 2.7, 5.1, 0, 0x7d746a),
@@ -240,7 +240,8 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
   const small = new Mesh(mergeGeometries(bits), surface(u, "plain", { vertexColors: true, roughness: 0.9 }, PLAIN));
   small.castShadow = small.receiveShadow = true;
   group.add(rocks, grass, small);
-  return group;
+  // The rocks close to the opening camera and their grass come last in both lists, so a shorter list leaves them out
+  return { group, foreground: (shown: boolean) => { rocks.count = shown ? 170 + CLOSE.length : 170; grass.count = shown ? count + near : count; } };
 }
 
 export async function buildIsland(u: Shared, breathe: Breathe) {
@@ -252,6 +253,7 @@ export async function buildIsland(u: Shared, breathe: Breathe) {
   await breathe();
   group.add(buildCottage(u));
   await breathe();
-  group.add(await scatter(u, shore, breathe));
-  return { group, shore };
+  const { group: loose, foreground } = await scatter(u, shore, breathe);
+  group.add(loose);
+  return { group, shore, foreground };
 }

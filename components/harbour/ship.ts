@@ -1,6 +1,6 @@
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry,
-  ShaderMaterial, SphereGeometry, TorusGeometry, TubeGeometry, Vector3, type Material, type Texture,
+  ShaderMaterial, SphereGeometry, TorusGeometry, TubeGeometry, Vector3, type Texture,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -73,6 +73,17 @@ function inside() {
   const m = g.attributes.normal; for (let i = 0; i < m.count; i++) if (m.getY(i) < 0) m.setXYZ(i, -m.getX(i), -m.getY(i), -m.getZ(i));
   return tint(g, 0x8a6a48);
 }
+/** An invisible lid over the inside of the hull. The ship is drawn first, then the lid, then the sea: so waves never show inside. */
+function lid() {
+  const at: number[] = [], n = 30;
+  for (let i = 0; i < n; i++) {
+    const [a, b] = [i / n, (i + 1) / n].map((t) => { const z = lerp(STERN + 0.05, BOW - 0.1, t); return { z, x: beam(z) - 0.06, y: edge(z) }; });
+    at.push(-a.x, a.y, a.z, b.x, b.y, b.z, a.x, a.y, a.z, -a.x, a.y, a.z, -b.x, b.y, b.z, b.x, b.y, b.z);
+  }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(new Float32Array(at), 3));
+  return g;
+}
 function tube(points: [number, number, number][], r: number, hex: number, steps = 24) {
   return tint(new TubeGeometry(new CatmullRomCurve3(points.map((p) => new Vector3(...p))), steps, r, 6), hex);
 }
@@ -128,7 +139,7 @@ function fittings() {
 }
 
 /** Paint that has been at sea: seams, streaks of rust, and a dark wet line. Worked out on the ship itself, so it moves with it. */
-const WORN = /* glsl */ `
+export const WORN = /* glsl */ `
   float fine=fbm3(Q*5.5), broad=fbm3(Q*vec3(1.1,.6,1.1)+4.);
   float run=vn(vec2(Q.z*4.6+Q.x*1.3, Q.y*.55)), spot=smoothstep(.60,.84,broad*.55+run*.55);
   diffuseColor.rgb*=.80+.18*fine+.22*broad;
@@ -137,20 +148,20 @@ const WORN = /* glsl */ `
   float skin=step(Q.y,1.7); diffuseColor.rgb*=1.-.28*max(seam,plate)*skin;
   diffuseColor.rgb*=mix(.42,1.,smoothstep(-.05,.42,Q.y+(fine-.5)*.3));
   bumpH=broad*.02+fine*.006-max(seam,plate)*.014*skin-spot*.008;`;
-const PLANKS = /* glsl */ `
+export const PLANKS = /* glsl */ `
   float grain=fbm2(vec2(Q.x*26.,Q.z*1.7)), gap=1.-smoothstep(.0,.07,abs(fract(Q.x*3.1)-.5)), butt=1.-smoothstep(.0,.02,abs(fract(Q.z*.31+floor(Q.x*3.1+.5)*.37)-.5));
   diffuseColor.rgb*=.62+.62*grain; diffuseColor.rgb*=1.-.62*max(gap,butt);
   diffuseColor.rgb=mix(diffuseColor.rgb, diffuseColor.rgb*.5, smoothstep(.52,.75,fbm2(Q.xz*.8+3.)));
   bumpH=grain*.02-max(gap,butt)*.03;`;
 
-export const PAINTS = [0x24405e, 0x2f5a49, 0x7b2f29, 0x3a3f4a, 0x2a5f73, 0x5b4636, 0x44527e, 0x6d6a3c];
+const PAINTS = [0x24405e, 0x2f5a49, 0x7b2f29, 0x3a3f4a, 0x2a5f73, 0x5b4636, 0x44527e, 0x6d6a3c];
 
 export function shipyard(u: Shared, glow: Texture) {
   const worn = surface(u, "worn", { vertexColors: true, roughness: 0.62, metalness: 0.08 }, WORN);
   const planks = surface(u, "planks", { vertexColors: true, roughness: 0.78 }, PLANKS);
   // The deck and the inner side of the hull are seen from above
   const lining = surface(u, "lining", { vertexColors: true, roughness: 0.7, side: DoubleSide }, WORN);
-  const gear = fittings(), deck = inside();
+  const gear = fittings(), deck = inside(), cover = lid(), unseen = new MeshBasicMaterial({ colorWrite: false, side: DoubleSide });
   const front = [-0.76, 0, 0.76].map((x) => new BoxGeometry(0.6, 0.64, 0.05).translate(x, 2.66, -2.17));
   const sides = [1, -1].flatMap((s) => [-2.9, -3.8].map((z) => new BoxGeometry(0.05, 0.58, 0.58).translate(s * 1.27, 2.66, z)));
   const panes = mergeGeometries([...front, ...sides]);
@@ -167,11 +178,13 @@ export function shipyard(u: Shared, glow: Texture) {
     const body = new Mesh(hull(PAINTS[index % PAINTS.length]), lining);
     const metal = new Mesh(gear, worn), floor = new Mesh(deck, planks);
     for (const m of [body, metal, floor]) m.castShadow = m.receiveShadow = true;
-    rock.add(body, metal, floor, new Mesh(panes, lit));
+    const top = new Mesh(cover, unseen);
+    top.renderOrder = 0.5;
+    rock.add(body, metal, floor, new Mesh(panes, lit), top);
     lamps.forEach(([x, y, z], i) => { const lamp = new Mesh(dot, lampPaint[i]); lamp.position.set(x, y, z); rock.add(lamp); });
-    const cabin = halo(glow, 4.2, 0.42), top = halo(glow, 2.6, 0.5);
-    cabin.position.set(0, 2.7, -1.9); top.position.set(0, 6.36, -1.75);
-    rock.add(cabin, top);
+    const cabin = halo(glow, 4.2, 0.42), mast = halo(glow, 2.6, 0.5);
+    cabin.position.set(0, 2.7, -1.9); mast.position.set(0, 6.36, -1.75);
+    rock.add(cabin, mast);
     const speed = { value: 0 };
     const foam = new Mesh(skirt, new ShaderMaterial({
       uniforms: Object.assign({ uSpeed: speed, uSeed: { value: index * 7.3 } }, u), transparent: true, depthWrite: false,
@@ -201,6 +214,7 @@ export function shipyard(u: Shared, glow: Texture) {
   };
 }
 
+export type Shipyard = ReturnType<typeof shipyard>;
+
 /** Wooden crates. The picture is lit by the scene, but keeps enough light of its own to be read at night. */
 export const crateShape = () => new RoundedBoxGeometry(1.5, 1.5, 1.5, 2, 0.06);
-export type Paint = Material;

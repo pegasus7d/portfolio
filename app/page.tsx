@@ -8,9 +8,9 @@ import {
   ContactChunkFallback,
   GraphChunkFallback,
 } from "@/components/ui/ChunkFallbacks";
+import OneWorld from "@/components/world/OneWorld";
 import Safe from "@/components/ui/Safe";
 import { getAllProjects } from "@/lib/content";
-import { buildOverviewGraph } from "@/lib/graph";
 import { getPersonSchema } from "@/lib/jsonld";
 
 const About = dynamic(() => import("@/components/sections/About"), {
@@ -28,16 +28,16 @@ const Contact = dynamic(() => import("@/components/sections/Contact"), {
 export default function Home() {
   const projects = getAllProjects();
   const jsonLd = getPersonSchema();
-  const overviewData = buildOverviewGraph();
   return (
     <>
       <HomeScrollBridge />
+      <Safe><OneWorld /></Safe>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero />
-      <Safe id="about" say="The chart of my career did not load"><About overviewData={overviewData} /></Safe>
+      <Safe id="about" say="The chart of my career did not load"><About /></Safe>
       <Safe id="projects" say="My projects did not load"><Projects projects={projects} /></Safe>
       <Safe id="skills" say="The harbour of skills did not load"><Skills /></Safe>
       <Safe id="graph" say="The systems did not load"><GraphSection /></Safe>

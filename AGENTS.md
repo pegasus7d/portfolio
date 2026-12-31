@@ -31,10 +31,11 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | Engine | What it drives |
 | --- | --- |
 | `lib/scene.ts` | Every 3D scene: loading, pausing, sharpness, giving up politely |
-| `components/lighthouse/lantern.ts` | The steered light and the stars |
+| `components/lighthouse/lantern.ts` | The one 3D world behind the home page: reads the page, moves the world, rests when nothing happens |
+| `components/world/course.ts` | Which chapter the world shows at each place of the scroll |
 | `components/lighthouse/flight.ts` | The opening: the camera, and what is visible at each place of the scroll |
 | `components/lighthouse/flat.ts` | The flat lighthouse for weak devices |
-| `components/harbour/pier.ts` | The ships and their names |
+| `components/harbour/pier.ts` | The names over the ships |
 | `components/demos/player.ts` | "Play it for me" |
 | `components/journey/trip.ts` | The guided trip through the page |
 | `components/resume/sheet.ts` | Opening and closing the resume, and where the keyboard goes |
@@ -52,7 +53,12 @@ moving the old ones after React has swapped them. Write numbers on the section a
 `components/lighthouse/flight.ts` and `components/sections/hero.css`. In such a number write `visible`, never
 `inherit`: that word empties a CSS variable. In development a live edit does not start effects with a `[]` list again.
 
-**Server and browser.** A file with `"use client"` may not reach `lib/content.ts` or `lib/graph.ts`, not even
+**One world.** The home page has one 3D scene and one canvas, `components/world/OneWorld.tsx`, fixed behind everything. The night is
+one lap around the lighthouse; places are in `components/lighthouse/world/places.ts`. A section never draws in 3D itself: it says what
+the visitor chose with `tell({ … })` from `components/world/orders.ts`. `useWorldMode()` says whether the world is there; on "flat" the
+page has to be complete without it. Everything after the map loads later, in `world/night.ts`: keep it out of `world/world.ts`.
+
+**Server and browser.** A file with `"use client"` may not reach `lib/content.ts`, not even
 through another file. Read the data in a page or a server section and pass it down.
 
 **Styles.** Import the style file of every class you use, in the file that uses it. Give each `<img>` its real
