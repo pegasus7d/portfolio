@@ -65,6 +65,8 @@ const widthsIn = (text) => [...text.matchAll(/\(\s*(min|max)-width:\s*([\d.]+)(p
 
 const STEP_SAYS = {
   step: say("{{got}} is typed by hand, but it has a name.", "There were 101 spacings, 77 times and 22 shadows typed by hand, so nothing could be changed in one place.", "Write {{to}}."),
+  pull: say("{{got}} pulls this back by a step that has a name.", "It cancels a space elsewhere, so the two must change together.", "Write {{to}}. To centre something, give it that width or height in the same rule, or say why in a comment above it: by hand: <why>."),
+  own: say("{{got}} follows the text size here, not our steps.", "Nobody can see from the outside if that was meant.", "Use a step such as var(--spacing-2) or var(--text-sm), or say why in a comment above it: by hand: <why>."),
   off: say("{{got}} is not one of the steps for {{what}}.", "Every extra step makes the site look a little less like one thing.", "Use {{near}}. If this one really must differ, say why in a comment above it: by hand: <why>."),
 };
 /** Only these properties: a width, a height or a place on the screen belongs to the thing itself */
@@ -79,6 +81,7 @@ const named = (got, to) => ({ id: "step", got, to });
 function stepProblem(property, got, inLoop = false) {
   if (SPACED.test(property)) {
     const size = toPx(got);
+    if (/^-?[\d.]+em$/.test(got)) return { id: "own", got };
     // A negative space pulls a thing back by its own size, and 1 pixel is a line
     if (size === undefined || size <= 1) return undefined;
     const step = stepFor(SPACE(), size), near = closest(SPACE(), size);
@@ -577,11 +580,11 @@ const LAYOUT = /^((min-)?(width|height)|top|left|right|bottom|inset(-.+)?|(margi
 const inPx = (n) => (n.type === "Dimension" ? toPx(n.value + n.unit) : undefined);
 const px = (v) => (v.children?.length === 1 ? inPx(v.children[0]) : undefined);
 /** Is there a comment "by hand: <why>" in this rule, or right above it? */
-const byHand = (context, node) => {
+const byHand = (context, node, words = /by hand:\s*\S+(\s+\S+){1,}/) => {
   let owner = node;
   while (owner && owner.type !== "Rule" && owner.type !== "Atrule") owner = context.sourceCode.getParent(owner);
   const { start, end } = (owner ?? node).loc;
-  return context.sourceCode.comments.some((c) => /by hand:\s*\S+(\s+\S+){1,}/.test(c.value) && ((c.loc.end.line >= start.line - 1 && c.loc.end.line <= start.line) || (c.loc.start.line >= start.line && c.loc.end.line <= end.line)));
+  return context.sourceCode.comments.some((c) => words.test(c.value) && ((c.loc.end.line >= start.line - 1 && c.loc.end.line <= start.line) || (c.loc.start.line >= start.line && c.loc.end.line <= end.line)));
 };
 const swap = (node, to) => (fixer) => fixer.replaceTextRange([node.loc.start.offset, node.loc.end.offset], to);
 
@@ -590,8 +593,8 @@ export const cssRules = {
     Declaration(node) {
       // In a mask, black only means "show this"
       if ((node.property.startsWith("--") && /globals\.css$/.test(context.filename)) || /mask/.test(node.property)) return;
-      // A component may give a colour its own name, as long as it is not one we already have
-      checkColours(context, node, context.sourceCode.getText(node.value), context.sourceCode.getRange(node.value)[0], () => node.property.startsWith("--") || byHand(context, node));
+      // A component may give a colour its own name, with a comment that says what it is for
+      checkColours(context, node, context.sourceCode.getText(node.value), context.sourceCode.getRange(node.value)[0], () => byHand(context, node, node.property.startsWith("--") ? /\w+\s+\w+/ : undefined));
     },
   }), { fixable: "code" }),
   "type-scale": rule({
@@ -611,6 +614,7 @@ export const cssRules = {
       }
       if (!size) { const l = line && px(line.value); if (l) { const step = stepFor(Object.fromEntries(Object.keys(TEXT()).map((k) => [k, lineOf(k)])), l); report(line, step ? "named" : "size", { got: `${l}px`, what: "line heights", to: `var(--text-${step}--line-height)`, near: "the line height of a text size, such as var(--text-base--line-height)" }); } return; }
       const text = context.sourceCode.getText(size.value).trim(), typed = px(size.value), step = typed ? stepFor(TEXT(), typed) : text.match(/^var\(--text-(\w+)\)$/)?.[1];
+      if (/^[\d.]+em$/.test(text) && !byHand(context, size)) return report(size, "size", { got: text, what: "text sizes", near: `${Object.keys(TEXT()).map((k) => `var(--text-${k})`).join(", ")}. If it must follow the words around it, say why in a comment above it: by hand: <why>` });
       if (typed && !step) return report(size, "size", { got: text, what: "text sizes", near: Object.keys(TEXT()).map((k) => `var(--text-${k})`).join(", ") });
       if (typed) report(size, "named", { got: text, to: `var(--text-${step})` }, swap(size.value, `var(--text-${step})`));
       // An em, an 0 or a size that is worked out has no line height of its own
@@ -636,12 +640,15 @@ export const cssRules = {
     },
   }), { fixable: "code" }),
   "shared-step": rule(STEP_SAYS, (context) => {
+    /** Pulled back by half its own width or height: that is how a thing is put in the middle. A slider's thumb sits on its track the same way. */
+    const centred = (node, size) => { const block = context.sourceCode.getParent(node), rule = context.sourceCode.getParent(block); return /-slider-thumb/.test(text(rule.prelude ?? rule)) || block.children.some((d) => /^(width|height)$/.test(d.property) && px(d.value) === 2 * size); };
+    const pulled = (node, n) => { const size = -(toPx(text(n)) ?? 0), step = size > 1 && stepFor(SPACE(), size); return step && !centred(node, size) && !byHand(context, node) ? { id: "pull", got: text(n), to: `calc(var(--spacing-${step}) * -1)` } : undefined; };
     const tell = (node, found) => { if (found && (found.id === "step" || !byHand(context, node))) context.report({ node, messageId: found.id, data: found, fix: found.to && swap(node, found.to) }); };
     const text = (n) => context.sourceCode.getText(n).trim();
     return {
       Declaration(node) {
         const { property, value } = node, parts = value.children ?? [];
-        if (SPACED.test(property)) for (const n of parts) for (const one of n.type === "Function" && /^(max|min|clamp)$/.test(n.name) ? n.children : [n]) tell(one, stepProblem(property, text(one)));
+        if (SPACED.test(property)) for (const n of parts) for (const one of n.type === "Function" && /^(max|min|clamp)$/.test(n.name) ? n.children : [n]) tell(one, stepProblem(property, text(one)) ?? pulled(node, one));
         if (property === "z-index" && parts[0]) tell(parts[0], stepProblem(property, text(parts[0])));
         if (TIMED.test(property)) {
           const lists = parts.reduce((all, n) => { if (n.type === "Operator" && n.value === ",") all.push([]); else all.at(-1).push(n); return all; }, [[]]);

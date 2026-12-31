@@ -35,8 +35,6 @@
 .sk { min-height: 40px; padding: 0 var(--spacing-4); border-radius: var(--radius-full); background: var(--fill); font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--text-soft); cursor: pointer; transition: background-color var(--time-fast) ease, transform var(--time-fast) var(--ease-out-strong); }
 .sk:active { transform: scale(.96); } .sk[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); font-weight: var(--font-weight-semibold); }
 @media (hover: hover) { .sk:hover:not([aria-pressed="true"]) { background: var(--fill-strong); } }
-.sk-answer { min-height: 96px; } .sk-answer p { font-size: var(--text-xl); line-height: var(--text-xl--line-height); color: var(--text-soft); } .sk-answer b { color: var(--text-primary); }
-.sk-answer div { display: flex; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-6); margin-top: var(--spacing-2); } .sk-answer a { display: inline-block; padding: var(--spacing-2) 0; font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--link); animation: pl-in var(--time-normal) var(--ease-out-strong) backwards; } .sk-answer a:nth-child(2) { animation-delay: 50ms; } .sk-answer a:nth-child(3) { animation-delay: 100ms; } .sk-answer a:nth-child(4) { animation-delay: 150ms; }
 @keyframes pl-in { from { opacity: 0; transform: translateY(8px); } }
 
 .ch-line { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -52,7 +50,7 @@
 @media (min-width: 768px) { .pg-tabs { flex-wrap: wrap; overflow: visible; } }
 .pg-stage { min-height: 640px; } @media (max-width: 767px) { .pg-stage { min-height: 820px; } }
 .pg-more { display: inline-block; margin-top: var(--spacing-4); padding: var(--spacing-2) 0; font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--link); }
-@media (prefers-reduced-motion: reduce) { .pf *, .sk-answer a, .ch *, .jb-workers i { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .pf *, .ch *, .jb-workers i { animation: none !important; transition: none !important; } }
 
 /* A project in three sentences */
 .st { display: grid; align-items: center; gap: var(--spacing-6); padding: var(--spacing-6); border-radius: var(--radius-stage); background: var(--panel); box-shadow: var(--shadow-edge); } @media (min-width: 768px) { .st { grid-template-columns: 1fr 1fr; padding: var(--spacing-8); } }

@@ -14,6 +14,8 @@
   --veil: color-mix(in srgb, var(--bg) 75%, transparent); /* behind words on top of a picture */
   --horizon: #11203a; /* the lighter end of a night sky */
   --sea: #0a1830;
+  --starlight: #cfe0ff;
+  --copper: #b98a4e; /* the cables in the switchboard */
 
   /* Words */
   --text-primary: #f5f5f7;
@@ -45,6 +47,7 @@
   --link: #7db4ff;
   --link-soft: #a9c9ff; /* blue words on a blue wash */
   --violet: #a78bfa;
+  --violet-deep: #8b5cf6; /* the glow around it */
 
   /* Good is green, bad is red. "strong" can carry white words, and can be read on paper. */
   --good: #5fe083;
@@ -306,8 +309,7 @@ body {
 /* Night at the top. As you scroll, first light comes up, and the home page ends at sunrise. */
 .ambient-glow { position: fixed; inset: 0; z-index: var(--layer-sky); pointer-events: none; background: linear-gradient(180deg, var(--bg) 0%, var(--panel) 55%, var(--horizon) 100%); }
 .ambient-glow::before, .ambient-glow::after { content: ""; position: absolute; inset: 0; }
-/* by hand: each star has its own light */
-.ambient-glow::before { opacity: .55; background-image: radial-gradient(1px 1px at 42px 68px, var(--white), transparent), radial-gradient(1px 1px at 188px 214px, #cfe0ff, transparent), radial-gradient(1.5px 1.5px at 301px 96px, var(--white), transparent), radial-gradient(1px 1px at 402px 322px, var(--gold-bright), transparent), radial-gradient(1px 1px at 96px 388px, #cfe0ff, transparent), radial-gradient(1px 1px at 268px 446px, var(--white), transparent), radial-gradient(1.5px 1.5px at 466px 184px, #cfe0ff, transparent); background-size: 520px 480px; mask-image: linear-gradient(black 30%, transparent 92%); }
+.ambient-glow::before { opacity: .55; background-image: radial-gradient(1px 1px at 42px 68px, var(--white), transparent), radial-gradient(1px 1px at 188px 214px, var(--starlight), transparent), radial-gradient(1.5px 1.5px at 301px 96px, var(--white), transparent), radial-gradient(1px 1px at 402px 322px, var(--gold-bright), transparent), radial-gradient(1px 1px at 96px 388px, var(--starlight), transparent), radial-gradient(1px 1px at 268px 446px, var(--white), transparent), radial-gradient(1.5px 1.5px at 466px 184px, var(--starlight), transparent); background-size: 520px 480px; mask-image: linear-gradient(black 30%, transparent 92%); }
 /* by hand: the colours of one sunrise */
 .ambient-glow::after { opacity: 0; background: radial-gradient(120% 60% at 50% 108%, rgba(255, 178, 110, .34), rgba(196, 110, 120, .18) 45%, transparent 75%), linear-gradient(180deg, transparent 30%, rgba(58, 70, 122, .32)); }
 @supports (animation-timeline: scroll()) { .ambient-glow::after { animation: first-light linear both; animation-timeline: scroll(root); } .ambient-glow::before { animation: stars-out linear both; animation-timeline: scroll(root); } }
@@ -495,14 +497,6 @@ h1, h2, h3 { text-wrap: balance; }
   ::view-transition-group(.morph) { animation-duration: 0s; }
 }
 
-/* ── Gradient text utility ──────────────────────────────────── */
-.text-gradient {
-  background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 60%, var(--violet) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
 /* The scene's own sky, on screen before the 3D has loaded */
 .night { background: linear-gradient(180deg, var(--bg) 0%, var(--sea) 62%, var(--panel) 63%, var(--bg) 100%); }
 
@@ -527,19 +521,6 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
     linear-gradient(180deg, #e8eef8, #a9bad3);
   -webkit-background-clip: text;
   background-clip: text;
-}
-
-/* ── Cursor-follow spotlight (used in Hero) ─────────────────── */
-.cursor-spotlight {
-  position: absolute;
-  width: 500px;
-  height: 500px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  transition: opacity var(--time-slow);
-  z-index: 0;
 }
 
 /* ── Prose styling for rendered markdown ────────────────────── */
@@ -592,6 +573,7 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
   font-weight: var(--font-weight-semibold);
 }
 
+/* by hand: sizes in em, so code fits the size of the words around it, also in a title */
 .prose-custom code {
   font-family: var(--font-mono), monospace;
   font-size: 0.875em;
@@ -632,25 +614,12 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
   font-style: italic;
 }
 
-/* ── Knowledge Graph ────────────────────────────────────────── */
-#graph canvas {
-  display: block;
-  max-width: 100%;
-  border-radius: var(--radius-box);
-}
-
-/* ── Pulse keyframe for active graph nodes ──────────────────── */
-@keyframes node-pulse {
-  0%, 100% { opacity: 0.3; }
-  50%      { opacity: 0.55; }
-}
-
 /* The way back: a small bar that stays under the menu */
 .pb { display: flex; align-items: center; gap: var(--spacing-2); width: fit-content; max-width: 100%; padding: var(--spacing-1); border-radius: var(--radius-full); background: color-mix(in srgb, var(--surface) 86%, transparent); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); box-shadow: var(--shadow-edge), var(--shadow-float); }
 .pb { transition: transform var(--time-normal) var(--ease-out-strong), opacity var(--time-fast) ease; } .pb[data-hidden]:not(:focus-within) { transform: translateY(-64px); opacity: 0; pointer-events: none; }
 .pb a { display: flex; align-items: center; justify-content: center; gap: var(--spacing-2); min-width: 48px; height: 48px; border-radius: var(--radius-full); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); transition: background-color var(--time-fast) ease, transform var(--time-fast) var(--ease-out-strong); }
 .pb a:active { transform: scale(.96); }
-.pb-back { padding-right: var(--spacing-4); } .pb-back span { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -8px; transition: transform var(--time-fast) var(--ease-out-strong); }
+.pb-back { padding-right: var(--spacing-4); } .pb-back span { display: grid; place-items: center; width: 48px; height: 48px; margin-right: calc(var(--spacing-2) * -1); transition: transform var(--time-fast) var(--ease-out-strong); }
 @media (hover: hover) { .pb a:hover { background: var(--fill-strong); } .pb-back:hover span { transform: translateX(-3px); } }
 .pb > div { display: flex; border-left: 1px solid var(--fill-strong); padding-left: var(--spacing-2); }
 .pb b { line-height: var(--text-sm--line-height); max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-sm); font-weight: var(--font-weight-normal); color: var(--text-muted); opacity: 0; transition: max-width var(--time-slow) var(--ease-out-strong), opacity var(--time-fast) ease; } .pb[data-away] b { max-width: 40vw; opacity: 1; padding-right: var(--spacing-2); }

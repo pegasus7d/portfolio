@@ -1,8 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { SectionWrapper } from "@/components/layout";
-import { ChapterTitle } from "@/components/journey";
+import SectionWrapper from "@/components/layout/SectionWrapper";
+import ChapterTitle from "@/components/journey/ChapterTitle";
 import Showcase from "@/components/play/Showcase";
 import ProjectCard from "@/components/projects/ProjectCard";
 import Safe from "@/components/ui/Safe";
