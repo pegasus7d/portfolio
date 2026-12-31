@@ -240,7 +240,8 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
   const small = new Mesh(mergeGeometries(bits), surface(u, "plain", { vertexColors: true, roughness: 0.9 }, PLAIN));
   small.castShadow = small.receiveShadow = true;
   group.add(rocks, grass, small);
-  return group;
+  // The rocks close to the opening camera and their grass come last in both lists, so a shorter list leaves them out
+  return { group, foreground: (shown: boolean) => { rocks.count = shown ? 170 + CLOSE.length : 170; grass.count = shown ? count + near : count; } };
 }
 
 export async function buildIsland(u: Shared, breathe: Breathe) {
@@ -252,6 +253,7 @@ export async function buildIsland(u: Shared, breathe: Breathe) {
   await breathe();
   group.add(buildCottage(u));
   await breathe();
-  group.add(await scatter(u, shore, breathe));
-  return { group, shore };
+  const { group: loose, foreground } = await scatter(u, shore, breathe);
+  group.add(loose);
+  return { group, shore, foreground };
 }
