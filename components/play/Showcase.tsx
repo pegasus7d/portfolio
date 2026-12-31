@@ -11,6 +11,7 @@ import Safe from "@/components/ui/Safe";
 import { isLight } from "@/lib/light";
 import type { ProjectMeta } from "@/lib/types";
 import Lit from "@/components/world/Lit";
+import "@/components/world/boxes.css";
 import { useTurn } from "@/hooks/useTurn";
 import "@/components/world/scene.css";
 import "./showcase.css";
@@ -68,13 +69,13 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
       </div>
       <article className="box">
         <Lit fit={at} />
-        <div className="sw-film" aria-hidden="true" data-on="" data-leaving={turn.leaving || undefined}>{near && (film.slug === "ai-video-studio"
+        <div className="sw-film box-one" aria-hidden="true" data-on="" data-leaving={turn.leaving || undefined}>{near && (film.slug === "ai-video-studio"
           // The film itself says more than its steps
           ? <video src="/videos/lighthouse-loop.mp4" poster="/videos/lighthouse-loop.webp" autoPlay={!isLight()} preload={isLight() ? "none" : "auto"} muted loop playsInline />
           : <Safe key={film.slug}><ProjectScene slug={film.slug} /></Safe>)}</div>
         {/* All three lie in the same place, so the box always has room for the longest and the page below never moves */}
         <div className="sw-all">{list.map((p, i) => (
-          <div key={p.slug} className="sw-words" data-on={i === at || undefined} inert={i !== at}>
+          <div key={p.slug} className="sw-words box-each" data-on={i === at || undefined} inert={i !== at}>
             <h3>{p.title}</h3>
             <p>{p.why}</p>
             <p className="sw-result"><b>{p.value}</b>{p.note}</p>

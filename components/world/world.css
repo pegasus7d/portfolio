@@ -13,13 +13,13 @@ body:has(.world:not([data-world="flat"])) #intro .dusk { display: none; }
 body:has(.world:not([data-world="flat"])) .on-sea { position: relative; isolation: isolate; width: fit-content; max-width: 100%; }
 body:has(.world:not([data-world="flat"])) .on-sea::before { content: ""; position: absolute; inset: -12px -20px; z-index: -1; border-radius: var(--radius-stage); background: color-mix(in srgb, var(--bg) 80%, transparent); filter: blur(16px); pointer-events: none; }
 body:has(.world:not([data-world="flat"])) :is(#about, #projects, #skills, #graph) { --text-muted: var(--text-soft); text-shadow: 0 1px 12px color-mix(in srgb, var(--bg) 85%, transparent); }
-body:has(.world:not([data-world="flat"])) :is(.sw article, .vy-jobs, .hb-card, .fl-sky, .sw-tabs, .hb-roles, .fl-tabs, .fl-do button) { text-shadow: none; }
-body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) button:not([aria-pressed="true"]), body:has(.world:not([data-world="flat"])) :is(.more-work > summary, .hb-more > summary, .fl-twist:not([data-next])) { background: color-mix(in srgb, var(--panel) 86%, transparent); }
+body:has(.world:not([data-world="flat"])) :is(.box, .demo, .sw-tabs, .hb-roles, .fl-tabs, .fl-do button) { text-shadow: none; }
+body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) button:not([aria-pressed="true"]), body:has(.world:not([data-world="flat"])) :is(.more-work > summary, .hb-more > summary, .fl-twist:not([data-next])) { background: var(--glass-chip); }
 
 /* The cloud stays behind the buttons beside it */
 .hb-roles button { position: relative; }
 /* On a phone the results of the opening lie on the bright tower and the grass */
-@media (max-width: 767px) { .on-shore { background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 45%, transparent), transparent); } #intro .btn-secondary { background: color-mix(in srgb, var(--panel) 72%, transparent); } }
+@media (max-width: 767px) { .on-shore { background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 45%, transparent), transparent); } #intro .btn-secondary { background: var(--glass-chip); } }
 
 /* The page ends in the morning: the footer lies on the sunrise water, in the last light of the same picture */
 body:has(#contact) { position: relative; }

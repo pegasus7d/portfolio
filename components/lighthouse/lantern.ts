@@ -168,6 +168,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     clearTimeout(letGo);
     gone = true;
     course.stop();
+    boxes.stop();
     scene.stop();
   };
 }

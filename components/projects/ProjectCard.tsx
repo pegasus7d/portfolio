@@ -6,6 +6,8 @@ import Link from "next/link";
 import { ViewTransition, type PointerEvent } from "react";
 import { motion, useMotionTemplate, useSpring } from "framer-motion";
 import Safe from "@/components/ui/Safe";
+import Lit from "@/components/world/Lit";
+import "@/components/world/boxes.css";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { hasDemo } from "@/components/demos/slugs";
@@ -63,11 +65,12 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
         style={{ transform }}
-        className="card-glow group flex h-full min-w-0 flex-col rounded-card"
+        className="card-glow box group flex h-full min-w-0 flex-col rounded-card"
       >
+        <Lit round="card" />
         <div
           ref={picture}
-          className={`h-60 overflow-hidden rounded-t-card bg-panel bg-cover bg-center ${lead ? "md:h-80" : ""}`}
+          className={`h-60 overflow-hidden rounded-t-card bg-cover bg-center ${lead ? "md:h-80" : ""}`}
           // Something to see before the animation has loaded
           style={project.video ? { backgroundImage: "url(/videos/lighthouse-loop.webp)" } : undefined}
           aria-hidden="true"

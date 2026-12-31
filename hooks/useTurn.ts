@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 /** As long as --time-out in app/globals.css: the old words are gone, then the new ones come */
-const OUT = 120;
+export const OUT = 120;
 
 /** For a box whose content is too heavy to keep twice: the old content stays until it has faded out, then the new one takes its place */
 export function useTurn<T>(wanted: T) {

@@ -4,8 +4,8 @@ import type { Light } from "@/components/lighthouse/world/world";
  * Lets the light of the world fall on the boxes in front of it. Each box holds a few empty layers (Lit.tsx), and this
  * engine moves only their transparency and place. The box itself and its words are never styled again.
  */
-type Part = "storm" | "dawn" | "left" | "right" | "gleam" | "flash";
-const PARTS: Part[] = ["storm", "dawn", "left", "right", "gleam", "flash"];
+type Part = "storm" | "dawn" | "left" | "right" | "gleam" | "rim" | "flash";
+const PARTS: Part[] = ["storm", "dawn", "left", "right", "gleam", "rim", "flash"];
 interface Box { parts: Record<Part, HTMLElement | null>; said: Record<string, string> }
 interface Seen { box: Box; x: number; y: number; width: number; height: number }
 
@@ -42,6 +42,10 @@ export function lightBoxes() {
         if (r.width && r.bottom > 0 && r.top < height) seen.push({ box: boxOf(el), x: r.left, y: r.top, width: r.width, height: r.height });
       }
     },
+    /** The world gives up or is left: the boxes go back to their calm look */
+    stop() {
+      for (const el of all) for (const part of Object.values(boxOf(el).parts)) part?.removeAttribute("style");
+    },
     light(now: Light) {
       const night = 1 - now.dawn;
       for (const { box, x, y, width, height } of seen) {
@@ -54,8 +58,11 @@ export function lightBoxes() {
           const lit = go > 0 ? (1 - ease(0.5, 0.9, Math.abs(cross - 0.5))) * now.above : 0;
           if (lit > much) { much = lit; at = cross; }
         }
-        say(box, "gleam", "opacity", (much * (1 - 0.6 * now.dawn)).toFixed(2));
-        if (much > 0.005) say(box, "gleam", "transform", `translateX(${Math.round((at - 0.5) * width)}px)`);
+        // The same light twice: a breath of it on the pane, and all of it on the edge
+        for (const part of ["gleam", "rim"] as const) {
+          say(box, part, "opacity", (much * (1 - 0.6 * now.dawn)).toFixed(2));
+          if (much > 0.005) say(box, part, "transform", `translateX(${Math.round((at - 0.5) * width)}px)`);
+        }
         say(box, "storm", "opacity", (now.storm * night).toFixed(2));
         say(box, "dawn", "opacity", now.dawn.toFixed(2));
         // The moon or the sun: the edge on its side is lit, the other keeps a little from the sky

@@ -2,8 +2,8 @@
 .demo {
   position: relative; display: flex; flex-direction: column; gap: var(--spacing-6);
   padding: var(--spacing-6); border-radius: var(--radius-stage); isolation: isolate; overflow: clip;
-  background: radial-gradient(90% 70% at 50% 0%, var(--accent-glow), transparent 70%), var(--panel);
-  box-shadow: var(--shadow-edge), var(--shadow-float);
+  background: var(--pane);
+  box-shadow: var(--shadow-pane), var(--shadow-float);
 }
 @media (min-width: 768px) { .demo { padding: var(--spacing-8); } }
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-4); min-height: 48px; }
@@ -194,7 +194,7 @@
 
 /* Play it for me */
 .ws-hand { position: absolute; z-index: 3; left: 0; top: 0; opacity: 0; pointer-events: none; transform: translate(80%, 60px); transition: transform var(--time-long) var(--ease-in-out-strong), opacity var(--time-fast) ease; filter: drop-shadow(0 4px 8px var(--shade)); }
-.ws-hand[data-on] { opacity: 1; } .ws-hand svg { display: block; /* by hand: the script lifts the hand again after 140ms */ transition: transform 120ms ease; } .ws-hand[data-press] svg { transform: scale(.8); }
+.ws-hand[data-on] { opacity: 1; } .ws-hand svg { display: block; transition: transform var(--time-out) ease; } .ws-hand[data-press] svg { transform: scale(.8); }
 
 /* Play it for me: one bar above a demo, with a plain sentence for each step */
 .gd { position: relative; } .gd-bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); min-height: 64px; margin-bottom: var(--spacing-4); padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-6); border-radius: var(--radius-stage); background: color-mix(in srgb, var(--gold) 8%, transparent); box-shadow: var(--shadow-edge-gold-soft); overflow: hidden; }

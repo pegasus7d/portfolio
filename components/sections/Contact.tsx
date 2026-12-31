@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import Lit from "@/components/world/Lit";
+import "@/components/world/boxes.css";
 import { useWorldMode } from "@/components/world/useWorldMode";
 import "@/components/world/scene.css";
 import Chest from "@/components/resume/Chest";
@@ -91,7 +92,7 @@ export default function Contact() {
                   <span className="block font-semibold">{link.label}</span>
                   <span className="block truncate text-xs text-primary/70">{link.display}</span>
                 </span>
-                <span className="card-arrow ml-auto text-primary/60" aria-hidden="true">
+                <span className="card-arrow ml-auto text-primary/75" aria-hidden="true">
                   &rarr;
                 </span>
               </a>
