@@ -4,6 +4,7 @@ import Highlights from "@/components/play/Highlights";
 import { useCallback, useRef, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import Safe from "@/components/ui/Safe";
 import { followScroll } from "@/components/lighthouse/flight";
 import "./hero.css";
 
@@ -34,7 +35,7 @@ export default function Hero() {
     <section id="intro" ref={follow} className="relative -mt-16 h-[480svh] motion-reduce:h-auto">
       <div ref={stage} className="sticky top-0 flex h-[100svh] flex-col overflow-hidden px-4 pt-28 sm:px-6 motion-reduce:relative md:justify-center md:pt-16">
         <div className="night world-end absolute inset-0" aria-hidden="true" />
-        <LighthouseScene flight={flight} />
+        <Safe><LighthouseScene flight={flight} /></Safe>
         {/* The flat picture cannot climb, so it goes dark before the map comes. The 3D scene does not need this. */}
         <div data-dusk className="dusk world-end absolute inset-0 bg-background" aria-hidden="true" />
         <div

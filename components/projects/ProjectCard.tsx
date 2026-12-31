@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ViewTransition, type PointerEvent } from "react";
 import { motion, useMotionTemplate, useSpring } from "framer-motion";
+import Safe from "@/components/ui/Safe";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { hasDemo } from "@/components/demos/slugs";
@@ -71,7 +72,7 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
           style={project.video ? { backgroundImage: "url(/videos/lighthouse-loop.webp)" } : undefined}
           aria-hidden="true"
         >
-          {near && <ProjectScene slug={project.slug} />}
+          {near && <Safe><ProjectScene slug={project.slug} /></Safe>}
         </div>
 
         <div className="flex flex-1 flex-col p-6">

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "eslint --max-warnings 0 && next build",
+    "build": "bun run check && next build",
     "start": "next start",
     "lint": "eslint --max-warnings 0",
     "lint:fix": "eslint --fix",
@@ -14,7 +14,8 @@
     "test": "bun test tests/logic",
     "test:e2e": "playwright test",
     "test:mutants": "node scripts/mutants.mjs",
-    "check": "tsc --noEmit && eslint --max-warnings 0 && node scripts/resume.mjs --check"
+    "typecheck": "tsc --noEmit",
+    "check": "bun run typecheck && eslint --max-warnings 0 && node scripts/resume.mjs --check"
   },
   "dependencies": {
     "framer-motion": "^12.38.0",

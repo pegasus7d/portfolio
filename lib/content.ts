@@ -4,14 +4,12 @@ import matter from "gray-matter";
 import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 import remarkHtml from "remark-html";
+import { POST, PROJECT, agreed } from "./contract";
 import type { ProjectMeta, Project, PostMeta, Post } from "./types";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 const PROJECTS_DIR = path.join(CONTENT_DIR, "projects");
 const BLOG_DIR = path.join(CONTENT_DIR, "blog");
-
-/** As written in a file: the slug may be left out, and then comes from the file name */
-type Written<T extends { slug: string }> = Omit<T, "slug"> & { slug?: string };
 
 // ---------------------------------------------------------------------------
 // Internal helpers
@@ -27,10 +25,10 @@ async function markdownToHtml(md: string): Promise<string> {
   return result.toString();
 }
 
-function parseFrontmatter<T>(filePath: string): { meta: T; content: string } {
+function parseFrontmatter<T>(filePath: string, contract: Parameters<typeof agreed<T>>[2]): { meta: T; content: string } {
   const raw = fs.readFileSync(filePath, "utf-8");
   const { data, content } = matter(raw);
-  return { meta: data as T, content };
+  return { meta: agreed(path.relative(process.cwd(), filePath), data, contract), content };
 }
 
 // ---------------------------------------------------------------------------
@@ -42,8 +40,8 @@ export function getAllProjects(): ProjectMeta[] {
 
   return files
     .map((file) => {
-      const { meta } = parseFrontmatter<Written<ProjectMeta>>(
-        path.join(PROJECTS_DIR, file)
+      const { meta } = parseFrontmatter(
+        path.join(PROJECTS_DIR, file), PROJECT
       );
       return {
         ...meta,
@@ -58,16 +56,16 @@ export async function getProjectBySlug(
 ): Promise<Project | null> {
   const files = readDir(PROJECTS_DIR);
   const file = files.find((f) => {
-    const { meta } = parseFrontmatter<Written<ProjectMeta>>(
-      path.join(PROJECTS_DIR, f)
+    const { meta } = parseFrontmatter(
+      path.join(PROJECTS_DIR, f), PROJECT
     );
     return (meta.slug ?? f.replace(/\.md$/, "")) === slug;
   });
 
   if (!file) return null;
 
-  const { meta, content } = parseFrontmatter<Written<ProjectMeta>>(
-    path.join(PROJECTS_DIR, file)
+  const { meta, content } = parseFrontmatter(
+    path.join(PROJECTS_DIR, file), PROJECT
   );
   const html = await markdownToHtml(content);
 
@@ -91,8 +89,8 @@ export function getAllPosts(): PostMeta[] {
 
   return files
     .map((file) => {
-      const { meta } = parseFrontmatter<Written<PostMeta>>(
-        path.join(BLOG_DIR, file)
+      const { meta } = parseFrontmatter(
+        path.join(BLOG_DIR, file), POST
       );
       return {
         ...meta,
@@ -106,14 +104,14 @@ export function getAllPosts(): PostMeta[] {
 export async function getPostBySlug(slug: string): Promise<Post | null> {
   const files = readDir(BLOG_DIR);
   const file = files.find((f) => {
-    const { meta } = parseFrontmatter<Written<PostMeta>>(path.join(BLOG_DIR, f));
+    const { meta } = parseFrontmatter(path.join(BLOG_DIR, f), POST);
     return (meta.slug ?? f.replace(/\.md$/, "")) === slug;
   });
 
   if (!file) return null;
 
-  const { meta, content } = parseFrontmatter<Written<PostMeta>>(
-    path.join(BLOG_DIR, file)
+  const { meta, content } = parseFrontmatter(
+    path.join(BLOG_DIR, file), POST
   );
   const html = await markdownToHtml(content);
 

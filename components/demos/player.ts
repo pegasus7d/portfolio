@@ -1,3 +1,4 @@
+import { holds } from "@/lib/invariant";
 import { wantsCalm } from "@/lib/motion";
 import type { Tour } from "./tours";
 
@@ -44,7 +45,7 @@ export async function playTour({ root, hand, tour, onMoment, signal }: Stage) {
     // Wait until the button is there and ready, as a person would
     let target = find();
     for (let k = 0; !target && k < 220; k++) { await wait(100); if (signal.aborted) return false; target = find(); }
-    if (!target) return false;
+    if (!target) { holds(false, `"Play it for me" got stuck: ${press ? `no button starts with "${press}"` : "there is no slider"} at step ${i + 1} for ${tour.shows}. Fix the step in components/demos/tours.ts.`); return false; }
     const button = target, input = button instanceof HTMLInputElement ? button : null;
     const point = () => {
       const to = button.getBoundingClientRect(), base = root.getBoundingClientRect();

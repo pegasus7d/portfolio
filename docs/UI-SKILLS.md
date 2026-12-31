@@ -117,6 +117,8 @@ Visitors never see that button.
 | 1 Jan 2027 | Lighter pictures that look the same. Film stills and posters are WebP (quality 80) instead of JPEG, four logos are no bigger than a 3x screen shows them, and 19 SVG logos lost editor data and extra decimals. Picture downloads fell by 24% on the home page, 40% on AI Video Studio and 25% on Integrations. A changed picture has a new name (`-2`, or its width), because browsers keep the old one for a day. No AVIF: it saved about 10 KB more on one page, not worth a second format. Compared with the old build at 1x, 2x and 3x | `frontend-atlas` (performance, checks in a real browser) | `public/`, `components/demos/apps.ts`, `components/harbour/cargo.ts`, `components/graph/systems.ts` |
 | 1 Jan 2027 | The first words can no longer stay on top of the career map. The animation held on to elements that a live edit had replaced, so it faded the old ones. Now the scroll writes numbers on the section and the styles read them, with the same look and timing. The film story had the same weakness and is built again after each render. A new check finds scroll scenes that can fall behind | `gsap-scrolltrigger`, `gsap-react` | `components/lighthouse/flight.ts`, `components/sections/hero.css`, `components/story/FilmStory.tsx`, `eslint-rules/` |
 | 1 Jan 2027 | Tests that live in the project. They open every page, follow every section link, read the resume by keyboard, play all 11 demos and the whole trip, and sail the ships through 60 random changes. Every word and number of every page is kept in a file, because pictures of a page also change when only the browser does. A second script makes 12 deliberate mistakes to prove the tests notice | None: written from the project's own history | `tests/`, `playwright.config.ts`, `scripts/mutants.mjs` |
+| 1 Jan 2027 | What a visitor sees when something breaks. A broken demo, section or 3D scene fails alone, and a broken page says so and offers a way back. Browser errors and page loads over 10 seconds go to our own server log, without cookies or anything about the visitor. Wrong front matter stops the build and names the file and the field. A 3D scene that crashed used to turn flat in silence, and now it is reported. The home page grew by 1.4 KB as sent | None: written for this site | `components/ui/Safe.tsx`, `lib/report.ts`, `lib/invariant.ts`, `lib/contract.ts`, `app/api/problem/route.ts` |
+| 1 Jan 2027 | TypeScript has its own command and is part of every publish, with three stricter settings | None | `tsconfig.json`, `package.json` |
 
 ## The design rules
 
@@ -130,6 +132,22 @@ Visitors never see that button.
 | Colour | Night blue behind, gold for the chosen or guiding thing, blue for the main action, green good, red bad |
 | Dates | 1 Mar 2026, and "May 2025 to now" |
 | Words | Short, and clear to someone who does not write code |
+
+## When something breaks on the live site
+
+1. **Go back first.** In Vercel, open the project and choose Instant Rollback. The version before is live again at once, without a build. On the free plan only the version just before can be chosen.
+2. **Then look.** Search the Vercel logs for `[problem]`. Each line says what went wrong, where in the code, on which page, and whether it was a phone. The free plan keeps logs for only 1 hour and Pro for 1 day, so look soon. This is not a history.
+3. **Fix it, and publish again.** After a rollback Vercel does not switch to new versions by itself until you promote one.
+
+**Left out on purpose**
+
+| What | Why it is not worth it here |
+| --- | --- |
+| Feature flags | They let a team hide unfinished work or switch a part off without publishing. Here one person publishes each change when it is ready, and nothing is half finished on `main`. Each flag would add a second version of the page to test |
+| Canary releases | They show a new version to a few visitors first and compare the errors. That needs many visitors to say anything. A portfolio has too few, and one of them may be the recruiter who matters |
+| Tracing | It follows one request through many services to find the slow one. These pages are made once, during the build. There is no database and no second service, so there is nothing to follow |
+
+Instant rollback covers most of what flags and canaries are for: a bad version is gone in seconds. It does not notice the problem for you. That is what the checks before publishing and the `[problem]` lines are for.
 
 ## Where things stand
 

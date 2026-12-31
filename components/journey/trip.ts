@@ -1,3 +1,4 @@
+import { holds } from "@/lib/invariant";
 import { CHAPTERS, type JourneyStepId } from "@/lib/journey";
 
 /** Set on <html> while the trip runs, so parts that play by themselves can keep pace */
@@ -33,6 +34,8 @@ function stand(id: JourneyStepId) {
  * Returns the way to stop it; `onEnd` is called however it ends.
  */
 export function startTrip(onEnd: () => void) {
+  const lost = CHAPTERS.filter((c) => !document.getElementById(c.id)).map((c) => c.id);
+  holds(!lost.length, `The trip stops half way: no section has the id ${lost} from lib/journey.ts`);
   const here = Math.floor(whereabouts());
   let i = here === CHAPTERS.length - 1 ? 0 : here;
   let from = window.scrollY, own = from, began = performance.now(), moving = i > 0 || from > 40, frame = 0;
