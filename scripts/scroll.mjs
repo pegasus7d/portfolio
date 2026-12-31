@@ -15,12 +15,19 @@ if (!sizes.length) { console.error("Give an address, a folder for the pictures, 
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ["--enable-gpu", "--ignore-gpu-blocklist", ...(process.platform === "darwin" ? ["--use-angle=metal"] : [])] });
 
+/** On a very busy computer the 3D world is too slow and gives up, as it should. Then there is nothing here to look at. */
+const GAVE_UP = "the 3D world gave up, because this computer is busy";
+async function world(page, mode) {
+  await page.waitForSelector(`.world:is(${mode}, [data-world="flat"])`, { state: "attached", timeout: 30_000 });
+  if (await page.locator('[data-world="flat"]').count()) throw new Error(GAVE_UP);
+}
+
 async function visit(size) {
   const [, w, h, touch] = size.match(/(\d+)x(\d+)(t?)/), high = Number(h), found = new Map(), context = await browser.newContext({ viewport: { width: Number(w), height: high }, hasTouch: Boolean(touch), isMobile: Boolean(touch) });
   const page = await context.newPage();
   await page.addInitScript(() => sessionStorage.setItem("trip-offered", "1"));
   await page.goto(base);
-  await page.waitForSelector('.world:is([data-world="ready"], [data-world="afloat"])', { timeout: 30_000 });
+  await world(page, '[data-world="ready"], [data-world="afloat"]');
   await prepare(page);
   const see = async (name, options) => {
     await page.screenshot({ path: `${out}/${size}-${name}.jpg`, type: "jpeg", quality: 72 });
@@ -42,17 +49,24 @@ async function visit(size) {
   }
   if (only !== "walk") for (const id of ["about", "projects", "skills", "graph", "contact"]) {
     await page.evaluate((to) => document.getElementById(to)?.scrollIntoView(), id);
-    await page.waitForSelector('[data-world="afloat"]', { timeout: 20_000 });
+    await world(page, '[data-world="afloat"]');
     await page.waitForTimeout(id === "skills" ? 5000 : 2200);
     await page.evaluate((to) => document.getElementById(to)?.scrollIntoView(), id);
     await page.waitForTimeout(700);
     await see(`at-${id}`, { rest: true });
   }
+  await world(page, '[data-world="afloat"]');
   await context.close();
   writeFileSync(`${out}/${size}.json`, JSON.stringify(Object.fromEntries(found), null, 1));
   console.warn(`${size}: ${found.size} things to look at, longest stretch without words ${(longest / high).toFixed(1)} screens`);
   for (const [key, { value, at }] of [...found].sort()) console.warn(`  ${at.padEnd(12)} ${key} ${value}`);
 }
 
-await Promise.all([0, 1].map(async () => { for (let size = sizes.shift(); size; size = sizes.shift()) await visit(size); }));
+await Promise.all([0, 1].map(async () => { for (let size = sizes.shift(); size; size = sizes.shift()) {
+  for (let again = 0; again < 3; again++) try { await visit(size); break; } catch (error) {
+    if (error.message !== GAVE_UP) throw error;
+    console.warn(`${size}: ${GAVE_UP}. ${again < 2 ? "Trying again." : "Not measured. Run it again when less is going on."}`);
+    if (again === 2) process.exitCode = 1;
+  }
+} }));
 await browser.close();
