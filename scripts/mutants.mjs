@@ -29,7 +29,7 @@ const MISTAKES = [
   { name: "the resume forgets where the keyboard was", file: "components/resume/sheet.ts", from: "from.focus({ preventScroll: true });", to: "from.blur();", test: "the resume keeps the keyboard inside" },
   { name: "the resume lets the keyboard out", file: "components/resume/sheet.ts", from: "if (next) { e.preventDefault(); next.focus(); }", to: "if (next) from?.isConnected;", test: "the resume keeps the keyboard inside" },
   { name: "the trip does not listen to a scroll on its own button", file: "components/journey/trip.ts", from: "e.type !== \"wheel\" && !(", to: "!(", test: "a scroll stops the trip" },
-  { name: "the trip does not listen to the visitor", file: "components/journey/trip.ts", from: "n.matches(\".gu\")", to: "n.matches(\"html\")", test: "a scroll stops the trip" },
+  { name: "the trip does not listen to the visitor", file: "components/journey/trip.ts", from: "e.type !== \"wheel\" && ", to: "", test: "a scroll stops the trip" },
   { name: "the demo hand looks for the wrong words", file: "components/demos/player.ts", from: "b.textContent.trim().startsWith(press)", to: "b.textContent.trim() === press", test: "reaches the end: ask-cimba-test-infra" },
   { name: "the trip stands still after a press", file: "components/journey/trip.ts", from: "if (at < FIRST_WORDS.stay) return 0.024;", to: "if (at < FIRST_WORDS.stay) return 0.0001;", test: "the page moves at once when the trip starts" },
   { name: "a turned phone lands in another chapter", file: "components/journey/hold.ts", from: "rest + place.share * el.offsetHeight", to: "window.scrollY", test: "a window that changes size keeps the reader in the same place" },
