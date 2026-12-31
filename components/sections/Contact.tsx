@@ -4,8 +4,9 @@ import { useRef, useLayoutEffect, useCallback, useState } from "react";
 import dynamic from "next/dynamic";
 import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
+import LiquidGlass from "@/components/ui/LiquidGlass";
 import { SectionWrapper } from "@/components/layout";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { ComponentType, SVGProps } from "react";
 
@@ -68,76 +69,32 @@ export default function Contact() {
   useLayoutEffect(() => {
     if (reduced || !sectionInnerRef.current) return;
 
-    const heading = sectionInnerRef.current.querySelector("[data-contact-heading]");
-    const subtitle = sectionInnerRef.current.querySelector("[data-contact-subtitle]");
-    const divider = sectionInnerRef.current.querySelector("[data-contact-divider]");
-    const links = sectionInnerRef.current.querySelectorAll("[data-contact-link]");
-
-    const all = [heading, subtitle, divider, ...Array.from(links)].filter(Boolean);
-    gsap.set(all, { opacity: 0, y: 28 });
-
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: sectionInnerRef.current,
-        start: "top 85%",
-        once: true,
-      },
-    });
-
-    tl.to([heading, subtitle].filter(Boolean), {
-      opacity: 1,
-      y: 0,
-      duration: 0.7,
-      stagger: 0.1,
-      ease: "power3.out",
-    });
-
-    if (divider) {
-      tl.fromTo(
-        divider,
-        { opacity: 0, scaleX: 0 },
-        { opacity: 1, scaleX: 1, duration: 0.5, ease: "power2.out" },
-        "-=0.3"
-      );
-    }
-
-    tl.to(Array.from(links), {
-      opacity: 1,
-      y: 0,
-      duration: 0.55,
-      stagger: 0.12,
-      ease: "power3.out",
-    }, "-=0.2");
+    const loops: gsap.core.Tween[] = [];
 
     // Primary: gentle vertical breath centered on heading
     if (blobARef.current) {
-      gsap.to(blobARef.current, {
+      loops.push(gsap.to(blobARef.current, {
         y: -8,
         scale: 1.03,
         duration: 8,
         ease: "sine.inOut",
         yoyo: true,
         repeat: -1,
-      });
+      }));
     }
     // Secondary: slow horizontal drift
     if (blobBRef.current) {
-      gsap.to(blobBRef.current, {
+      loops.push(gsap.to(blobBRef.current, {
         x: 15,
         duration: 14,
         ease: "sine.inOut",
         yoyo: true,
         repeat: -1,
         delay: 2,
-      });
+      }));
     }
 
-    return () => {
-      tl.kill();
-      ScrollTrigger.getAll()
-        .filter((st) => st.trigger === sectionInnerRef.current)
-        .forEach((st) => st.kill());
-    };
+    return () => loops.forEach((loop) => loop.kill());
   }, [reduced]);
 
   return (
@@ -147,11 +104,11 @@ export default function Contact() {
         ref={sectionInnerRef}
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
-        className="relative isolate overflow-hidden text-center"
+        className="relative isolate overflow-hidden py-16 text-center"
       >
         {/* Decorative layer: clip blur orbs + particles to section width */}
         <div
-          className="pointer-events-none absolute inset-0 overflow-hidden"
+          className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(transparent,black_30%,black_70%,transparent)]"
           aria-hidden
         >
           <ParticleBgLight />
@@ -159,14 +116,14 @@ export default function Contact() {
           {/* Primary light — centered on heading, moderate intensity */}
           <div
             ref={blobARef}
-            className="pointer-events-none absolute left-1/2 w-[min(120%,36rem)] max-w-[100vw] -translate-x-1/2 will-change-transform"
+            className="pointer-events-none absolute left-1/2 w-[min(120%,56rem)] max-w-[100vw] -translate-x-1/2 will-change-transform"
             aria-hidden="true"
             style={{
               height: 400,
-              top: "-20%",
+              top: "8%",
               filter: "blur(40px)",
               background:
-                "radial-gradient(ellipse at center, rgba(59,130,246,0.12) 0%, rgba(59,130,246,0.04) 40%, transparent 70%)",
+                "radial-gradient(ellipse at center, rgba(59,130,246,0.45) 0%, rgba(59,130,246,0.14) 40%, transparent 70%)",
             }}
           />
           {/* Secondary fill — kept within horizontal bounds */}
@@ -179,7 +136,7 @@ export default function Contact() {
               top: "-5%",
               filter: "blur(50px)",
               background:
-                "radial-gradient(ellipse at center, rgba(167,139,250,0.06) 0%, rgba(167,139,250,0.02) 35%, transparent 65%)",
+                "radial-gradient(ellipse at center, rgba(167,139,250,0.32) 0%, rgba(167,139,250,0.1) 35%, transparent 65%)",
             }}
           />
           {/* Tertiary fill — right side, width capped */}
@@ -212,23 +169,25 @@ export default function Contact() {
           }}
         />
 
+        <div className="relative isolate z-10 mx-auto max-w-2xl px-4 py-10 sm:px-10 sm:py-12">
+          <LiquidGlass radius={32} bezel={28} strength={64} />
         <h2
-          data-contact-heading
-          className="relative z-10 inline-block text-3xl font-bold tracking-tight sm:text-4xl text-gradient"
+         
+          className="relative z-10 inline-block text-3xl font-bold sm:text-4xl text-gradient"
         >
           Get in touch
         </h2>
 
         <p
-          data-contact-subtitle
-          className="relative z-10 mt-4 text-[var(--text-muted)]"
+         
+          className="relative z-10 mt-4 text-foreground/75"
         >
-          Open to backend roles — REST APIs, distributed systems, PostgreSQL-driven services. Let&apos;s talk.
+          Open to backend roles — AI systems, APIs and integrations. Let&apos;s talk.
         </p>
 
         {/* Divider */}
         <div
-          data-contact-divider
+         
           className="relative z-10 mx-auto mt-8 h-px w-56 origin-center opacity-60"
           style={{
             background: "linear-gradient(90deg, transparent 5%, rgba(59,130,246,0.25) 35%, rgba(167,139,250,0.18) 65%, transparent 95%)",
@@ -237,40 +196,40 @@ export default function Contact() {
 
         {/* Contact links */}
         <div className="relative z-10 mt-8 flex flex-col items-center gap-2">
-          {LINKS.map((link, i) => {
+          {LINKS.map((link) => {
             const Icon = link.icon;
             return (
               <a
                 key={link.label}
                 href={link.href}
-                data-contact-link
+               
                 target={link.href.startsWith("mailto") ? undefined : "_blank"}
                 rel={link.href.startsWith("mailto") ? undefined : "noopener noreferrer"}
-                className={`group relative flex w-full max-w-md items-center gap-4 rounded-xl border border-transparent px-4 py-4 text-sm transition-all duration-[350ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:-translate-y-px hover:border-[rgba(42,42,42,0.6)] hover:bg-[rgba(30,30,30,0.5)] hover:shadow-[0_4px_30px_rgba(59,130,246,0.05)] md:hover:translate-x-[5px] sm:gap-4 sm:px-6 ${i === 1 ? "sm:ml-2" : ""} ${i === 2 ? "sm:ml-4" : ""}`}
+                className="contact-link pressable group relative flex w-full max-w-md items-center gap-4 rounded-2xl px-2 py-2 text-sm sm:px-4"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[rgba(42,42,42,0.5)] bg-[var(--bg)] shadow-[inset_0_1px_2px_rgba(255,255,255,0.03)] transition-all duration-[350ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-[1.08] group-hover:border-[rgba(59,130,246,0.25)] group-hover:bg-[rgba(30,30,30,0.8)] group-hover:shadow-[0_0_20px_rgba(59,130,246,0.1),0_0_8px_rgba(59,130,246,0.06),inset_0_1px_2px_rgba(255,255,255,0.05)]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.08]">
                   <Icon
                     size={16}
-                    className="text-[var(--text-muted)] transition-all duration-[350ms] group-hover:text-[var(--accent)] group-hover:scale-110"
+                    className="text-foreground/80"
                   />
                 </span>
 
                 <div className="min-w-0 flex flex-col items-start gap-1 text-left sm:flex-row sm:items-center sm:gap-4">
-                  <span className="shrink-0 font-medium text-[var(--text-primary)] transition-colors duration-[350ms] group-hover:text-[var(--accent)]">
+                  <span className="shrink-0 font-medium text-[var(--text-primary)]">
                     {link.label}
                   </span>
-                  <span className="relative break-all text-sm text-[var(--text-muted)] transition-colors duration-[350ms] group-hover:text-[var(--text-primary)] sm:break-normal">
+                  <span className="relative break-all text-sm text-foreground/70 sm:break-normal">
                     {link.display}
-                    <span className="absolute bottom-0 left-0 h-px w-0 bg-gradient-to-r from-[var(--accent)]/60 to-[#a78bfa]/40 transition-all duration-[400ms] ease-out group-hover:w-full" />
                   </span>
                 </div>
 
-                <span className="ml-auto text-xs text-[var(--text-muted)] opacity-0 -translate-x-2 transition-all duration-[350ms] group-hover:opacity-60 group-hover:translate-x-0" aria-hidden="true">
+                <span className="card-arrow ml-auto hidden text-foreground/60 sm:block" aria-hidden="true">
                   &rarr;
                 </span>
               </a>
             );
           })}
+        </div>
         </div>
       </div>
     </SectionWrapper>

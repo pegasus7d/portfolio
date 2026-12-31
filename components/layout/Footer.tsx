@@ -56,15 +56,15 @@ export default function Footer() {
         <div className="flex items-center gap-4">
           <Link
             href="/"
-            className="group text-sm font-semibold text-[var(--text-muted)] transition-all duration-300 hover:text-[var(--text-primary)]"
+            className="group text-sm font-semibold text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)]"
           >
-            <span className="inline-block bg-gradient-to-r from-[#f4f4f8] to-[#a5b4fc] bg-clip-text text-sm font-semibold text-transparent transition-all duration-300 group-hover:drop-shadow-[0_0_10px_rgba(129,140,248,0.35)] group-hover:scale-[1.02]">
+            <span className="inline-block text-foreground">
               Debayan.dev
             </span>
           </Link>
           <span className="text-xs text-[rgba(42,42,42,0.8)]">/</span>
-          <p className="text-xs text-[var(--text-muted)]/60">
-            &copy; {new Date().getFullYear()} Debayan Biswas
+          <p className="text-xs text-[var(--text-muted)]">
+            &copy; 2025 Debayan Biswas
           </p>
         </div>
 
@@ -78,11 +78,11 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={link.label}
-                  className="group flex items-center gap-2 rounded-lg px-4 py-2 text-[var(--text-muted)]/70 transition-all duration-300 hover:-translate-y-px hover:text-[var(--text-primary)] hover:bg-[rgba(30,30,30,0.4)]"
+                  className="group flex items-center gap-2 rounded-lg px-4 py-2 text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)] hover:bg-[rgba(30,30,30,0.4)]"
                 >
                   <Icon
                     size={14}
-                    className="transition-all duration-300 group-hover:text-[var(--accent)] group-hover:scale-110 group-hover:drop-shadow-[0_0_8px_rgba(59,130,246,0.25)]"
+                    className="shrink-0"
                   />
                   <span className="hidden text-xs transition-colors duration-300 group-hover:text-[var(--text-primary)] sm:inline">
                     {link.label}

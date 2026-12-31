@@ -1,24 +1,11 @@
-"use client";
+/// <reference types="react/canary" />
+import { ViewTransition, type ReactNode } from "react";
 
-import { motion, AnimatePresence } from "framer-motion";
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-
+/** Fades between routes; shared titles morph on top of it. */
 export default function Template({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={pathname}
-        className="min-w-0 max-w-full overflow-x-hidden"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.3, ease: "easeInOut" }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <ViewTransition enter="page-enter" exit="page-exit" default="none">
+      <div className="min-w-0 max-w-full overflow-x-hidden">{children}</div>
+    </ViewTransition>
   );
 }

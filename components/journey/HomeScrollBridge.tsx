@@ -21,67 +21,34 @@ export default function HomeScrollBridge() {
       return;
     }
 
-    const elements = SCROLL_SPY_IDS.map((id) => document.getElementById(id)).filter(
-      (el): el is HTMLElement => Boolean(el),
-    );
-    if (elements.length === 0) return;
-
-    const visibility = new Map<string, number>();
-
-    function updateProgress(activeId: JourneyStepId | "") {
-      const doc = document.documentElement;
-      const scrollable = doc.scrollHeight - window.innerHeight;
+    // Look sections up on every update: some mount later than this effect runs
+    function update() {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
       const progress =
         scrollable <= 0 ? 1 : Math.min(1, Math.max(0, window.scrollY / scrollable));
+
+      let activeId: JourneyStepId = SCROLL_SPY_IDS[0];
+      if (progress > 0.995) {
+        activeId = SCROLL_SPY_IDS[SCROLL_SPY_IDS.length - 1];
+      } else {
+        const line = window.innerHeight * 0.4;
+        for (const id of SCROLL_SPY_IDS) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= line) activeId = id;
+        }
+      }
       dispatchJourney({ activeId, progress });
     }
 
-    function pickActive() {
-      let bestId: JourneyStepId | "" = "";
-      let best = -1;
-      for (const id of SCROLL_SPY_IDS) {
-        const r = visibility.get(id) ?? 0;
-        if (r > best) {
-          best = r;
-          bestId = id;
-        }
-      }
-      if (best < 0.02) {
-        const y = window.scrollY;
-        bestId = y < 120 ? "intro" : SCROLL_SPY_IDS[1] ?? "about";
-      }
-      updateProgress(bestId);
-    }
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          const id = (e.target as HTMLElement).id;
-          visibility.set(id, e.intersectionRatio);
-        }
-        pickActive();
-      },
-      {
-        root: null,
-        rootMargin: "-12% 0px -55% 0px",
-        threshold: [0, 0.08, 0.15, 0.25, 0.4, 0.6, 0.85, 1],
-      },
-    );
-
-    for (const el of elements) io.observe(el);
-
-    const onScroll = () => {
-      pickActive();
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    pickActive();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    // Wait a frame so the menu and side dots are listening before the first update
+    const frame = requestAnimationFrame(update);
 
     return () => {
-      io.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
     };
   }, [pathname]);
 

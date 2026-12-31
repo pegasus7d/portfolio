@@ -12,7 +12,7 @@ export default function BlogIndex() {
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-3xl px-4 py-20 sm:px-6 sm:py-24 md:py-32">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Blog</h1>
+      <h1 className="text-3xl font-bold sm:text-4xl">Blog</h1>
       <p className="mt-2 text-base text-[var(--text-muted)]">
         Writing about backend systems, LLMs, infrastructure, and engineering.
       </p>
@@ -34,7 +34,7 @@ export default function BlogIndex() {
                   day: "numeric",
                 })}
               </time>
-              <h2 className="mt-1 text-xl font-semibold tracking-tight group-hover:text-[var(--accent)] transition-colors">
+              <h2 className="mt-1 text-xl font-semibold group-hover:text-[var(--accent)] transition-colors">
                 {post.title}
               </h2>
               <p className="mt-2 text-sm text-[var(--text-muted)]">

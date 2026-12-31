@@ -14,17 +14,17 @@ export interface ScrollTriggerOptions {
 }
 
 const DEFAULT_FROM: gsap.TweenVars = {
-  y: 50,
+  y: 24,
   opacity: 0,
-  filter: "blur(4px)",
 };
 
 const DEFAULT_TO: gsap.TweenVars = {
   y: 0,
   opacity: 1,
-  filter: "blur(0px)",
-  duration: 0.8,
+  duration: 0.6,
   ease: "power3.out",
+  // A leftover transform would keep every section on its own layer
+  clearProps: "transform",
 };
 
 /**

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Particles, { initParticlesEngine } from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { Container, ISourceOptions } from "@tsparticles/engine";
 
 /**
@@ -12,6 +13,7 @@ import type { Container, ISourceOptions } from "@tsparticles/engine";
  */
 export default function ParticleBgLight() {
   const [ready, setReady] = useState(false);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     initParticlesEngine(async (engine) => {
@@ -42,7 +44,7 @@ export default function ParticleBgLight() {
           value: 50,
           density: { enable: true, width: 1920, height: 1080 },
         },
-        color: { value: "#3b82f6" },
+        color: { value: "#0a84ff" },
         opacity: {
           value: { min: 0.12, max: 0.45 },
           animation: {
@@ -64,12 +66,9 @@ export default function ParticleBgLight() {
         links: {
           enable: true,
           distance: 150,
-          color: "#3b82f6",
+          color: "#0a84ff",
           opacity: 0.10,
           width: 1,
-        },
-        shadow: {
-          enable: false,
         },
       },
       interactivity: {
@@ -85,7 +84,7 @@ export default function ParticleBgLight() {
     []
   );
 
-  if (!ready) return null;
+  if (!ready || reduced) return null;
 
   return (
     <div

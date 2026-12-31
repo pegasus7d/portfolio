@@ -1,15 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0a0a0a;
-  --bg-elevated: #141414;
-  --surface: #1e1e1e;
-  --border: #2a2a2a;
-  --text-primary: #ededed;
-  --text-muted: #888888;
-  --accent: #3b82f6;
+  /* Apple dark palette: true black, elevation gets lighter, text dims by opacity */
+  --bg: #000000;
+  --bg-elevated: #1c1c1e;
+  --surface: #1c1c1e;
+  --border: rgba(84, 84, 88, 0.6);
+  --text-primary: #f5f5f7;
+  --text-muted: rgba(235, 235, 245, 0.6);
+  --accent: #0a84ff;
   --accent-glow: rgba(59, 130, 246, 0.12);
   --accent-bright: rgba(59, 130, 246, 0.35);
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @theme inline {
@@ -20,7 +23,7 @@
   --color-muted: var(--text-muted);
   --color-accent: var(--accent);
   --color-accent-glow: var(--accent-glow);
-  --font-sans: var(--font-inter);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-mono);
 }
 
@@ -43,6 +46,14 @@
   --text-5xl--line-height: 4rem;
   --text-6xl: 4.5rem;
   --text-6xl--line-height: 5rem;
+
+  /* Tracking tightens as type grows and opens up as it shrinks */
+  --text-xs--letter-spacing: 0.01em;
+  --text-xl--letter-spacing: -0.014em;
+  --text-3xl--letter-spacing: -0.022em;
+  --text-4xl--letter-spacing: -0.022em;
+  --text-5xl--letter-spacing: -0.022em;
+  --text-6xl--letter-spacing: -0.022em;
 }
 
 *,
@@ -77,7 +88,8 @@ html {
 body {
   background: var(--bg);
   color: var(--text-primary);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), system-ui, sans-serif);
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -179,45 +191,100 @@ body {
   100% { transform: translate(-20px, 15px) scale(0.97); }
 }
 
-/* ── Premium button styles ──────────────────────────────────── */
-.btn-primary {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 3rem;
-  padding: 0.5rem 1.5rem;
-  font-size: 0.875rem;
-  line-height: 1.5rem;
-  font-weight: 500;
-  color: white;
-  background: var(--accent);
-  border-radius: 0.5rem;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: hidden;
-}
-
-.btn-primary::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.btn-primary:hover {
+/* ── Liquid glass ───────────────────────────────────────────── */
+.glass {
+  background: rgba(28, 28, 30, 0.56);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
   box-shadow:
-    0 0 20px rgba(59, 130, 246, 0.3),
-    0 0 40px rgba(59, 130, 246, 0.1);
-  transform: translateY(-1px);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 -8px 16px -8px rgba(255, 255, 255, 0.06),
+    0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
-.btn-primary:hover::before {
-  opacity: 1;
+.glass--thick {
+  background: rgba(28, 28, 30, 0.84);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  backdrop-filter: blur(32px) saturate(180%);
 }
 
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgba(28, 28, 30, 0.96); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--bg-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass,
+  .card-glow { box-shadow: inset 0 0 0 1px var(--text-primary); }
+}
+
+/* Content dissolves as it scrolls under the menu, instead of meeting a hard edge */
+.scroll-edge {
+  height: 6rem;
+  background: linear-gradient(var(--bg), transparent);
+  opacity: 0.8;
+}
+
+/* ── Hero entrance: one wave, name first ────────────────────── */
+.rise {
+  animation: rise 600ms var(--ease-out-strong) var(--rise-delay, 0ms) both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--rise-from, 8px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: page-fade 200ms ease both; }
+  .gradient-blob { animation: none; }
+}
+
+/* ── Touch and keyboard ─────────────────────────────────────── */
+a,
+button {
+  touch-action: manipulation;
+}
+
+button,
+.btn-primary,
+.btn-secondary {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1, h2, h3 { text-wrap: balance; }
+
+/* ── Press feedback, buttons and links ──────────────────────── */
+.pressable,
+.btn-primary,
+.btn-secondary {
+  transition:
+    transform 160ms var(--ease-out-strong),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 200ms ease;
+}
+
+.pressable:active,
+.btn-primary:active,
+.btn-secondary:active {
+  transform: scale(0.97);
+}
+
+.btn-primary,
 .btn-secondary {
   display: inline-flex;
   align-items: center;
@@ -227,23 +294,32 @@ body {
   font-size: 0.875rem;
   line-height: 1.5rem;
   font-weight: 500;
+  border-radius: 999px;
+}
+
+.btn-primary {
+  color: white;
+  background: #0071e3;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.btn-secondary {
   color: var(--text-primary);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
-.btn-secondary:hover {
-  background: var(--surface);
-  border-color: var(--text-muted);
-  box-shadow: 0 0 15px rgba(59, 130, 246, 0.08);
-  transform: translateY(-1px);
-}
+.nav-link { transition: color 160ms ease; }
 
-/* ── Card hover glow ────────────────────────────────────────── */
+/* ── Cards ──────────────────────────────────────────────────── */
 .card-glow {
   position: relative;
-  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--surface);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 .card-glow::after {
@@ -252,30 +328,59 @@ body {
   inset: 0;
   border-radius: inherit;
   opacity: 0;
-  transition: opacity 0.35s;
+  transition: opacity 200ms ease;
   background: radial-gradient(
-    400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(59, 130, 246, 0.06),
+    480px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(96, 165, 250, 0.14),
     transparent 60%
   );
   pointer-events: none;
 }
 
-.card-glow:hover {
-  border-color: var(--accent) !important;
-  transform: translateY(-3px);
-  box-shadow:
-    0 8px 30px rgba(59, 130, 246, 0.08),
-    0 0 1px rgba(59, 130, 246, 0.3);
+.card-lift,
+.card-arrow { transition: transform 200ms var(--ease-out-strong); }
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover { background: #147ce5; }
+  .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); }
+  .nav-link:hover { color: white; }
+  .contact-link:hover { background: rgba(255, 255, 255, 0.08); }
+  .card-glow:hover::after { opacity: 1; }
+  .card-lift:hover { transform: translateY(-4px); }
+  .group:hover .card-arrow { transform: translateX(4px); }
 }
 
-.card-glow:hover::after {
-  opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active,
+  .btn-primary:active,
+  .btn-secondary:active,
+  .card-lift:hover,
+  .group:hover .card-arrow { transform: none; }
+}
+
+/* ── Page transitions ───────────────────────────────────────── */
+::view-transition-old(.page-exit) { animation: page-fade 150ms ease both reverse; }
+::view-transition-new(.page-enter) {
+  animation:
+    page-fade 250ms ease 80ms both,
+    page-rise 350ms var(--ease-out-strong) 80ms both;
+}
+::view-transition-group(.morph) {
+  animation-duration: 400ms;
+  animation-timing-function: var(--ease-in-out-strong);
+}
+
+@keyframes page-fade { from { opacity: 0; } }
+@keyframes page-rise { from { transform: translateY(16px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(.page-enter) { animation: page-fade 200ms ease both; }
+  ::view-transition-group(.morph) { animation-duration: 0s; }
 }
 
 /* ── Gradient text utility ──────────────────────────────────── */
 .text-gradient {
-  background: linear-gradient(135deg, #ededed 0%, #3b82f6 60%, #a78bfa 100%);
+  background: linear-gradient(135deg, #f5f5f7 0%, #0a84ff 60%, #bf5af2 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

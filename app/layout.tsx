@@ -3,6 +3,7 @@ import { inter, jetbrainsMono } from "@/lib/fonts";
 import { siteUrl, siteUrlObject } from "@/lib/site";
 import { Navbar, Footer } from "@/components/layout";
 import { JourneyRail } from "@/components/journey";
+import MotionProvider from "@/components/ui/MotionProvider";
 import { DevAnnotations } from "@/components/DevAnnotations";
 import "./globals.css";
 
@@ -12,12 +13,12 @@ export const metadata: Metadata = {
     template: "%s | Debayan Biswas",
   },
   description:
-    "Backend engineer specializing in REST API design, distributed systems, and PostgreSQL-driven services.",
+    "Backend engineer specialized in AI systems and integrations.",
   metadataBase: siteUrlObject,
   openGraph: {
     title: "Debayan Biswas — Software Engineer",
     description:
-      "Backend engineer specializing in REST API design, distributed systems, and PostgreSQL-driven services.",
+      "Backend engineer specialized in AI systems and integrations.",
     url: siteUrl,
     siteName: "Debayan Biswas",
     locale: "en_US",
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Debayan Biswas — Software Engineer",
     description:
-      "Backend engineer specializing in REST API design, distributed systems, and PostgreSQL-driven services.",
+      "Backend engineer specialized in AI systems and integrations.",
   },
   robots: {
     index: true,
@@ -36,9 +37,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
-    { media: "(prefers-color-scheme: light)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#000000" },
   ],
   colorScheme: "dark",
 };
@@ -64,12 +66,14 @@ export default function RootLayout({
         <a href="#main-content" className="skip-to-content">
           Skip to content
         </a>
+        <MotionProvider>
         <Navbar />
         <main id="main-content" className="min-w-0 max-w-full overflow-x-hidden pt-16">
           {children}
         </main>
         <JourneyRail />
         <Footer />
+        </MotionProvider>
         <DevAnnotations />
       </body>
     </html>

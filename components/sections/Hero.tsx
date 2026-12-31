@@ -1,11 +1,10 @@
 "use client";
 
-import { useRef, useLayoutEffect, useCallback, useState } from "react";
+import { useRef, useCallback, useState, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Textify } from "@/components/textify";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { SectionContinue } from "@/components/journey";
-import { gsap } from "@/lib/gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const ParticleBg = dynamic(
@@ -13,29 +12,20 @@ const ParticleBg = dynamic(
   { ssr: false }
 );
 
+const RESULTS = [
+  { value: "210 → 55 ms", label: "p99 lookup latency" },
+  { value: "10", label: "enterprise customers" },
+  { value: "10 → 80%", label: "backend test coverage" },
+];
+
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
   const [spotlightVisible, setSpotlightVisible] = useState(false);
   const reduced = useReducedMotion();
-
-  useLayoutEffect(() => {
-    if (reduced) return;
-
-    const els = [ctaRef.current, scrollRef.current].filter(Boolean);
-    gsap.set(els, { opacity: 0, y: 20 });
-
-    gsap.to(els, {
-      opacity: 1,
-      y: 0,
-      duration: 0.7,
-      stagger: 0.2,
-      ease: "power3.out",
-      delay: 2.8,
-    });
-  }, [reduced]);
+  const { scrollY } = useScroll();
+  const heroOpacity = useTransform(scrollY, [0, 560], [1, 0]);
+  const heroScale = useTransform(scrollY, [0, 560], [1, 0.92]);
 
   const onMouseMove = useCallback(
     (e: React.MouseEvent) => {
@@ -58,7 +48,7 @@ export default function Hero() {
       ref={sectionRef}
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
-      className="relative flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center overflow-hidden px-4 sm:px-6"
+      className="relative flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center overflow-hidden px-4 sm:px-6"
     >
       <ParticleBg />
 
@@ -70,26 +60,25 @@ export default function Hero() {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full min-w-0 max-w-2xl text-center">
-        <Textify
-          variant="typewriter"
-          content="Debayan Biswas"
-          tag="h1"
-          className="text-gradient text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl"
-          duration={1.4}
-          cursor
-        />
-        <Textify
-          variant="stagger"
-          content="Backend engineer specializing in REST API design, distributed systems, and PostgreSQL-driven services."
-          tag="p"
-          className="mt-4 text-base text-foreground/75 sm:text-xl"
-          delay={1.6}
-          duration={1.0}
-        />
+      <motion.div
+        style={reduced ? undefined : { opacity: heroOpacity, scale: heroScale }}
+        className="relative z-10 w-full min-w-0 max-w-2xl text-center"
+      >
+        <h1
+          className="rise text-gradient text-4xl font-bold sm:text-5xl lg:text-6xl"
+          style={{ "--rise-from": "16px" } as CSSProperties}
+        >
+          Debayan Biswas
+        </h1>
+        <p
+          className="rise mt-4 text-balance text-base text-foreground/75 sm:text-xl"
+          style={{ "--rise-delay": "100ms" } as CSSProperties}
+        >
+          Backend engineer specialized in AI systems and integrations.
+        </p>
         <div
-          ref={ctaRef}
-          className="mt-10 flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:items-center sm:gap-4"
+          style={{ "--rise-delay": "180ms" } as CSSProperties}
+          className="rise mt-10 flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:items-center sm:gap-4"
         >
           <Link href="/#projects" className="btn-primary w-full justify-center sm:w-auto">
             <span className="relative z-10">View projects</span>
@@ -98,19 +87,25 @@ export default function Hero() {
             Contact
           </Link>
         </div>
-      </div>
+        <dl
+          className="rise mt-12 grid grid-cols-3 gap-4 sm:gap-8"
+          style={{ "--rise-delay": "240ms" } as CSSProperties}
+        >
+          {RESULTS.map((r) => (
+            <div key={r.label} className="flex flex-col-reverse">
+              <dt className="mt-1 text-xs text-foreground/60 sm:text-sm">{r.label}</dt>
+              <dd className="whitespace-nowrap text-base font-semibold sm:text-xl">{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </motion.div>
 
       <div className="absolute bottom-6 left-1/2 z-10 flex w-[min(100%,28rem)] -translate-x-1/2 flex-col items-stretch gap-4 px-2">
         <SectionContinue
-          cta="See how my path connects ↓"
+          cta="See how my path connects"
           toId="about"
           className="!mt-0 !border-t-0 !pt-0"
         />
-        <div ref={scrollRef} className="flex justify-center">
-          <div className="h-6 w-4 animate-bounce rounded-full border-2 border-[var(--text-muted)] p-1">
-            <div className="mx-auto h-1.5 w-0.5 rounded-full bg-[var(--text-muted)]" />
-          </div>
-        </div>
       </div>
     </section>
   );

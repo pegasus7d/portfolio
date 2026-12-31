@@ -45,7 +45,7 @@ export default function JourneyRail() {
                 aria-current={active ? "location" : undefined}
                 onClick={() => scrollToSectionId(step.id)}
                 className={[
-                  "relative flex h-2.5 w-2.5 items-center justify-center rounded-full transition-all duration-300",
+                  "relative flex h-2.5 w-2.5 items-center justify-center rounded-full transition-transform duration-200",
                   active
                     ? isContact
                       ? "scale-125 bg-gradient-to-br from-violet-400 to-indigo-400 shadow-[0_0_12px_rgba(167,139,250,0.75)]"
