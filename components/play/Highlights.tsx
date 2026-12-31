@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { STAR_FOUND } from "@/components/lighthouse/lantern";
+import Lit from "@/components/world/Lit";
+import "@/components/world/boxes.css";
 import "./highlights.css";
 
 const CIMBA = { name: "Cimba.ai", logo: "/logos/cimba-2.svg", size: [264, 100] };
@@ -53,7 +55,8 @@ export default function Highlights({ stage }: { stage: RefObject<HTMLDivElement 
       ))}
       <div data-ends className="hl-box" data-steer-ignore>
         {open && (
-          <section id="hl-list" className="hl-list" aria-label="Work highlights">
+          <section id="hl-list" className="hl-list box" aria-label="Work highlights">
+            <Lit over />
             <ul>
               {HIGHLIGHTS.map((h, i) => (
                 <li key={h.value} data-found={found.includes(i) || undefined}><i aria-hidden="true" /><p><b>{h.value}</b> {h.text} <small>{h.where.name}</small></p></li>

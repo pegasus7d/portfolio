@@ -21,14 +21,16 @@ export function whereabouts() {
 }
 
 /**
- * How much of a chapter lies below the screen when it has been reached. While the trip waits there the page goes on
- * slowly through that part, so it never stands still, and the visitor sees all of it.
+ * How far on the card of a chapter stands whole, together with the buttons that change it. On a wide screen it is
+ * there from the start, and this is 0. On a phone the first half of the wait shows the picture, the second half the card.
  */
-function below(id: JourneyStepId) {
-  const main = document.getElementById(id)?.querySelector("[data-trip]"), at = restOf(id);
-  if (!main || at === null) return 0;
+function toCard(id: JourneyStepId) {
+  const card = document.getElementById(id)?.querySelector("[data-rest]"), at = restOf(id);
+  if (!card || at === null) return 0;
   const bar = document.querySelector(".gu")?.getBoundingClientRect().top ?? 0, foot = bar > window.innerHeight / 2 ? bar : window.innerHeight;
-  return Math.min(window.innerHeight * 0.8, Math.max(0, main.getBoundingClientRect().bottom + window.scrollY - at - foot + 16));
+  const { top, bottom } = card.getBoundingClientRect(), before = card.previousElementSibling, buttons = before?.role === "group" ? before.clientHeight + 16 : 0;
+  const first = top + window.scrollY - at, menu = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+  return first + bottom - top <= foot ? 0 : Math.max(0, first - buttons - menu);
 }
 
 /** The opening, in shares of its scroll per second: slow at first and at each result, quicker in between */
@@ -85,8 +87,8 @@ export function startTrip(onEnd: () => void) {
       own += way * speed * step;
       if (at >= 1 && !next()) return;
     } else {
-      // The parts of a chapter play by themselves while we are there, and the page goes on softly
-      const goal = to + below(chapter.id) * ease(Math.min(1, t / chapter.stay));
+      // The parts of a chapter play by themselves while we are there
+      const goal = to + toCard(chapter.id) * ease(Math.min(1, Math.max(0, (t - chapter.stay * 0.4) / 1.4)));
       own += (goal - own) * (1 - Math.exp(-step * 8));
       if (t >= chapter.stay && !next()) return;
     }

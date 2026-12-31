@@ -116,8 +116,8 @@ export function buildSea(u: Shared, shore: Float32Array) {
         vec3 fc=mix(vec3(.15,.19,.24),vec3(.95,.70,.58),uDawn)+uWarm*beamOn(vP)*.30;
         c=mix(c,fc,clamp(foam,0.,1.)*.85);
         // Wind tears the tops off the waves
-        if(uStorm>.01){ float crest=smoothstep(.5,2.1,swell(p)/max(uStorm,.2)+w0*.5)*smoothstep(.46,.72,fbm2(p*vec2(.55,.9)+uTime*vec2(.35,.2)));
-          c=mix(c,vec3(.17,.21,.25)+uWarm*beamOn(vP)*.2,crest*uStorm*.7*calm); }
+        if(uStorm>.01){ float crest=smoothstep(.9,2.6,swell(p)/max(uStorm,.2)+w0*.5)*smoothstep(.48,.74,fbm2(p*vec2(1.3,2.2)+uTime*vec2(.35,.2)));
+          c=mix(c,vec3(.17,.21,.25)+uWarm*beamOn(vP)*.2,crest*uStorm*.55*calm); }
         gl_FragColor=vec4(haze(c,vP),1.); ${OUTPUT} }`,
     }),
   );

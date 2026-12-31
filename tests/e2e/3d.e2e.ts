@@ -1,15 +1,9 @@
+import { lowest } from "./contrast";
 import type { Page } from "@playwright/test";
-import { expect, jumpTo, landsOn, test } from "./site";
+import { expect, jumpTo, landsOn, needsChip, test } from "./site";
 
 /** The same promises as in the flat picture, on a real graphics chip. Machines without one, like GitHub's, skip these. */
-test.beforeEach(async ({ page }) => {
-  const chip = await page.evaluate(() => {
-    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-    const info = gl?.getExtension("WEBGL_debug_renderer_info");
-    return gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "none";
-  });
-  test.skip(/none|swiftshader|llvmpipe|software|basic render/i.test(chip), `This machine has no graphics chip (${chip}), so the site shows its flat picture. The tests in "flat" cover that.`);
-});
+test.beforeEach(({ page }) => needsChip(page));
 
 test("the island is drawn, and the opening is gone once the map is up", async ({ page }) => {
   await page.goto("/");
@@ -29,6 +23,47 @@ test("the harbour is drawn, and a role brings its best ships in", async ({ page 
   const best = page.locator(".hb-names button[data-place='1']");
   await expect(best).toBeVisible();
   await expect(best).toContainText("Distributed");
+});
+
+test("words on night glass can always be read, also while the beam passes", async ({ page }) => {
+  await page.goto("/");
+  await jumpTo(page, ".sw article");
+  await expect(page.locator(".world")).toHaveAttribute("data-world", "afloat", { timeout: 20_000 });
+  for (const box of [".vy-jobs", ".sw article", ".hb-card", ".fl-sky", "#contact .box"]) {
+    await page.locator(box).evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
+    await page.waitForTimeout(1200);
+    // The worst moment: every light on at once, at full strength, where the words begin
+    await page.locator(`${box} > .lit`).evaluate((lit) => {
+      const style = document.createElement("style");
+      style.id = "worst";
+      style.textContent = `.lit [data-part="gleam"], .lit [data-part="rim"] { opacity: 1 !important; transform: translateX(-25%) !important; } .lit [data-part="flash"] { opacity: .4 !important; }`;
+      lit.ownerDocument.head.append(style);
+    });
+    expect(await lowest(page, box), `The words in ${box} are too weak on the glass. Make --glass-deep-high and --glass-deep-low denser in app/globals.css, or the gleam weaker in components/world/boxes.css.`).toBeGreaterThanOrEqual(4.5);
+    await page.evaluate(() => document.getElementById("worst")?.remove());
+  }
+});
+
+test("the real light moves over a box, and a box goes calm when the world gives up", async ({ page }) => {
+  await page.goto("/");
+  await jumpTo(page, "#contact .btn-primary");
+  await expect(page.locator(".world")).toHaveAttribute("data-world", "afloat", { timeout: 20_000 });
+  const light = (part: string) => page.locator(`#contact .box [data-part="${part}"]`).evaluate((el) => Number(getComputedStyle(el).opacity));
+  await expect.poll(() => light("dawn"), "It is morning in the world but not on the box. See lightBoxes() in components/world/boxes.ts.").toBeGreaterThan(0.95);
+  const places = new Set<string>();
+  await expect.poll(async () => { places.add(await page.locator("#contact .box [data-part='rim']").evaluate((el: HTMLElement) => el.style.transform)); return places.size; }, "The beam does not run along the edge of the box.").toBeGreaterThan(3);
+  const pane = () => page.locator("#contact .box > .lit").evaluate((el) => getComputedStyle(el).backgroundImage + getComputedStyle(el, "::before").content);
+  expect(await pane(), "With the world behind it a box lets some of it through").toContain("rgba(");
+  await page.emulateMedia({ contrast: "more" });
+  await expect.poll(pane, "Someone who asks for more contrast still gets see-through glass. A rule in components/world/boxes.css is stronger than the calm version.").toBe("nonenone");
+  await page.emulateMedia({ contrast: "no-preference" });
+  const transparency = await page.context().newCDPSession(page);
+  await transparency.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] });
+  await expect.poll(pane, "Someone who asks for less transparency still gets see-through glass").not.toContain("rgba(");
+  await transparency.send("Emulation.setEmulatedMedia", { features: [] });
+  await page.locator(".world canvas").evaluate((el) => el.dispatchEvent(new Event("webglcontextlost", { cancelable: true })));
+  await expect(page.locator(".world")).toHaveAttribute("data-world", "flat");
+  await expect.poll(() => light("gleam"), "The world is gone and its beam still lies on the box. See stop() in components/world/boxes.ts.").toBe(0);
 });
 
 test("a reader keeps their place when the graphics chip gives out", async ({ page }) => {

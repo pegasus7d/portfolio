@@ -8,11 +8,14 @@
     var(--bg);
 }
 
+/* In a box of night glass the glass itself is the ground */
+.box .pj .ss-stage { background: none; }
+
 .pj {
   .pj-label {
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
-    color: var(--ss-text);
+    color: var(--text-quiet);
     white-space: nowrap;
   }
 
@@ -98,6 +101,7 @@
     right: 24px;
     height: 296px;
   }
+  .pj-term :is(.ss-window__title, .ss-term__title) { color: var(--text-quiet); }
   .pj-sigil { color: var(--accent); }
   .pj-cmd { color: var(--text-primary); }
   .pj-tool { color: var(--link); }
@@ -204,7 +208,8 @@
   .pj-pipe[data-small] .pj-wire { width: 32px; }
 
   /* AI Video Studio: the film on the left, its pipeline on the right */
-  .pj-studio { position: absolute; inset: 0; display: flex; gap: var(--spacing-6); padding: var(--spacing-6) var(--spacing-6) 0; }
+  /* Its own ground: the card shows a still of the film behind it until this has loaded */
+  .pj-studio { background: var(--bg); position: absolute; inset: 0; display: flex; gap: var(--spacing-6); padding: var(--spacing-6) var(--spacing-6) 0; }
   .pj-film {
     flex: 1;
     position: relative;
@@ -244,7 +249,7 @@
     border-radius: var(--radius-small);
     background: var(--ss-ink-1);
     font: var(--text-xs)/var(--text-xs--line-height) var(--ss-mono);
-    color: var(--ss-text-faint);
+    color: var(--text-quiet);
     transition: color var(--time-fast) ease;
   }
   .pj-stage[data-on] { color: var(--ss-text-strong); }

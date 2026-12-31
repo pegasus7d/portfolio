@@ -11,7 +11,7 @@ Update this file whenever a skill is added, dropped or used in a new way.
 | 2 | `cinematic-scroll-websites` | AI Video Studio scroll story | [Motionsites-AI/cinematic-scroll](https://github.com/Motionsites-AI/cinematic-scroll) |
 | 3 | `animated-svg` | "How it works" diagrams | [omkamal/animated-diagrams-skill](https://github.com/omkamal/animated-diagrams-skill) |
 | 4 | `apple-design-glass` | Fonts, colours, spacing, glass | [bowen31337/apple-design](https://github.com/bowen31337/apple-design) (no license) |
-| 5 | `glassmorphism` | Glass menu and Contact panel | [iart-ai/web-animation-skills](https://github.com/iart-ai/web-animation-skills) |
+| 5 | `glassmorphism` | Night glass, the material of every box: tint, rim, light edge, solid version | [iart-ai/web-animation-skills](https://github.com/iart-ai/web-animation-skills) |
 | 6 | `emil-design-eng` | When to animate, and how fast | [emilkowalski/skills](https://github.com/emilkowalski/skills) |
 | 7 | `choreograph` | The order things appear in | emilkowalski/skills |
 | 8 | `improve-animations` | Removed movement that was not needed | emilkowalski/skills |
@@ -54,7 +54,7 @@ Visitors never see that button.
 ## House rules for the site
 
 - 8-point spacing grid, and one font size for each kind of text.
-- Glass only on the menu and the Contact panel.
+- Every box is night glass, from `components/world/boxes.css`. The resume is paper.
 - Real facts only, from the resume and repos. No invented numbers.
 
 ## Change log
@@ -131,6 +131,21 @@ History only. To make a change you need the rules below, not this table.
 | 1 Jan 2027 | The resume is a treasure: one old sea chest on the shore at sunrise, closed, with a little gold light at its lid and a sign. Pressing it, or Resume in the menu from any chapter, opens it, and the paper rises out of it. Afterwards it stays ajar. Worn oak and iron with the same paint as the boats; nothing of the resume loads before the press | `3d-website-builder` (one object, lit well), `choreograph` (lid, light, paper, one after another in half a second), `emil-design-eng` (never a wait), `accessible-animation` (without the world the sheet simply opens) | `components/lighthouse/world/chest.ts`, `components/resume/` |
 | 1 Jan 2027 | `bun run twice` finds the same function or block written in two places, also under other names, and says which shared one to use. It is part of `bun run check` and of the health page. `docs/SHARED.md` lists what is already shared. The readers for projects and posts, the two logos and the two demo pickers became one each | None: written from the project's own code | `scripts/twice.mjs`, `scripts/twice/`, `docs/SHARED.md`, `lib/content.ts`, `components/icons.tsx`, `components/demos/Guided.tsx` |
 | 1 Jan 2027 | Tests follow one pattern, held by ESLint: a result in every test, no fixed waits, things found as a visitor finds them, no way out without a check, and names that say what a visitor gets. The existing tests were changed to it | None: written from the project's own tests | `eslint-rules/tests.mjs`, `tests/`, `AGENTS.md` |
+| 1 Jan 2027 | The boxes belong to the world. Every box is a pane of night glass in the colour of the hour: blue at night, grey in the storm, plum at sunrise. The moon or the sun lights its real side, and the beam runs along the edge as it passes. When a box changes its content the old words leave before the new ones come, the box stays in its place, and it is only as tall as its words. Weak devices, less transparency, more contrast and the other pages get the same glass, solid. The blur behind the menu is gone. Small words in three project films are stronger. The lowest contrast is measured on the real picture | `glassmorphism` (four parts of glass, a solid version), `apple-design-glass` (light on the upper rim), `emil-design-eng` and `choreograph` (one goes, then the other comes, and the box holds still), `accessible-animation` (calm versions), `frontend-atlas` (surfaces), `agentation-self-driving` for the review | `components/world/boxes.css`, `components/world/boxes.ts`, `components/world/Lit.tsx`, `hooks/useTurn.ts`, `app/globals.css` |
+| 1 Jan 2027 | The scroll of the home page, at every point and on every screen. Each chapter opens with a view that fits above the guide bar, and the camera looks for the free part of the picture. The map and its card, and buttons and what they change, are seen together. The trip moves 0.1 s after a press instead of after 3 s. A phone turned sideways has the guide in its menu. A turned phone keeps its place. `bun run scroll` takes pictures of every stop and lists words, logos and buttons that are faint, cut or covered | `agentation-self-driving` (three rounds and a last look, 16 notes: 12 repaired, 1 passed on to the boxes, 1 was wrong, 2 left on purpose), `mobile-native` (small screen heights, safe areas, feedback on the press), `choreograph` (a title comes when the world has arrived, a longer way takes longer), `accessible-animation` (everything of this only where motion is wanted, the plain page stays whole) | `components/world/scene.css`, `components/journey/`, `components/world/course.ts`, `scripts/scroll.mjs`, `tests/e2e/scroll.e2e.ts` |
+
+## Every point of the scroll
+
+What a visitor should see where a chapter starts, in its middle and at its end. The title is always just below the menu.
+
+| Chapter | Computer | Upright tablet | Phone | Phone sideways |
+|---|---|---|---|---|
+| Who is this? | Name left, lighthouse right. Then three results, each beside the tower. At the end the island shrinks to a mark on the map | Words above, tower below. Results below the tower | The same as the tablet | Like the computer, the guide lies in the menu |
+| Where have I worked? | Map left, its card right, both whole. End: the camera comes down to the water | The same | Start: title and the whole map. Middle: the whole card. End: water and the lighthouse | Map beside the title, then the card alone |
+| What have I built? | Title, buttons, light and boat left, card right, everything else I built below | Start: title, picture, buttons. Middle: buttons and card together | The same as the tablet | Picture beside the title. The card takes two turns |
+| Can I do the job you have? | Roles, the lighthouse and the ships. Middle: what the best ship used. End: the storm comes up | The same | Roles, then tower and three ships between roles and bar. Middle: the card | Roles and the first ships, then the card |
+| What if things go wrong? | Tower beside the title, the system, its sentence and buttons, the boat below them. End: first light | Tower and boat below the buttons | Start: title, storm, buttons. Middle: buttons and system together. End: the storm again under the last words | Tower beside the title, then the system |
+| Shall we talk? | Panel left, lighthouse and chest right, footer on the water, all on one screen | Panel, lighthouse and chest below it. End: the shore and the footer | The same as the tablet | Panel left, lighthouse right, then the footer |
 
 ## The design rules
 
@@ -144,7 +159,7 @@ History only. To make a change you need the rules below, not this table.
 | Times | 200 `--time-fast` colours and presses, 300 `--time-normal` small things that arrive, 400 `--time-slow` boxes that move, 700 `--time-long` journeys. Loops, waits and anything over a second keep their own |
 | Easings | `--ease-out-strong` to arrive, `--ease-in-out-strong` to go from one place to another |
 | Layers | `--layer-sky`, `--layer-bar`, `--layer-guide`, `--layer-menu`, `--layer-skip`. Inside one component, numbers up to 10 |
-| Shadows | `--shadow-edge`, `--shadow-edge-gold`, `--shadow-edge-gold-soft` thin lines, `--shadow-shine` upper rim, `--shadow-card`, `--shadow-button`, `--shadow-glass`, `--shadow-float` above the page, `--shadow-glow` chosen |
+| Shadows | `--shadow-edge`, `--shadow-edge-gold`, `--shadow-edge-gold-soft` thin lines, `--shadow-shine` upper rim, `--shadow-card`, `--shadow-button`, `--shadow-pane` the rim of a solid pane, `--shadow-chip` small glass on open water, `--shadow-float` above the page, `--shadow-glow` chosen |
 | Screen widths | 360, 640, 768, 1024, 1280. Typed as numbers, because a media query cannot read a variable |
 | Height | Buttons 48, small choices 40 |
 | Colour | Night blue behind, gold for the chosen or guiding thing, blue for the main action, green good, red bad. Words: `--text-primary`, `--text-soft`, `--text-quiet`, `--text-muted`, from strong to weak. Light demo screens use the `--paper` colours |

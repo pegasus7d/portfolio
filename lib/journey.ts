@@ -48,6 +48,8 @@ export function scrollToSectionId(
   const el = document.getElementById(id);
   if (!el) return;
   el.scrollIntoView({ behavior, block: "start" });
+  // A link writes the address by itself, a button does not
+  window.history.replaceState(window.history.state, "", `/${window.location.search}#${id}`);
   settleOn(id);
 }
 

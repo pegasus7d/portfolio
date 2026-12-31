@@ -9,6 +9,7 @@ import {
   settleOn,
   type JourneyStepId,
 } from "@/lib/journey";
+import { holdPlace } from "./hold";
 
 /**
  * Observes home page sections and broadcasts scroll progress + active section
@@ -55,6 +56,7 @@ export default function HomeScrollBridge() {
       const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href*="#"]') : null;
       if (link && link.pathname === "/" && link.hash) setTimeout(() => settleOn(link.hash.slice(1)));
     };
+    const letGo = holdPlace();
     if (window.location.hash) settleOn(window.location.hash.slice(1));
 
     window.addEventListener("scroll", update, { passive: true });
@@ -66,6 +68,7 @@ export default function HomeScrollBridge() {
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(naming);
+      letGo();
       document.removeEventListener("click", onClick);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);

@@ -10,7 +10,8 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import ResumeLink from "@/components/resume/ResumeLink";
 import { RESUME_HREF } from "@/components/resume/file";
-import LiquidGlass from "@/components/ui/LiquidGlass";
+import Lit from "@/components/world/Lit";
+import "@/components/world/boxes.css";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import {
   JOURNEY_EVENT,
@@ -109,8 +110,8 @@ export default function Navbar() {
       </AnimatePresence>
 
       <div className="pointer-events-auto relative mx-auto max-w-5xl">
-        <nav className="relative isolate flex h-14 items-center justify-between gap-6 pl-6 pr-1 lg:pr-2">
-          <LiquidGlass radius={28} />
+        <nav className="box flex h-14 items-center justify-between gap-6 pl-6 pr-1 lg:pr-2">
+          <Lit round="bar" over />
 
           <Link
             href="/"
@@ -192,7 +193,7 @@ export default function Navbar() {
             <motion.div
               key="menu"
               id="mobile-menu"
-              className="glass glass--thick absolute inset-x-0 top-full mt-2 max-h-[calc(100dvh-5rem)] origin-top-right overflow-y-auto rounded-card p-2 lg:hidden"
+              className="box absolute inset-x-0 top-full mt-2 origin-top-right lg:hidden"
               initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={
@@ -202,6 +203,8 @@ export default function Navbar() {
               }
               transition={{ type: "spring", bounce: 0.15, visualDuration: 0.3 }}
             >
+              <Lit round="card" over />
+              <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto p-2">
               <ul>
                 {NAV_LINKS.map((link) => (
                   <li key={link.href}>
@@ -220,6 +223,7 @@ export default function Navbar() {
                 ))}
               </ul>
               <ResumeLink className="pressable mt-2 flex h-12 items-center justify-center rounded-box bg-white text-base font-semibold text-black" />
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

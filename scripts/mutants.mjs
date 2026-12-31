@@ -3,7 +3,7 @@
  * the test that should catch it. A mistake that no test notices is a hole in the tests, and fails this script.
  * It works in a copy in the temporary folder, so your own files are never touched.
  *
- * bun run test:mutants            all of them, about three minutes
+ * bun run test:mutants            all of them, about five minutes
  * bun run test:mutants resume     only those with "resume" in their name
  * PORT=3702 bun run test:mutants  when somebody else is already using it
  */
@@ -16,6 +16,11 @@ import { load, print, save } from "./health/saved.mjs";
 
 /** `test` is "logic", or the title of a browser test. `from` must be in the file exactly once. */
 const MISTAKES = [
+  { name: "two career cards are visible at once", file: "components/world/boxes.css", from: "opacity var(--time-fast) ease var(--time-out), visibility 0s var(--time-out); }\n.box-one", to: "opacity var(--time-fast) ease, visibility 0s; }\n.box-one", test: "one content at a time in the box: career card" },
+  { name: "new words come before the old ones have left", file: "hooks/useTurn.ts", from: "return { shown, leaving: shown !== wanted };", to: "return { shown: wanted, leaving: false };", test: "one content at a time in the box: ranked card" },
+  { name: "a box keeps the size of its tallest content", file: "components/world/Lit.tsx", from: "style={high ? { height: high } : undefined}", to: "style={high ? { minHeight: high } : undefined}", test: "the career card is only as tall as its words" },
+  { name: "the glass is too clear to read on", file: "components/world/boxes.css", from: "background: linear-gradient(180deg, var(--glass-deep-high), var(--glass-deep-low));", to: "background: none;", test: "words on night glass can always be read" },
+  { name: "the beam stays on a box when the world is gone", file: "components/lighthouse/lantern.ts", from: "    boxes.stop();\n", to: "", test: "the real light moves over a box" },
   { name: "ships may pass through each other", file: "components/harbour/traffic.ts", from: "const CLEAR = 12.2;", to: "const CLEAR = 5;", test: "logic" },
   { name: "ships ignore who is already in a berth", file: "components/harbour/traffic.ts", from: "return false; return true; });", to: "return true; return true; });", test: "logic" },
   { name: "ships only look at where others were", file: "components/harbour/traffic.ts", from: "Math.max(0, Math.min(1, -(px * vx + pz * vz) / s))", to: "0", test: "logic" },
@@ -25,6 +30,11 @@ const MISTAKES = [
   { name: "the resume lets the keyboard out", file: "components/resume/sheet.ts", from: "if (next) { e.preventDefault(); next.focus(); }", to: "if (next) from?.isConnected;", test: "the resume keeps the keyboard inside" },
   { name: "the trip does not listen to a scroll on its own button", file: "components/journey/trip.ts", from: "e.type !== \"wheel\" && !(", to: "!(", test: "a scroll stops the trip" },
   { name: "the demo hand looks for the wrong words", file: "components/demos/player.ts", from: "b.textContent.trim().startsWith(press)", to: "b.textContent.trim() === press", test: "reaches the end: ask-cimba-test-infra" },
+  { name: "the trip stands still after a press", file: "components/journey/trip.ts", from: "if (at < FIRST_WORDS.stay) return 0.024;", to: "if (at < FIRST_WORDS.stay) return 0.0001;", test: "the page moves at once when the trip starts" },
+  { name: "a turned phone lands in another chapter", file: "components/journey/hold.ts", from: "rest + place.share * el.offsetHeight", to: "window.scrollY", test: "a window that changes size keeps the reader in the same place" },
+  { name: "the first view reaches under the bar", file: "components/world/scene.css", from: "--bar-room: 104px; --scene:", to: "--bar-room: 0px; --scene:", test: "a phone, 390x844" },
+  { name: "the career card stands below its map again", file: "components/world/scene.css", from: ".vy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);", to: ".vy { display: grid; grid-template-columns: minmax(0, 1fr);", test: "a laptop, 1300x860" },
+  { name: "sections wait for a place that has moved", file: "hooks/useEntrance.ts", from: "if (!entry.isIntersecting) return;", to: "if (!entry.isIntersecting || window.scrollY > 0) return;", test: "every section is seen after a jump" },
   { name: "a section is pushed away after a jump", file: "lib/journey.ts", from: "if (Math.abs(off) > 4) el.scrollIntoView", to: "if (Math.abs(off) > 9999) el.scrollIntoView", test: "a section stays in place when a part above it grows late" },
   { name: "the opening stays on top of the map", file: "components/lighthouse/flight.ts", from: "\"--intro-seen\": seen(intro)", to: "\"--intro-seen\": seen(1)", test: "the opening is gone when the map is opened" },
   { name: "a menu link only works on the home page", file: "components/layout/Navbar.tsx", from: "href: \"/#skills\"", to: "href: \"#skills\"", test: "the link to Skills" },

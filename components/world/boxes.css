@@ -1,0 +1,50 @@
+/*
+  Night glass: what every box on the home page is made of. A thick pane in the colour of the hour, with an edge the real
+  light runs along. The colours have names in app/globals.css. boxes.ts moves the light, and this file says how each layer
+  looks. A big box gets <Lit />. Small things such as tabs and folds only take --glass-chip, and stand still.
+*/
+:where(.box) { position: relative; isolation: isolate; }
+/* Calm and solid first. This is what a weak device, less motion and the other pages get. */
+.lit { position: absolute; inset: 0; z-index: -1; border-radius: var(--box-round, var(--radius-stage)); background: var(--pane); box-shadow: var(--shadow-float); pointer-events: none; }
+/* A card in a grid, and a bar with round ends, which is too low for a wide rim */
+.lit[data-round="card"] { --box-round: var(--radius-card); } .lit[data-round="bar"] { --box-round: var(--spacing-8); --glass-rim: var(--spacing-1); }
+.lit > i, .lit-edge, .lit-edge i, .lit-beam, .lit-beam i { position: absolute; inset: 0; border-radius: inherit; }
+.lit i { opacity: 0; } .lit [data-part="left"] { opacity: .8; }
+.lit-beam { overflow: hidden; }
+/* Only a thin ring of these layers is seen: the edge that catches the light */
+/* by hand: one line is too faint on a sharp screen, and two are a frame */
+.lit-edge { padding: 1.5px; background: var(--glass-line); mask: linear-gradient(black, black) content-box exclude, linear-gradient(black, black); }
+/* The tint covers the clear rim, so each has a rim of its own */
+.lit [data-part="storm"] { background: linear-gradient(180deg, var(--glass-storm), var(--glass-storm-low)); box-shadow: inset 0 0 10px 6px color-mix(in srgb, var(--starlight) 10%, transparent); }
+.lit [data-part="dawn"] { background: linear-gradient(180deg, var(--glass-dawn), var(--glass-dawn-low)); box-shadow: inset 0 0 10px 6px color-mix(in srgb, var(--gold) 18%, transparent); }
+.lit [data-part="left"] { background: radial-gradient(90% 130% at 0% 0%, var(--starlight), color-mix(in srgb, var(--starlight) 30%, transparent) 45%, transparent 75%); }
+.lit [data-part="right"] { background: radial-gradient(90% 130% at 100% 0%, var(--starlight), color-mix(in srgb, var(--starlight) 30%, transparent) 45%, transparent 75%); }
+.lit [data-part="flash"] { background: var(--starlight); }
+/* The beam: all of it on the edge, only a breath of it inside, where the words are */
+.lit [data-part="rim"] { background: radial-gradient(38% 100% at 50% 50%, var(--gold-bright), color-mix(in srgb, var(--gold) 75%, transparent) 35%, transparent); }
+.lit [data-part="gleam"] { background: radial-gradient(34% 72px at 50% 0%, color-mix(in srgb, var(--gold) 30%, transparent), transparent), radial-gradient(34% 56px at 50% 100%, color-mix(in srgb, var(--gold) 18%, transparent), transparent), radial-gradient(30% 100% at 50% 50%, color-mix(in srgb, var(--gold) 8%, transparent), transparent); }
+
+/* With the world behind it the pane lets some of it through: much at the rim, like thick glass, and little behind the words.
+   It is a tint and not a real blur: the picture behind changes on every frame, so a blur would be worked out again each time.
+   :where keeps these two rules weak, so the calm versions further down always win. */
+body:has(.world:where([data-world="ready"], [data-world="afloat"])) .lit { background: linear-gradient(180deg, var(--glass-high), var(--glass-low)); }
+body:has(.world:where([data-world="ready"], [data-world="afloat"])) .lit::before { content: ""; position: absolute; inset: var(--glass-rim, var(--spacing-3)); border-radius: calc(var(--box-round, var(--radius-stage)) - var(--glass-rim, var(--spacing-3))); background: linear-gradient(180deg, var(--glass-deep-high), var(--glass-deep-low)); box-shadow: 0 0 10px 5px var(--glass-deep-high); }
+/* What lies over other words lets none of them through, and takes less of the beam: a bar has no room beside its words */
+body:has(.world) .lit[data-over] { background: var(--pane); } body:has(.world) .lit[data-over]::before { content: none; }
+.lit[data-over] [data-part="gleam"] { background: radial-gradient(34% 100% at 50% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent); }
+/* The flat page ends at sunrise as well, so its last box has the colour of the morning */
+body:has(.world[data-world="flat"]) #contact .lit [data-part="dawn"] { opacity: 1; }
+
+/* The box stays and its content changes: the old words go, and only then the new ones come. Never both at once.
+   box-each: every content is there, in one place, and one of them is on. box-one: a single content that is replaced, see hooks/useTurn.ts */
+.box-each { opacity: 0; visibility: hidden; transition: opacity var(--time-out) ease, visibility 0s var(--time-out); }
+.box-each[data-on] { opacity: 1; visibility: visible; transition: opacity var(--time-fast) ease var(--time-out), visibility 0s var(--time-out); }
+.box-one { transition: opacity var(--time-fast) ease; } .box-one[data-leaving] { opacity: 0; transition-duration: var(--time-out); }
+
+@media (prefers-reduced-transparency: reduce) {
+  body:has(.world) .lit { background: var(--pane); } body:has(.world) .lit::before { content: none; }
+}
+@media (prefers-contrast: more) {
+  body:has(.world) .lit { background: var(--bg); } body:has(.world) .lit::before { content: none; }
+  .lit > i, .lit-beam, .lit-edge i { display: none; } .lit-edge { background: var(--text-primary); }
+}

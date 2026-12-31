@@ -30,8 +30,9 @@ export function plotCourse() {
     const chart = document.querySelector<HTMLElement>("[data-landing]")?.parentElement ?? null;
     const stage = document.querySelector<HTMLElement>("[data-stage]");
     legs = [
-      // Each one ends when the next title is half way up the screen, where it begins to show (scene.css)
-      [end(chart) - high * 0.4, top(byId("projects")) - high * 0.5],
+      // Each one ends when the next title is half way up the screen, soon after it begins to show (scene.css)
+      // The island is the first port of the map, so it stays there until the map has gone under the menu
+      [end(chart) - Math.max(120, high * 0.2), top(byId("projects")) - high * 0.5],
       [end(main("projects")) - high * 0.5, top(byId("skills")) - high * 0.5],
       [end(stage) - high * 0.3, top(byId("graph")) - high * 0.5],
       [end(main("graph")) - high * 0.6, top(byId("contact")) - high * 0.3],
@@ -51,7 +52,7 @@ export function plotCourse() {
         const [first, second] = all;
         if (!first) { rooms[chapter] = undefined; return; }
         // The last picture goes on below the screen when the visitor arrives, so only the part above the bar counts
-        const a = chapter === SUNRISE ? { ...first, high: Math.min(first.high, Math.max(high * 0.22, y + high * 0.88 - first.top)) } : first, b = second ?? a;
+        const a = chapter === SUNRISE ? { ...first, high: Math.min(first.high, Math.max(high * 0.22, y + high - 104 - first.top)) } : first, b = second ?? a;
         // The picture rides with its part of the page. With two parts, it goes on to the second while words cover the middle.
         const from = a.top + a.high * 0.6 - high * 0.1, to = Math.max(from + high * 0.2, b.top - high * 0.8), t = Math.min(1, Math.max(0, (y - from) / (to - from)));
         const mix = (m: number, n: number) => m + (n - m) * t, middle = mix(a.top + a.high / 2, b.top + b.high / 2) - y;

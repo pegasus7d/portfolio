@@ -3,10 +3,11 @@
 import dynamic from "next/dynamic";
 import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
-import LiquidGlass from "@/components/ui/LiquidGlass";
+import Lit from "@/components/world/Lit";
+import "@/components/world/boxes.css";
 import { useWorldMode } from "@/components/world/useWorldMode";
-import Chest from "@/components/resume/Chest";
 import "@/components/world/scene.css";
+import Chest from "@/components/resume/Chest";
 import Safe from "@/components/ui/Safe";
 import type { ComponentType, SVGProps } from "react";
 
@@ -53,9 +54,8 @@ export default function Contact() {
       <Safe><Chest /></Safe>
       {flat && <Safe><FlatScene dawn={1} /></Safe>}
       <div className="scene relative mx-auto w-full max-w-5xl">
-      <div className="relative isolate max-w-md px-6 py-10 sm:px-10">
-        <LiquidGlass radius={32} bezel={28} strength={64} />
-        <div className="absolute inset-0 -z-10 rounded-stage bg-black/40" aria-hidden="true" />
+      <div className="box max-w-md px-6 py-10 sm:px-10">
+        <Lit />
         <h2
           className="relative z-10 inline-block text-3xl font-bold sm:text-4xl"
         >
@@ -92,7 +92,7 @@ export default function Contact() {
                   <span className="block font-semibold">{link.label}</span>
                   <span className="block truncate text-xs text-primary/70">{link.display}</span>
                 </span>
-                <span className="card-arrow ml-auto text-primary/60" aria-hidden="true">
+                <span className="card-arrow ml-auto text-primary/75" aria-hidden="true">
                   &rarr;
                 </span>
               </a>

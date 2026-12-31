@@ -1,7 +1,10 @@
 /** The career chart: where the ports are, and the line the boat follows. The 3D world reads it too, so its boat keeps to the same line. */
 export type Point = [number, number];
 export interface Chart { w: number; h: number; ports: Point[]; size: number }
-/** The same voyage drawn twice: wide for a desk, tall for a phone */
+/**
+ * The same voyage drawn twice. The upright one leaves room for the card beside it, or below it on a phone. The wide one is
+ * for a phone turned sideways, which has no height.
+ */
 export const WIDE: Chart = { w: 1000, h: 400, ports: [[112, 276], [372, 122], [622, 270], [880, 116]], size: 40 };
 export const TALL: Chart = { w: 360, h: 320, ports: [[50, 236], [136, 86], [226, 226], [310, 78]], size: 22 };
 
@@ -19,3 +22,5 @@ export function along(chart: Chart, p: number) {
   const slope = (k: 0 | 1) => 3 * u * u * (b[k] - a[k]) + 6 * u * t * (c[k] - b[k]) + 3 * t * t * (d[k] - c[k]);
   return { x: mix(0), y: mix(1), turn: (Math.atan2(slope(1), slope(0)) * 180) / Math.PI };
 }
+/** Which of the two the styles show now. Asked from the box itself, so it can never differ from what is seen. */
+export const shown = (box: { width: number; height: number }) => (box.height > box.width * 0.6 ? TALL : WIDE);

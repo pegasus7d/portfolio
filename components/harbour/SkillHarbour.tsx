@@ -5,7 +5,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FACES, ROLES, SHORT, hasWhy, why } from "./cargo";
 import { tell } from "@/components/world/orders";
 import { useWorldMode } from "@/components/world/useWorldMode";
+import Lit from "@/components/world/Lit";
+import { useTurn } from "@/hooks/useTurn";
 import { openPier } from "./pier";
+import "@/components/world/boxes.css";
 import "../play/play.css";
 import "@/components/world/world.css";
 import "@/components/world/scene.css";
@@ -39,9 +42,11 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
     .map((p) => ({ ...p, crates: picks.filter((s) => used[s]?.includes(p.slug)) }))
     .sort((a, b) => b.crates.length - a.crates.length || told(b) - told(a))
     .map((p, rank) => ({ ...p, rank })), [picks, projects, used]);
-  const matches = fleet.filter((s) => s.crates.length);
-  const ship = matches.find((s) => s.slug === asked) ?? matches[0];
-  const missing = ship ? picks.filter((s) => !ship.crates.includes(s)) : [];
+  const matches = useMemo(() => fleet.filter((s) => s.crates.length), [fleet]);
+  const ship = useMemo(() => matches.find((s) => s.slug === asked) ?? matches[0], [matches, asked]);
+  // The card below keeps its last answer until those words have faded out
+  const answer = useMemo(() => ({ fleet, picks, ship }), [fleet, picks, ship]), { shown, leaving } = useTurn(answer);
+  const missing = shown.ship ? shown.picks.filter((s) => !shown.ship.crates.includes(s)) : [];
 
   useEffect(() => (stage.current ? openPier(stage.current) : undefined), []);
   // The ships themselves are in the world behind the page
@@ -74,24 +79,25 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
       </div>
       </div>
 
-      {ship ? (
-        <div className="hb-card" key={ship.slug + picks.join()}>
+      <div className="hb-card box" data-rest="">
+        <Lit fit={0} />
+        <div className="hb-answer box-one" data-on="" data-leaving={leaving || undefined}>{shown.ship ? <>
           <header>
-            <p aria-live="polite"><b>{ship.title}</b> used {ship.crates.length} of the {picks.length} skills you need</p>
-            <Link href={`/projects/${ship.slug}`}>See the project <span aria-hidden="true">&rarr;</span></Link>
+            <p aria-live="polite"><b>{shown.ship.title}</b> used {shown.ship.crates.length} of the {shown.picks.length} skills you need</p>
+            <Link href={`/projects/${shown.ship.slug}`}>See the project <span aria-hidden="true">&rarr;</span></Link>
           </header>
           <ul>
-            {ship.crates.map((skill) => (
+            {shown.ship.crates.map((skill) => (
               <li key={skill}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
                 <i aria-hidden="true">{FACES[skill] ? <img src={`/icons/${FACES[skill]}.svg`} alt="" width={24} height={24} loading="lazy" /> : (SHORT[skill] ?? skill.slice(0, 3))}</i>
-                <p><b>{skill}</b>{why(ship.slug, skill)}</p>
+                <p><b>{skill}</b>{why(shown.ship.slug, skill)}</p>
               </li>
             ))}
           </ul>
-          {missing.length > 0 && <p className="hb-miss">Not in this one: {missing.map((s) => { const other = matches.find((m) => m.slug !== ship.slug && m.crates.includes(s)); return other ? `${s} (see ${other.title})` : s; }).join(", ")}.</p>}
-        </div>
-      ) : <p className="hb-none">{picks.length ? "No project on this site used those yet." : "Pick a skill below to bring a ship in."}</p>}
+          {missing.length > 0 && <p className="hb-miss">Not in this one: {missing.map((s) => { const other = shown.fleet.find((m) => m.slug !== shown.ship.slug && m.crates.includes(s)); return other ? `${s} (see ${other.title})` : s; }).join(", ")}.</p>}
+        </> : <p className="hb-none">{shown.picks.length ? "No project on this site used those yet." : "Pick a skill below to bring a ship in."}</p>}</div>
+      </div>
 
       <details className="hb-more">
         <summary>Need something else? Pick single skills</summary>

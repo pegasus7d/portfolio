@@ -24,7 +24,7 @@ function pictureAt(at: number, stops: number) {
     look[`--stop-${i}-seen`] = seen(come - go);
     look[`--stop-${i}-move`] = up(32 * (1 - come) - 32 * go);
   }
-  return { look, camera: last * part(at, 0, RESULTS_END) + (1 - last) * part(at, RESULTS_END + 0.02, 0.22) };
+  return { look, camera: last * part(at, 0, RESULTS_END) + (1 - last) * part(at, RESULTS_END + 0.02, 0.18) };
 }
 
 /**

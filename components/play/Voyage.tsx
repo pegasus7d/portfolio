@@ -7,9 +7,11 @@ import Safe from "@/components/ui/Safe";
 import type { Job } from "@/lib/jobs";
 import { tell } from "@/components/world/orders";
 import { useReading } from "@/components/world/useWorldMode";
-import { TALL, WIDE, along, legs, type Chart, type Point } from "./chart";
+import { TALL, WIDE, along, legs, shown, type Chart, type Point } from "./chart";
 import { glide } from "./glide";
 import JobDemo from "./JobDemos";
+import Lit from "@/components/world/Lit";
+import "@/components/world/boxes.css";
 import "@/components/world/scene.css";
 import "./play.css";
 import "./voyage.css";
@@ -148,8 +150,7 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
       setTouring(false);
       halt.current?.();
     } else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-    // The styles show the tall map until the screen is 768 wide
-    const box = e.currentTarget.getBoundingClientRect(), chart = window.innerWidth < 768 ? TALL : WIDE;
+    const box = e.currentTarget.getBoundingClientRect(), chart = shown(box);
     const x = ((e.clientX - box.left) / box.width) * chart.w, y = ((e.clientY - box.top) / box.height) * chart.h;
     let best = 0, near = Infinity;
     for (let i = 0; i <= last * 40; i++) {
@@ -189,9 +190,10 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
       </div>
       </div>
 
-      <div className="vy-jobs" role="group" aria-label="What I did at each port" onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)}>
+      <div className="vy-jobs box" data-rest="" role="group" aria-label="What I did at each port" onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)}>
+        <Lit fit={at} />
         {jobs.map((job, i) => (
-          <article key={job.id} data-on={i === at || undefined} inert={i !== at}>
+          <article key={job.id} className="box-each" data-on={i === at || undefined} inert={i !== at}>
             <header>
               {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
               <img src={job.logo} alt="" width={64} height={40} loading="lazy" />
