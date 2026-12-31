@@ -201,6 +201,8 @@ export function shipyard(u: Shared, glow: Texture) {
   };
 }
 
+export type Shipyard = ReturnType<typeof shipyard>;
+
 /** Wooden crates. The picture is lit by the scene, but keeps enough light of its own to be read at night. */
 export const crateShape = () => new RoundedBoxGeometry(1.5, 1.5, 1.5, 2, 0.06);
 export type Paint = Material;

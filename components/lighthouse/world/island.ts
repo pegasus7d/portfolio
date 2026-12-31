@@ -138,7 +138,7 @@ export function buildTower(u: Shared) {
   return group;
 }
 
-function buildCottage(u: Shared) {
+export function buildCottage(u: Shared) {
   const parts = [
     box(8, 3.1, 4.6, 0, 1.4, 0, 0xcfc7b8),
     box(1, 2.4, 1, 2.7, 5.1, 0, 0x7d746a),

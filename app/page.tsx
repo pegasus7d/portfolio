@@ -8,6 +8,7 @@ import {
   ContactChunkFallback,
   GraphChunkFallback,
 } from "@/components/ui/ChunkFallbacks";
+import OneWorld from "@/components/world/OneWorld";
 import Safe from "@/components/ui/Safe";
 import { getAllProjects } from "@/lib/content";
 import { buildOverviewGraph } from "@/lib/graph";
@@ -32,6 +33,7 @@ export default function Home() {
   return (
     <>
       <HomeScrollBridge />
+      <Safe><OneWorld /></Safe>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

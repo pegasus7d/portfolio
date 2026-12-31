@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { tell } from "@/components/world/orders";
 import { SYSTEMS, type Beat, type Glyph } from "./systems";
 import "./flow.css";
 
@@ -51,6 +52,10 @@ export default function SystemFlow() {
     near.observe(el);
     return () => { near.disconnect(); clearTimeout(timer.current); };
   }, [play, reduced]);
+
+  // The weather behind the page follows the system: it storms when something breaks and calms when it recovers
+  const mood = beat?.mood;
+  useEffect(() => { tell({ mood }); }, [mood]);
 
   const show = (i: number) => {
     clearTimeout(timer.current);

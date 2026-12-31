@@ -1,22 +1,11 @@
-import {
-  ACESFilmicToneMapping, CanvasTexture, Color, DirectionalLight, HemisphereLight, IcosahedronGeometry, MathUtils, Mesh, MeshStandardMaterial,
-  PCFShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Texture,
-} from "three";
-import { shared, type Shared } from "@/components/lighthouse/world/glsl";
-import { ROCK, surface } from "@/components/lighthouse/world/materials";
+import { CanvasTexture, Color, Group, MathUtils, Mesh, MeshStandardMaterial, SRGBColorSpace, Vector3, type Camera, type Texture } from "three";
 import { halo } from "@/components/lighthouse/world/life";
-import { buildTower } from "@/components/lighthouse/world/island";
-import { aim, buildBeams, buildGlare, buildSea, buildSky } from "@/components/lighthouse/world/scenery";
-import { slices } from "@/components/lighthouse/world/breathe";
-import { crateShape, shipyard } from "./ship";
-import { clear } from "@/components/lighthouse/world/clear";
+import { inHarbour as at } from "@/components/lighthouse/world/places";
+import type { Breathe } from "@/components/lighthouse/world/breathe";
+import { crateShape, type Shipyard } from "./ship";
 import { route, sail, type Vessel } from "./traffic";
 import { FACES, SHORT } from "./cargo";
 
-/** The harbour lies far from the island that the shared sea reflects, and the camera looks away from it. */
-const FAR = 320;
-/** x to the right, y up, d away from the viewer */
-const at = (x: number, y: number, d: number, out = new Vector3()) => out.set(-x, y, FAR + d);
 
 /** Berths in order of the match: the best ship lies nearest. Wide screens first, then phones. */
 export const WIDE: [number, number][] = [[0, 0], [-12.6, 4], [12.6, 4], [-19, 21], [19, 21], [-6.5, 31], [8.5, 36], [27, 46]];
@@ -29,10 +18,18 @@ export interface Ship { slug: string; crates: string[]; rank: number }
 export interface Harbour {
   load(ships: Ship[]): void;
   choose(slug: string): void;
-  /** Where each ship's name goes, 0 to 1 across the frame */
+  group: Group;
+  /** Where each ship's name goes, 0 to 1 across the whole picture */
   labels: Map<string, { x: number; y: number; seen: boolean }>;
-  resize(w: number, h: number, ratio: number): void;
-  render(seconds: number, still?: boolean): void;
+  /** A phone has its own berths */
+  setTall(tall: boolean): void;
+  /** Moves the ships on by `step` seconds. Call it with the camera already in place, for the names. */
+  update(seconds: number, step: number, camera: Camera): void;
+  /** The ship the light should rest on */
+  lead(): Vector3 | undefined;
+  /** Is anything still under way? */
+  busy(): boolean;
+  /** Gives back the crate pictures. Those of skills that nobody asks for now are on no ship, so nothing else finds them. */
   dispose(): void;
 }
 
@@ -65,52 +62,10 @@ function face(skill: string, redraw: () => void): Texture {
   return map;
 }
 
-export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], redraw: () => void): Promise<Harbour> {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.35;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
-  const scene = new Scene(), camera = new PerspectiveCamera(38, 1, 0.5, 3000);
-  const u = shared() as Shared;
-  const breathe = slices();
-  u.uDawn.value = 0;
-  // The moon is behind the viewer, so its path does not wash over the ships
-  u.uSun.value.set(-0.5, 0.55, -0.6).normalize();
-  // A gentler lamp than the big island's: here it only has to pick out one ship
-  u.uWarm.value.multiplyScalar(0.11);
-
-  const { glare, map } = buildGlare();
-  // The shafts stay bright while the light they throw on the water is soft
-  const beams = buildBeams({ ...u, uWarm: { value: new Color(1, 0.8, 0.52).multiplyScalar(0.75) } } as Shared);
-  beams.children[1].visible = false;
-  await breathe();
-  // The same lighthouse as at the top of the page, on a low rock
-  const tower = buildTower(u);
-  tower.scale.setScalar(0.86);
-  const rock = new Mesh(new IcosahedronGeometry(1, 14), surface(u, "rock", { roughness: 0.95 }, ROCK));
-  const rp = rock.geometry.attributes.position, rv = new Vector3();
-  for (let i = 0; i < rp.count; i++) {
-    rv.fromBufferAttribute(rp, i);
-    const k = 1 + 0.16 * Math.sin(rv.x * 5 + 1) * Math.sin(rv.z * 4.3) + 0.09 * Math.sin(rv.x * 11 + rv.y * 9) * Math.sin(rv.z * 12);
-    rp.setXYZ(i, rv.x * 15 * k, rv.y * 4.4 * k, rv.z * 11 * k);
-  }
-  rock.geometry.computeVertexNormals();
-  await breathe();
-  const moon = new DirectionalLight(new Color(0.6, 0.74, 1), 1.5);
-  moon.position.copy(u.uSun.value).multiplyScalar(100);
-  // Harbour lights behind the viewer, so the near side of each ship can be read
-  const quay = new DirectionalLight(new Color(1, 0.82, 0.6), 1.5);
-  quay.position.set(26, 44, FAR - 46);
-  quay.target.position.set(0, 0, FAR + 14);
-  quay.castShadow = true;
-  quay.shadow.mapSize.setScalar(canvas.clientWidth < 640 ? 1024 : 2048);
-  Object.assign(quay.shadow.camera, { left: -44, right: 44, top: 40, bottom: -40, near: 10, far: 170 });
-  quay.shadow.bias = -0.0005;
-  quay.shadow.normalBias = 0.05;
-  scene.add(buildSky(u), buildSea(u, new Float32Array(64)), beams, glare, tower, rock, moon, quay, quay.target, new HemisphereLight(new Color(0.3, 0.44, 0.7), new Color(0.05, 0.06, 0.08), 0.9));
-
-  const build = shipyard(u, map), box = crateShape();
+/** Every project as a ship. They live in the same world as the lighthouse, so there is no camera or light here. */
+export async function buildHarbour(build: Shipyard, map: Texture, slugs: string[], breathe: Breathe): Promise<Harbour> {
+  const scene = new Group(), redraw = () => { stir = 0; };
+  const box = crateShape();
   const faces = new Map<string, MeshStandardMaterial>();
   const material = (skill: string) => {
     let m = faces.get(skill);
@@ -140,16 +95,10 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
   for (const [i, slug] of slugs.entries()) { fleet.push(make(slug, i)); await breathe(); }
 
   const waters = fleet.map((f) => f.water);
-  let width = 1, height = 1, tall = false, before = -1, chosen = "", clock = 0, given = "", waiting = false, round = 0;
-  const v = new Vector3(), beam = new Vector3(0, -0.2, -1).normalize(), wantedBeam = new Vector3();
-  const stand = () => {
-    const [x, d] = tall ? [-13, 96] : [-36, 100];
-    at(x, 2.6, d, tower.position);
-    at(x, 0, d, rock.position);
-    at(x, 2.6 + 22.2 * 0.86, d, u.uLamp.value);
-    glare.position.copy(u.uLamp.value);
-    beams.position.copy(u.uLamp.value);
-  };
+  let tall = false, chosen = "", clock = 0, given = "", waiting = false, round = 0;
+  /** Seconds since anything here last changed */
+  let stir = 0;
+  const v = new Vector3();
   const send = () => {
     for (const ship of fleet) {
       const [x, z] = (tall ? TALL : WIDE)[ship.rank], w = ship.water;
@@ -165,9 +114,11 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
     waiting = !route(waters);
   };
 
-  const harbour: Harbour = {
+  return {
+    group: scene,
     labels: new Map(fleet.map((f) => [f.slug, f.label])),
     load(ships) {
+      stir = 0;
       for (const s of ships) {
         const ship = fleet.find((f) => f.slug === s.slug);
         if (!ship) continue;
@@ -180,31 +131,13 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
       }
       send();
     },
-    choose(slug) { chosen = slug; },
-    resize(w, h, ratio) {
-      width = w; height = h;
-      renderer.setPixelRatio(ratio);
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      tall = w < 640;
-      camera.fov = tall ? 48 : 30.5;
-      stand();
-      send();
-    },
-    render(seconds, still = false) {
-      const step = still ? 10 : before < 0 ? 0 : Math.min(0.1, seconds - before);
-      before = seconds;
-      u.uTime.value = seconds;
-      const sway = still ? 0 : Math.sin(seconds * 0.2) * 0.8;
-      at(sway, tall ? 14 : 11, tall ? -25 : -33, camera.position);
-      camera.lookAt(at(0, tall ? 5.4 : 4.5, tall ? 16 : 12, v));
-      camera.updateProjectionMatrix();
-      camera.updateMatrixWorld();
-
-      if (still) for (const { water: w } of fleet) { w.x = w.goalX; w.z = w.goalZ; w.vx = w.vz = 0; }
-      else if (step) {
+    choose(slug) { if (slug !== chosen) stir = 0; chosen = slug; },
+    setTall(now) { if (now !== tall) { tall = now; stir = 0; } send(); },
+    update(seconds, step, camera) {
+      if (step) {
+        stir += step;
         // Very rarely nobody finds a way through at once. Then all wait, and ask again until there is one.
-        if (waiting) { waiting = !route(waters, ++round); clock = 0; }
+        if (waiting) { waiting = !route(waters, ++round); clock = 0; stir = 0; }
         clock += step;
         sail(waters, clock, step);
       }
@@ -217,17 +150,16 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
         const sailing = MathUtils.smoothstep(speed, 0.8, 4);
         const rest = Math.PI + (w.goalX > 2 ? 0.62 : w.goalX < -2 ? -0.62 : 0.5);
         const want = sailing > 0.5 ? Math.atan2(-w.vx, w.vz) : rest;
-        w.turn += Math.atan2(Math.sin(want - w.turn), Math.cos(want - w.turn)) * (still ? 1 : 1 - Math.exp(-step * (sailing > 0.5 ? 3.2 : 1.8)));
+        w.turn += Math.atan2(Math.sin(want - w.turn), Math.cos(want - w.turn)) * (1 - Math.exp(-step * (sailing > 0.5 ? 3.2 : 1.8)));
         const g = ship.group;
         at(w.x, 0, w.z, g.position);
         g.rotation.y = w.turn;
         // The ship rolls; the foam around it stays on the water
-        const lively = still ? 0 : 1;
-        ship.rock.position.y = lively * Math.sin(seconds * 0.9 + ship.seed) * 0.12;
-        ship.rock.rotation.set(lively * (Math.sin(seconds * 0.6 + ship.seed) * 0.02 - sailing * 0.03), 0, lively * Math.sin(seconds * 0.75 + ship.seed) * 0.035);
-        ship.setSpeed(still ? 0 : speed);
+        ship.rock.position.y = Math.sin(seconds * 0.9 + ship.seed) * 0.12;
+        ship.rock.rotation.set((Math.sin(seconds * 0.6 + ship.seed) * 0.02 - sailing * 0.03), 0, Math.sin(seconds * 0.75 + ship.seed) * 0.035);
+        ship.setSpeed(speed);
         // Crates land on deck one by one once the ship is nearly in
-        if (far < 7 || still) ship.since += step;
+        if (far < 7) ship.since += step;
         ship.crates.forEach((crate, k) => {
           if (!ship.wanted[k]) return;
           const t = MathUtils.clamp((ship.since - k * 0.16) / 0.42, 0, 1), e = 1 - (1 - t) ** 3;
@@ -243,24 +175,9 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
         label.x = v.x * 0.5 + 0.5; label.y = 0.5 - v.y * 0.5;
         label.seen = !waiting && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.1;
       }
-      const lead = fleet.find((f) => f.slug === chosen && f.group.visible) ?? fleet.find((f) => f.rank === 0);
-      if (lead) wantedBeam.copy(lead.group.position).setY(1).sub(u.uLamp.value).normalize();
-      beam.lerp(wantedBeam, still ? 1 : 1 - Math.exp(-step * 1.8)).normalize();
-      u.uBeamA.value.copy(beam);
-      // The second beam goes out to sea, away from the ships
-      u.uBeamB.value.set(-beam.x, 0.04, -beam.z).normalize();
-      for (const b of beams.children) aim(b, u[b.name].value);
-      glare.scale.setScalar(16);
-      renderer.render(scene, camera);
     },
-    dispose() {
-      clear(scene);
-      faces.forEach((m) => { m.map?.dispose(); m.dispose(); });
-      renderer.dispose();
-    },
+    lead: () => (fleet.find((f) => f.slug === chosen && f.group.visible) ?? fleet.find((f) => f.rank === 0))?.group.position,
+    busy: () => waiting || stir < 9,
+    dispose() { faces.forEach((m) => { m.map?.dispose(); m.dispose(); }); },
   };
-  await breathe();
-  harbour.resize(canvas.clientWidth || width, canvas.clientHeight || height, 1);
-  await renderer.compileAsync(scene, camera);
-  return harbour;
 }

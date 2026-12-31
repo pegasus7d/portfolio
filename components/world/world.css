@@ -1,0 +1,30 @@
+/* The one world behind the home page. It stays where it is and the page moves over it. */
+.world { position: fixed; inset: 0; height: 100lvh; z-index: -10; pointer-events: none; opacity: 0; transition: opacity 1000ms ease; }
+.world canvas { display: block; width: 100%; height: 100%; }
+.world:is([data-world="ready"], [data-world="afloat"]) { opacity: 1; }
+.world[data-world="flat"] { display: none; }
+/* The opening has its own sky until the world is there, and the page's flat layers step back */
+#intro .night { transition: opacity 1000ms ease; }
+body:has(.world:is([data-world="ready"], [data-world="afloat"])) :is(#intro .night, .ambient-glow) { opacity: 0; }
+body:has(.world:not([data-world="flat"])) #intro .dusk { display: none; }
+
+/* Room to travel between two chapters, only where there is a journey to see */
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.world:not([data-world="flat"])) :is(#projects, #skills, #graph, #contact) { margin-top: 40svh; }
+  /* What have I built? The words keep to the right, and the light they are about is at sea on the left */
+  @media (min-width: 900px) { body:has(.world:not([data-world="flat"])) .sw article { width: 47%; margin-left: auto; grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 899px) { body:has(.world:not([data-world="flat"])) .sw-tabs { margin-bottom: 38svh; } }
+  /* The harbour is the world itself, so its window has no frame */
+  body:has(.world:not([data-world="flat"])) .hb-stage { background: none; box-shadow: none; overflow: visible; }
+}
+
+/* Words that stand on the world itself, not on a panel */
+body:has(.world:not([data-world="flat"])) :is(#about, #projects, #skills, #graph) { --text-muted: var(--text-soft); text-shadow: 0 1px 12px rgba(5, 10, 22, .8); }
+body:has(.world:not([data-world="flat"])) :is(.sw article, .vy-jobs, .hb-card, .fl-sky, .sw-tabs, .hb-roles, .fl-tabs, .fl-do button) { text-shadow: none; }
+body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) button:not([aria-pressed="true"]), body:has(.world:not([data-world="flat"])) :is(.more-work > summary, .hb-more > summary, .fl-twist:not([data-next])) { background: rgba(13, 21, 36, .86); }
+
+/* The page ends in the morning: the footer lies on the sunrise water, in the last light of the same picture */
+body:has(#contact) { position: relative; }
+body:has(#contact) footer { --text-muted: #2a1c1c; --text-primary: #1a1012; position: absolute; inset: auto 0 0; background: linear-gradient(transparent, rgba(255, 216, 184, .62) 40%); }
+#contact { padding-bottom: 256px; }
+@media (max-width: 639px) { #contact { padding-bottom: 304px; } }

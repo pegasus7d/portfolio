@@ -6,9 +6,11 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import Safe from "@/components/ui/Safe";
 import { followScroll } from "@/components/lighthouse/flight";
+import { orders } from "@/components/world/orders";
+import { useWorldMode } from "@/components/world/useWorldMode";
 import "./hero.css";
 
-const LighthouseScene = dynamic(() => import("@/components/lighthouse/LighthouseScene"), { ssr: false });
+const FlatScene = dynamic(() => import("@/components/lighthouse/FlatScene"), { ssr: false });
 
 const RESULTS = [
   { value: "8 s → 0.1 s", label: "to open a month of questions" },
@@ -25,17 +27,17 @@ const STOPS = [
 
 /** Scrolling flies the camera from the sea up to the lamp, stopping at each result, then high above the island. */
 export default function Hero() {
-  const flight = useRef(0);
+  const flat = useWorldMode() === "flat";
   const stage = useRef<HTMLDivElement>(null);
 
   // Given to the section itself, so a new section element always gets its own start and stop
-  const follow = useCallback((section: HTMLElement) => followScroll(section, flight, STOPS.length), []);
+  const follow = useCallback((section: HTMLElement) => followScroll(section, orders.flight, STOPS.length), []);
 
   return (
     <section id="intro" ref={follow} className="relative -mt-16 h-[480svh] motion-reduce:h-auto">
-      <div ref={stage} className="sticky top-0 flex h-[100svh] flex-col overflow-hidden px-4 pt-28 sm:px-6 motion-reduce:relative md:justify-center md:pt-16">
+      <div ref={stage} data-opening="" className="sticky top-0 flex h-[100svh] flex-col overflow-hidden px-4 pt-28 sm:px-6 motion-reduce:relative md:justify-center md:pt-16">
         <div className="night world-end absolute inset-0" aria-hidden="true" />
-        <Safe><LighthouseScene flight={flight} /></Safe>
+        {flat && <Safe><FlatScene /></Safe>}
         {/* The flat picture cannot climb, so it goes dark before the map comes. The 3D scene does not need this. */}
         <div data-dusk className="dusk world-end absolute inset-0 bg-background" aria-hidden="true" />
         <div

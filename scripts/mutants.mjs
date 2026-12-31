@@ -17,7 +17,7 @@ const MISTAKES = [
   { name: "ships ignore who is already in a berth", file: "components/harbour/traffic.ts", from: "return false; return true; });", to: "return true; return true; });", test: "logic" },
   { name: "ships only look at where others were", file: "components/harbour/traffic.ts", from: "Math.max(0, Math.min(1, -(px * vx + pz * vz) / s))", to: "0", test: "logic" },
   { name: "ships follow their route too slowly", file: "components/harbour/traffic.ts", from: "Math.exp(-dt * 6)", to: "Math.exp(-dt * 0.1)", test: "logic" },
-  { name: "the boat leaves its line on the career chart", file: "components/play/Voyage.tsx", from: "3 * u * u * t * b[k] +", to: "3 * u * t * t * b[k] +", test: "the boat stays on its route on the wide" },
+  { name: "the boat leaves its line on the career chart", file: "components/play/chart.ts", from: "3 * u * u * t * b[k] +", to: "3 * u * t * t * b[k] +", test: "the boat stays on its route on the wide" },
   { name: "the resume forgets where the keyboard was", file: "components/resume/sheet.ts", from: "from.focus({ preventScroll: true });", to: "from.blur();", test: "the resume keeps the keyboard inside" },
   { name: "the resume lets the keyboard out", file: "components/resume/sheet.ts", from: "if (next) { e.preventDefault(); next.focus(); }", to: "if (next) from?.isConnected;", test: "the resume keeps the keyboard inside" },
   { name: "the trip does not listen to the visitor", file: "components/journey/trip.ts", from: "e.target.closest(\".gu\"))) stop();", to: "e.target.closest(\"html\"))) stop();", test: "a scroll stops the trip" },

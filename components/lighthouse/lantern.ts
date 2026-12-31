@@ -1,8 +1,11 @@
-import type { RefObject } from "react";
 import { holds } from "@/lib/invariant";
+import { report } from "@/lib/report";
 import { runScene } from "@/lib/scene";
 import { wantsCalm } from "@/lib/motion";
 import type { World } from "./world/world";
+import { TALL, WIDE, along } from "@/components/play/chart";
+import { plotCourse } from "@/components/world/course";
+import { orders, told, type WorldMode } from "@/components/world/orders";
 
 /** Sent on the scene's parent when the visitor's light opens a star. `detail` is which one. */
 export const STAR_FOUND = "star-found";
@@ -14,22 +17,45 @@ function within(el: HTMLElement, section: HTMLElement) {
   return { x: a.x, y: a.y - b.y };
 }
 
-/** Everything that moves each frame around the lighthouse: the camera, the stars' places, and the steered light */
-export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, { dawn, flight, onMode }: { dawn: number; flight?: RefObject<number>; onMode: (mode: "ready" | "flat") => void }) {
+/** How long the page has to be quiet before the picture comes to rest */
+const QUIET = 6;
+/** The island on the chart: 64 metres wide, and this share of the chart (see .vy-landing in voyage.css) */
+const ISLAND = 64, SHARE = { wide: 0.15, tall: 0.22 };
+
+/** Everything that moves each frame in the one world behind the home page: the camera, the boat, the stars' places, and the steered light */
+export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMode: (mode: WorldMode) => void) {
   const phone = window.matchMedia("(pointer: coarse)").matches;
-  const stars = [...host.querySelectorAll<HTMLElement>("[data-secret]")];
+  const stage = document.querySelector<HTMLElement>("[data-opening]");
+  holds(stage, "The world has no opening: Hero.tsx needs an element with data-opening around its words and stars");
+  const stars = [...(stage?.querySelectorAll<HTMLElement>("[data-secret]") ?? [])];
   // The one thing the beam colours. Set on the host instead, every element inside would be restyled each frame.
-  const name = host.querySelector<HTMLElement>(".beam-text");
+  const name = stage?.querySelector<HTMLElement>(".beam-text");
   /**
    * The mark on the map where the island comes down. The next section lies over the end of the flight
    * with its top at the top of the screen, so a place inside that section is a place in this picture.
    */
   const mark = document.querySelector<HTMLElement>("[data-landing]"), map = mark?.closest("section");
+  const course = plotCourse();
+  let fleet: typeof orders.ships | undefined;
+  let place = -1, before = 0, clock = 3, pace = 1, quiet = 0, scrolled = -1, heard = -1, asked = false, gone = false;
+
+  /** The rest of the night loads once the visitor is on the way, or has come in further down the page */
+  const sendForNight = async (world: World) => {
+    asked = true;
+    try {
+      const [{ buildNight }, { slices }] = await Promise.all([import("./world/night"), import("./world/breathe")]);
+      const night = await buildNight(world.kit.u, world.kit.glow, orders.ships.map((s) => s.slug), slices());
+      if (gone) return;
+      await world.welcome(night);
+      if (!gone) onMode("afloat");
+    } catch (error) { report(error); if (!gone) onMode("flat"); }
+  };
+
   const scene = runScene<World>({
     host, canvas, onMode, near: "100% 0px", from: 3, ratio: Math.min(window.devicePixelRatio || 1, phone ? 1.25 : 1.5),
     async load() {
       const { createWorld } = await import("./world/world");
-      const world = await createWorld(canvas, { phone, dawn });
+      const world = await createWorld(canvas, { phone });
       const tall = host.clientWidth < host.clientHeight;
       world.hide(stars.map((el) => {
         const [stop = 0, x = 0, y = 0, tx = 0, ty = 0] = (el.dataset.secret ?? "").split(" ").map(Number);
@@ -38,18 +64,48 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, { daw
       return world;
     },
     draw(world, seconds) {
-      world.progress = flight?.current ?? 0;
-      // Read the size before writing any style: a read after a write makes the browser lay the page out again
+      const step = before ? seconds - before : 0;
+      before = seconds;
+      const goal = course.place(), y = window.scrollY;
+      // The camera follows the scroll softly. After a jump to another chapter it is there at once.
+      place = place < 0 || Math.abs(goal - place) > 1.6 ? goal : place + (goal - place) * (1 - Math.exp(-step * 7));
+      if (Math.abs(goal - place) < 0.0004) place = goal;
+      world.progress = orders.flight.current;
+      if (!asked && (world.progress > 0.2 || place > 0)) void sendForNight(world);
+
+      // While someone reads and nothing happens, the water slowly comes to rest and nothing is drawn
+      const still = y === scrolled && heard === told() && place === goal && !world.busy();
+      scrolled = y; heard = told();
+      quiet = still ? quiet + step : 0;
+      const alive = place === 0 && world.progress < 0.95 || place > 3.95;
+      pace += ((alive || quiet < QUIET ? 1 : 0) - pace) * (1 - Math.exp(-step * (quiet < QUIET ? 6 : 1.2)));
+      if (pace < 0.02 && quiet > QUIET) return;
+      clock += step * pace;
+
+      // Read the sizes before writing any style: a read after a write makes the browser lay the page out again
       const width = host.clientWidth, height = host.clientHeight;
-      const landing = Boolean(flight) && world.progress > 0.7;
-      if (landing) holds(mark && map && mark.offsetWidth > 0, "The island has nowhere to land: Voyage.tsx needs an element with data-landing and a width");
-      if (landing && mark && map) {
-        const { x, y: rest } = within(mark, map);
-        // The island rides with the map for the last stretch, so it is on its mark wherever a link stops the page
-        const y = rest + Math.min(160, Math.max(0, map.getBoundingClientRect().top));
-        world.landing = { x: x / width, y: y / height, wide: mark.offsetWidth / width };
+      if (world.progress > 0.7 || place > 0) {
+        holds(mark && map && mark.offsetWidth > 0, "The island has nowhere to land: Voyage.tsx needs an element with data-landing and a width");
+        if (mark && map) {
+          const { x, y: rest } = within(mark, map);
+          // The island rides with the map, so it is on its mark wherever the page stops
+          world.landing = { x: x / width, y: (rest + Math.min(160, map.getBoundingClientRect().top)) / height, wide: mark.offsetWidth / width };
+        }
+        const small = window.innerWidth < 688, chart = small ? TALL : WIDE, [px, py] = chart.ports[0], boat = along(chart, orders.port);
+        const metres = ISLAND / (chart.w * (small ? SHARE.tall : SHARE.wide)), turn = (boat.turn * Math.PI) / 180;
+        world.route = { x: (boat.x - px) * metres, z: (boat.y - py) * metres, turn: Math.atan2(Math.cos(turn), Math.sin(turn)) };
       }
-      world.render(seconds);
+      const dock = place > 1 && place < 3 ? document.querySelector<HTMLElement>("[data-stage]")?.getBoundingClientRect() : undefined;
+      // The ships ride with the page while they are the main thing. Before and after, the page moves over them.
+      if (dock?.height) world.window = { x: (dock.left + dock.width / 2) / width, y: Math.min(0.7, Math.max(0.34, (dock.top + dock.height / 2) / height)), high: dock.height / height, tall: dock.width < 640 };
+      world.place = place;
+      world.tail = course.tail();
+      world.project = orders.project;
+      world.mood = orders.mood;
+      const harbour = world.night()?.harbour;
+      if (harbour && orders.ships.length) { if (fleet !== orders.ships) { fleet = orders.ships; harbour.load(fleet); } harbour.choose(orders.chosen); }
+      world.render(clock);
+      if (harbour?.group.visible) orders.names?.(harbour);
       name?.style.setProperty("--beam-x", world.beamX().toFixed(3));
       stars.forEach((el, i) => {
         const spot = world.found[i];
@@ -60,7 +116,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, { daw
         // Only the visitor's own light opens a star, not the lamp turning by itself
         if (world.steer && spot.seen && spot.light > 0.5 && el.dataset.found === undefined) {
           el.dataset.found = "";
-          host.dispatchEvent(new CustomEvent(STAR_FOUND, { detail: i }));
+          stage?.dispatchEvent(new CustomEvent(STAR_FOUND, { detail: i }));
         }
       });
     },
@@ -69,7 +125,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, { daw
   let letGo: ReturnType<typeof setTimeout> | undefined;
   const steer = (e: PointerEvent) => {
     const world = scene.picture();
-    if (!world || !scene.visible() || wantsCalm()) return;
+    if (!world || !scene.visible() || wantsCalm() || (place > 0.02 && place < 3.9)) return;
     if (e.type === "pointermove" && e.pointerType !== "mouse") return;
     if (e.pointerType === "mouse") {
       world.pointer.x = e.clientX / window.innerWidth - 0.5;
@@ -80,7 +136,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, { daw
     const x = ((e.clientX - box.left) / box.width) * 2 - 1, y = 1 - ((e.clientY - box.top) / box.height) * 2;
     if (Math.abs(x) > 1 || Math.abs(y) > 1) return;
     world.steer = { x, y };
-    host.dataset.steered = "";
+    if (stage) stage.dataset.steered = "";
     clearTimeout(letGo);
     letGo = setTimeout(() => { world.steer = null; }, 2600);
   };
@@ -90,6 +146,8 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, { daw
     window.removeEventListener("pointermove", steer);
     window.removeEventListener("pointerdown", steer);
     clearTimeout(letGo);
+    gone = true;
+    course.stop();
     scene.stop();
   };
 }

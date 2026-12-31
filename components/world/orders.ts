@@ -1,0 +1,34 @@
+import type { Beat } from "@/components/graph/systems";
+import type { Harbour, Ship } from "@/components/harbour/harbour";
+
+/**
+ * What the page tells the one world behind it. The words, tabs and demos are ordinary parts of the page and know
+ * nothing about 3D: they say here what the visitor chose, and the world reads it on its next frame.
+ */
+interface Orders {
+  /** How far the opening flight is, 0 to 1. Written by components/lighthouse/flight.ts */
+  flight: { current: number };
+  /** Where the boat is on the career chart: 0 is the first port */
+  port: number;
+  /** Which of the three projects is on show */
+  project: number;
+  /** How the visitor's system is doing: "bad" brings the storm, "good" calms it */
+  mood?: Beat["mood"];
+  ships: Ship[];
+  chosen: string;
+  /** Puts the names over the ships. Set while the harbour is on the page. */
+  names?: (harbour: Harbour) => void;
+}
+export const orders: Orders = { flight: { current: 0 }, port: 0, project: 0, ships: [], chosen: "" };
+let count = 0;
+export function tell(part: Partial<Orders>) { Object.assign(orders, part); count++; }
+/** Goes up each time the page says something new, so a resting world knows when to wake */
+export const told = () => count;
+
+/** "afloat" is "ready" with the ships built as well. "flat" is the plain page without the world. */
+export type WorldMode = "waiting" | "ready" | "afloat" | "flat";
+let mode: WorldMode = "waiting";
+const watchers = new Set<() => void>();
+export const worldMode = () => mode;
+export function setWorldMode(next: WorldMode) { if (next === mode) return; mode = next; watchers.forEach((w) => w()); }
+export function watchWorldMode(then: () => void) { watchers.add(then); return () => { watchers.delete(then); }; }

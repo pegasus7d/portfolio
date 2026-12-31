@@ -5,31 +5,13 @@ import { wantsCalm } from "@/lib/motion";
 import { onTrip } from "@/components/journey/trip";
 import Safe from "@/components/ui/Safe";
 import type { GraphNode } from "@/lib/graph-types";
+import { tell } from "@/components/world/orders";
+import { TALL, WIDE, along, legs, type Chart, type Point } from "./chart";
 import { glide } from "./glide";
 import JobDemo from "./JobDemos";
 import "./play.css";
 import "./voyage.css";
 
-type Point = [number, number];
-interface Chart { w: number; h: number; ports: Point[]; size: number }
-/** The same voyage drawn twice: wide for a desk, tall for a phone */
-const WIDE: Chart = { w: 1000, h: 400, ports: [[112, 276], [372, 122], [622, 270], [880, 116]], size: 40 };
-const TALL: Chart = { w: 360, h: 320, ports: [[50, 236], [136, 86], [226, 226], [310, 78]], size: 22 };
-
-/** Control points for a smooth line through every port */
-function legs({ ports }: Chart) {
-  return ports.slice(0, -1).map((a, i) => {
-    const b = ports[i + 1], before = ports[i - 1] ?? a, after = ports[i + 2] ?? b;
-    const k = 0.24;
-    return [a, [a[0] + (b[0] - before[0]) * k, a[1] + (b[1] - before[1]) * k], [b[0] - (after[0] - a[0]) * k, b[1] - (after[1] - a[1]) * k], b] as Point[];
-  });
-}
-function along(chart: Chart, p: number) {
-  const all = legs(chart), i = Math.min(all.length - 1, Math.floor(p)), t = p - i, u = 1 - t, [a, b, c, d] = all[i];
-  const mix = (k: 0 | 1) => u ** 3 * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t ** 3 * d[k];
-  const slope = (k: 0 | 1) => 3 * u * u * (b[k] - a[k]) + 6 * u * t * (c[k] - b[k]) + 3 * t * t * (d[k] - c[k]);
-  return { x: mix(0), y: mix(1), turn: (Math.atan2(slope(1), slope(0)) * 180) / Math.PI };
-}
 /** A coastline that is different for each port and the same on every visit */
 function coast([x, y]: Point, r: number, seed: number) {
   const n = 40;
@@ -130,6 +112,8 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
     sight.observe(el);
     return () => sight.disconnect();
   }, []);
+  // In the 3D world the boat is a real one on the water below the chart
+  useEffect(() => { tell({ port: p }); }, [p]);
   // While the chart is on screen the boat sails from port to port, until someone takes over
   useEffect(() => {
     const el = root.current;

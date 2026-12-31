@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FACES, ROLES, SHORT, hasWhy, why } from "./cargo";
+import { tell } from "@/components/world/orders";
+import { useWorldMode } from "@/components/world/useWorldMode";
 import { openPier } from "./pier";
 import "../play/play.css";
 import "./harbour.css";
@@ -26,10 +28,8 @@ const told = (p: { slug: string; crates: string[] }) => p.crates.filter((s) => h
 export default function SkillHarbour({ groups, projects, used }: Props) {
   const [picks, setPicks] = useState<string[]>(ROLES[0].needs);
   const [asked, setAsked] = useState<string | null>(null);
-  const [mode, setMode] = useState<"wait" | "sea" | "list">("wait");
+  const world = useWorldMode(), mode = world === "afloat" ? "sea" : world === "flat" ? "list" : "wait";
   const stage = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const pier = useRef<ReturnType<typeof openPier>>(undefined);
 
   const fleet = useMemo(() => projects
     .map((p) => ({ ...p, crates: picks.filter((s) => used[s]?.includes(p.slug)) }))
@@ -38,16 +38,10 @@ export default function SkillHarbour({ groups, projects, used }: Props) {
   const matches = fleet.filter((s) => s.crates.length);
   const ship = matches.find((s) => s.slug === asked) ?? matches[0];
   const missing = ship ? picks.filter((s) => !ship.crates.includes(s)) : [];
-  const names = useMemo(() => projects.map((p) => p.slug), [projects]);
 
-  useEffect(() => {
-    if (!stage.current || !canvas.current) return;
-    const open = openPier(canvas.current, stage.current, names, (m) => setMode(m === "ready" ? "sea" : "list"));
-    pier.current = open;
-    return () => { pier.current = undefined; open.stop(); };
-  }, [names]);
-  // After the pier is open, so the first orders find it
-  useEffect(() => { pier.current?.order({ ships: fleet, chosen: ship?.slug ?? "" }); }, [fleet, ship]);
+  useEffect(() => (stage.current ? openPier(stage.current) : undefined), []);
+  // The ships themselves are in the world behind the page
+  useEffect(() => { tell({ ships: fleet, chosen: ship?.slug ?? "" }); }, [fleet, ship]);
 
   const toggle = (skill: string) => { setAsked(null); setPicks((all) => (all.includes(skill) ? all.filter((s) => s !== skill) : [...all, skill].slice(-6))); };
   // Always in the same order in the page, so the browser never has to move them about
@@ -69,8 +63,7 @@ export default function SkillHarbour({ groups, projects, used }: Props) {
         {ROLES.map((r) => <button key={r.name} type="button" aria-pressed={r.needs.length === picks.length && r.needs.every((n) => picks.includes(n))} onClick={() => { setAsked(null); setPicks(r.needs); }}>{r.name}</button>)}
       </div>
 
-      <div className="hb-stage" ref={stage} data-mode={mode}>
-        <canvas ref={canvas} aria-hidden="true" />
+      <div className="hb-stage" ref={stage} data-mode={mode} data-stage="">
         <div className="hb-names" role="group" aria-label="Projects, best match first">{projects.map(card)}</div>
       </div>
 

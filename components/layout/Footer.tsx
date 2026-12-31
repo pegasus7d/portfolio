@@ -23,35 +23,7 @@ const SOCIAL_LINKS: { label: string; href: string; icon: ComponentType<SVGProps<
 
 export default function Footer() {
   return (
-    <footer className="relative bg-[var(--bg)]">
-      {/* Wide diffused glow bleed — extends well above footer */}
-      <div
-        className="pointer-events-none absolute inset-x-0 -top-28 h-40"
-        aria-hidden="true"
-        style={{
-          background: "radial-gradient(ellipse 70% 100% at 50% 100%, rgba(59,130,246,0.025) 0%, transparent 70%)",
-        }}
-      />
-
-      {/* Soft gradient fade — removes hard boundary */}
-      <div
-        className="pointer-events-none absolute inset-x-0 -top-12 h-16"
-        aria-hidden="true"
-        style={{
-          background: "linear-gradient(to bottom, transparent, var(--bg))",
-        }}
-      />
-
-      {/* Barely visible gradient line */}
-      <div
-        className="absolute inset-x-0 top-0 h-px opacity-40"
-        aria-hidden="true"
-        style={{
-          background: "linear-gradient(90deg, transparent 20%, var(--accent-glow) 40%, rgba(167,139,250,0.08) 60%, transparent 80%)",
-          filter: "blur(0.5px)",
-        }}
-      />
-
+    <footer className="relative">
       <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-col items-center gap-6 px-4 py-10 sm:flex-row sm:justify-between sm:px-6">
         <div className="flex items-center gap-4">
           <Link

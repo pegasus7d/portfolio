@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { wantsCalm } from "@/lib/motion";
 import { onTrip } from "@/components/journey/trip";
+import { tell } from "@/components/world/orders";
 import Safe from "@/components/ui/Safe";
 import { isLight } from "@/lib/light";
 import type { ProjectMeta } from "@/lib/types";
@@ -43,6 +44,9 @@ export default function Showcase({ projects }: { projects: ProjectMeta[] }) {
     const timer = setTimeout(() => setAt((n) => (n + 1) % list.length), onTrip() ? HURRY : STAY);
     return () => clearTimeout(timer);
   }, [seen, playing, at, list.length]);
+
+  // Each project is a light at sea; the world behind the page sails to the one on show
+  useEffect(() => { tell({ project: at }); }, [at]);
 
   const now = list[at];
   return (

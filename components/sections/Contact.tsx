@@ -4,10 +4,11 @@ import dynamic from "next/dynamic";
 import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import LiquidGlass from "@/components/ui/LiquidGlass";
+import { useWorldMode } from "@/components/world/useWorldMode";
 import Safe from "@/components/ui/Safe";
 import type { ComponentType, SVGProps } from "react";
 
-const LighthouseScene = dynamic(() => import("@/components/lighthouse/LighthouseScene"), { ssr: false });
+const FlatScene = dynamic(() => import("@/components/lighthouse/FlatScene"), { ssr: false });
 
 interface ContactLink {
   label: string;
@@ -41,12 +42,13 @@ const [EMAIL, ...PROFILES] = LINKS;
 
 /** The page ends where it began: the same lighthouse, now at sunrise. */
 export default function Contact() {
+  const flat = useWorldMode() === "flat";
   return (
     <section
       id="contact"
       className="relative flex min-h-[150svh] items-start overflow-hidden px-4 py-24 sm:px-6 md:min-h-[100svh] md:items-center"
     >
-      <Safe><LighthouseScene dawn={1} /></Safe>
+      {flat && <Safe><FlatScene dawn={1} /></Safe>}
       <div className="relative mx-auto w-full max-w-5xl">
       <div className="relative isolate max-w-md px-6 py-10 sm:px-10">
         <LiquidGlass radius={32} bezel={28} strength={64} />
