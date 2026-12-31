@@ -84,7 +84,7 @@ export default function Navbar() {
       {showProgress && (
         <div className="absolute inset-x-0 top-0 h-0.5 overflow-hidden" aria-hidden>
           <div
-            className="h-full w-full origin-left bg-gradient-to-r from-blue-400 to-violet-400"
+            className="h-full w-full origin-left bg-gradient-to-r from-focus to-violet"
             style={{
               transform: `scaleX(${scrollProgress < 0.003 ? 0 : scrollProgress})`,
             }}
@@ -116,7 +116,7 @@ export default function Navbar() {
             href="/"
               className="flex shrink-0 items-center text-base font-semibold"
           >
-            Debayan<span className="text-foreground/60">.dev</span>
+            Debayan<span className="text-primary/60">.dev</span>
           </Link>
 
           <div className="hidden items-center gap-2 lg:flex">
@@ -129,13 +129,13 @@ export default function Navbar() {
                       href={link.href}
                       aria-current={active ? "location" : undefined}
                       className={`nav-link relative isolate block rounded-full px-4 py-2 text-sm font-semibold ${
-                        active ? "text-white" : "text-foreground/75"
+                        active ? "text-white" : "text-primary/75"
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="nav-pill"
-                          className="absolute inset-0 -z-10 rounded-full bg-white/[0.12] shadow-shine"
+                          className="absolute inset-0 -z-10 rounded-full bg-fill-strong shadow-shine"
                           aria-hidden
                           transition={
                             reduced
@@ -170,17 +170,17 @@ export default function Navbar() {
             aria-controls="mobile-menu"
           >
             <span
-              className={`block h-0.5 w-5 bg-[var(--text-primary)] transition-transform duration-fast ${
+              className={`block h-0.5 w-5 bg-primary transition-transform duration-fast ${
                 mobileOpen ? "translate-y-2 rotate-45" : ""
               }`}
             />
             <span
-              className={`block h-0.5 w-5 bg-[var(--text-primary)] transition-opacity duration-fast ${
+              className={`block h-0.5 w-5 bg-primary transition-opacity duration-fast ${
                 mobileOpen ? "opacity-0" : ""
               }`}
             />
             <span
-              className={`block h-0.5 w-5 bg-[var(--text-primary)] transition-transform duration-fast ${
+              className={`block h-0.5 w-5 bg-primary transition-transform duration-fast ${
                 mobileOpen ? "-translate-y-2 -rotate-45" : ""
               }`}
             />
@@ -210,8 +210,8 @@ export default function Navbar() {
                       onClick={() => setMobileOpen(false)}
                       className={`pressable flex h-12 items-center rounded-box px-4 text-base font-semibold ${
                         linkIsActive(link.sectionId)
-                          ? "bg-white/[0.12] text-white"
-                          : "text-foreground/80"
+                          ? "bg-fill-strong text-white"
+                          : "text-primary/80"
                       }`}
                     >
                       {link.label}

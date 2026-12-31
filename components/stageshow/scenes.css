@@ -4,8 +4,8 @@
   --ss-text-faint: #98989f;
   overflow: hidden;
   background:
-    radial-gradient(80% 90% at 50% 0%, rgba(10, 132, 255, 0.16), transparent 70%),
-    #0b0b0d;
+    radial-gradient(80% 90% at 50% 0%, var(--accent-glow), transparent 70%),
+    var(--bg);
 }
 
 .pj {
@@ -79,13 +79,13 @@
     padding: var(--spacing-1) var(--spacing-3);
     border-radius: var(--radius-small);
     background: var(--ss-accent);
-    color: #fff;
+    color: var(--white);
     font-weight: var(--font-weight-semibold);
     text-align: center;
     transition: background-color var(--time-fast) ease, transform var(--time-fast) var(--ease-out-strong);
   }
   .pj-approve[data-pressed] { transform: scale(0.96); }
-  .pj-approve[data-on] { background: #1f8f4a; }
+  .pj-approve[data-on] { background: var(--good-strong); }
   .pj-approve > span { grid-area: 1 / 1; transition: opacity var(--time-fast) ease; }
   .pj-approve > span + span, .pj-approve[data-on] > span { opacity: 0; }
   .pj-approve[data-on] > span + span { opacity: 1; }
@@ -98,10 +98,10 @@
     right: 24px;
     height: 296px;
   }
-  .pj-sigil { color: #0a84ff; }
-  .pj-cmd { color: #ececee; }
-  .pj-tool { color: #7ab8ff; }
-  .pj-ok { color: #4ade80; }
+  .pj-sigil { color: var(--accent); }
+  .pj-cmd { color: var(--text-primary); }
+  .pj-tool { color: var(--link); }
+  .pj-ok { color: var(--good); }
   .pj-gap { margin-top: var(--spacing-2) !important; }
   /* The answer and the blinking caret share one cell and crossfade */
   .pj-answer { display: inline-grid; }
@@ -170,7 +170,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: linear-gradient(#3b9cff, #0a6fd8);
+    background: linear-gradient(var(--accent), var(--action));
     opacity: 0;
     transform: scale(0.8);
     transition: opacity var(--time-fast) ease, transform var(--time-normal) var(--ease-out-strong);
@@ -184,7 +184,7 @@
     place-items: center;
     border-radius: var(--radius-small);
     background: var(--ss-ink-2);
-    color: #fff;
+    color: var(--white);
   }
   .pj-pod .ss-spinner { position: relative; opacity: 0; transition: opacity var(--time-fast) ease; }
   .pj-pod[data-on] .ss-spinner { opacity: 1; }
@@ -193,7 +193,7 @@
     width: 48px;
     height: 2px;
     border-radius: var(--radius-full);
-    background: #0071e3;
+    background: var(--action);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform var(--time-slow) var(--ease-in-out-strong);
@@ -210,7 +210,7 @@
     position: relative;
     height: 376px;
     border-radius: var(--radius-box);
-    background: #111114;
+    background: var(--bg);
     box-shadow: var(--ss-shadow-hero);
     overflow: hidden;
   }

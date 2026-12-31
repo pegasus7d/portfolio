@@ -51,7 +51,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen max-w-full overflow-x-clip bg-background font-sans text-foreground antialiased">
+      <body className="min-h-screen max-w-full overflow-x-clip bg-bg font-sans text-primary antialiased">
         {/* The sky */}
         <div className="ambient-glow" aria-hidden="true" />
 

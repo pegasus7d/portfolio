@@ -4,7 +4,7 @@
   flex-direction: column;
   padding: var(--spacing-6);
   border-radius: var(--radius-card);
-  background: radial-gradient(80% 90% at 50% 0%, rgba(10, 132, 255, 0.14), transparent 70%), var(--panel);
+  background: radial-gradient(80% 90% at 50% 0%, var(--accent-glow), transparent 70%), var(--panel);
   box-shadow: var(--shadow-edge);
 }
 .sd-step { display: flex; flex-direction: column; align-items: stretch; }
@@ -25,14 +25,14 @@
   width: 2px;
   height: 2rem;
   overflow: hidden;
-  background: rgba(10, 132, 255, 0.5);
+  background: color-mix(in srgb, var(--accent) 50%, transparent);
   transform: scaleY(0);
   transform-origin: top;
   transition: transform var(--time-normal) var(--ease-out-strong);
   transition-delay: calc(var(--i) * 260ms - 130ms);
 }
 /* The request: passes along each link in turn, three times, then rests */
-.sd-link i { position: absolute; inset: 0; background: linear-gradient(transparent, #9fd0ff, transparent); opacity: 0; }
+.sd-link i { position: absolute; inset: 0; background: linear-gradient(transparent, var(--link-soft), transparent); opacity: 0; }
 .sd[data-on] .sd-node { opacity: 1; transform: none; }
 .sd[data-on] .sd-link { transform: none; }
 .sd[data-on] .sd-link i { animation: sd-down 1800ms ease-in-out calc(1400ms + var(--i) * 260ms) 3 both; }
@@ -44,7 +44,7 @@
   .sd-step:first-child { flex-grow: 0.8; }
   .sd-nodes { flex: 1; min-width: 0; }
   .sd-link { width: 2rem; height: 2px; flex: none; transform: scaleX(0); transform-origin: left; }
-  .sd-link i { background: linear-gradient(90deg, transparent, #9fd0ff, transparent); }
+  .sd-link i { background: linear-gradient(90deg, transparent, var(--link-soft), transparent); }
   .sd[data-on] .sd-link i { animation-name: sd-across; }
   @keyframes sd-across { 0% { transform: translateX(-100%); opacity: 1; } 35%, 100% { transform: translateX(100%); opacity: 0; } }
 }

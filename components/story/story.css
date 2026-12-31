@@ -8,7 +8,7 @@
   display: grid;
   grid-template-rows: auto 1fr;
   padding: var(--spacing-28) var(--spacing-6) var(--spacing-12);
-  background: radial-gradient(60% 50% at 50% 60%, rgba(10, 132, 255, 0.14), transparent 70%);
+  background: radial-gradient(60% 50% at 50% 60%, var(--accent-glow), transparent 70%);
 }
 .fs-titles { display: grid; text-align: center; min-height: 8rem; }
 .fs-scene { grid-area: 1 / 1; }

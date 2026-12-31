@@ -17,20 +17,20 @@ export default function SectionContinue({
   return (
     <div
       className={[
-        "mt-14 flex justify-center border-t border-white/[0.06] px-2 pt-10 md:mt-16 md:pt-12",
+        "mt-14 flex justify-center border-t border-fill px-2 pt-10 md:mt-16 md:pt-12",
         className,
       ].join(" ")}
     >
       <button
         type="button"
         onClick={() => scrollToSectionId(toId, "smooth")}
-        className="pressable group flex flex-col items-center gap-2 text-center text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+        className="pressable group flex flex-col items-center gap-2 text-center text-sm text-muted transition-colors hover:text-primary"
       >
-        <span className="max-w-[min(100%,22rem)] text-balance font-semibold tracking-wide text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent)]">
+        <span className="max-w-[min(100%,22rem)] text-balance font-semibold tracking-wide text-muted transition-colors group-hover:text-accent">
           {cta}
         </span>
         <span
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.08] text-[var(--accent)] transition-transform duration-fast group-hover:translate-y-1"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-fill text-accent transition-transform duration-fast group-hover:translate-y-1"
           aria-hidden
         >
           <svg
