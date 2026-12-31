@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { wantsCalm } from "@/lib/motion";
+import { onTrip } from "@/components/journey/trip";
 import { isLight } from "@/lib/light";
 import type { ProjectMeta } from "@/lib/types";
 import "./showcase.css";
@@ -35,9 +37,9 @@ export default function Showcase({ projects }: { projects: ProjectMeta[] }) {
     return () => { close.disconnect(); sight.disconnect(); };
   }, []);
   useEffect(() => {
-    if (!seen || !playing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!seen || !playing || wantsCalm()) return;
     // On the guided trip all three have to fit in the time we stay
-    const timer = setTimeout(() => setAt((n) => (n + 1) % list.length), document.documentElement.hasAttribute("data-trip-on") ? HURRY : STAY);
+    const timer = setTimeout(() => setAt((n) => (n + 1) % list.length), onTrip() ? HURRY : STAY);
     return () => clearTimeout(timer);
   }, [seen, playing, at, list.length]);
 

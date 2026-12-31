@@ -4,9 +4,10 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Guided from "@/components/demos/Guided";
+import type { TourName } from "@/components/demos/tours";
 import "./play.css";
 
-const DEMOS: { slug: string; name: string; Play: ReturnType<typeof dynamic>; hash?: string }[] = [
+const DEMOS: { slug: TourName; name: string; Play: ReturnType<typeof dynamic>; hash?: string }[] = [
   { slug: "cimba", name: "Run a shop", Play: dynamic(() => import("@/components/demos/Workspace"), { ssr: false }) },
   { slug: "integrations", name: "Plug in apps", Play: dynamic(() => import("@/components/demos/Switchboard"), { ssr: false }) },
   { slug: "ask-cimba-tests", name: "Judge an AI", Play: dynamic(() => import("@/components/demos/Judge"), { ssr: false }) },

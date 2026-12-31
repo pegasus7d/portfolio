@@ -16,7 +16,7 @@ export default function Switchboard() {
   const [may, setMay] = useState({ read: true, change: false });
   const [tried, setTried] = useState(false);
   const [cables, setCables] = useState<Record<string, string>>({});
-  const newest = plugged[plugged.length - 1];
+  const newest = plugged.at(-1);
   const ready = step >= STEPS.length - 1;
 
   // Measure each cable from its app to the hub
@@ -25,7 +25,8 @@ export default function Switchboard() {
     if (!el || !hub.current) return;
     const measure = () => {
       const base = el.getBoundingClientRect();
-      const end = hub.current!.getBoundingClientRect();
+      const end = hub.current?.getBoundingClientRect();
+      if (!end) return;
       const paths: Record<string, string> = {};
       plugged.forEach((app, i) => {
         const from = el.querySelector(`[data-app="${app.id}"]`)?.getBoundingClientRect();

@@ -35,7 +35,9 @@ export default function ProjectCard({ project, highlighted, lead }: ProjectCardP
     const rect = card.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
+    // imperative: follows the pointer many times a second, and only this card's glow uses it
     card.style.setProperty("--mouse-x", `${x * 100}%`);
+    // imperative: the same pointer, up and down
     card.style.setProperty("--mouse-y", `${y * 100}%`);
     if (reduced) return;
     rotateX.set((0.5 - y) * 2 * TILT_DEG);

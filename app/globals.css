@@ -13,6 +13,28 @@
   --accent: #0a84ff;
   --accent-glow: rgba(59, 130, 246, 0.12);
   --accent-bright: rgba(59, 130, 246, 0.35);
+
+  /* Shared colours. Gold guides, blue links, green is good, red is bad. The paper ones are for the light demo screens. */
+  --gold: #ffd79a;
+  --gold-bright: #fff3d8;
+  --gold-ink: #1c1406;
+  --gold-line: rgba(255, 215, 154, 0.5);
+  --gold-wash: rgba(255, 215, 154, 0.16);
+  --focus: #64a8ff;
+  --link: #7db4ff;
+  --fill: rgba(255, 255, 255, 0.08);
+  --fill-strong: rgba(255, 255, 255, 0.16);
+  --line: rgba(130, 155, 200, 0.16);
+  --text-soft: rgba(225, 235, 250, 0.82);
+  --text-quiet: rgba(225, 235, 250, 0.72);
+  --good: #5fe083;
+  --bad: #ff6961;
+  --paper: #f5f7fb;
+  --paper-ink: #16202c;
+  --paper-quiet: #55606f;
+  --paper-fill: #f3f5f9;
+  --paper-blue: #1f5fe0;
+
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
@@ -102,7 +124,8 @@ body {
 /* Skip to content (accessibility) */
 .skip-to-content {
   position: absolute;
-  top: -100%;
+  top: 0;
+  transform: translateY(-110%);
   left: 16px;
   z-index: 100;
   padding: 8px 16px;
@@ -111,11 +134,11 @@ body {
   border-radius: 0 0 6px 6px;
   font-size: 14px;
   font-weight: 600;
-  transition: top 0.2s;
+  transition: transform 0.2s;
 }
 
 .skip-to-content:focus {
-  top: 0;
+  transform: none;
 }
 
 @media (pointer: coarse) {
@@ -140,7 +163,7 @@ body {
 
 ::-webkit-scrollbar-thumb {
   background: var(--border);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -149,9 +172,9 @@ body {
 
 /* ── The sky behind every page ──────────────────────────────── */
 /* Night at the top. As you scroll, first light comes up, and the home page ends at sunrise. */
-.ambient-glow { position: fixed; inset: 0; z-index: -20; pointer-events: none; background: linear-gradient(180deg, #060b16 0%, #0a1426 55%, #11203a 100%); }
+.ambient-glow { position: fixed; inset: 0; z-index: -20; pointer-events: none; background: linear-gradient(180deg, var(--bg) 0%, var(--panel) 55%, #11203a 100%); }
 .ambient-glow::before, .ambient-glow::after { content: ""; position: absolute; inset: 0; }
-.ambient-glow::before { opacity: .55; background-image: radial-gradient(1px 1px at 42px 68px, #fff, transparent), radial-gradient(1px 1px at 188px 214px, #cfe0ff, transparent), radial-gradient(1.5px 1.5px at 301px 96px, #fff, transparent), radial-gradient(1px 1px at 402px 322px, #ffe9c4, transparent), radial-gradient(1px 1px at 96px 388px, #dbe7ff, transparent), radial-gradient(1px 1px at 268px 446px, #fff, transparent), radial-gradient(1.5px 1.5px at 466px 184px, #cfe0ff, transparent); background-size: 520px 480px; mask-image: linear-gradient(#000 30%, transparent 92%); }
+.ambient-glow::before { opacity: .55; background-image: radial-gradient(1px 1px at 42px 68px, #fff, transparent), radial-gradient(1px 1px at 188px 214px, #cfe0ff, transparent), radial-gradient(1.5px 1.5px at 301px 96px, #fff, transparent), radial-gradient(1px 1px at 402px 322px, var(--gold-bright), transparent), radial-gradient(1px 1px at 96px 388px, #dbe7ff, transparent), radial-gradient(1px 1px at 268px 446px, #fff, transparent), radial-gradient(1.5px 1.5px at 466px 184px, #cfe0ff, transparent); background-size: 520px 480px; mask-image: linear-gradient(#000 30%, transparent 92%); }
 .ambient-glow::after { opacity: 0; background: radial-gradient(120% 60% at 50% 108%, rgba(255, 178, 110, .34), rgba(196, 110, 120, .18) 45%, transparent 75%), linear-gradient(180deg, transparent 30%, rgba(58, 70, 122, .32)); }
 @supports (animation-timeline: scroll()) { .ambient-glow::after { animation: first-light linear both; animation-timeline: scroll(root); } .ambient-glow::before { animation: stars-out linear both; animation-timeline: scroll(root); } }
 @keyframes first-light { 0%, 25% { opacity: 0; } 100% { opacity: 1; } }
@@ -164,8 +187,8 @@ body {
   backdrop-filter: blur(20px) saturate(180%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    inset 0 -8px 16px -8px rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px var(--fill),
+    inset 0 -8px 16px -8px var(--fill),
     0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
@@ -260,7 +283,7 @@ h1, h2, h3 { text-wrap: balance; }
   font-size: 0.875rem;
   line-height: 1.5rem;
   font-weight: 600;
-  border-radius: 999px;
+  border-radius: 40px;
 }
 
 .btn-primary {
@@ -271,10 +294,10 @@ h1, h2, h3 { text-wrap: balance; }
 
 .btn-secondary {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--fill);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    inset 0 1px 0 var(--fill-strong),
+    inset 0 0 0 1px var(--fill);
 }
 
 .nav-link { transition: color 160ms ease; }
@@ -284,8 +307,8 @@ h1, h2, h3 { text-wrap: balance; }
   position: relative;
   background: var(--surface);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    inset 0 1px 0 var(--fill),
+    inset 0 0 0 1px var(--fill);
 }
 
 .card-glow::after {
@@ -308,9 +331,9 @@ h1, h2, h3 { text-wrap: balance; }
 
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover { background: #147ce5; }
-  .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); }
+  .btn-secondary:hover { background: var(--fill); }
   .nav-link:hover { color: white; }
-  .contact-link:hover { background: rgba(255, 255, 255, 0.08); }
+  .contact-link:hover { background: var(--fill); }
   .card-glow:hover::after { opacity: 1; }
   .card-lift:hover { transform: translateY(-4px); }
   .group:hover .card-arrow { transform: translateX(4px); }
@@ -346,14 +369,14 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* ── Gradient text utility ──────────────────────────────────── */
 .text-gradient {
-  background: linear-gradient(135deg, #f5f5f7 0%, #0a84ff 60%, #bf5af2 100%);
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 60%, #bf5af2 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 /* The scene's own sky, on screen before the 3D has loaded */
-.night { background: linear-gradient(180deg, #050b18 0%, #0c1a30 62%, #0a1626 63%, #050a12 100%); }
+.night { background: linear-gradient(180deg, var(--bg) 0%, #0c1a30 62%, var(--panel) 63%, #050a12 100%); }
 
 /* There from the start, and gone as soon as someone has tried it */
 .steer-hint span { transition: opacity 600ms ease; }
@@ -366,7 +389,7 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
 .beam-text {
   color: transparent;
   background:
-    radial-gradient(circle 22rem at calc(var(--beam-x, 0.3) * 100vw - max(1rem, (100vw - 64rem) / 2)) 50%, #fff3d6 0%, #ffe2ad 35%, transparent 100%),
+    radial-gradient(circle 22rem at calc(var(--beam-x, 0.3) * 100vw - max(1rem, (100vw - 64rem) / 2)) 50%, var(--gold-bright) 0%, #ffe2ad 35%, transparent 100%),
     linear-gradient(180deg, #e8eef8, #a9bad3);
   -webkit-background-clip: text;
   background-clip: text;
@@ -516,24 +539,27 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
 }
 
 /* The way back: a small bar that stays under the menu */
-.pb { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; padding: 4px; border-radius: 28px; background: rgba(17, 26, 44, .86); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 12px 32px -12px rgba(0, 0, 0, .7); }
+.pb { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; padding: 4px; border-radius: 28px; background: rgba(17, 26, 44, .86); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); box-shadow: inset 0 0 0 1px var(--fill), 0 12px 32px -12px rgba(0, 0, 0, .7); }
 .pb { transition: transform 320ms var(--ease-out-strong), opacity 200ms ease; } .pb[data-hidden]:not(:focus-within) { transform: translateY(-64px); opacity: 0; pointer-events: none; }
 .pb a { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; border-radius: 24px; font-size: 14px; font-weight: 600; transition: background-color 160ms ease, transform 160ms var(--ease-out-strong); }
 .pb a:active { transform: scale(.96); }
 .pb-back { padding-right: 16px; } .pb-back span { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -8px; transition: transform 240ms var(--ease-out-strong); }
-@media (hover: hover) { .pb a:hover { background: rgba(255, 255, 255, .12); } .pb-back:hover span { transform: translateX(-3px); } }
-.pb > div { display: flex; border-left: 1px solid rgba(255, 255, 255, .12); padding-left: 8px; }
+@media (hover: hover) { .pb a:hover { background: var(--fill-strong); } .pb-back:hover span { transform: translateX(-3px); } }
+.pb > div { display: flex; border-left: 1px solid var(--fill-strong); padding-left: 8px; }
 .pb b { line-height: 24px; max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 400; color: var(--text-muted); opacity: 0; transition: max-width 420ms var(--ease-out-strong), opacity 240ms ease; } .pb[data-away] b { max-width: 40vw; opacity: 1; padding-right: 8px; }
 
 /* The point of a project, for someone who does not write code */
-.why { padding-left: 16px; border-left: 2px solid #ffd79a; } .why b { display: block; font-size: 14px; line-height: 24px; font-weight: 600; color: #ffd79a; }
+.why { padding-left: 16px; border-left: 2px solid var(--gold); } .why b { display: block; font-size: 14px; line-height: 24px; font-weight: 600; color: var(--gold); }
 
 /* Pause button on a card's film */
-.film-pause { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; color: rgba(255,255,255,.8); cursor: pointer; } .film-pause svg { box-sizing: content-box; padding: 8px; border-radius: 16px; background: rgba(38,50,76,.92); } .film-pause:focus-visible { outline: 2px solid #64a8ff; outline-offset: -4px; } @media (hover: hover) { .film-pause:hover { color: #fff; } } @media (prefers-reduced-motion: reduce) { .film-pause { display: none; } }
+.film-pause { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; color: rgba(255,255,255,.8); cursor: pointer; } .film-pause svg { box-sizing: content-box; padding: 8px; border-radius: 16px; background: rgba(38,50,76,.92); } .film-pause:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; } @media (hover: hover) { .film-pause:hover { color: #fff; } } @media (prefers-reduced-motion: reduce) { .film-pause { display: none; } }
 
 /* Buttons use the same line heights as the text around them */
-@layer base { button, .btn-primary, .btn-secondary { line-height: 24px; } b, strong { font-weight: 600; } input[type="range"] { accent-color: #ffd79a; } }
+@layer base { button, .btn-primary, .btn-secondary { line-height: 24px; } b, strong { font-weight: 600; } input[type="range"] { accent-color: var(--gold); } }
 .skip-to-content, .pb a { line-height: 24px; }
 
 /* While a demo plays by itself, its caption takes the place of the back bar */
 body:has(.gd-bar[data-playing]) .pb { transform: translateY(-64px); opacity: 0; pointer-events: none; }
+
+/* The page behind the open phone menu stays where it is */
+body:has(header[data-menu]) { overflow: hidden; }

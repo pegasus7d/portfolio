@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import Guided from "./Guided";
+import { isTour } from "./tours";
 import "./demos.css";
 import "./more.css";
 
@@ -54,8 +55,8 @@ export function MergeFiles() {
   );
 }
 
-const POSTS: Record<string, () => React.ReactNode> = { "building-intentflow": LoopOrPlan, "ask-cimba-test-infra": MergeFiles };
+const POSTS: Partial<Record<string, () => React.ReactNode>> = { "building-intentflow": LoopOrPlan, "ask-cimba-test-infra": MergeFiles };
 export default function PostDemo({ slug }: { slug: string }) {
   const Play = POSTS[slug];
-  return Play ? <Guided tour={slug}><Play /></Guided> : null;
+  return Play && isTour(slug) ? <Guided tour={slug}><Play /></Guided> : null;
 }

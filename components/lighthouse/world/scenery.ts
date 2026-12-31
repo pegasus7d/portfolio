@@ -140,7 +140,8 @@ export const aim = (mesh: { quaternion: Quaternion }, d: Vector3) => mesh.quater
 export function buildGlare() {
   const c = document.createElement("canvas");
   c.width = c.height = 256;
-  const g = c.getContext("2d")!;
+  const g = c.getContext("2d");
+  if (!g) throw new Error("no 2D canvas for the glare");
   const fade = g.createRadialGradient(128, 128, 0, 128, 128, 128);
   fade.addColorStop(0, "rgba(255,240,210,1)");
   fade.addColorStop(0.08, "rgba(255,214,150,.55)");

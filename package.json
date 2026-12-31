@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint --max-warnings 0",
+    "lint:fix": "eslint --fix",
+    "lint:proof": "node eslint-rules/history.test.mjs",
+    "check": "tsc --noEmit && eslint --max-warnings 0"
   },
   "dependencies": {
     "@tsparticles/react": "^3.0.0",
@@ -24,6 +27,7 @@
     "three": "0.188.0"
   },
   "devDependencies": {
+    "@eslint/css": "2.0.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

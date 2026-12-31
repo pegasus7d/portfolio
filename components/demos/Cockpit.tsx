@@ -11,7 +11,7 @@ const CHECKS = ["Backend", "Screens", "Engine", "Docs"];
 /** Start work, watch it and its cost, and decide what goes out. */
 export default function Cockpit() {
   const [jobs, setJobs] = useState<Job[]>([{ id: 0, name: IDEAS[0], at: 12, rate: 0.9 }]);
-  const [said, setSaid] = useState<Record<number, "sent" | "held">>({});
+  const [said, setSaid] = useState<Partial<Record<number, "sent" | "held">>>({});
   const busy = jobs.some((j) => j.at < 100);
   useEffect(() => {
     if (!busy) return;

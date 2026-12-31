@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
+import { gsap, whenMotionAllowed } from "@/lib/gsap";
 import "./story.css";
 
 /** From one real run of the studio: its topic, voice and pictures. The narration is shortened to three lines. */
@@ -32,9 +32,7 @@ export default function FilmStory() {
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    const mm = gsap.matchMedia(el);
-
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
+    return whenMotionAllowed(el, () => {
       // Phones have no room for the shots and the voice together
       const phone = window.matchMedia("(max-width: 767px)").matches;
       const titles = gsap.utils.toArray<HTMLElement>(".fs-scene");
@@ -90,7 +88,6 @@ export default function FilmStory() {
         .to({}, { duration: 0.6 });
     });
 
-    return () => mm.revert();
   }, []);
 
   return (

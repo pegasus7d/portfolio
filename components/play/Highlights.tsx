@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { STAR_FOUND } from "@/components/lighthouse/lantern";
 import "./highlights.css";
 
 const CIMBA = { name: "Cimba.ai", logo: "/logos/cimba.svg" };
@@ -27,8 +28,8 @@ export default function Highlights({ stage }: { stage: RefObject<HTMLDivElement 
   useEffect(() => {
     const el = stage.current;
     const onFound = (e: Event) => setFound((all) => [...new Set([...all, (e as CustomEvent<number>).detail])]);
-    el?.addEventListener("secret-found", onFound);
-    return () => el?.removeEventListener("secret-found", onFound);
+    el?.addEventListener(STAR_FOUND, onFound);
+    return () => el?.removeEventListener(STAR_FOUND, onFound);
   }, [stage]);
   useEffect(() => {
     if (!open) return;
@@ -45,7 +46,7 @@ export default function Highlights({ stage }: { stage: RefObject<HTMLDivElement 
           <div className="hl-words">
             <b>{h.value}</b>
             <span>{h.text}</span>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
             <small><img src={h.where.logo} alt="" loading="lazy" /></small>
           </div>
         </div>

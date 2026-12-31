@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { wantsCalm } from "@/lib/motion";
 import "./play.css";
 
 const CHAPTERS = [
@@ -16,7 +17,7 @@ export default function Chapters() {
   const held = useRef(false);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (wantsCalm()) return;
     let timer: ReturnType<typeof setInterval> | undefined;
     const seen = new IntersectionObserver(([entry]) => {
       clearInterval(timer);

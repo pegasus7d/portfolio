@@ -112,8 +112,9 @@ export default function Compile() {
       <div className="cp-plan" style={{ "--cols": last + 1 } as React.CSSProperties}>
         <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
           {plan.steps.flatMap((s, i) =>
-            s.after.map((id) => {
-              const from = plan.steps.find((p) => p.id === id)!;
+            s.after.flatMap((id) => {
+              const from = plan.steps.find((p) => p.id === id);
+              if (!from) return [];
               const x = (c: number) => ((c + 0.5) / (last + 1)) * 300, y = (r: number) => 50 + r * 27;
               const mid = (x(from.col) + x(s.col)) / 2;
               return (

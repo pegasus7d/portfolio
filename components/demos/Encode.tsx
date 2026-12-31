@@ -40,7 +40,7 @@ export default function Encode() {
       <div className="ec-queue" aria-label={`${farm.queue} pieces waiting`} role="img">{Array.from({ length: 40 }, (_, i) => <i key={i} data-on={i < farm.queue || undefined} />)}</div>
       <div className="ec-farm">
         {Array.from({ length: 5 }, (_, i) => {
-          const w = farm.workers[i];
+          const w = farm.workers.at(i);
           return <div key={i} data-state={w === undefined ? "off" : w ? "busy" : "idle"}><b>Worker {i + 1}</b><span>{w === undefined ? "Switched off" : w ? "Encoding" : "Waiting"}</span><i style={{ transform: `scaleX(${w ? 1 - (w - 1) / WORK : 0})` }} /></div>;
         })}
       </div>

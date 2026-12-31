@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { wantsCalm } from "@/lib/motion";
+import { onTrip } from "@/components/journey/trip";
 import type { GraphNode } from "@/lib/graph-types";
 import JobDemo from "./JobDemos";
 import "./play.css";
@@ -112,7 +114,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
   const set = useCallback((to: number) => { now.current = to; setP(to); }, []);
   const sail = useCallback((to: number, perLeg = 700) => {
     cancelAnimationFrame(frame.current);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return set(to);
+    if (wantsCalm()) { set(to); return; }
     const from = now.current, start = performance.now(), ms = Math.max(400, Math.abs(to - from) * perLeg);
     const tick = (t: number) => {
       const k = Math.min(1, (t - start) / ms), e = k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
@@ -125,7 +127,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
   // While the chart is on screen the boat sails from port to port, until someone takes over
   useEffect(() => {
     const el = root.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || wantsCalm()) return;
     const near = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: "-25% 0px -25% 0px" });
     near.observe(el);
     return () => { near.disconnect(); cancelAnimationFrame(frame.current); };
@@ -137,12 +139,12 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
     const next = () => {
       const here = Math.round(now.current), to = here === last ? 0 : here + 1;
       // On the guided trip there is only time for a glance at each port
-      const quick = document.documentElement.hasAttribute("data-trip-on");
+      const quick = onTrip();
       if (quick && here === last) { timer = setTimeout(next, STAY); return; }
       sail(to, to ? (quick ? 900 : 1700) : 700);
       timer = setTimeout(next, quick ? 2300 : STAY + (to ? 1700 : 2100));
     };
-    timer = setTimeout(next, document.documentElement.hasAttribute("data-trip-on") ? 1300 : STAY - 2000);
+    timer = setTimeout(next, onTrip() ? 1300 : STAY - 2000);
     return () => clearTimeout(timer);
   }, [inView, touring, last, sail, set]);
 

@@ -38,7 +38,7 @@ export function useScrollTrigger<T extends HTMLElement>(
   const ref = useRef<T>(null);
 
   // Reads the latest options without replaying the entrance when they change
-  const animate = useEffectEvent((el: T) => {
+  const plan = useEffectEvent((el: T) => {
     const targets = el.children;
 
     const fromVars = { ...DEFAULT_FROM, ...options.from };
@@ -56,14 +56,17 @@ export function useScrollTrigger<T extends HTMLElement>(
       },
     };
 
-    gsap.set(targets, fromVars);
-    gsap.to(targets, toVars);
+    return { targets, fromVars, toVars };
   });
 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    return whenMotionAllowed(el, () => animate(el));
+    return whenMotionAllowed(el, () => {
+      const { targets, fromVars, toVars } = plan(el);
+      gsap.set(targets, fromVars);
+      gsap.to(targets, toVars);
+    });
   }, [options.stagger]);
 
   return ref;

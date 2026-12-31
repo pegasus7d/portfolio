@@ -2,7 +2,7 @@
 export interface Moment { press?: string; slide?: number; say: string; look: number; /** Only when this step shows its result somewhere else */ shows?: string }
 export interface Tour { moments: Moment[]; meaning: string; /** Where the result of each step shows, so the page can keep it in view */ shows: string }
 
-export const TOURS: Record<string, Tour> = {
+export const TOURS = {
   cimba: {
     shows: ".ws-pane",
     moments: [
@@ -109,4 +109,7 @@ export const TOURS: Record<string, Tour> = {
     ],
     meaning: "Jobs that came back every day now take one command.",
   },
-};
+} satisfies Record<string, Tour>;
+export type TourName = keyof typeof TOURS;
+/** Not every project or post has a tour */
+export const isTour = (name: string): name is TourName => name in TOURS;

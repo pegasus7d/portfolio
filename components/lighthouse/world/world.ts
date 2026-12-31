@@ -1,6 +1,6 @@
 import {
-  ACESFilmicToneMapping, CatmullRomCurve3, Color, DirectionalLight, HemisphereLight, MathUtils, Mesh, PCFShadowMap,
-  PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Material,
+  ACESFilmicToneMapping, CatmullRomCurve3, Color, DirectionalLight, HemisphereLight, MathUtils, PCFShadowMap,
+  PerspectiveCamera, Scene, Vector3, WebGLRenderer,
 } from "three";
 import { shared, type Shared } from "./glsl";
 import { LAMP_Y, TOP, buildIsland } from "./island";
@@ -8,6 +8,7 @@ import { aim, buildBeams, buildGlare, buildSea, buildSky } from "./scenery";
 import { buildBirds, buildBoat, buildMist, halo } from "./life";
 import { smooth } from "./noise";
 import { slices } from "./breathe";
+import { clear } from "./clear";
 
 /**
  * Where the camera stands for each scene, what it looks at, and where the
@@ -215,11 +216,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       return v.z > 1 ? -2 : MathUtils.clamp(v.x * 0.5 + 0.5, -2, 3);
     },
     dispose() {
-      scene.traverse((o) => {
-        const mesh = o as Mesh;
-        mesh.geometry?.dispose();
-        for (const m of ([] as Material[]).concat(mesh.material ?? [])) m.dispose();
-      });
+      clear(scene);
       renderer.dispose();
     },
   };

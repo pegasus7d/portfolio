@@ -7,16 +7,16 @@ export const ROLES: { name: string; needs: string[] }[] = [
 ];
 
 /** The picture on a crate. Skills with no logo get a short word instead. */
-export const FACES: Record<string, string> = {
+export const FACES: Partial<Record<string, string>> = {
   Java: "java", Python: "python", Go: "go", TypeScript: "typescript", React: "react", "Node.js": "nodejs", ECharts: "apacheecharts", PostgreSQL: "postgresql",
   Redis: "redis", DuckDB: "duckdb", Azure: "microsoftazure", Docker: "docker", Kubernetes: "kubernetes", "Tailwind CSS": "tailwindcss", "CI/CD": "githubactions",
 };
-export const SHORT: Record<string, string> = {
+export const SHORT: Partial<Record<string, string>> = {
   "REST APIs": "API", SQL: "SQL", "Distributed Systems": "Many", "System Design": "Plan", "Event-Driven Workers": "Queue", BullMQ: "Queue",
 };
 
 /** What each skill did in each project, in plain words. Everything here is on the project's own page or in my work history. */
-const WHY: Record<string, Record<string, string>> = {
+const WHY: Partial<Record<string, Partial<Record<string, string>>>> = {
   cimba: {
     Java: "Runs the server behind the workspace.", React: "The screens people work in.", Redis: "Remembers recent answers, so the chat app is faster.",
     DuckDB: "Reads uploaded CSV and Excel files when a question needs them.", SQL: "Questions to the database are checked before they run.",

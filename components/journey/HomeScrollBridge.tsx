@@ -36,6 +36,7 @@ export default function HomeScrollBridge() {
       } else {
         const line = window.innerHeight * 0.4;
         for (const id of SCROLL_SPY_IDS) {
+          // imperative: the sections belong to other parts of the page and load at different times
           const el = document.getElementById(id);
           if (el && el.getBoundingClientRect().top <= line) activeId = id;
         }
@@ -51,7 +52,7 @@ export default function HomeScrollBridge() {
     }
     // A link to a section, clicked here or opened from somewhere else
     const onClick = (e: MouseEvent) => {
-      const link = (e.target as Element).closest?.<HTMLAnchorElement>('a[href*="#"]');
+      const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href*="#"]') : null;
       if (link && link.pathname === "/" && link.hash) setTimeout(() => settleOn(link.hash.slice(1)));
     };
     if (window.location.hash) settleOn(window.location.hash.slice(1));

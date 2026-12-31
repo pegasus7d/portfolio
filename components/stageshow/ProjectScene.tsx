@@ -288,7 +288,7 @@ function VideoStudio() {
   );
 }
 
-const SCENES: Record<string, () => ReactNode> = {
+const SCENES: Partial<Record<string, () => ReactNode>> = {
   "ai-video-studio": VideoStudio,
   "command-center": CommandCenter,
   intentflow: IntentFlow,

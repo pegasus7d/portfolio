@@ -19,8 +19,8 @@ function push<T extends { guess: number }>(heap: T[], item: T) {
   heap[i] = item;
 }
 function pull<T extends { guess: number }>(heap: T[]) {
-  const top = heap[0], last = heap.pop()!;
-  if (!heap.length) return top;
+  const top = heap[0], last = heap.pop();
+  if (last === undefined || !heap.length) return top;
   let i = 0;
   for (;;) { let k = i * 2 + 1; if (k >= heap.length) break; if (k + 1 < heap.length && heap[k + 1].guess < heap[k].guess) k++; if (heap[k].guess >= last.guess) break; heap[i] = heap[k]; i = k; }
   heap[i] = last;

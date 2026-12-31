@@ -38,11 +38,11 @@ function useHomeJourney() {
   useEffect(() => {
     const onJourney = (e: Event) => {
       const d = (e as CustomEvent<JourneyDetail>).detail;
-      if (d) setJourney(d);
+      setJourney(d);
     };
-    window.addEventListener(JOURNEY_EVENT, onJourney as EventListener);
+    window.addEventListener(JOURNEY_EVENT, onJourney);
     return () =>
-      window.removeEventListener(JOURNEY_EVENT, onJourney as EventListener);
+      window.removeEventListener(JOURNEY_EVENT, onJourney);
   }, []);
 
   const activeSection = pathname === "/" ? journey.activeId : "";
@@ -59,17 +59,6 @@ export default function Navbar() {
 
   const blogActive =
     pathname.startsWith("/blog");
-
-  useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [mobileOpen]);
 
   const linkIsActive = useMemo(
     () => (sectionId: (typeof NAV_LINKS)[number]["sectionId"]) => {
@@ -92,7 +81,7 @@ export default function Navbar() {
   const showProgress = pathname === "/";
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
+    <header data-menu={mobileOpen || undefined} className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
       <div className="scroll-edge absolute inset-x-0 top-0" aria-hidden />
       {showProgress && (
         <div className="absolute inset-x-0 top-0 h-0.5 overflow-hidden" aria-hidden>

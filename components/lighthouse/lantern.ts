@@ -1,0 +1,70 @@
+import type { RefObject } from "react";
+import { runScene } from "@/lib/scene";
+import { wantsCalm } from "@/lib/motion";
+import type { World } from "./world/world";
+
+/** Sent on the scene's parent when the visitor's light opens a star. `detail` is which one. */
+export const STAR_FOUND = "star-found";
+
+/** Everything that moves each frame around the lighthouse: the camera, the stars' places, and the steered light */
+export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, { dawn, flight, onMode }: { dawn: number; flight?: RefObject<number>; onMode: (mode: "ready" | "flat") => void }) {
+  const phone = window.matchMedia("(pointer: coarse)").matches;
+  const stars = [...host.querySelectorAll<HTMLElement>("[data-secret]")];
+  const scene = runScene<World>({
+    host, canvas, onMode, near: "100% 0px", from: 3, ratio: Math.min(window.devicePixelRatio || 1, phone ? 1.25 : 1.5),
+    async load() {
+      const { createWorld } = await import("./world/world");
+      const world = await createWorld(canvas, { phone, dawn });
+      const tall = host.clientWidth < host.clientHeight;
+      world.hide(stars.map((el) => {
+        const [stop = 0, x = 0, y = 0, tx = 0, ty = 0] = (el.dataset.secret ?? "").split(" ").map(Number);
+        return tall ? { stop, x: tx, y: ty } : { stop, x, y };
+      }));
+      return world;
+    },
+    draw(world, seconds) {
+      world.progress = flight?.current ?? 0;
+      world.render(seconds);
+      host.style.setProperty("--beam-x", world.beamX().toFixed(3));
+      stars.forEach((el, i) => {
+        const spot = world.found[i];
+        if (!spot) return;
+        el.style.visibility = spot.seen ? "visible" : "hidden";
+        el.style.transform = `translate(-50%, -16px) translate(${(spot.x * host.clientWidth).toFixed(1)}px, ${(spot.y * host.clientHeight).toFixed(1)}px)`;
+        el.style.setProperty("--light", spot.light.toFixed(2));
+        // Only the visitor's own light opens a star, not the lamp turning by itself
+        if (world.steer && spot.seen && spot.light > 0.5 && el.dataset.found === undefined) {
+          el.dataset.found = "";
+          host.dispatchEvent(new CustomEvent(STAR_FOUND, { detail: i }));
+        }
+      });
+    },
+  });
+
+  let letGo: ReturnType<typeof setTimeout> | undefined;
+  const steer = (e: PointerEvent) => {
+    const world = scene.picture();
+    if (!world || !scene.visible() || wantsCalm()) return;
+    if (e.type === "pointermove" && e.pointerType !== "mouse") return;
+    if (e.pointerType === "mouse") {
+      world.pointer.x = e.clientX / window.innerWidth - 0.5;
+      world.pointer.y = 0.5 - e.clientY / window.innerHeight;
+    }
+    // The light follows a mouse, or goes to a tap, then returns to its own rhythm
+    const box = host.getBoundingClientRect();
+    const x = ((e.clientX - box.left) / box.width) * 2 - 1, y = 1 - ((e.clientY - box.top) / box.height) * 2;
+    if (Math.abs(x) > 1 || Math.abs(y) > 1) return;
+    world.steer = { x, y };
+    host.dataset.steered = "";
+    clearTimeout(letGo);
+    letGo = setTimeout(() => { world.steer = null; }, 2600);
+  };
+  window.addEventListener("pointermove", steer, { passive: true });
+  window.addEventListener("pointerdown", steer, { passive: true });
+  return () => {
+    window.removeEventListener("pointermove", steer);
+    window.removeEventListener("pointerdown", steer);
+    clearTimeout(letGo);
+    scene.stop();
+  };
+}

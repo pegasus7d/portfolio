@@ -5,7 +5,7 @@
   padding: 1.5rem;
   border-radius: 1.5rem;
   background: radial-gradient(80% 90% at 50% 0%, rgba(10, 132, 255, 0.14), transparent 70%), var(--panel);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px var(--fill);
 }
 .sd-step { display: flex; flex-direction: column; align-items: stretch; }
 .sd-nodes { display: grid; gap: 0.5rem; }
@@ -13,7 +13,7 @@
   padding: 1rem;
   border-radius: 1rem;
   background: var(--surface);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 var(--fill), inset 0 0 0 1px var(--fill);
   opacity: 0;
   transform: translateY(12px);
   transition: opacity 400ms ease, transform 500ms var(--ease-out-strong);

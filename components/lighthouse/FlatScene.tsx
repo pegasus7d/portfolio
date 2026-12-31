@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { wantsCalm } from "@/lib/motion";
 import { FRAGMENT, VERTEX } from "./shader";
 
 interface FlatSceneProps {
@@ -81,7 +82,7 @@ function start(canvas: HTMLCanvasElement, host: HTMLElement, dawn: number, onRea
       lamp: at("uLamp"), horizon: at("uHorizon"), size: at("uSize"), mouse: at("uMouse"),
     };
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = wantsCalm();
     let still = reduced;
     const full = window.devicePixelRatio || 1;
     const phone = window.matchMedia("(pointer: coarse)").matches;
@@ -124,7 +125,8 @@ function start(canvas: HTMLCanvasElement, host: HTMLElement, dawn: number, onRea
       // Where the nearer beam crosses the frame, for text to catch
       const facing = Math.cos(angle) > 0 ? angle : angle + Math.PI;
       const x = (lampX + Math.tan(facing) * 0.9) / (box.width / box.height) + 0.5;
-      host.style.setProperty("--beam-x", Math.min(3, Math.max(-2, x)).toFixed(3));
+      // imperative: the beam moves on every frame
+    host.style.setProperty("--beam-x", Math.min(3, Math.max(-2, x)).toFixed(3));
     };
 
     // Time a small and a larger frame. Their difference is the cost of the pixels

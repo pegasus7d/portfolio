@@ -7,7 +7,7 @@ export { STORY_NODE_IDS, STORY_EDGES, DEFAULT_NARRATIVE } from "./graph-types";
 
 // ── Badge assignment rules ──────────────────────────────────────
 
-const BADGE_RULES: Record<string, BadgeKind[]> = {
+const BADGE_RULES: Partial<Record<string, BadgeKind[]>> = {
   "role:cimba":               ["production", "analytics"],
   "role:ittiam":              ["scale"],
   "project:usage-insights":   ["production", "analytics"],

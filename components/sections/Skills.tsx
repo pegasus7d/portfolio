@@ -1,7 +1,6 @@
 import { SectionWrapper } from "@/components/layout";
 import { ChapterTitle } from "@/components/journey";
 import SkillHarbour from "@/components/harbour/SkillHarbour";
-import CompareSkills from "@/components/harbour/CompareSkills";
 import { getAllProjects } from "@/lib/content";
 
 const SKILL_GROUPS = [
@@ -46,7 +45,7 @@ const SKILL_GROUPS = [
 ] as const;
 
 /** Skills whose project tag is worded differently, or that the project page describes in words */
-const ALSO: Record<string, string[]> = {
+const ALSO: Partial<Record<string, string[]>> = {
   Go: ["intentflow"], "REST APIs": ["usage-insights", "intentflow"], React: ["cimba"], Docker: ["distributed-encode"],
   "Distributed Systems": ["distributed-encode"], "Event-Driven Workers": ["distributed-encode", "ai-video-studio"], "CI/CD": ["ask-cimba-tests", "intentflow"],
   Azure: ["usage-insights"], Kubernetes: ["distributed-encode"], SQL: ["cimba"], "System Design": ["intentflow", "distributed-encode"],
@@ -64,12 +63,10 @@ export default function Skills() {
   );
   const groups = SKILL_GROUPS.map((g) => ({ label: g.label, items: g.items }));
   const list = projects.map(({ slug, title }) => ({ slug, title }));
-  // On my own computer both versions can be compared; visitors only get the harbour
-  const Skillful = process.env.NODE_ENV === "development" ? CompareSkills : SkillHarbour;
   return (
     <SectionWrapper id="skills">
       <ChapterTitle id="skills">Say what you need. The projects that used it sail in, best match first.</ChapterTitle>
-      <Skillful groups={groups} projects={list} used={used} />
+      <SkillHarbour groups={groups} projects={list} used={used} />
     </SectionWrapper>
   );
 }

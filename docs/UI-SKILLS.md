@@ -71,7 +71,7 @@ Visitors never see that button.
 | 31 Dec 2026 | No errors or warnings left: Next.js updated, lint cleaned up, and sections no longer stay hidden for people who reduce motion | `gsap-react`, `accessible-animation`, `agentation-self-driving` | `lib/gsap.ts`, `hooks/`, `components/graph/`, `components/sections/About.tsx` |
 | 31 Dec 2026 | The lighthouse became a real 3D island. Scrolling flies the camera from the sea to the lamp, stopping at three results. All built in code with three.js. The idea of building a whole world in code came from [Athenaion](https://github.com/Leonxlnx/athenaion); no code was copied | `3d-website-builder`, `cinematic-scroll-websites`, `gsap-scrolltrigger`, `accessible-animation` | `components/lighthouse/`, `components/sections/Hero.tsx` |
 | 31 Dec 2026 | Four demos to play with instead of watch: plug in an app, judge an AI answer, find the bad day, compile a sentence. Two new projects | `agentation-self-driving` (four notes fixed), `taste-copywriting`, `accessible-animation` | `components/demos/`, `content/projects/` |
-| 31 Dec 2026 | Building Cimba: one small working product, played in five steps with a made-up shop. New picture on the Integrations card | `taste-copywriting`, `accessible-animation` | `components/demos/Workspace.tsx`, `content/projects/cimba.md` |
+| 31 Dec 2026 | AI Workspace: one small working product, played in five steps with a made-up shop. New picture on the Integrations card | `taste-copywriting`, `accessible-animation` | `components/demos/Workspace.tsx`, `content/projects/cimba.md` |
 | 31 Dec 2026 | Tried to break the five demos: odd messages, going back mid-way, keyboard only, tiny phones, 200% zoom. Fixed what broke | `break-ui` | `components/demos/` |
 | 31 Dec 2026 | Lighthouse: visitors steer the light. Added rocks close to the camera, mist, window glow, gulls and a boat | `3d-website-builder`, `frontend-atlas` | `components/lighthouse/world/` |
 | 31 Dec 2026 | Plain text made playable: a sea chart of my career, before/after results, skills that show where they were used, all demos on the home page, "Play it for me" | `frontend-atlas`, `taste-copywriting`, `accessible-animation` | `components/play/`, `components/sections/About.tsx` |
@@ -101,6 +101,10 @@ Visitors never see that button.
 | 31 Dec 2026 | Harbour reviewed: names point to their ship, the answer shows together with the ships, and picking single skills is a real button. Measured with the processor slowed 4 and 6 times | `agentation-self-driving` for the review. Speed is measured separately, in the browser | `components/harbour/` |
 | 31 Dec 2026 | Ships plan a route around each other, so hulls never cross, even when a visitor changes their mind half way. Checked with a small test of random switches | `threejs` | `components/harbour/traffic.ts` |
 | 31 Dec 2026 | "Play it for me" keeps the result of each step on screen, not only the button. All 11 demos measured at a laptop window size | `break-ui`, `stageshow` | `components/demos/Guided.tsx`, `components/demos/tours.ts` |
+| 31 Dec 2026 | One night, one boat: chapters as questions, a boat that shows what comes next, and a hands-free trip that any scroll, tap or key stops. The home page went from 21 screens to about 10 | `frontend-atlas`, `accessible-animation`, `taste-copywriting`. Also research from Nielsen Norman Group, Codrops and Awwwards | `components/journey/`, `components/play/Showcase.tsx` |
+| 31 Dec 2026 | Strict checks with messages an agent can act on, each proven on the real broken code from history. They showed one part of the structure was wrong, so everything that moves by itself now lives in its own engine file | None: written from the project's own history | `eslint-rules/`, `AGENTS.md`, `lib/scene.ts` |
+| 31 Dec 2026 | One set of shared colours in `app/globals.css`. Hand-typed colours went from 551 to 269, and a check now catches a new one and can fix it with `bun run lint:fix` | None: written from the project's own styles | `app/globals.css`, `eslint-rules/index.mjs` |
+| 31 Dec 2026 | "Building Cimba" is now called "AI Workspace" | None | `content/projects/cimba.md` |
 
 ## The design rules
 
@@ -139,6 +143,6 @@ Updated 31 Dec 2026.
 2. Build it on the local site with `bun run dev`
 3. Pin notes with Agentation on the real page, then fix them
 4. Try to break it: open each page directly and also from the home page, tiny phone, keyboard only, going back half way, reduced motion
-5. `bun run build`, lint, types, and a speed test on the built site
+5. `bun run check` after every change, then `bun run build` and a speed test on the built site
 6. Add a line to the change log, then publish
 

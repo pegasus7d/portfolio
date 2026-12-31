@@ -32,11 +32,11 @@ export default function Projects({ projects }: ProjectsSectionProps) {
     };
     const onP = (e: Event) => {
       const d = (e as CustomEvent<HighlightProjectDetail>).detail;
-      if (d?.slug) arm([d.slug]);
+      if (d.slug) arm([d.slug]);
     };
     const onT = (e: Event) => {
       const d = (e as CustomEvent<HighlightTechDetail>).detail;
-      if (d?.matchingSlugs?.length) arm(d.matchingSlugs);
+      if (d.matchingSlugs.length) arm(d.matchingSlugs);
     };
     window.addEventListener(HIGHLIGHT_PROJECT_EVENT, onP);
     window.addEventListener(HIGHLIGHT_TECH_EVENT, onT);

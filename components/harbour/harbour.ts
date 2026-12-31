@@ -1,6 +1,6 @@
 import {
   ACESFilmicToneMapping, CanvasTexture, Color, DirectionalLight, HemisphereLight, IcosahedronGeometry, MathUtils, Mesh, MeshStandardMaterial,
-  PCFShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Material, type Texture,
+  PCFShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Texture,
 } from "three";
 import { shared, type Shared } from "@/components/lighthouse/world/glsl";
 import { ROCK, surface } from "@/components/lighthouse/world/materials";
@@ -9,6 +9,7 @@ import { buildTower } from "@/components/lighthouse/world/island";
 import { aim, buildBeams, buildGlare, buildSea, buildSky } from "@/components/lighthouse/world/scenery";
 import { slices } from "@/components/lighthouse/world/breathe";
 import { crateShape, shipyard } from "./ship";
+import { clear } from "@/components/lighthouse/world/clear";
 import { route, sail, type Vessel } from "./traffic";
 import { FACES, SHORT } from "./cargo";
 
@@ -39,7 +40,8 @@ export interface Harbour {
 function face(skill: string, redraw: () => void): Texture {
   const c = document.createElement("canvas");
   c.width = c.height = 256;
-  const g = c.getContext("2d")!;
+  const g = c.getContext("2d");
+  if (!g) throw new Error("no 2D canvas for the crates");
   const map = new CanvasTexture(c);
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 4;
@@ -131,7 +133,7 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
     });
     hullGroup.add(glow, ...crates);
     scene.add(group);
-    return { slug, group, rock: hullGroup, setSpeed, glow, crates, water: { x: 0, z: 0, vx: 0, vz: 0, goalX: 0, goalZ: 0, turn: 0 } as Vessel, seed: i * 1.7, wanted: [] as string[], since: 0, rank: i, placed: false };
+    return { slug, group, rock: hullGroup, setSpeed, glow, crates, water: { x: 0, z: 0, vx: 0, vz: 0, goalX: 0, goalZ: 0, turn: 0 } as Vessel, seed: i * 1.7, wanted: [] as string[], since: 0, rank: i, placed: false, label: { x: 0, y: 0, seen: false } };
   };
   // One ship at a time, so the page never stops answering
   const fleet: ReturnType<typeof make>[] = [];
@@ -164,7 +166,7 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
   };
 
   const harbour: Harbour = {
-    labels: new Map(slugs.map((s) => [s, { x: 0, y: 0, seen: false }])),
+    labels: new Map(fleet.map((f) => [f.slug, f.label])),
     load(ships) {
       for (const s of ships) {
         const ship = fleet.find((f) => f.slug === s.slug);
@@ -205,7 +207,7 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
         const w = ship.water, far = Math.hypot(w.goalX - w.x, w.goalZ - w.z), speed = Math.hypot(w.vx, w.vz);
         const waiting = tall && ship.rank >= NEARBY;
         ship.group.visible = !(waiting && far < 6);
-        if (!ship.group.visible) { harbour.labels.get(ship.slug)!.seen = false; continue; }
+        if (!ship.group.visible) { ship.label.seen = false; continue; }
         // Under way a ship points where it is going; at its berth it turns to show its crates
         const sailing = MathUtils.smoothstep(speed, 0.8, 4);
         const rest = Math.PI + (w.goalX > 2 ? 0.62 : w.goalX < -2 ? -0.62 : 0.5);
@@ -231,7 +233,7 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
         const shine = (ship.wanted.length ? 0.03 : 0) + (ship.slug === chosen ? 0.09 : 0);
         const color = (ship.glow.material as { color: Color }).color;
         color.setRGB(1, 0.72, 0.4).multiplyScalar(shine);
-        const label = harbour.labels.get(ship.slug)!;
+        const label = ship.label;
         v.copy(g.position).setY(7.1).project(camera);
         label.x = v.x * 0.5 + 0.5; label.y = 0.5 - v.y * 0.5;
         label.seen = !waiting && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.1;
@@ -247,11 +249,7 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
       renderer.render(scene, camera);
     },
     dispose() {
-      scene.traverse((o) => {
-        const mesh = o as Mesh;
-        mesh.geometry?.dispose();
-        for (const m of ([] as Material[]).concat(mesh.material ?? [])) m.dispose();
-      });
+      clear(scene);
       faces.forEach((m) => { m.map?.dispose(); m.dispose(); });
       renderer.dispose();
     },

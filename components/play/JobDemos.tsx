@@ -145,7 +145,7 @@ export function Years({ auto }: DemoProps) {
   );
 }
 
-const JOBS: Record<string, { title: string; Play: (p: DemoProps) => React.ReactNode }> = {
+const JOBS: Partial<Record<string, { title: string; Play: (p: DemoProps) => React.ReactNode }>> = {
   "role:iit": { title: "Studying and working at the same time", Play: Years },
   "role:cimba": { title: "Searching for one person: before my change, and after", Play: Lookup },
   "role:ittiam": { title: "More videos switch on more machines. Fewer switch them off", Play: Scale },

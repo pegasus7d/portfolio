@@ -90,7 +90,7 @@ function Merge({ width, still }: FilmProps) {
   );
 }
 
-const FILMS: Record<string, (p: FilmProps) => React.ReactNode> = { "building-intentflow": Race, "ask-cimba-test-infra": Merge };
+const FILMS: Partial<Record<string, (p: FilmProps) => React.ReactNode>> = { "building-intentflow": Race, "ask-cimba-test-infra": Merge };
 
 export default function PostScene({ slug, still }: { slug: string; still?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
