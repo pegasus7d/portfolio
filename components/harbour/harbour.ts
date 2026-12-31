@@ -140,7 +140,7 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
   for (const [i, slug] of slugs.entries()) { fleet.push(make(slug, i)); await breathe(); }
 
   const waters = fleet.map((f) => f.water);
-  let width = 1, height = 1, tall = false, before = -1, chosen = "", clock = 0, given = "";
+  let width = 1, height = 1, tall = false, before = -1, chosen = "", clock = 0, given = "", waiting = false, round = 0;
   const v = new Vector3(), beam = new Vector3(0, -0.2, -1).normalize(), wantedBeam = new Vector3();
   const stand = () => {
     const [x, d] = tall ? [-13, 96] : [-36, 100];
@@ -161,8 +161,8 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
     if (berths === given) return;
     given = berths;
     clock = 0;
-    // Very rarely there is no way through; then each ship keeps to its own straight line
-    if (!route(waters)) for (const w of waters) w.path = [[w.x, w.z], [w.goalX, w.goalZ]];
+    round = 0;
+    waiting = !route(waters);
   };
 
   const harbour: Harbour = {
@@ -202,7 +202,12 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
       camera.updateMatrixWorld();
 
       if (still) for (const { water: w } of fleet) { w.x = w.goalX; w.z = w.goalZ; w.vx = w.vz = 0; }
-      else if (step) { clock += step; sail(waters, clock, step); }
+      else if (step) {
+        // Very rarely nobody finds a way through at once. Then all wait, and ask again until there is one.
+        if (waiting) { waiting = !route(waters, ++round); clock = 0; }
+        clock += step;
+        sail(waters, clock, step);
+      }
       for (const ship of fleet) {
         const w = ship.water, far = Math.hypot(w.goalX - w.x, w.goalZ - w.z), speed = Math.hypot(w.vx, w.vz);
         const waiting = tall && ship.rank >= NEARBY;
