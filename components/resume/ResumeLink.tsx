@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useRef, useState, type ComponentType, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ComponentType, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { orders, tell } from "@/components/world/orders";
+import { useFound } from "@/components/world/useWorldMode";
 import { RESUME_HREF } from "./file";
 
 type Sheet = ComponentType<{ open: boolean; onClosed: () => void }>;
@@ -13,7 +14,7 @@ type Sheet = ComponentType<{ open: boolean; onClosed: () => void }>;
  * `children` takes the place of the word Resume. With `chest` it is the button that lies over the chest in the world.
  */
 export default function ResumeLink({ className, children, chest }: { className: string; children?: ReactNode; chest?: boolean }) {
-  const link = useRef<HTMLAnchorElement>(null);
+  const link = useRef<HTMLAnchorElement>(null), found = useFound();
   const [Sheet, setSheet] = useState<Sheet | null>(null);
   const [state, setState] = useState<"shut" | "coming" | "open">("shut");
   const shut = useCallback(() => { setState("shut"); tell({ chest: { open: false, found: true } }); }, []);
@@ -26,7 +27,7 @@ export default function ResumeLink({ className, children, chest }: { className: 
     link.current?.focus({ preventScroll: true });
     setState("coming");
     // Before the paper has even loaded, the chest in the world begins to open
-    const { found } = orders.chest;
+    const before = orders.chest.found;
     tell({ chest: { open: true, found: true } });
     try {
       const { default: Loaded } = await import("./ResumeSheet");
@@ -34,14 +35,17 @@ export default function ResumeLink({ className, children, chest }: { className: 
       setState("open");
     } catch {
       setState("shut");
-      tell({ chest: { open: false, found } });
+      tell({ chest: { open: false, found: before } });
       window.location.assign(RESUME_HREF);
     }
   };
 
+  // The chest looks like a button, so the space bar opens it as well. On a link it would only scroll the page.
+  const space = (e: KeyboardEvent<HTMLAnchorElement>) => { if (e.key !== " " || e.repeat) return; e.preventDefault(); e.currentTarget.click(); };
+
   return (
     <>
-      <a ref={link} href={RESUME_HREF} onClick={open} aria-haspopup="dialog" aria-busy={state === "coming" || undefined} data-chest={chest || undefined} className={className}>
+      <a ref={link} href={RESUME_HREF} onClick={open} onKeyDown={chest ? space : undefined} aria-haspopup="dialog" aria-busy={state === "coming" || undefined} data-chest={chest ? (found ? "found" : "new") : undefined} className={className}>
         {children ?? (state === "coming" ? "Opening…" : "Resume")}
       </a>
       {Sheet && createPortal(<Sheet open={state === "open"} onClosed={shut} />, document.body)}

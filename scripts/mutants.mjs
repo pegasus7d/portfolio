@@ -25,6 +25,9 @@ const MISTAKES = [
   { name: "a section is pushed away after a jump", file: "lib/journey.ts", from: "if (Math.abs(off) > 4) el.scrollIntoView", to: "if (Math.abs(off) > 9999) el.scrollIntoView", test: "a section stays in place when a part above it grows late" },
   { name: "the opening stays on top of the map", file: "components/lighthouse/flight.ts", from: "\"--intro-seen\": seen(intro)", to: "\"--intro-seen\": seen(1)", test: "the opening is gone when the map is opened" },
   { name: "a menu link only works on the home page", file: "components/layout/Navbar.tsx", from: "href: \"/#skills\"", to: "href: \"#skills\"", test: "the link to Skills" },
+  { name: "the space bar only scrolls past the chest", file: "components/resume/ResumeLink.tsx", from: "e.preventDefault(); e.currentTarget.click(); };", to: "};", test: "the space bar opens it" },
+  { name: "the chest forgets that it was opened", file: "components/resume/ResumeLink.tsx", from: "tell({ chest: { open: false, found: true } });", to: "tell({ chest: { open: false, found: false } });", test: "a press opens it, and it stays ajar" },
+  { name: "the page takes a reader along when the world gives up", file: "components/world/course.ts", from: "if (Math.abs(off) > 1) window.scrollBy", to: "if (Math.abs(off) > 99999) window.scrollBy", test: "a reader keeps their place" },
 ];
 
 const wanted = MISTAKES.filter((m) => m.name.includes(process.argv[2] ?? "") || m.test.includes(process.argv[2] ?? ""));
