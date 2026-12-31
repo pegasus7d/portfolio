@@ -56,13 +56,14 @@ export function targetRectOf(root: HTMLElement, el: HTMLElement, fallback: numbe
   const style = getComputedStyle(el)
   const t = style.transform
   const m = t && t !== 'none' ? t.match(/^matrix\(([^)]+)\)$/) : null
-  if (!m) return r
-  const [a, b, c, d, e, f] = m[1].split(',').map(Number)
+  const values = m?.[1]
+  if (!values) return r
+  const [a, b, c, d, e, f] = values.split(',').map(Number)
   if (b || c || e || f || !a || !d) return r
   // Unscaled from the drawn box, not offsetWidth, which rounds to whole pixels
   const w = r.width / a
   const h = r.height / d
-  const [ox, oy] = style.transformOrigin.split(' ').map(parseFloat)
+  const [ox = 0, oy = 0] = style.transformOrigin.split(' ').map(parseFloat)
   return { x: r.x - ox * (1 - a), y: r.y - oy * (1 - d), width: w, height: h }
 }
 
@@ -105,7 +106,7 @@ export function sameRects(a: Record<string, Rect>, b: Record<string, Rect>) {
   return ka.every((k) => {
     const x = a[k]
     const y = b[k]
-    return y && Math.abs(x.x - y.x) < 0.5 && Math.abs(x.y - y.y) < 0.5 && Math.abs(x.width - y.width) < 0.5 && Math.abs(x.height - y.height) < 0.5
+    return x && y && Math.abs(x.x - y.x) < 0.5 && Math.abs(x.y - y.y) < 0.5 && Math.abs(x.width - y.width) < 0.5 && Math.abs(x.height - y.height) < 0.5
   })
 }
 
