@@ -1,5 +1,7 @@
 # Portfolio — System Design & Development Plan
 
+> This is the first plan, kept for the record. Parts of it no longer exist. How the site works today is in `AGENTS.md` and `docs/UI-SKILLS.md`.
+
 **Author:** Debayan Biswas
 **Stack:** Next.js 15 (App Router), Tailwind CSS, GSAP + ScrollTrigger, tsparticles, Obsidian (Markdown content), custom Textify system
 **Optional:** Framer Motion, Shiki

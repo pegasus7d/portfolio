@@ -110,6 +110,7 @@ Visitors never see that button.
 | 31 Dec 2026 | Resume opens on the page as paper lit by the lighthouse, with Download and Close always in reach. The words are read from the PDF by `bun run resume`, so they fit a phone, and `bun run check` fails if the PDF changes and the page does not. Nothing is loaded before the click | `frontend-atlas` (one effect: the beam swings once), `emil-design-eng` (how fast it opens and closes), `mobile-native` (screen height, notch, scrolling, 48 px touch targets) | `components/resume/`, `scripts/resume.mjs`, `components/layout/Navbar.tsx` |
 | 31 Dec 2026 | Stricter checks: loops, timers, 3D clean-up, server code in the browser, styles from another file, pictures without a size, links and words. They found textures that were never given back, two loops inside components and a start that could not be called off. All fixed | None: written from the project's own history | `eslint-rules/`, `AGENTS.md`, `components/lighthouse/`, `components/play/glide.ts`, `lib/scene.ts` |
 | 31 Dec 2026 | A lighter site. Each project page loads only its own demo, folded parts of the home page load when a reader comes near, the fonts hold only the weights we use, and logos are remembered for a day. The hero no longer makes the browser lay out the page several times a frame. Compared picture by picture with the version before | `frontend-atlas` (performance), `60fps-animation`, `gsap-performance`, `threejs` | `components/demos/index.tsx`, `components/lighthouse/lantern.ts`, `components/harbour/pier.ts`, `lib/fonts.ts`, `next.config.ts` |
+| 1 Jan 2027 | Removed what no page uses: the old career graph and system map, particle backgrounds, text effects, six old logos and two packages. They are still in the git history | None | `components/`, `lib/`, `public/logos/` |
 
 ## The design rules
 
@@ -142,7 +143,6 @@ Updated 31 Dec 2026.
 **Still to do**
 
 - Test on a real phone and in Safari
-- Remove the old career graph and logo map code, which is no longer used
 
 **How a change is made here**
 

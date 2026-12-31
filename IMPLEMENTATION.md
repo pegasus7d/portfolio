@@ -1,5 +1,7 @@
 # Portfolio — Implementation Overview
 
+> This is the first plan, kept for the record. Parts of it no longer exist. How the site works today is in `AGENTS.md` and `docs/UI-SKILLS.md`.
+
 This document describes what is built in this Next.js portfolio: stack, routes, sections, data layer, and the two graph experiences.
 
 For product and UX intent, see [DESIGN.md](./DESIGN.md).

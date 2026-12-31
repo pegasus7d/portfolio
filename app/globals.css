@@ -498,33 +498,6 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
   font-style: italic;
 }
 
-/* Textify cursor blink */
-.textify-cursor {
-  display: inline;
-  font-weight: 100;
-  color: var(--accent);
-  animation: textify-blink 1s steps(1) infinite;
-}
-
-@keyframes textify-blink {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0; }
-}
-
-/* tsparticles: canvas must never widen past the section (mobile overflow fix) */
-#contact-particles,
-#hero-particles {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-}
-
-#contact-particles canvas,
-#hero-particles canvas {
-  max-width: 100% !important;
-}
-
 /* ── Knowledge Graph ────────────────────────────────────────── */
 #graph canvas {
   display: block;
