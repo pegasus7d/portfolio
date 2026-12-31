@@ -19,8 +19,8 @@ if (!readFileSync(at("lib/site.ts"), "utf8").includes(`"${night}"`)) throw new E
 
 const svg = (size, corner, art) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><clipPath id="a"><rect width="${size}" height="${size}" rx="${corner}"/></clipPath><g clip-path="url(#a)"><path fill="${night}" d="M0 0h${size}v${size}H0z"/>${art}</g></svg>`;
 
-/** For tabs. Straight edges sit on whole pixels at 16, 32 and 48, and one dark stripe is all that fits. */
-const small = svg(16, 3, `<path fill="${beam}" d="M8 3l8-3v9L8 6z"/><path fill="${cap}" d="M3 3a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2z"/><path fill="${lamp}" d="M4 3h4v3H4z"/><path fill="${wall}" d="M3 6h6v1H8v3H4V7H3zM3 12h6v4H3z"/>`);
+/** For tabs. Straight edges sit on whole pixels at 16, 32 and 48. The lamp is part of the beam, so red, gold and white never touch a near twin. */
+const small = svg(16, 3, `<path fill="${beam}" d="M4 4h4l8-3v8L8 7H4z"/><path fill="${cap}" d="M3 4V3l2-2h2l2 2v1z"/><path fill="${wall}" d="M3 8h6v3H3zM2 13h8v3H2z"/>`);
 
 /** For home screens. The tower keeps away from the edges, and only the light runs off the side. */
 const large = (corner, scale) => svg(512, corner, `<g transform="translate(256 256) scale(${scale}) translate(-256 -256)"><path fill="${beam}" d="M250 176L700-20V416L250 226z"/><path fill="${cap}" d="M180 44h20v24a88 88 0 0 1 78 88H102a88 88 0 0 1 78-88z"/><path fill="${lamp}" d="M128 164h124v74H128z"/><path fill="${wall}" d="M94 246h192v28H94zM128 282h124l5 46H123zM118 366h144l5 46H113zM108 452h164l3 24H105z"/></g>`);
