@@ -10,7 +10,7 @@ import {
 } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap, whenMotionAllowed } from "@/lib/gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import GraphErrorBoundary from "./GraphErrorBoundary";
 import { SectionContinue } from "@/components/journey";
@@ -71,35 +71,30 @@ export default function GraphSection({ projects }: GraphSectionProps) {
   }, [measure]);
 
   useLayoutEffect(() => {
-    if (reduced || !sectionRef.current) return;
+    const section = sectionRef.current;
+    if (!section) return;
 
-    const heading = sectionRef.current.querySelector("[data-sys-heading]");
-    const sub = sectionRef.current.querySelector("[data-sys-sub]");
-    const canvas = sectionRef.current.querySelector("[data-sys-canvas]");
+    const heading = section.querySelector("[data-sys-heading]");
+    const sub = section.querySelector("[data-sys-sub]");
+    const canvas = section.querySelector("[data-sys-canvas]");
 
     const targets = [heading, sub, canvas].filter(Boolean);
-    gsap.set(targets, { opacity: 0, y: 24 });
-
-    const tween = gsap.to(targets, {
-      opacity: 1,
-      y: 0,
-      duration: 0.6,
-      stagger: 0.08,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: sectionRef.current,
-        start: "top 80%",
-        once: true,
-      },
+    return whenMotionAllowed(section, () => {
+      gsap.set(targets, { opacity: 0, y: 24 });
+      gsap.to(targets, {
+        opacity: 1,
+        y: 0,
+        duration: 0.6,
+        stagger: 0.08,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: section,
+          start: "top 80%",
+          once: true,
+        },
+      });
     });
-
-    return () => {
-      tween.kill();
-      ScrollTrigger.getAll()
-        .filter((st) => st.trigger === sectionRef.current)
-        .forEach((st) => st.kill());
-    };
-  }, [reduced]);
+  }, []);
 
   const stableData = useMemo(() => systemData, []);
 
@@ -167,8 +162,8 @@ export default function GraphSection({ projects }: GraphSectionProps) {
           data-sys-sub
           className="mt-2 max-w-2xl text-base text-[var(--text-muted)]"
         >
-          The tools I have used and how they connect. Hover to trace a link,
-          or click a tool to see where I used it.
+          The tools I have used and how they connect. Select a tool to see
+          where I used it.
         </p>
 
       </div>

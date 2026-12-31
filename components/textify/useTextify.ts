@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffectEvent, useLayoutEffect, useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { typewriter, stagger, highlight, reveal } from "./variants";
@@ -39,12 +39,8 @@ export function useTextify<T extends HTMLElement>(options: UseTextifyOptions) {
   const ref = useRef<T>(null);
   const reduced = useReducedMotion();
 
-  useLayoutEffect(() => {
-    if (!ref.current || reduced || options.variant === "none") return;
-
-    const factory = VARIANT_MAP[options.variant];
-    if (!factory) return;
-
+  // Reads the latest options without replaying the text when they change
+  const build = useEffectEvent((el: T, factory: VariantFactory): VariantResult => {
     const config: VariantConfig = {
       delay: options.delay,
       duration: options.duration,
@@ -54,13 +50,24 @@ export function useTextify<T extends HTMLElement>(options: UseTextifyOptions) {
       onComplete: options.onComplete,
     };
 
-    const result: VariantResult = factory(ref.current, config);
+    return factory(el, config);
+  });
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || reduced || options.variant === "none") return;
+
+    const factory = VARIANT_MAP[options.variant];
+    if (!factory) return;
+
+    const result = build(el, factory);
+    let trigger: ScrollTrigger | undefined;
 
     if (options.trigger === "mount") {
       result.play();
     } else if (options.trigger === "scroll") {
-      ScrollTrigger.create({
-        trigger: ref.current,
+      trigger = ScrollTrigger.create({
+        trigger: el,
         start: "top 85%",
         once: true,
         onEnter: () => result.play(),
@@ -70,9 +77,7 @@ export function useTextify<T extends HTMLElement>(options: UseTextifyOptions) {
 
     return () => {
       result.kill();
-      ScrollTrigger.getAll()
-        .filter((st) => st.trigger === ref.current)
-        .forEach((st) => st.kill());
+      trigger?.kill();
     };
   }, [reduced, options.variant, options.trigger]);
 

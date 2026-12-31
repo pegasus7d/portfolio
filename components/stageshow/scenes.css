@@ -1,5 +1,7 @@
 /* Project card illustrations. Everything is scoped to .pj, on one shared ground. */
 .pj .ss-stage {
+  /* The kit's faint grey is too faint to read here */
+  --ss-text-faint: #98989f;
   overflow: hidden;
   background:
     radial-gradient(80% 90% at 50% 0%, rgba(10, 132, 255, 0.16), transparent 70%),
@@ -191,7 +193,7 @@
     width: 48px;
     height: 2px;
     border-radius: 1px;
-    background: #0a84ff;
+    background: #0071e3;
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 400ms cubic-bezier(0.77, 0, 0.175, 1);

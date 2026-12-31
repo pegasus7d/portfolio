@@ -1,5 +1,3 @@
-import type { RefObject } from "react";
-
 export type TextifyVariant =
   | "typewriter"
   | "stagger"

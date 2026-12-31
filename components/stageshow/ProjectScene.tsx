@@ -67,7 +67,7 @@ function Scene({
           width={width}
           height={height}
           theme="dark"
-          accent="#0a84ff"
+          accent="#0071e3"
           initial={{ step: 0 }}
           poster={{ step: beats.length }}
           play="once"

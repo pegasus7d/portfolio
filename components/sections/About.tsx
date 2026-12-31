@@ -7,10 +7,11 @@ import {
   useLayoutEffect,
   useMemo,
   useCallback,
+  useSyncExternalStore,
 } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap, whenMotionAllowed } from "@/lib/gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import Experience from "@/components/sections/Experience";
 import GraphErrorBoundary from "@/components/graph/GraphErrorBoundary";
@@ -21,7 +22,6 @@ import {
   type HighlightProjectDetail,
 } from "@/lib/journey";
 import {
-  STORY_NODE_IDS,
   STORY_EDGES,
   DEFAULT_NARRATIVE,
   type GraphData,
@@ -103,11 +103,9 @@ function NarrativePanel({ node, compact }: NarrativePanelProps) {
     });
     return () => {
       cancelAnimationFrame(raf);
-      if (panelRef.current === el) {
-        el.style.transition = "";
-        el.style.opacity = "1";
-        el.style.transform = "translateY(0)";
-      }
+      el.style.transition = "";
+      el.style.opacity = "1";
+      el.style.transform = "translateY(0)";
     };
   }, [narrativeKey]);
 
@@ -128,7 +126,7 @@ function NarrativePanel({ node, compact }: NarrativePanelProps) {
         </p>
         <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]/60">
           <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-400/50" />
-          Click a node to explore
+          Select a node to explore
         </div>
       </div>
     );
@@ -294,7 +292,7 @@ function NarrativePanel({ node, compact }: NarrativePanelProps) {
 // ── Tooltip ─────────────────────────────────────────────────────
 
 interface TooltipProps {
-  node: GraphNode | null;
+  node: GraphNode;
   containerRef: React.RefObject<HTMLDivElement | null>;
 }
 
@@ -303,9 +301,9 @@ function Tooltip({ node, containerRef }: TooltipProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!node || !containerRef.current) { setPos(null); return; }
     const onMove = (e: MouseEvent) => {
-      const rect = containerRef.current!.getBoundingClientRect();
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
       const tw = ref.current?.offsetWidth ?? 200;
       const th = ref.current?.offsetHeight ?? 60;
       let x = e.clientX - rect.left + 14;
@@ -316,9 +314,9 @@ function Tooltip({ node, containerRef }: TooltipProps) {
     };
     window.addEventListener("mousemove", onMove);
     return () => window.removeEventListener("mousemove", onMove);
-  }, [node, containerRef]);
+  }, [containerRef]);
 
-  if (!node || !pos) return null;
+  if (!pos) return null;
 
   return (
     <div
@@ -340,13 +338,17 @@ function Tooltip({ node, containerRef }: TooltipProps) {
 
 // ── Perf detection ──────────────────────────────────────────────
 
+// A device doesn't change while the page is open, so there is nothing to follow
+const never = () => () => {};
+
 function useIsLowPerf(): boolean {
-  const [low, setLow] = useState(false);
-  useEffect(() => {
-    const mob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    setLow(mob || (navigator.hardwareConcurrency ?? 4) <= 2);
-  }, []);
-  return low;
+  return useSyncExternalStore(
+    never,
+    () =>
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.hardwareConcurrency ?? 4) <= 2,
+    () => false,
+  );
 }
 
 function prune(data: GraphData): GraphData {
@@ -459,18 +461,17 @@ export default function About({ overviewData }: AboutProps) {
 
   // Entrance animation
   useLayoutEffect(() => {
-    if (reduced || !sectionRef.current) return;
-    const targets = sectionRef.current.querySelectorAll("[data-anim]");
-    gsap.set(targets, { opacity: 0, y: 24 });
-    const tw = gsap.to(targets, {
-      opacity: 1, y: 0,
-      duration: 0.6, stagger: 0.08, ease: "power3.out",
-      scrollTrigger: { trigger: sectionRef.current, start: "top 80%", once: true },
+    const section = sectionRef.current;
+    if (!section) return;
+    return whenMotionAllowed(section, () => {
+      const targets = section.querySelectorAll("[data-anim]");
+      gsap.set(targets, { opacity: 0, y: 24 });
+      gsap.to(targets, {
+        opacity: 1, y: 0,
+        duration: 0.6, stagger: 0.08, ease: "power3.out",
+        scrollTrigger: { trigger: section, start: "top 80%", once: true },
+      });
     });
-    return () => {
-      tw.kill();
-      ScrollTrigger.getAll().filter((st) => st.trigger === sectionRef.current).forEach((st) => st.kill());
-    };
   }, [reduced]);
 
   if (reduced) {
@@ -606,7 +607,6 @@ export default function About({ overviewData }: AboutProps) {
                     data={graphData}
                     width={dims.width}
                     height={dims.height}
-                    storyNodeIds={STORY_NODE_IDS}
                     storyEdges={STORY_EDGES}
                     onNodeSelect={onSelect}
                     onNodeHoverChange={onHover}
@@ -615,10 +615,7 @@ export default function About({ overviewData }: AboutProps) {
               </GraphErrorBoundary>
             </div>
 
-            <Tooltip
-              node={hovered && !selected ? hovered : null}
-              containerRef={canvasRef}
-            />
+            {hovered && !selected && <Tooltip node={hovered} containerRef={canvasRef} />}
 
             <div
               className="pointer-events-none absolute inset-0 rounded-xl sm:rounded-2xl lg:rounded-none"

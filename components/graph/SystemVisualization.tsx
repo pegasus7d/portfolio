@@ -55,27 +55,26 @@ function motionDelta(
 }
 
 function useImageCache(nodes: SystemNode[]) {
-  const cache = useRef(new Map<string, HTMLImageElement | "err">());
-  const [, v] = useState(0);
+  const [images, setImages] = useState(() => new Map<string, HTMLImageElement | "err">());
   useEffect(() => {
+    let live = true;
+    const keep = (id: string, value: HTMLImageElement | "err") => {
+      if (live) setImages((all) => new Map(all).set(id, value));
+    };
     for (const n of nodes) {
-      if (cache.current.has(n.id)) continue;
       const img = new Image();
       if (/^https?:\/\//i.test(n.logoUrl)) {
         img.crossOrigin = "anonymous";
       }
-      img.onload = () => {
-        cache.current.set(n.id, img);
-        v((x) => x + 1);
-      };
-      img.onerror = () => {
-        cache.current.set(n.id, "err");
-        v((x) => x + 1);
-      };
+      img.onload = () => keep(n.id, img);
+      img.onerror = () => keep(n.id, "err");
       img.src = n.logoUrl;
     }
+    return () => {
+      live = false;
+    };
   }, [nodes]);
-  return cache.current;
+  return images;
 }
 
 interface Particle {
@@ -92,6 +91,15 @@ const BG_PARTICLE_SPEED = 0.32;
 /** Graph nodes — faster bounce so the map feels alive */
 // Icons sway around their own spot; free drift made them pile up and hide labels
 const NODE_DRIFT_SPEED = 0;
+
+function moveParticle(p: Particle, width: number, height: number) {
+  p.x += p.vx;
+  p.y += p.vy;
+  if (p.x < 0 || p.x > width) p.vx *= -1;
+  if (p.y < 0 || p.y > height) p.vy *= -1;
+  p.x = Math.max(0, Math.min(width, p.x));
+  p.y = Math.max(0, Math.min(height, p.y));
+}
 
 function makeParticles(w: number, h: number, count: number): Particle[] {
   const out: Particle[] = [];
@@ -465,12 +473,7 @@ export default function SystemVisualization({
       if (reducedMotion) return;
       const parts = particlesRef.current;
       for (const p of parts) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0 || p.x > width) p.vx *= -1;
-        if (p.y < 0 || p.y > height) p.vy *= -1;
-        p.x = Math.max(0, Math.min(width, p.x));
-        p.y = Math.max(0, Math.min(height, p.y));
+        moveParticle(p, width, height);
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(147,197,253,${p.a * (0.82 + 0.18 * Math.sin(now / 1800 + p.x * 0.012))})`;

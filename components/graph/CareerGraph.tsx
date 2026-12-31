@@ -116,6 +116,9 @@ function computeLayout(
       // Phones: centre the internships and keep the outer tiles and labels inside the canvas
       if (w < 420) x = fx > 0.2 && fx < 0.8 ? cx : Math.min(Math.max(x, 56), w - 56);
       y = Math.min(Math.max(y, pad + 40), h - pad - 40);
+    } else {
+      // Leave room for the label under the outer tiles
+      x = Math.min(Math.max(x, 72), w - 72);
     }
     pos.set(id, { x, y });
   }
@@ -232,7 +235,6 @@ interface CareerGraphProps {
   data: GraphData;
   width: number;
   height: number;
-  storyNodeIds?: Set<string>;
   storyEdges?: [string, string][];
   onNodeSelect?: (node: GraphNode | null) => void;
   onNodeHoverChange?: (node: GraphNode | null) => void;
@@ -242,7 +244,6 @@ export default function CareerGraph({
   data,
   width,
   height,
-  storyNodeIds,
   storyEdges,
   onNodeSelect,
   onNodeHoverChange,
@@ -698,6 +699,7 @@ export default function CareerGraph({
                         ? "rgba(34,211,238,0.2)"
                         : GLOW_FILL[node.type]
                     }
+                    initial={{ opacity: 0.25 }}
                     animate={{
                       opacity: isActive
                         ? [0.4, 0.6, 0.4]
@@ -819,6 +821,7 @@ export default function CareerGraph({
                         ? "rgba(34,211,238,0.2)"
                         : GLOW_FILL[node.type]
                     }
+                    initial={{ opacity: 0.25 }}
                     animate={{
                       opacity: isActive
                         ? [0.4, 0.6, 0.4]

@@ -1,8 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
-import { gsap, ScrollTrigger, DEFAULTS } from "@/lib/gsap";
-import { useReducedMotion } from "./useReducedMotion";
+import { useEffectEvent, useLayoutEffect, useRef } from "react";
+import { gsap, DEFAULTS, whenMotionAllowed, type ScrollTrigger } from "@/lib/gsap";
 
 export interface ScrollTriggerOptions {
   from?: gsap.TweenVars;
@@ -37,12 +36,9 @@ export function useScrollTrigger<T extends HTMLElement>(
   options: ScrollTriggerOptions = {}
 ) {
   const ref = useRef<T>(null);
-  const reduced = useReducedMotion();
 
-  useLayoutEffect(() => {
-    if (reduced || !ref.current) return;
-
-    const el = ref.current;
+  // Reads the latest options without replaying the entrance when they change
+  const animate = useEffectEvent((el: T) => {
     const targets = el.children;
 
     const fromVars = { ...DEFAULT_FROM, ...options.from };
@@ -61,15 +57,14 @@ export function useScrollTrigger<T extends HTMLElement>(
     };
 
     gsap.set(targets, fromVars);
-    const tween = gsap.to(targets, toVars);
+    gsap.to(targets, toVars);
+  });
 
-    return () => {
-      tween.kill();
-      ScrollTrigger.getAll()
-        .filter((st) => st.trigger === el)
-        .forEach((st) => st.kill());
-    };
-  }, [reduced, options.stagger]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    return whenMotionAllowed(el, () => animate(el));
+  }, [options.stagger]);
 
   return ref;
 }
