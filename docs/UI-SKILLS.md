@@ -40,7 +40,7 @@ The main Taste Skill was used as a checklist only. It is not installed, because 
 
 ## Reviewing by hand
 
-1. Run `npm run dev` and open http://localhost:3000.
+1. Run `bun run dev` and open http://localhost:3000.
 2. Click the round button at the bottom right, click anything, write a note.
 3. Press copy and paste it to the coding agent.
 
@@ -58,6 +58,8 @@ Visitors never see that button.
 - Real facts only, from the resume and repos. No invented numbers.
 
 ## Change log
+
+History only. To make a change you need the rules below, not this table.
 
 | Date | What changed | Skills | Main files |
 |---|---|---|---|
@@ -159,8 +161,6 @@ Visitors never see that button.
 Instant rollback covers most of what flags and canaries are for: a bad version is gone in seconds. It does not notice the problem for you. That is what the checks before publishing and the `[problem]` lines are for.
 
 ## Where things stand
-
-Updated 31 Dec 2026.
 
 **Done**
 
