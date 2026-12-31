@@ -127,6 +127,10 @@
   --spacing-32: 8rem; /* 128 */
 }
 
+/* Screen widths. A media query cannot read a variable, so these are the numbers to type:
+   up to 359 the smallest phones, 640 (sm) big phones, 768 (md) tablets, 1024 (lg) laptops, 1280 (xl) wide screens.
+   Write (min-width: 768px) for "from here", and (max-width: 767px) for "until here". */
+
 /* How movement starts and ends. The words ease and linear are fine too. */
 @theme static {
   --ease-*: initial;

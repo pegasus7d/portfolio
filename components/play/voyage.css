@@ -1,7 +1,7 @@
 /* A night sea chart. Same light as the lighthouse. */
 .vy-chart { position: relative; margin-top: var(--spacing-10); border-radius: var(--radius-stage); overflow: hidden; background: radial-gradient(80% 100% at 70% 20%, #12284a, var(--panel) 60%, var(--bg)); box-shadow: inset 0 0 0 1px var(--fill); cursor: grab; touch-action: pan-y; user-select: none; }
 .vy-chart:active { cursor: grabbing; } .vy-chart svg { display: block; width: 100%; height: auto; }
-.vy-tall { display: none; } @media (max-width: 687px) { .vy-tall { display: block; } .vy-wide { display: none; } }
+.vy-tall { display: none; } @media (max-width: 767px) { .vy-tall { display: block; } .vy-wide { display: none; } }
 .vy-grid path { stroke: rgba(150,185,230,.09); stroke-width: 1; }
 .vy-depth { fill: rgba(96,150,214,.07); stroke: rgba(130,175,230,.16); stroke-width: 1; }
 .vy-land { fill: #22344a; stroke: #54708f; stroke-width: 1.5; transition: fill var(--time-slow) ease, stroke var(--time-slow) ease; } .vy-land[data-on] { fill: #4a4736; stroke: var(--gold); }
@@ -14,7 +14,7 @@
 .vy-port { position: absolute; left: calc(var(--wx) * 100%); top: calc(var(--wy) * 100% + 44px); min-width: 96px; min-height: 48px; transform: translateX(-50%); padding: var(--spacing-1) var(--spacing-2); text-align: center; cursor: pointer; border-radius: var(--radius-box); text-shadow: 0 1px 8px var(--bg); }
 .vy-port > b, .vy-port > span:last-child { display: block; } .vy-port b { font-size: var(--text-base); line-height: var(--text-base--line-height); white-space: nowrap; } .vy-port > span:last-child { font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: rgba(225,235,248,.78); }
 .vy-port[aria-pressed="true"] b { color: var(--gold); } .vy-port:focus-visible, .vy-slider input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-@media (max-width: 687px) { .vy-port { left: calc(var(--tx) * 100%); top: calc(var(--ty) * 100% + 24px); min-width: 72px; padding: var(--spacing-1) 0; } .vy-port b { font-size: var(--text-xs); line-height: var(--text-xs--line-height); } }
+@media (max-width: 767px) { .vy-port { left: calc(var(--tx) * 100%); top: calc(var(--ty) * 100% + 24px); min-width: 72px; padding: var(--spacing-1) 0; } .vy-port b { font-size: var(--text-xs); line-height: var(--text-xs--line-height); } }
 /* Logos standing on their islands */
 .vy-mark { position: absolute; left: 50%; bottom: calc(100% + 54px); width: 112px; height: 52px; margin-left: -56px; perspective: 420px; filter: drop-shadow(0 12px 10px rgba(0,0,0,.5)); }
 .vy-mark[data-round] { width: 88px; height: 88px; margin-left: -44px; bottom: calc(100% + 50px); }
@@ -27,7 +27,7 @@
 .vy-port[aria-pressed="true"] .vy-mark > span { animation: vy-arrive 1.3s var(--ease-out-strong), vy-sway 6s ease-in-out 1.3s infinite alternate; }
 @keyframes vy-sway { from { transform: rotateX(6deg) rotateY(-26deg); } to { transform: rotateX(6deg) rotateY(26deg); } }
 @keyframes vy-arrive { from { transform: rotateX(6deg) rotateY(-386deg); } to { transform: rotateX(6deg) rotateY(-26deg); } }
-@media (max-width: 687px) { .vy-mark { width: 72px; height: 34px; margin-left: -36px; bottom: calc(100% + 30px); } .vy-mark[data-round] { width: 56px; height: 56px; margin-left: -28px; bottom: calc(100% + 26px); } .vy-mark i, .vy-mark img { border-radius: var(--radius-small); } .vy-mark img { padding: 2px var(--spacing-1); } .vy-mark img[src*="ittiam"] { padding: 7px 9px; } .vy-mark img[src*="iitkgp"] { padding: 6px; } }
+@media (max-width: 767px) { .vy-mark { width: 72px; height: 34px; margin-left: -36px; bottom: calc(100% + 30px); } .vy-mark[data-round] { width: 56px; height: 56px; margin-left: -28px; bottom: calc(100% + 26px); } .vy-mark i, .vy-mark img { border-radius: var(--radius-small); } .vy-mark img { padding: 2px var(--spacing-1); } .vy-mark img[src*="ittiam"] { padding: 7px 9px; } .vy-mark img[src*="iitkgp"] { padding: 6px; } }
 .vy-slider { display: flex; align-items: center; gap: var(--spacing-4); margin-top: var(--spacing-4); }
 .vy-slider button { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: var(--radius-full); background: var(--fill); color: var(--gold); cursor: pointer; } .vy-slider button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } @media (hover: hover) { .vy-slider button:hover { background: var(--fill-strong); } }
 .vy-slider input { flex: 1; min-width: 0; height: 48px; appearance: none; background: none; cursor: ew-resize; border-radius: var(--radius-full); }
@@ -45,7 +45,7 @@
 @media (prefers-reduced-motion: reduce) { .vy *, .vy-beam { animation: none !important; transition: none !important; } }
 .vy[data-away] * { animation-play-state: paused !important; }
 /* A point, as wide as the island should look from above */
-.vy-landing { position: absolute; left: calc(var(--wx) * 100%); top: calc(var(--wy) * 100%); width: 15%; height: 0; pointer-events: none; } @media (max-width: 687px) { .vy-landing { left: calc(var(--tx) * 100%); top: calc(var(--ty) * 100%); width: 22%; } }
+.vy-landing { position: absolute; left: calc(var(--wx) * 100%); top: calc(var(--wy) * 100%); width: 15%; height: 0; pointer-events: none; } @media (max-width: 767px) { .vy-landing { left: calc(var(--tx) * 100%); top: calc(var(--ty) * 100%); width: 22%; } }
 /* With the 3D sea underneath, the chart is only lines on the water, and its first island is the real one */
 @media (prefers-reduced-motion: no-preference) {
   body:has(#intro canvas[data-scene="ready"]) .vy-chart { background: linear-gradient(180deg, rgba(10, 20, 38, .16), rgba(10, 20, 38, .4)); }
