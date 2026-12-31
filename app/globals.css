@@ -239,11 +239,12 @@ body {
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(var(--rise-from, 8px)); }
+  /* Never hidden: these are the first words, and a slow phone should show them at once */
+  from { transform: translateY(var(--rise-from, 8px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise { animation: page-fade 200ms ease both; }
+  .rise { animation: none; }
   .gradient-blob { animation: none; }
 }
 

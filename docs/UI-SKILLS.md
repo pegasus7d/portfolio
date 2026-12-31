@@ -88,6 +88,7 @@ Visitors never see that button.
 | 31 Dec 2026 | The blog cards act out their idea in a short film that can be paused, with a plain summary | `stageshow`, `taste-copywriting` | `components/stageshow/PostScene.tsx`, `components/play/PostCard.tsx` |
 | 31 Dec 2026 | Architecture is now four real systems. A light travels through each part, and a "What if" button shows what happens when something goes wrong | `frontend-atlas`, `choreograph`, `agentation-self-driving`, `accessible-animation` | `components/graph/SystemFlow.tsx`, `components/graph/systems.ts` |
 | 31 Dec 2026 | Styles travel inside the page, and logos are smaller, so slow phones show the page sooner | `frontend-atlas` | `next.config.ts` |
+| 31 Dec 2026 | The first words on the home page are visible from the first moment. They used to fade in, which made slow phones wait | `frontend-atlas` | `app/globals.css` |
 
 ## Where things stand
 
@@ -99,7 +100,7 @@ Updated 31 Dec 2026.
 - Results as stars in the sky, a skills sky, and a lamp that shows where you are on the page
 - Something to play with on every project and both posts, nine demos on the home page
 - Problem, idea and result in three sentences on every project
-- Speed on a simulated phone: 99 to 100. On slow 3G with a weak processor: words on screen in under 3 seconds
+- Speed is measured on the live site as well as on my own computer, because the first can hide a slow start
 
 **Still to do**
 
