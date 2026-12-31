@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ComponentType, type ReactNode } from "react";
 import Safe from "@/components/ui/Safe";
 import { useWhileInView } from "@/hooks/useInView";
 import { playTour } from "./player";
-import { TOURS, type TourName } from "./tours";
+import { isTour, TOURS, type TourName } from "./tours";
 // Both files, for every demo. A demo is loaded from the home page and from its project page, and the bundler
 // keeps one loader for the two. If only one of the pages had these styles, the other would show the demo without them.
 import "./demos.css";
@@ -58,4 +58,10 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
       <Safe key={run} say="This demo stopped working">{children}</Safe>
     </div>
   );
+}
+
+/** The demo that belongs to a page, with its "Play it for me". Nothing when the page has none. */
+export function GuidedFor({ slug, demos }: { slug: string; demos: Partial<Record<string, ComponentType>> }) {
+  const Play = demos[slug];
+  return Play && isTour(slug) ? <Guided tour={slug}><Play /></Guided> : null;
 }

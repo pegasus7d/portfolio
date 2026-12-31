@@ -1,11 +1,15 @@
 import { readdirSync } from "node:fs";
-import { expect, test as plain, type Page } from "@playwright/test";
+import { expect, test as plain, type Locator, type Page } from "@playwright/test";
 import { noteWhatRan } from "./ran";
 
 const slugs = (kind: string) => readdirSync(`content/${kind}`).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();
+/** The address of every project page */
 export const PROJECTS = slugs("projects").map((s) => `/projects/${s}`);
+/** The address of every blog post */
 export const POSTS = slugs("blog").map((s) => `/blog/${s}`);
+/** The address of every page */
 export const PAGES = ["/", "/blog", ...PROJECTS, ...POSTS];
+/** The links in the menu, each with the section it leads to */
 export const MENU = [["About", "about"], ["Projects", "projects"], ["Skills", "skills"], ["Architecture", "graph"], ["Contact", "contact"]] as const;
 
 export interface Visitor {
@@ -78,3 +82,16 @@ export async function playUntil(page: Page, seconds: number, seen: () => Promise
   }
   if (!(await seen())) throw new Error(`${complaint} Waited ${seconds} seconds on the page's clock.`);
 }
+
+/** Puts a part that was already found in the middle of the screen at once */
+export const bringUp = (part: Locator) => part.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
+/** Reads down the whole page like a visitor, so every part that loads late does load */
+export const readDown = (page: Page) => page.evaluate(async () => {
+  const frame = () => new Promise(requestAnimationFrame);
+  for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight / 2) { window.scrollTo({ top: y, behavior: "instant" }); for (let i = 0; i < 4; i++) await frame(); }
+});
+/** Goes to the top of the page at once */
+export const backToTop = (page: Page) => page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+
+/** A demo with its "Play it for me" bar */
+export const demoOn = (page: Page, which = 0) => page.locator(".gd").nth(which); // by class: only some demos stand in a region with a name

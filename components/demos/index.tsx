@@ -2,8 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
-import Guided from "./Guided";
-import { isTour } from "./tours";
+import Guided, { GuidedFor } from "./Guided";
 
 /** Each demo is its own download, so a project page only brings the one it shows. Their styles come with Guided. */
 const DEMOS: Partial<Record<string, ComponentType>> = {
@@ -20,8 +19,7 @@ const ClaudeSkills = dynamic(() => import("./ClaudeSkills"));
 
 /** Something the visitor can use, for the projects that have one */
 export default function Demo({ slug }: { slug: string }) {
-  const Play = DEMOS[slug];
-  return Play && isTour(slug) ? <Guided tour={slug}><Play /></Guided> : null;
+  return <GuidedFor slug={slug} demos={DEMOS} />;
 }
 
 /** The second demo on the AI Workspace page */
