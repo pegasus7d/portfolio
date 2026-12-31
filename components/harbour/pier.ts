@@ -3,15 +3,15 @@ import type { Harbour } from "./harbour";
 
 /** Puts each name above its ship. Better matches go first; later ones step up out of the way. Returns the way to stop. */
 export function openPier(host: HTMLElement) {
-  const plates = [...host.querySelectorAll<HTMLElement>("[data-ship]")], half = new Map<Element, number>();
-  const measure = new ResizeObserver((all) => { for (const { target } of all) if (target instanceof HTMLElement) half.set(target, target.offsetWidth / 2); });
+  const plates = [...host.querySelectorAll<HTMLElement>("[data-ship]")], sizes = new Map<Element, { half: number; high: number }>();
+  const measure = new ResizeObserver((all) => { for (const { target } of all) if (target instanceof HTMLElement) sizes.set(target, { half: target.offsetWidth / 2, high: target.offsetHeight }); });
   plates.forEach((p) => measure.observe(p));
   const names = (harbour: Harbour) => {
     const taken: { x: number; y: number; half: number }[] = [];
     // Read the size before writing any style: a read after a write makes the browser lay the page out again
     const box = host.getBoundingClientRect(), width = box.width;
     for (const plate of plates.toSorted((a, b) => Number(a.style.order) - Number(b.style.order))) {
-      const at = harbour.labels.get(plate.dataset.ship ?? ""), own = half.get(plate) ?? 0;
+      const at = harbour.labels.get(plate.dataset.ship ?? ""), { half: own, high } = sizes.get(plate) ?? { half: 0, high: 0 };
       // The picture fills the screen; the names live in the harbour's part of the page
       let x = at ? at.x * window.innerWidth - box.left : 0, y = at ? at.y * window.innerHeight - box.top : 0;
       const seen = at?.seen && y > 24 && y < box.height && x > -own && x < width + own;
@@ -25,7 +25,7 @@ export function openPier(host: HTMLElement) {
         y = hit.y - 44;
       }
       // No room left above the ship: the harbour's own buttons are there. The name is in the list of the card as well
-      if (y < plate.offsetHeight) { plate.style.visibility = "hidden"; continue; }
+      if (y < high) { plate.style.visibility = "hidden"; continue; }
       taken.push({ x, y, half: own });
       plate.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }

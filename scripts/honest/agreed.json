@@ -122,6 +122,7 @@
    "house/named-events": "",
    "house/no-zero-shown": "",
    "house/own-styles": "",
+   "house/read-before-write": "",
    "house/real-variable": "",
    "house/same-markup": "",
    "house/scene-cleanup": "",
@@ -299,6 +300,7 @@
    "house/named-events": "",
    "house/no-zero-shown": "",
    "house/own-styles": "",
+   "house/read-before-write": "",
    "house/real-variable": "",
    "house/same-markup": "",
    "house/scene-cleanup": "",
@@ -381,6 +383,7 @@
    "eslint --max-warnings 0",
    "bun run honest",
    "node scripts/resume.mjs --check",
+   "node scripts/icons.mjs --check",
    "bun run dead",
    "bun run twice"
   ],

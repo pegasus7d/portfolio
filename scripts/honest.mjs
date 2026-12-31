@@ -31,13 +31,13 @@ function sinceMain() {
   } catch { return []; }
 }
 
-const { weaker, spare } = compare(now, agreed);
+const { weaker, spare } = compare(now, agreed), best = stricter(now, agreed);
 // An agreed kind is named by its comparison, so it is told only once
 const said = [...cheats.filter((c) => !mayBeAgreed(c)).map(sayCheat), ...weaker.map(({ what, why }) => {
   const cheat = cheats.find((c) => mayBeAgreed(c) && what.startsWith(`New exception: ${c.file}: ${c.name}`));
   return cheat ? sayCheat(cheat) : `${what}\n    Why: ${why}\n    Fix: Repair the cause and put this back. If it truly cannot be, show the owner this line and wait for their yes.`;
 })];
-if (spare.length) said.push(`Agreed, but nobody needs it any more:\n${spare.map((s) => `    ${s}`).join("\n")}\n    Why: the room it leaves would let the same mistake back in.\n    Fix: run \`bun run honest --less\` and commit the file.`);
+if (best && JSON.stringify(best) !== JSON.stringify(agreed)) said.push(`The project is stricter now than what was agreed.${spare.map((s) => `\n    No longer needed: ${s}`).join("")}\n    Why: the room in between would let a mistake back in without a word.\n    Fix: run \`bun run honest --less\` and commit the file.`);
 for (const one of sinceMain()) console.log(`New since main, for the owner to see: ${one}`);
 if (said.length) { console.error(`${said.join("\n\n")}\n\nNot honest: ${said.length} to repair. A check is never switched off to make a number look good.`); process.exit(1); }
 console.log(`Honest: no check was switched off. ${agreed.exceptions.length} agreed exceptions, ${Object.values(agreed.rules).reduce((n, r) => n + Object.keys(r).length, 0)} rules in ${Object.keys(agreed.rules).length} sorts of files.`);
