@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { OUT } from "@/hooks/useTurn";
+import { readyToBeLit } from "./boxes";
 import "./boxes.css";
 
 /**
@@ -15,6 +16,7 @@ import "./boxes.css";
 export default function Lit({ fit, round, over }: { fit?: number; round?: "card" | "bar"; over?: boolean }) {
   const root = useRef<HTMLSpanElement>(null);
   const [high, setHigh] = useState<number>(), begun = useRef(false);
+  useEffect(() => (root.current ? readyToBeLit(root.current) : undefined), []);
   useEffect(() => {
     const box = root.current?.parentElement;
     if (fit === undefined || !box) return;
