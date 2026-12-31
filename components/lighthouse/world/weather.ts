@@ -31,8 +31,19 @@ export function buildRain(u: Shared) {
   return rain;
 }
 
-/** One soft swell of light far away, about every nine seconds. Never a flicker: that can make people ill. */
-export function lightning(seconds: number, storm: number) {
-  const t = (seconds % 9) - 3;
-  return t < 0 || t > 1.4 ? 0 : MathUtils.smoothstep(storm, 0.35, 0.8) * MathUtils.smoothstep(t, 0, 0.18) * (1 - MathUtils.smoothstep(t, 0.25, 1.4));
+/** Seconds between two flashes, and the least there can ever be. Three a second can make people ill; this is far from it. */
+const OFTEN = 9, LEAST = 3;
+/**
+ * Lightning far away: one soft swell of light, never a flicker. It comes by itself in bad weather, and once when the
+ * visitor's own system breaks. Returns how bright it is at a moment, 0 to 1.
+ */
+export function buildLightning() {
+  let last = -OFTEN, due = 0, worse = false;
+  return (seconds: number, storm: number, broken: boolean) => {
+    if (broken && !worse) due = Math.max(seconds + 0.35, last + LEAST);
+    worse = broken;
+    if (storm > 0.55 && seconds >= due) { last = seconds; due = seconds + OFTEN; }
+    const t = seconds - last;
+    return MathUtils.smoothstep(t, 0, 0.12) * (1 - MathUtils.smoothstep(t, 0.2, 1.3));
+  };
 }

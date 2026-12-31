@@ -9,7 +9,7 @@ import { buildBirds, buildBoat, buildMist, halo } from "./life";
 import { smooth } from "./noise";
 import { slices } from "./breathe";
 import { clear } from "./clear";
-import { lightning, swell } from "./weather";
+import { buildLightning, swell } from "./weather";
 import { LOOKOUT, STATIONS, inHarbour, seenFrom, spot } from "./places";
 import { HARBOUR, MAP, MIDNIGHT, STORM, SUNRISE } from "@/components/world/course";
 import type { Night } from "./night";
@@ -211,6 +211,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     camera.fov = p.lens;
     camera.setViewOffset(width, height, -p.x * width, p.y * height, width, height);
   };
+  const lightning = buildLightning();
   /** The one boat: on the map, past the three lights, into harbour, through the storm and home */
   const berth = new Vector3(), next = new Vector3();
   const voyage = (place: number, seconds: number, step: number) => {
@@ -333,7 +334,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       trouble += ((world.mood === "bad" ? 1 : world.mood === "good" ? 0.1 : 0.78) - trouble) * (1 - Math.exp(-step * 0.9));
       storm = trouble * smooth(HARBOUR + 0.3, STORM, place) * (1 - smooth(STORM + 0.1, SUNRISE - 0.25, place));
       u.uStorm.value = storm;
-      u.uFlash.value = lightning(seconds, storm);
+      u.uFlash.value = lightning(seconds, storm, world.mood === "bad");
       u.uDawn.value = lit;
       // The moon crosses the sky once. It stays out of the view, so its path on the water is never behind the words.
       u.uSun.value.lerpVectors(moon, high, smooth(0, 0.6, place)).lerp(late, smooth(MIDNIGHT, 1.9, place)).lerp(rise, lit).normalize();
@@ -343,10 +344,10 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       if (docked > 0.3) inHarbour(0, 0, 14, sun.target.position); else if (place > 0.5 && place < 3.5) sun.target.position.copy(berth);
       sun.position.copy(u.uSun.value).multiplyScalar(120).add(sun.target.position);
       sun.color.lerpColors(dark.sun, port.sun, docked).lerp(day.sun, lit);
-      sun.intensity = MathUtils.lerp(MathUtils.lerp(1.15, 2.8, docked) * (1 - storm * 0.4), 4.6, lit) + u.uFlash.value * 1.5;
+      sun.intensity = MathUtils.lerp(MathUtils.lerp(1.15, 2.8, docked) * (1 - storm * 0.4), 4.6, lit) + u.uFlash.value * 0.25;
       fill.color.lerpColors(dark.sky, port.sky, docked).lerp(day.sky, lit);
       fill.groundColor.lerpColors(dark.ground, port.ground, docked).lerp(day.ground, lit);
-      fill.intensity = MathUtils.lerp(MathUtils.lerp(0.42, 0.9, docked), 0.62, lit) - storm * 0.12 * (1 - lit) + u.uFlash.value * 0.5;
+      fill.intensity = MathUtils.lerp(MathUtils.lerp(0.42, 0.9, docked), 0.62, lit) - storm * 0.12 * (1 - lit) + u.uFlash.value * 0.12;
 
       // Only what is near is drawn. The rings of the sea go with the camera; the waves stay where they are.
       sea.position.set(camera.position.x, 0, camera.position.z);

@@ -45,7 +45,7 @@ vec3 skyBase(vec3 d){
   vec3 c = mix(night, dawn*.62, uDawn);
   c = mix(c, mix(vec3(.017,.025,.034), vec3(.0030,.0050,.0085), pow(h,.35)), uStorm*.94*(1.-uDawn));
   // Behind the clouds, low over the water, and never the whole sky
-  c += vec3(.62,.74,.98)*uFlash*exp(-h*3.6)*smoothstep(-.2,.95,dot(normalize(d.xz+1e-4),vec2(.94,-.34)));
+  c += vec3(.115,.140,.190)*uFlash*exp(-h*6.5)*smoothstep(.45,1.,dot(normalize(d.xz+1e-4),vec2(.985,.17)));
   float s = max(dot(d,uSun),0.);
   c += (1.-uStorm*.9*(1.-uDawn))* mix(vec3(.045,.065,.095)*pow(s,10.), vec3(1.3,.50,.16)*pow(s,14.)*.7, uDawn);
   return c;
