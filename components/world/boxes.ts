@@ -13,9 +13,15 @@ interface Seen { box: Box; x: number; y: number; width: number; height: number }
 /** How far to each side of the viewer a passing beam still reaches a box, in degrees */
 const REACH = 38;
 
+/**
+ * The boxes that may be lit. A box adds itself when React has taken it over, see Lit.tsx. Parts of the page arrive late,
+ * and a style written before that differs from what React expects, so it would report a page that does not match.
+ */
+const all = new Set<HTMLElement>();
+export function readyToBeLit(box: HTMLElement) { all.add(box); return () => { all.delete(box); }; }
+
 export function lightBoxes() {
-  // This list follows the page by itself
-  const all = document.getElementsByClassName("lit"), known = new WeakMap<Element, Box>();
+  const known = new WeakMap<Element, Box>();
   let seen: Seen[] = [], wide = 1, high = 1;
 
   const boxOf = (el: Element) => {

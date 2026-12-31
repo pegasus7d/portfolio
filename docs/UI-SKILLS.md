@@ -146,6 +146,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | Can I do the job you have? | Roles, the lighthouse and the ships. Middle: what the best ship used. End: the storm comes up | The same | Roles, then tower and three ships between roles and bar. Middle: the card | Roles and the first ships, then the card |
 | What if things go wrong? | Tower beside the title, the system, its sentence and buttons, the boat below them. End: first light | Tower and boat below the buttons | Start: title, storm, buttons. Middle: buttons and system together. End: the storm again under the last words | Tower beside the title, then the system |
 | Shall we talk? | Panel left, lighthouse and chest right, footer on the water, all on one screen | Panel, lighthouse and chest below it. End: the shore and the footer | The same as the tablet | Panel left, lighthouse right, then the footer |
+| 1 Jan 2027 | A box is lit only once React has taken it over. The light used to reach parts of the page that were still arriving, and React reported a page that does not match | None | `components/world/boxes.ts`, `components/world/Lit.tsx` |
 
 ## The design rules
 

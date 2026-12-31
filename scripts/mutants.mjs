@@ -16,6 +16,7 @@ import { load, print, save } from "./health/saved.mjs";
 
 /** `test` is "logic", or the title of a browser test. `from` must be in the file exactly once. */
 const MISTAKES = [
+  { name: "light falls on a box before React has it", file: "components/world/boxes.ts", from: "for (const el of all) {", to: "for (const el of document.querySelectorAll<HTMLElement>(\".lit\")) {", test: "no light falls on a box before React has it" },
   { name: "two career cards are visible at once", file: "components/world/boxes.css", from: "opacity var(--time-fast) ease var(--time-out), visibility 0s var(--time-out); }\n.box-one", to: "opacity var(--time-fast) ease, visibility 0s; }\n.box-one", test: "one content at a time in the box: career card" },
   { name: "new words come before the old ones have left", file: "hooks/useTurn.ts", from: "return { shown, leaving: shown !== wanted };", to: "return { shown: wanted, leaving: false };", test: "one content at a time in the box: ranked card" },
   { name: "a box keeps the size of its tallest content", file: "components/world/Lit.tsx", from: "style={high ? { height: high } : undefined}", to: "style={high ? { minHeight: high } : undefined}", test: "the career card is only as tall as its words" },
