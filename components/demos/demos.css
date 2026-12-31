@@ -140,7 +140,7 @@
 .ws-nav button[aria-current] span { background: #1f5fe0; color: #fff; }
 @media (max-width: 767px) { .ws-nav { justify-content: space-between; } .ws-nav button { flex-direction: column; justify-content: center; gap: 4px; padding: 8px 4px; font-size: 12px; } }
 .ws-pane { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; outline: none; animation: jd-in 360ms var(--ease-out-strong); }
-.ws-pane h3 { font-size: 20px; line-height: 32px; font-weight: 700; }
+.ws-pane h2 { font-size: 20px; line-height: 32px; font-weight: 700; }
 .ws-idle { font-size: 14px; line-height: 24px; color: #55606f; }
 .ws-end { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
 .ws-end button { min-height: 48px; padding: 0 24px; border-radius: 16px; font-size: 14px; font-weight: 600; text-align: left; transition: transform 160ms var(--ease-out-strong), background-color 160ms ease; }

@@ -98,7 +98,7 @@ export default function Workspace() {
         <div className="ws-pane" key={step} ref={pane} tabIndex={-1}>
           {step === 0 && (
             <>
-              <h3>Connections</h3>
+              <h2>Connections</h2>
               <ul className="ws-list">
                 {APPS.map(([logo, name, what], i) => {
                   const part = Math.min(100, Math.max(0, load * 1.5 - i * 25));
@@ -123,7 +123,7 @@ export default function Workspace() {
 
           {step === 1 && (
             <>
-              <h3>Ask</h3>
+              <h2>Ask</h2>
               <div className="ws-chat" aria-live="polite">
                 {q ? <p className="ws-me">{q.ask}</p> : <p className="ws-idle">Pick a question. The answer comes from the apps you just connected.</p>}
                 {q && !answered && <p className="ws-think"><i /><i /><i /><span className="sr-only">Thinking</span></p>}
@@ -148,7 +148,7 @@ export default function Workspace() {
 
           {step === 2 && (
             <>
-              <h3>Waiting for your approval</h3>
+              <h2>Waiting for your approval</h2>
               <label className="ws-draft">
                 <span>Message. {"{name}"} becomes each person&apos;s name.</span>
                 <textarea rows={3} maxLength={160} value={draft} onChange={(e) => setDraft(e.target.value)} />
@@ -170,7 +170,7 @@ export default function Workspace() {
 
           {step === 3 && (
             <>
-              <h3>Sending</h3>
+              <h2>Sending</h2>
               <div className="ws-servers">
                 <div data-state={down ? "off" : sending ? "on" : "idle"}><b>Server A</b><span>{down ? "Switched off" : sending ? "Sending" : "Ready"}</span></div>
                 <div data-state={down && sending ? "on" : "idle"}><b>Server B</b><span>{down && sending ? "Took over" : "Ready"}</span></div>
@@ -198,7 +198,7 @@ export default function Workspace() {
 
           {step === 4 && (
             <>
-              <h3>Dashboard</h3>
+              <h2>Dashboard</h2>
               <div className="ws-kpis" data-fresh={fresh || undefined}>
                 {[["Messages delivered", "0", String(list.length)], ["Orders today", "12", "16"], ["Sent twice", "0", "0"]].map(([name, a, b]) => (
                   <div key={name}><span>{name}</span><b key={String(fresh)}>{fresh ? b : a}</b></div>
