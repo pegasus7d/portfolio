@@ -34,21 +34,21 @@
     height: 296px;
     box-shadow: var(--ss-shadow-hero);
   }
-  .pj-cockpit { display: grid; gap: 4px; padding: 12px 16px; }
-  .pj-rail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+  .pj-cockpit { display: grid; gap: var(--spacing-1); padding: var(--spacing-3) var(--spacing-4); }
+  .pj-rail { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-2); margin-bottom: var(--spacing-2); }
   .pj-kpi {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 8px;
+    gap: var(--spacing-2);
+    padding: var(--spacing-2);
     border-radius: var(--radius-small);
     background: var(--ss-ink-1);
   }
   .pj-session {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-2);
     height: 24px;
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
@@ -72,11 +72,11 @@
   }
 
   /* One button: the word changes in place once it is pressed */
-  .pj-send { display: flex; align-items: center; gap: 8px; height: 32px; font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: var(--ss-text-strong); }
+  .pj-send { display: flex; align-items: center; gap: var(--spacing-2); height: 32px; font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: var(--ss-text-strong); }
   .pj-approve {
     display: grid;
     will-change: transform;
-    padding: 4px 12px;
+    padding: var(--spacing-1) var(--spacing-3);
     border-radius: var(--radius-small);
     background: var(--ss-accent);
     color: #fff;
@@ -102,7 +102,7 @@
   .pj-cmd { color: #ececee; }
   .pj-tool { color: #7ab8ff; }
   .pj-ok { color: #4ade80; }
-  .pj-gap { margin-top: 8px !important; }
+  .pj-gap { margin-top: var(--spacing-2) !important; }
   /* The answer and the blinking caret share one cell and crossfade */
   .pj-answer { display: inline-grid; }
   .pj-answer > * { grid-area: 1 / 1; opacity: 0; transition: opacity 160ms ease; }
@@ -122,20 +122,20 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
+    padding: var(--spacing-3) var(--spacing-4);
   }
   .pj-title { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); line-height: var(--text-sm--line-height); color: var(--ss-text-strong); }
   .pj-export {
-    padding: 4px 8px;
+    padding: var(--spacing-1) var(--spacing-2);
     border-radius: var(--radius-small);
     background: var(--ss-ink-3);
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
     color: var(--ss-text-strong);
   }
-  .pj-tabs { padding: 0 16px; }
+  .pj-tabs { padding: 0 var(--spacing-4); }
   .pj-tabs .ss-tabs__bar { background: var(--ss-accent); }
-  .pj-plot { padding: 8px 16px 0; }
+  .pj-plot { padding: var(--spacing-2) var(--spacing-4) 0; }
 
   /* Encode pipeline: a diagram, whole and centred */
   .pj-pipe {
@@ -144,14 +144,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 16px;
+    gap: var(--spacing-4);
   }
-  .pj-stack { display: grid; justify-items: center; gap: 12px; }
+  .pj-stack { display: grid; justify-items: center; gap: var(--spacing-3); }
   .pj-queue,
   .pj-workers {
     display: grid;
-    gap: 8px;
-    padding: 12px;
+    gap: var(--spacing-2);
+    padding: var(--spacing-3);
     border-radius: var(--radius-box);
     background: var(--ss-surface);
     box-shadow: var(--ss-shadow-ground);
@@ -188,7 +188,7 @@
   }
   .pj-pod .ss-spinner { position: relative; opacity: 0; transition: opacity 200ms ease; }
   .pj-pod[data-on] .ss-spinner { opacity: 1; }
-  .pj-flow { display: grid; justify-items: center; gap: 8px; width: 48px; }
+  .pj-flow { display: grid; justify-items: center; gap: var(--spacing-2); width: 48px; }
   .pj-wire {
     width: 48px;
     height: 2px;
@@ -199,12 +199,12 @@
     transition: transform 400ms cubic-bezier(0.77, 0, 0.175, 1);
   }
   .pj-flow[data-on] .pj-wire { transform: none; }
-  .pj-pipe[data-small] { gap: 8px; }
+  .pj-pipe[data-small] { gap: var(--spacing-2); }
   .pj-pipe[data-small] .pj-flow { width: 32px; }
   .pj-pipe[data-small] .pj-wire { width: 32px; }
 
   /* AI Video Studio: the film on the left, its pipeline on the right */
-  .pj-studio { position: absolute; inset: 0; display: flex; gap: 24px; padding: 24px 24px 0; }
+  .pj-studio { position: absolute; inset: 0; display: flex; gap: var(--spacing-6); padding: var(--spacing-6) var(--spacing-6) 0; }
   .pj-film {
     flex: 1;
     position: relative;
@@ -233,14 +233,14 @@
     object-fit: cover;
     animation: pj-film-in 600ms ease both;
   }
-  .pj-stages { flex: 1; display: grid; align-content: start; gap: 4px; }
+  .pj-stages { flex: 1; display: grid; align-content: start; gap: var(--spacing-1); }
   .pj-studio[data-wide] .pj-stages { flex: none; width: 280px; }
   .pj-stage {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-2);
     height: 24px;
-    padding: 0 12px;
+    padding: 0 var(--spacing-3);
     border-radius: var(--radius-small);
     background: var(--ss-ink-1);
     font: var(--text-xs)/var(--text-xs--line-height) var(--ss-mono);

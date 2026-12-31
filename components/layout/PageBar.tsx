@@ -46,7 +46,7 @@ export default function PageBar({ back, title, previous, next }: PageBarProps) {
           </div>
         )}
       </nav>
-      <div ref={mark} className="h-28" style={{ marginBottom: "-7rem" }} aria-hidden="true" />
+      <div ref={mark} className="-mb-28 h-28" aria-hidden="true" />
     </>
   );
 }
