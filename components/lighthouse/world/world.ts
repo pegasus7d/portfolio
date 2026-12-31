@@ -6,7 +6,7 @@ import { shared, type Shared } from "./glsl";
 import { LAMP_Y, TOP, buildIsland } from "./island";
 import { aim, buildBeams, buildGlare, buildSea, buildSky } from "./scenery";
 import { buildBirds, buildBoat, buildMist, halo } from "./life";
-import { smooth } from "./noise";
+import { smooth } from "@/lib/smooth";
 import { slices } from "./breathe";
 import { clear } from "./clear";
 import { buildLightning, swell } from "./weather";

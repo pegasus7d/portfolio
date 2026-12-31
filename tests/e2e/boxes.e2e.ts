@@ -1,13 +1,14 @@
 import { expect, jumpTo, test } from "./site";
+import { BOXES, glassOf } from "./world";
 
 /** Presses through a box's choices, quickly and slowly, and looks at every frame: how many contents can be seen, and does anything jump? */
 // "still" is the box itself, "room" the page below it. Without the 3D the ranking is a list above the ranked card and grows with the
 // matches, and one system has longer names than another. Both only happen when a visitor picks something.
 const CASES = [
-  { name: "career card", box: ".vy-jobs", contents: ".vy-jobs > article", buttons: ".vy-port", still: true, room: true },
-  { name: "project card", box: ".sw article", contents: ".sw-words", buttons: ".sw-tabs button:not(.sw-pause)", still: true, room: true },
-  { name: "ranked card", box: ".hb-card", contents: ".hb-answer", buttons: ".hb-roles button", still: false, room: false },
-  { name: "systems", box: ".fl-sky", contents: ".fl-sky ol", buttons: ".fl-tabs button", still: true, room: false },
+  { name: "career card", box: BOXES.career, contents: ".vy-jobs > article", buttons: ".vy-port", still: true, room: true },
+  { name: "project card", box: BOXES.project, contents: ".sw-words", buttons: ".sw-tabs button:not(.sw-pause)", still: true, room: true },
+  { name: "ranked card", box: BOXES.ranked, contents: ".hb-answer", buttons: ".hb-roles button", still: false, room: false },
+  { name: "systems", box: BOXES.system, contents: ".fl-sky ol", buttons: ".fl-tabs button", still: true, room: false },
 ];
 for (const { name, box, contents, buttons, still, room } of CASES) {
   test(`one content at a time in the box: ${name}`, async ({ page }) => {
@@ -40,24 +41,26 @@ for (const { name, box, contents, buttons, still, room } of CASES) {
     expect(seen.turns, "The buttons changed nothing, so this test saw nothing").toBeGreaterThan(3);
     expect(seen.most, "Two contents were visible at once, with their words on top of each other. See .box-each in components/world/boxes.css.").toBe(1);
     expect(seen.jumps, "New words replaced old ones that could still be read. The old ones leave first, see hooks/useTurn.ts.").toEqual([]);
-    if (still) expect(seen.places, "The box itself moved while its content changed").toBe(1);
-    if (room) expect(seen.pages, "The page below moved. The box keeps the room of its tallest content, see components/world/Lit.tsx.").toBe(1);
+    // Where something may move, it moves in one step for each press, and does not drift
+    expect(seen.places, "The box itself moved while its content changed").toBeLessThanOrEqual(still ? 1 : seen.turns + 1);
+    expect(seen.pages, "The page below moved. The box keeps the room of its tallest content, see components/world/Lit.tsx.").toBeLessThanOrEqual(room ? 1 : seen.turns + 1);
+    console.warn("SEEN", name, seen.places, seen.pages, seen.turns);
   });
 }
 
 test("the career card is only as tall as its words", async ({ page }) => {
   await page.goto("/");
-  await jumpTo(page, ".vy-jobs");
-  for (const port of [0, 1, 2, 3]) {
-    await page.locator(".vy-port").nth(port).click();
-    await expect.poll(() => page.locator(".vy-jobs").evaluate((el) => Math.abs((el.querySelector(".lit")?.getBoundingClientRect().height ?? 0) - (el.querySelector("article[data-on]")?.getBoundingClientRect().height ?? 0))),
-      `The box around port ${port + 1} is not the height of its words. See fit in components/world/Lit.tsx.`).toBeLessThan(2);
+  await jumpTo(page, BOXES.career);
+  for (const port of ["IIT Kharagpur", "OneLot", "Ittiam", "Cimba.ai"]) {
+    await page.getByRole("button", { name: port }).click();
+    await expect.poll(() => page.locator(BOXES.career).evaluate((el) => Math.abs((el.querySelector(".lit")?.getBoundingClientRect().height ?? 0) - (el.querySelector("article[data-on]")?.getBoundingClientRect().height ?? 0))),
+      `The box around the port ${port} is not the height of its words. See fit in components/world/Lit.tsx.`).toBeLessThan(2);
   }
 });
 
 test("weak devices get solid boxes, and more contrast makes them one flat colour", async ({ page }) => {
   await page.goto("/");
-  const back = () => page.locator(".sw article > .lit").evaluate((el) => getComputedStyle(el).backgroundColor + getComputedStyle(el).backgroundImage);
+  const back = () => glassOf(page, BOXES.project).evaluate((el) => getComputedStyle(el).backgroundColor + getComputedStyle(el).backgroundImage);
   expect(await back(), "A weak device should get the solid glass").not.toContain("rgba(38");
   await page.emulateMedia({ contrast: "more" });
   await expect.poll(back, "With more contrast a box is one flat colour").toBe("rgb(7, 13, 25)none");

@@ -56,6 +56,7 @@ words are the comment above each function. Something shared that is missing here
 | `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
 | `siteUrlObject` | The same, for places that want a URL and not a text | `lib/site.ts` |
 | `nightBlue` | --bg from app/globals.css, for the places that cannot read a style: the browser bar and the manifest | `lib/site.ts` |
+| `smooth` | Goes from 0 to 1 while x goes from a to b, softly at both ends. | `lib/smooth.ts` |
 
 ## For tests
 
@@ -75,6 +76,15 @@ The steps and the data that tests share. What a test expects stays in the test i
 | `jumpTo` | Puts a part of the page on screen at once, without the smooth scroll | `tests/e2e/site.ts` |
 | `playUntil` | Lets the page's own clock run fast until something is true, for parts that play for a long time. | `tests/e2e/site.ts` |
 | `bringUp` | Puts a part that was already found in the middle of the screen at once | `tests/e2e/site.ts` |
+| `scrollToY` | Scrolls to a height of the page, in pixels from its top, and lets the page draw it | `tests/e2e/site.ts` |
 | `readDown` | Reads down the whole page like a visitor, so every part that loads late does load | `tests/e2e/site.ts` |
 | `backToTop` | Goes to the top of the page at once | `tests/e2e/site.ts` |
 | `demoOn` | A demo with its "Play it for me" bar | `tests/e2e/site.ts` |
+| `worldIs` | Waits until the world is "drawn", or "afloat" with its ships as well, or "flat" when it gave up | `tests/e2e/world.ts` |
+| `loseTheChip` | Takes the graphics chip away from the world, as a busy phone does | `tests/e2e/world.ts` |
+| `harbourIs` | Waits until the harbour shows its ships on the "sea", or as a "list" | `tests/e2e/world.ts` |
+| `chest` | The chest on the shore with the resume in it. | `tests/e2e/world.ts` |
+| `BOXES` | The glass boxes. | `tests/e2e/world.ts` |
+| `glassOf` | The glass of a box, without its words | `tests/e2e/world.ts` |
+| `lightOn` | One kind of light on a box, such as "dawn", or "rim" for the beam on its edge | `tests/e2e/world.ts` |
+| `partIsStill` | Waits until a part has faded in and has not moved for 300 ms | `tests/e2e/world.ts` |

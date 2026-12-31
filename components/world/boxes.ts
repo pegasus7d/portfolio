@@ -1,4 +1,5 @@
 import type { Light } from "@/components/lighthouse/world/world";
+import { smooth } from "@/lib/smooth";
 
 /**
  * Lets the light of the world fall on the boxes in front of it. Each box holds a few empty layers (Lit.tsx), and this
@@ -9,7 +10,6 @@ const PARTS: Part[] = ["storm", "dawn", "left", "right", "gleam", "rim", "flash"
 interface Box { parts: Record<Part, HTMLElement | null>; said: Record<string, string> }
 interface Seen { box: Box; x: number; y: number; width: number; height: number }
 
-const ease = (from: number, to: number, v: number) => { const t = Math.min(1, Math.max(0, (v - from) / (to - from))); return t * t * (3 - 2 * t); };
 /** How far to each side of the viewer a passing beam still reaches a box, in degrees */
 const REACH = 38;
 
@@ -50,12 +50,12 @@ export function lightBoxes() {
       const night = 1 - now.dawn;
       for (const { box, x, y, width, height } of seen) {
         // At sea the beam sweeps past the viewer from one side to the other, and past the box with them
-        let at = 0.5 + now.passing / 50, much = (1 - ease(REACH * 0.3, REACH, Math.abs(now.passing))) * (1 - now.above);
+        let at = 0.5 + now.passing / 50, much = (1 - smooth(REACH * 0.3, REACH, Math.abs(now.passing))) * (1 - now.above);
         // Over the map it turns like the hand of a clock, and the box is lit where the hand lies on it
         for (const hand of now.above ? now.hands : []) {
           const long = Math.hypot(hand.x * wide, hand.y * high) || 1, dx = (hand.x * wide) / long, dy = (hand.y * high) / long;
           const down = y + height / 2 - now.lamp.y * high, go = Math.abs(dy) > 0.05 ? down / dy : -1, cross = (now.lamp.x * wide + dx * go - x) / width;
-          const lit = go > 0 ? (1 - ease(0.5, 0.9, Math.abs(cross - 0.5))) * now.above : 0;
+          const lit = go > 0 ? (1 - smooth(0.5, 0.9, Math.abs(cross - 0.5))) * now.above : 0;
           if (lit > much) { much = lit; at = cross; }
         }
         // The same light twice: a breath of it on the pane, and all of it on the edge
@@ -67,8 +67,8 @@ export function lightBoxes() {
         say(box, "dawn", "opacity", now.dawn.toFixed(2));
         // The moon or the sun: the edge on its side is lit, the other keeps a little from the sky
         const strong = 1 - 0.6 * now.storm * night;
-        say(box, "left", "opacity", (strong * ease(0.7, -0.5, now.side)).toFixed(2));
-        say(box, "right", "opacity", (strong * ease(-0.7, 0.5, now.side)).toFixed(2));
+        say(box, "left", "opacity", (strong * smooth(0.7, -0.5, now.side)).toFixed(2));
+        say(box, "right", "opacity", (strong * smooth(-0.7, 0.5, now.side)).toFixed(2));
         // A soft echo of lightning far away
         say(box, "flash", "opacity", (now.flash * 0.4).toFixed(2));
       }

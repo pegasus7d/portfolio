@@ -1,15 +1,14 @@
 import type { Page } from "@playwright/test";
 import { apart, look, lookAtParts, prepare, readable, steady } from "../../scripts/scroll/look.mjs";
 import { CHAPTERS } from "@/lib/journey";
-import { expect, jumpTo, landsOn, needsChip, test } from "./site";
+import { expect, jumpTo, landsOn, needsChip, scrollToY, test } from "./site";
+import { worldIs } from "./world";
 
 /** Where things stand on the 3D page. For pictures of every stop: bun run scroll */
 const STOPS = CHAPTERS.slice(1).map((c) => c.id);
 const SIZES = [[390, 844, "a phone"], [320, 640, "a small phone"], [844, 390, "a phone turned sideways"], [768, 1024, "an upright tablet"], [1024, 768, "a tablet"], [1300, 860, "a laptop"], [1920, 1080, "a large screen"]] as const;
 
-// by class: the world behind the page is a picture without words, and .gu is the bar over it
-const afloat = (page: Page) => expect(page.locator(".world")).toHaveAttribute("data-world", "afloat", { timeout: 20_000 });
-const open = async (page: Page) => { await needsChip(page); await steady(page); await page.goto("/"); await expect(page.locator(".world")).toHaveAttribute("data-world", /ready|afloat/, { timeout: 20_000 }); await prepare(page); };
+const open = async (page: Page) => { await needsChip(page); await steady(page); await page.goto("/"); await worldIs(page, "drawn"); await prepare(page); };
 
 for (const [i, [width, height, name]] of SIZES.entries()) {
   test.describe(`${name}, ${width}x${height}`, () => {
@@ -22,23 +21,24 @@ for (const [i, [width, height, name]] of SIZES.entries()) {
       // Every second size comes from below: the way there may make no difference
       for (const id of i % 2 ? STOPS.toReversed() : STOPS) {
         await jumpTo(page, `#${id}`);
-        await afloat(page);
+        await worldIs(page, "afloat");
         // The world sails there first, and the lamp turns. A word under the bar or over another one never becomes right.
         // Words fade in when they arrive. A screen without words would have nothing wrong either, so first they have to be there.
         await expect.poll(() => readable(page), `Nothing can be read at #${id}`).toBeGreaterThan(4);
         await expect.poll(async () => (await look(page, { rest: true })).wrong.map((w) => w.filter(Boolean).join(" | ")), { message: `At #${id} these words cannot be read well on ${name}. See components/world/scene.css for places and rest() in components/lighthouse/world/world.ts for the camera.`, intervals: [300, 700, 1000] }).toEqual([]);
         await expect.poll(() => lookAtParts(page, pairs, id, { rest: true }), { message: `At #${id} a logo, a picture or a button is covered on ${name}.`, intervals: [300, 700, 1000] }).toEqual([]);
         // The second stop of the trip: the card, where it does not fit on the first screen
-        await page.locator(`#${id}`).evaluate((el) => { const card = el.querySelector("[data-rest]"), r = card?.getBoundingClientRect(), before = card?.previousElementSibling; if (r && r.bottom > window.innerHeight - 80) window.scrollBy(0, r.top - (before?.role === "group" ? before.clientHeight + 16 : 0) - 80); });
+        const card = await page.locator(`#${id}`).evaluate((el) => { const card = el.querySelector("[data-rest]"), r = card?.getBoundingClientRect(), before = card?.previousElementSibling; return window.scrollY + (r && r.bottom > window.innerHeight - 80 ? r.top - (before?.role === "group" ? before.clientHeight + 16 : 0) - 80 : 0); });
+        await scrollToY(page, card);
         await expect.poll(() => readable(page), `Nothing can be read at the card of #${id}`).toBeGreaterThan(2);
         await lookAtParts(page, pairs, `${id}, the card`);
       }
-      // A phone turned sideways is too low for some cards, and shows them in two turns
+      // on purpose: a phone turned sideways is too low for some cards, and shows them in two turns
       if (height >= 500) expect(apart(pairs), "The map and its card, or the buttons and what they change, are not whole on the screen together. See components/world/scene.css.").toEqual([]);
       const from = await page.locator("#about").evaluate((el) => el.getBoundingClientRect().top + window.scrollY), to = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
       let empty = 0, longest = 0;
       for (let y = from; y <= to; y += height / 4) {
-        await page.evaluate(async (at) => { window.scrollTo(0, at); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); }, y);
+        await scrollToY(page, y);
         // Words fade in when they arrive, so an empty screen gets a moment
         let words = 0;
         for (let look = 0; look < 60 && !words; look++) words = await readable(page);
@@ -66,7 +66,7 @@ test("a window that changes size keeps the reader in the same place", async ({ p
   const past = () => page.locator("#skills").evaluate((el) => (80 - el.getBoundingClientRect().top) / (el as HTMLElement).offsetHeight);
   for (const deep of [0, 0.4]) {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.evaluate((k) => { const el = document.getElementById("skills"); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 80 + k * el.offsetHeight); }, deep);
+    await scrollToY(page, await page.locator("#skills").evaluate((el, k) => el.getBoundingClientRect().top + window.scrollY - 80 + k * (el as HTMLElement).offsetHeight, deep));
     await expect.poll(past).toBeCloseTo(deep, 1);
     for (const [width, height] of [[844, 390], [390, 844], [1300, 700]]) {
       await page.setViewportSize({ width, height });

@@ -94,7 +94,12 @@ export async function playUntil(page: Page, seconds: number, seen: () => Promise
 }
 
 /** Puts a part that was already found in the middle of the screen at once */
-export const bringUp = (part: Locator) => part.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
+export async function bringUp(part: Locator) {
+  await part.waitFor(); // as in jumpTo
+  await part.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
+}
+/** Scrolls to a height of the page, in pixels from its top, and lets the page draw it */
+export const scrollToY = (page: Page, y: number) => page.evaluate(async (top) => { window.scrollTo({ top, behavior: "instant" }); for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame); }, y);
 /** Reads down the whole page like a visitor, so every part that loads late does load */
 export const readDown = (page: Page) => page.evaluate(async () => {
   const frame = () => new Promise(requestAnimationFrame);
