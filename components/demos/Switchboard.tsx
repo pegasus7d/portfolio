@@ -42,7 +42,11 @@ export default function Switchboard() {
     measure();
     const sizes = new ResizeObserver(measure);
     sizes.observe(el);
-    return () => sizes.disconnect();
+    // The result box stays in view while the page scrolls, and the cables stay attached to it
+    let frame = 0;
+    const follow = () => { frame ||= requestAnimationFrame(() => { frame = 0; measure(); }); };
+    if (plugged.length) window.addEventListener("scroll", follow, { passive: true });
+    return () => { sizes.disconnect(); cancelAnimationFrame(frame); window.removeEventListener("scroll", follow); };
   }, [plugged]);
 
   const run = useRef<ReturnType<typeof setInterval>>(undefined);
@@ -103,7 +107,7 @@ export default function Switchboard() {
         )}
       </svg>
 
-      <div className="sb-hub" ref={hub} data-on={(plugged.length > 0 && ready) || undefined}>
+      <div className="sb-hub" ref={hub} data-used={plugged.length > 0 || undefined} data-on={(plugged.length > 0 && ready) || undefined}>
         <ol className="sb-steps" aria-label={newest ? `Connecting ${newest.name}` : "Connection steps"}>
           {STEPS.map((name, i) => (
             <li key={name} data-done={(newest && i <= step) || undefined}>{name}</li>

@@ -9,11 +9,27 @@ const TROUBLE = 43 / 83;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
+ * Moves the page just enough to show these things together, below the caption. If they do not
+ * all fit, the first one wins. Says whether it had to move.
+ */
+async function reveal(things: (HTMLElement | null)[]) {
+  const top = 164, bottom = window.innerHeight - 24, boxes = things.filter((t) => t !== null && t.offsetHeight > 0).map((t) => t!.getBoundingClientRect());
+  if (!boxes.length) return false;
+  let from = boxes[0].top, to = boxes[0].bottom;
+  for (const b of boxes.slice(1)) { const a = Math.min(from, b.top), z = Math.max(to, b.bottom); if (z - a <= bottom - top) { from = a; to = z; } }
+  const move = to - from > bottom - top || from < top ? from - top : to > bottom ? to - bottom : 0;
+  if (Math.abs(move) < 8) return false;
+  window.scrollBy({ top: move, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  await wait(Math.min(900, 420 + Math.abs(move) * 0.6));
+  return true;
+}
+
+/**
  * Wraps any demo with "Play it for me". A hand presses the real buttons, one sentence
  * explains each step, and the last line says what it means in real life.
  */
 export default function Guided({ tour, children }: { tour: string; children: ReactNode }) {
-  const { moments, meaning } = TOURS[tour];
+  const { moments, meaning, shows } = TOURS[tour];
   const root = useRef<HTMLDivElement>(null);
   const hand = useRef<HTMLSpanElement>(null);
   const turn = useRef(0);
@@ -38,7 +54,7 @@ export default function Guided({ tour, children }: { tour: string; children: Rea
     setAt(0);
     await wait(700);
     for (let i = 0; i < moments.length; i++) {
-      const { press, slide, look } = moments[i];
+      const { press, slide, look, shows: here = shows } = moments[i];
       if (gone()) return;
       setAt(i);
       // Wait until the button is there and ready, as a person would
@@ -51,11 +67,8 @@ export default function Guided({ tour, children }: { tour: string; children: Rea
       }
       if (gone()) return;
       if (!target || !root.current || !hand.current) break;
-      const seen = target.getBoundingClientRect();
-      if (seen.top < 160 || seen.bottom > window.innerHeight - 32) {
-        target.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-        await wait(620);
-      }
+      const result = root.current.querySelector<HTMLElement>(here);
+      if (await reveal([target, result])) { if (gone()) return; }
       const input = target as HTMLInputElement;
       const goal = slide === undefined ? 0 : Math.round((slide < 0 ? TROUBLE : slide) * Number(input.max));
       const place = () => {
@@ -73,6 +86,9 @@ export default function Guided({ tour, children }: { tour: string; children: Rea
         delete hand.current?.dataset.press;
         if (gone()) return;
         target.click();
+        // Some results only appear, or grow, once the button was pressed
+        await wait(260);
+        await reveal([root.current?.querySelector<HTMLElement>(here) ?? null]);
       } else {
         const write = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
         while (Number(input.value) !== goal) {

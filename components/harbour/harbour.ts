@@ -9,6 +9,7 @@ import { buildTower } from "@/components/lighthouse/world/island";
 import { aim, buildBeams, buildGlare, buildSea, buildSky } from "@/components/lighthouse/world/scenery";
 import { slices } from "@/components/lighthouse/world/breathe";
 import { crateShape, shipyard } from "./ship";
+import { route, sail, type Vessel } from "./traffic";
 import { FACES, SHORT } from "./cargo";
 
 /** The harbour lies far from the island that the shared sea reflects, and the camera looks away from it. */
@@ -17,8 +18,10 @@ const FAR = 320;
 const at = (x: number, y: number, d: number, out = new Vector3()) => out.set(-x, y, FAR + d);
 
 /** Berths in order of the match: the best ship lies nearest. Wide screens first, then phones. */
-const WIDE: [number, number][] = [[0, 0], [-12, 5], [12, 5], [-19, 21], [19, 21], [-6.5, 30], [8, 34], [27, 46]];
-const TALL: [number, number][] = [[0.4, 1], [-3.6, 15], [4.2, 32]];
+export const WIDE: [number, number][] = [[0, 0], [-12.6, 4], [12.6, 4], [-19, 21], [19, 21], [-6.5, 31], [8.5, 36], [27, 46]];
+export const TALL: [number, number][] = [[0.4, 1], [-3.6, 15], [4.2, 32], [-22, 9], [22, 9], [-28, 27], [28, 27], [-35, 45]];
+/** On a phone only three ships are close by; the others wait out of sight */
+const NEARBY = 3;
 const CRATES = 6;
 
 export interface Ship { slug: string; crates: string[]; rank: number }
@@ -128,13 +131,14 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
     });
     hullGroup.add(glow, ...crates);
     scene.add(group);
-    return { slug, group, rock: hullGroup, setSpeed, glow, crates, here: new Vector3(), goal: new Vector3(), turn: 0, seed: i * 1.7, wanted: [] as string[], since: 0, rank: i, placed: false };
+    return { slug, group, rock: hullGroup, setSpeed, glow, crates, water: { x: 0, z: 0, vx: 0, vz: 0, goalX: 0, goalZ: 0, turn: 0 } as Vessel, seed: i * 1.7, wanted: [] as string[], since: 0, rank: i, placed: false };
   };
   // One ship at a time, so the page never stops answering
   const fleet: ReturnType<typeof make>[] = [];
   for (const [i, slug] of slugs.entries()) { fleet.push(make(slug, i)); await breathe(); }
 
-  let width = 1, height = 1, tall = false, before = -1, chosen = "";
+  const waters = fleet.map((f) => f.water);
+  let width = 1, height = 1, tall = false, before = -1, chosen = "", clock = 0, given = "";
   const v = new Vector3(), beam = new Vector3(0, -0.2, -1).normalize(), wantedBeam = new Vector3();
   const stand = () => {
     const [x, d] = tall ? [-13, 96] : [-36, 100];
@@ -146,12 +150,17 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
   };
   const send = () => {
     for (const ship of fleet) {
-      const berth = (tall ? TALL : WIDE)[ship.rank];
-      ship.group.visible = berth !== undefined;
-      if (berth) at(berth[0], 0, berth[1], ship.goal);
-      // The first time, everyone sails in from open water
-      if (!ship.placed && berth) { ship.placed = true; at(berth[0] * 2.2, 0, berth[1] + 46, ship.here); }
+      const [x, z] = (tall ? TALL : WIDE)[ship.rank], w = ship.water;
+      w.goalX = x; w.goalZ = z;
+      // The first time, everyone sails in from open water, already in line
+      if (!ship.placed) { ship.placed = true; w.x = x * 1.5; w.z = Math.min(86, z + 34); }
     }
+    const berths = waters.map((w) => `${w.goalX},${w.goalZ}`).join();
+    if (berths === given) return;
+    given = berths;
+    clock = 0;
+    // Very rarely there is no way through; then each ship keeps to its own straight line
+    if (!route(waters)) for (const w of waters) w.path = [[w.x, w.z], [w.goalX, w.goalZ]];
   };
 
   const harbour: Harbour = {
@@ -190,25 +199,26 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
 
+      if (still) for (const { water: w } of fleet) { w.x = w.goalX; w.z = w.goalZ; w.vx = w.vz = 0; }
+      else if (step) { clock += step; sail(waters, clock, step); }
       for (const ship of fleet) {
+        const w = ship.water, far = Math.hypot(w.goalX - w.x, w.goalZ - w.z), speed = Math.hypot(w.vx, w.vz);
+        const waiting = tall && ship.rank >= NEARBY;
+        ship.group.visible = !(waiting && far < 6);
         if (!ship.group.visible) { harbour.labels.get(ship.slug)!.seen = false; continue; }
-        const left = v.copy(ship.goal).sub(ship.here), far = left.length();
-        // Quick in open water, gentle when mooring
-        const move = Math.min(far, Math.max(0.4, far * 1.5) * step);
-        if (far > 0.001) ship.here.addScaledVector(left.normalize(), move);
-        const sailing = MathUtils.smoothstep(far, 1.5, 8);
-        // Moored ships show their side and their crates; moving ships face where they are going
-        const rest = Math.PI + (ship.goal.x > 2 ? -0.62 : ship.goal.x < -2 ? 0.62 : 0.5);
-        const want = MathUtils.lerp(rest, Math.atan2(left.x, left.z), far > 0.01 ? sailing : 0);
-        ship.turn += Math.atan2(Math.sin(want - ship.turn), Math.cos(want - ship.turn)) * (still ? 1 : 1 - Math.exp(-step * 2.6));
+        // Under way a ship points where it is going; at its berth it turns to show its crates
+        const sailing = MathUtils.smoothstep(speed, 0.8, 4);
+        const rest = Math.PI + (w.goalX > 2 ? 0.62 : w.goalX < -2 ? -0.62 : 0.5);
+        const want = sailing > 0.5 ? Math.atan2(-w.vx, w.vz) : rest;
+        w.turn += Math.atan2(Math.sin(want - w.turn), Math.cos(want - w.turn)) * (still ? 1 : 1 - Math.exp(-step * (sailing > 0.5 ? 3.2 : 1.8)));
         const g = ship.group;
-        g.position.copy(ship.here);
-        g.rotation.y = ship.turn;
+        at(w.x, 0, w.z, g.position);
+        g.rotation.y = w.turn;
         // The ship rolls; the foam around it stays on the water
         const lively = still ? 0 : 1;
         ship.rock.position.y = lively * Math.sin(seconds * 0.9 + ship.seed) * 0.12;
         ship.rock.rotation.set(lively * (Math.sin(seconds * 0.6 + ship.seed) * 0.02 - sailing * 0.03), 0, lively * Math.sin(seconds * 0.75 + ship.seed) * 0.035);
-        ship.setSpeed(step > 0 && !still ? move / step : 0);
+        ship.setSpeed(still ? 0 : speed);
         // Crates land on deck one by one once the ship is nearly in
         if (far < 7 || still) ship.since += step;
         ship.crates.forEach((crate, k) => {
@@ -224,10 +234,10 @@ export async function createHarbour(canvas: HTMLCanvasElement, slugs: string[], 
         const label = harbour.labels.get(ship.slug)!;
         v.copy(g.position).setY(7.1).project(camera);
         label.x = v.x * 0.5 + 0.5; label.y = 0.5 - v.y * 0.5;
-        label.seen = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.1;
+        label.seen = !waiting && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.1;
       }
       const lead = fleet.find((f) => f.slug === chosen && f.group.visible) ?? fleet.find((f) => f.rank === 0);
-      if (lead) wantedBeam.copy(lead.here).setY(1).sub(u.uLamp.value).normalize();
+      if (lead) wantedBeam.copy(lead.group.position).setY(1).sub(u.uLamp.value).normalize();
       beam.lerp(wantedBeam, still ? 1 : 1 - Math.exp(-step * 1.8)).normalize();
       u.uBeamA.value.copy(beam);
       // The second beam goes out to sea, away from the ships
