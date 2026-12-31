@@ -30,7 +30,7 @@ export default function Highlights({ stage }: { stage: RefObject<HTMLDivElement 
 
   useEffect(() => {
     const el = stage.current;
-    const onFound = (e: Event) => setFound((all) => [...new Set([...all, (e as CustomEvent<number>).detail])]);
+    const onFound = ({ detail }: CustomEvent<number>) => setFound((all) => [...new Set([...all, detail])]);
     el?.addEventListener(STAR_FOUND, onFound);
     return () => el?.removeEventListener(STAR_FOUND, onFound);
   }, [stage]);

@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { useScroll } from "@/hooks/useScroll";
 
 interface Stop { href: string; title: string }
-interface PageBarProps { back: Stop; title: string; previous?: Stop; next?: Stop }
+interface PageBarProps { back: Stop; title: string; previous?: Stop | undefined; next?: Stop | undefined }
 
 const Arrow = ({ flip }: { flip?: boolean }) => (
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={flip ? { transform: "scaleX(-1)" } : undefined}>
@@ -35,7 +35,7 @@ export default function PageBar({ back, title, previous, next }: PageBarProps) {
     <nav className="pb" aria-label="Page" data-away={away || undefined} data-hidden={hidden || undefined}>
       <Link href={back.href} className="pb-back"><span><Arrow /></span>{back.title}</Link>
       <b aria-hidden="true">{title}</b>
-      {(previous || next) && (
+      {(previous ?? next) && (
         <div>
           {previous && <Link href={previous.href} aria-label={`Previous: ${previous.title}`} title={previous.title}><Arrow /></Link>}
           {next && <Link href={next.href} aria-label={`Next: ${next.title}`} title={next.title}><Arrow flip /></Link>}

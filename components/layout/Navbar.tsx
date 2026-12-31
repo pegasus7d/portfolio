@@ -35,10 +35,7 @@ function useHomeJourney() {
   });
 
   useEffect(() => {
-    const onJourney = (e: Event) => {
-      const d = (e as CustomEvent<JourneyDetail>).detail;
-      setJourney(d);
-    };
+    const onJourney = ({ detail }: CustomEvent<JourneyDetail>) => setJourney(detail);
     window.addEventListener(JOURNEY_EVENT, onJourney);
     return () =>
       window.removeEventListener(JOURNEY_EVENT, onJourney);

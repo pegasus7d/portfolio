@@ -1,11 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 
 interface Step { id: string; col: number; row: number; title: string; tool: string; words: string; after: string[]; result: string }
-const PLANS: { name: string; sentence: string; steps: Step[] }[] = [
+const PLANS: Filled<{ name: string; sentence: string; steps: Step[] }> = [
   {
     name: "Tidy a folder",
     sentence: "Sort my Downloads folder into pictures and documents then email me a summary",
@@ -45,7 +47,7 @@ export default function Compile() {
   const [wave, setWave] = useState(-1);
   const timer = useTimer();
   const root = useRef<HTMLDivElement>(null);
-  const plan = PLANS[which];
+  const plan = itemAt(PLANS, which);
   const last = Math.max(...plan.steps.map((s) => s.col));
 
   const count = (ms: number, until: number, each: (n: number) => void, end: () => void) => {
@@ -132,7 +134,7 @@ export default function Compile() {
           return (
             <div
               key={which + s.id} className="cp-step" data-state={state} aria-hidden={state === "hidden" || undefined}
-              style={{ "--x": (s.col + 0.5) / (last + 1), "--y": 0.5 + s.row * 0.27 } as React.CSSProperties}
+              style={{ "--x": (s.col + 0.5) / (last + 1), "--y": 0.5 + s.row * 0.27 }}
             >
               <b>{s.title}</b>
               <span>{state === "done" ? s.result : state === "running" ? "Running…" : s.tool}</span>

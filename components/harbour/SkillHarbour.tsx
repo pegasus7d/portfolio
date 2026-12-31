@@ -47,7 +47,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
   const ship = useMemo(() => matches.find((s) => s.slug === asked) ?? matches[0], [matches, asked]);
   // The card below keeps its last answer until those words have faded out
   const answer = useMemo(() => ({ fleet, picks, ship }), [fleet, picks, ship]), { shown, leaving } = useTurn(answer);
-  const missing = shown.ship ? shown.picks.filter((s) => !shown.ship.crates.includes(s)) : [];
+  const best = shown.ship, missing = best ? shown.picks.filter((s) => !best.crates.includes(s)) : [];
 
   useEffect(() => (stage.current ? openPier(stage.current) : undefined), []);
   // The ships themselves are in the world behind the page
@@ -82,21 +82,21 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
 
       <div className="hb-card box" data-rest="">
         <Lit fit={0} />
-        <div className="hb-answer box-one" data-on="" data-leaving={leaving || undefined}>{shown.ship ? <>
+        <div className="hb-answer box-one" data-on="" data-leaving={leaving || undefined}>{best ? <>
           <header>
-            <p aria-live="polite"><b>{shown.ship.title}</b> used {shown.ship.crates.length} of the {shown.picks.length} skills you need</p>
-            <Link href={`/projects/${shown.ship.slug}`}>See the project <span aria-hidden="true">&rarr;</span></Link>
+            <p aria-live="polite"><b>{best.title}</b> used {best.crates.length} of the {shown.picks.length} skills you need</p>
+            <Link href={`/projects/${best.slug}`}>See the project <span aria-hidden="true">&rarr;</span></Link>
           </header>
           <ul>
-            {shown.ship.crates.map((skill) => (
+            {best.crates.map((skill) => (
               <li key={skill}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
                 <i aria-hidden="true">{FACES[skill] ? <img src={`/icons/${FACES[skill]}.svg`} alt="" width={24} height={24} loading="lazy" /> : (SHORT[skill] ?? skill.slice(0, 3))}</i>
-                <p><b>{skill}</b>{why(shown.ship.slug, skill)}</p>
+                <p><b>{skill}</b>{why(best.slug, skill)}</p>
               </li>
             ))}
           </ul>
-          {missing.length > 0 && <p className="hb-miss">Not in this one: {missing.map((s) => { const other = shown.fleet.find((m) => m.slug !== shown.ship.slug && m.crates.includes(s)); return other ? `${s} (see ${other.title})` : s; }).join(", ")}.</p>}
+          {missing.length > 0 && <p className="hb-miss">Not in this one: {missing.map((s) => { const other = shown.fleet.find((m) => m.slug !== best.slug && m.crates.includes(s)); return other ? `${s} (see ${other.title})` : s; }).join(", ")}.</p>}
         </> : <p className="hb-none">{shown.picks.length ? "No project on this site used those yet." : "Pick a skill below to bring a ship in."}</p>}</div>
       </div>
 

@@ -43,7 +43,7 @@ test("the opening stays gone when React swaps its parts for new ones", async ({ 
   await expect(parts).toHaveCount(4);
   for (const part of await parts.all()) await expect(part).toBeHidden();
   // A new element has none of the styles that an animation wrote on the old one
-  await parts.evaluateAll((all) => { for (const old of all) { const fresh = old.cloneNode(true) as HTMLElement; fresh.removeAttribute("style"); old.replaceWith(fresh); } });
+  await parts.evaluateAll((all) => { for (const old of all) { const fresh = document.importNode(old, true); fresh.removeAttribute("style"); old.replaceWith(fresh); } });
   for (const part of await parts.all()) await expect(part, "A new part of the opening shows on top of the map. What is visible must come from the section, see components/lighthouse/flight.ts").toBeHidden({ timeout: 1000 });
 });
 

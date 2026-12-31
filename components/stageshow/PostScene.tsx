@@ -1,11 +1,11 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { useWidth } from "@/hooks/useWidth";
 import { isLight } from "@/lib/light";
 import type { Act } from "./kit/act";
 import { Check } from "./kit/parts/Check";
 import { Stage } from "./kit/stage";
+import type { StageProps } from "./kit/stage";
 import { Window } from "./kit/window";
 import "./scenes.css";
 import "./posts.css";
@@ -15,9 +15,14 @@ const HEIGHT = 288;
 const MOVES = ["Think", "Search", "Think again", "Try a tool", "Read the result", "Change its mind", "Search again", "Try again", "Think again"];
 const PLAN = ["Read it", "Plan it", "You say yes", "Run it"];
 
-interface FilmProps { width: number; still?: boolean }
+interface FilmProps { width: number; still: boolean }
 
-type Beat = { n: number };
+/** The stage that both films play on */
+function Board<S extends object>({ width, still, script, ...rest }: FilmProps & Required<Pick<StageProps<S>, "initial" | "poster" | "script" | "children">>) {
+  return <Stage<S> width={width} height={HEIGHT} theme="dark" accent="var(--action)" play={isLight() ? "once" : "loop"} {...(still ? {} : { script })} cursor={{ at: { x: width * 0.6, y: HEIGHT * 0.86 }, style: "real", idle: 1400 }} className="pj" {...rest} />;
+}
+
+interface Beat { n: number }
 
 function Race({ width, still }: FilmProps) {
   const script = async (a: Act<Beat>) => {
@@ -32,7 +37,7 @@ function Race({ width, still }: FilmProps) {
     await a.move({ x: width * 0.6, y: HEIGHT * 0.86 });
   };
   return (
-    <Stage<Beat> width={width} height={HEIGHT} theme="dark" accent="var(--action)" initial={{ n: 0 }} poster={{ n: MOVES.length }} play={isLight() ? "once" : "loop"} script={still ? undefined : script} cursor={{ at: { x: width * 0.6, y: HEIGHT * 0.86 }, style: "real", idle: 1400 }} className="pj">
+    <Board<Beat> width={width} still={still} initial={{ n: 0 }} poster={{ n: MOVES.length }} script={script}>
       {({ n }) => (
         <Window title={width < 320 ? "Two ways" : "Same request, two ways"} className="pf-win" style={{ width: width - 32 }}>
           <div className="pf-race">
@@ -50,12 +55,12 @@ function Race({ width, still }: FilmProps) {
           <span className="pf-button" data-target="run" data-cursor="pointer"><span>{n ? "Run again" : "Run both"}</span></span>
         </Window>
       )}
-    </Stage>
+    </Board>
   );
 }
 
 const PROVIDERS = ["OpenAI", "Claude", "Azure", "DeepSeek", "Gemini"];
-type Fold = { merged: boolean };
+interface Fold { merged: boolean }
 
 function Merge({ width, still }: FilmProps) {
   const script = async (a: Act<Fold>) => {
@@ -69,14 +74,14 @@ function Merge({ width, still }: FilmProps) {
     await a.move({ x: width * 0.6, y: HEIGHT * 0.86 });
   };
   return (
-    <Stage<Fold> width={width} height={HEIGHT} theme="dark" accent="var(--action)" initial={{ merged: false }} poster={{ merged: true }} play={isLight() ? "once" : "loop"} script={still ? undefined : script} cursor={{ at: { x: width * 0.6, y: HEIGHT * 0.86 }, style: "real", idle: 1400 }} className="pj">
+    <Board<Fold> width={width} still={still} initial={{ merged: false }} poster={{ merged: true }} script={script}>
       {({ merged }) => (
         <Window title="Question files" className="pf-win" style={{ width: width - 32 }}>
           <div className="pf-files" data-merged={merged || undefined}>
             {PROVIDERS.map((name, r) => (
-              <div key={name} style={{ "--r": r } as CSSProperties}>
+              <div key={name} style={{ "--r": r }}>
                 <span>{name}</span>
-                <p>{Array.from({ length: 11 }, (_, i) => <i key={i} style={{ "--h": i * 33, "--i": i } as CSSProperties} />)}</p>
+                <p>{Array.from({ length: 11 }, (_, i) => <i key={i} style={{ "--h": i * 33, "--i": i }} />)}</p>
               </div>
             ))}
             <span className="pf-shared">One shared set</span>
@@ -87,13 +92,13 @@ function Merge({ width, still }: FilmProps) {
           </div>
         </Window>
       )}
-    </Stage>
+    </Board>
   );
 }
 
 const FILMS: Partial<Record<string, (p: FilmProps) => React.ReactNode>> = { "building-intentflow": Race, "ask-cimba-test-infra": Merge };
 
-export default function PostScene({ slug, still }: { slug: string; still?: boolean }) {
+export default function PostScene({ slug, still = false }: { slug: string; still?: boolean }) {
   const [box, width] = useWidth();
   const Film = FILMS[slug];
   return <div ref={box} style={{ height: HEIGHT }}>{Film && width > 0 && <Film width={width} still={still} />}</div>;

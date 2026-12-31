@@ -24,9 +24,9 @@ for (const [screen, width] of [["wide", 1280], ["tall", 390]] as const) {
         Reflect.set(HTMLInputElement.prototype, "value", String(p), slider);
         slider.dispatchEvent(new Event("input", { bubbles: true }));
         await new Promise(requestAnimationFrame);
-        const [x, y] = (boat.getAttribute("transform") ?? "").match(/-?[\d.]+/g)?.map(Number) ?? [];
+        const [x = NaN, y = NaN] = (boat.getAttribute("transform") ?? "").match(/-?[\d.]+/g)?.map(Number) ?? [];
         seen.add(`${x} ${y}`);
-        const leg = lines[Math.min(lines.length - 1, Math.floor(p))];
+        const leg = lines[Math.min(lines.length - 1, Math.floor(p))] ?? [];
         const gap = Math.min(...leg.map((q) => Math.hypot(q.x - x, q.y - y)));
         if (!(gap < 1.5)) found.push(`at ${p} it is ${gap.toFixed(1)} away`);
       }

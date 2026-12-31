@@ -41,6 +41,8 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
   const course = plotCourse(), boxes = lightBoxes();
   let fleet: typeof orders.ships | undefined;
   let place = -1, before = 0, clock = 3, pace = 1, quiet = 0, scrolled = -1, heard = -1, asked = false, gone = false;
+  /** Asked again after every wait: the visitor can leave in the meantime */
+  const left = () => gone;
   /** Where the button over the chest stands now, in pixels */
   let sign: { on?: HTMLElement; x: number; y: number; wide: number } = { x: 0, y: 0, wide: 0 };
 
@@ -50,10 +52,10 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     try {
       const [{ buildNight }, { slices }] = await Promise.all([import("./world/night"), import("./world/breathe")]);
       const night = await buildNight(world.kit.u, world.kit.glow, orders.ships.map((s) => s.slug), slices());
-      if (gone) return;
+      if (left()) return;
       await world.welcome(night);
-      if (!gone) onMode("afloat");
-    } catch (error) { report(error); if (!gone) onMode("flat"); }
+      if (!left()) onMode("afloat");
+    } catch (error) { report(error); if (!left()) onMode("flat"); }
   };
 
   const scene = runScene<World>({

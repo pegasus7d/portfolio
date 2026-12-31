@@ -3,12 +3,14 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import Guided from "@/components/demos/Guided";
 import { useInView } from "@/hooks/useInView";
 import type { TourName } from "@/components/demos/tours";
 import "./play.css";
 
-const DEMOS: { slug: TourName; name: string; Play: ReturnType<typeof dynamic>; hash?: string }[] = [
+const DEMOS: Filled<{ slug: TourName; name: string; Play: ReturnType<typeof dynamic>; hash?: string }> = [
   { slug: "cimba", name: "Run a shop", Play: dynamic(() => import("@/components/demos/Workspace"), { ssr: false }) },
   { slug: "integrations", name: "Plug in apps", Play: dynamic(() => import("@/components/demos/Switchboard"), { ssr: false }) },
   { slug: "ask-cimba-tests", name: "Judge an AI", Play: dynamic(() => import("@/components/demos/Judge"), { ssr: false }) },
@@ -24,7 +26,7 @@ const DEMOS: { slug: TourName; name: string; Play: ReturnType<typeof dynamic>; h
 export default function Playground() {
   const [at, setAt] = useState(0);
   const { ref: root, inView: near } = useInView<HTMLDivElement>({ rootMargin: "600px 0px" });
-  const { slug, name, Play, hash = "" } = DEMOS[at];
+  const { slug, name, Play, hash = "" } = itemAt(DEMOS, at);
   return (
     <div className="pg mt-10" ref={root}>
       <div className="pg-tabs" role="group" aria-label="Choose a demo">

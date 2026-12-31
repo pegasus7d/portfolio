@@ -1,6 +1,7 @@
 import { BoxGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, VideoTexture } from "three";
 import type { BufferGeometry, Texture } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { itemAt } from "@/lib/list";
 import { shipyard } from "@/components/harbour/ship";
 import { buildHarbour } from "@/components/harbour/harbour";
 import { buildCottage } from "./island";
@@ -20,7 +21,7 @@ import type { Shared } from "./glsl";
 
 /** A low rock out at sea, a different one for each seed */
 function rock(u: Shared, wide: number, high: number, seed: number, detail = 10, foot = 1) {
-  const g = new IcosahedronGeometry(1, detail), p = g.attributes.position, v = new Vector3();
+  const g = new IcosahedronGeometry(1, detail), p = g.getAttribute("position"), v = new Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
     const k = 1 + 0.16 * Math.sin(v.x * 5 + seed) * Math.sin(v.z * 4.3 + seed) + 0.09 * Math.sin(v.x * 11 + v.y * 9) * Math.sin(v.z * 12 + seed)
@@ -72,27 +73,27 @@ function buildLights(u: Shared, map: Texture) {
     new CylinderGeometry(0.1, 0.1, 11, 8).rotateZ(Math.PI / 2).translate(0, 11.6, 0), new BoxGeometry(1.2, 0.9, 1.6).translate(0, 2.6, 5.4),
   ]), wood);
   const sail = new Mesh(new PlaneGeometry(10.2, 4.5).translate(0, 9.2, 0), lit(0.2, 0.28, 0.36)), beam = halo(map, 17, 0.16);
-  sail.name = "sail";
   beam.position.set(0, 8.4, 0.6);
   frame.castShadow = true;
   film.add(frame, sail, beam);
 
   const all = [house, many, film];
   all.forEach((g, i) => {
-    seenFrom(STATIONS[i], LOOKOUT.far, STATIONS[i] + LOOKOUT.turned, 84, 9, g.position);
+    const bearing = itemAt(STATIONS, i);
+    seenFrom(bearing, LOOKOUT.far, bearing + LOOKOUT.turned, 84, 9, g.position);
     // Its front looks out to sea, to the visitor
-    g.rotation.y = MathUtils.degToRad(STATIONS[i]);
+    g.rotation.y = MathUtils.degToRad(bearing);
   });
-  return all;
+  return { lights: all, sail };
 }
 
 /**
  * The studio's own film on the sail. It is asked for when the boat comes near, never before, and stands still
  * whenever the world rests. Weak devices and people who want less motion have no world, so they never load it.
  */
-function buildFilm(sail: Mesh) {
+function buildFilm(sail: Mesh<BufferGeometry, MeshBasicMaterial>) {
   let video: HTMLVideoElement | undefined, showing = false;
-  const paint = sail.material as MeshBasicMaterial;
+  const paint = sail.material;
   return {
     show(on: boolean) {
       if (on === showing) return;
@@ -128,7 +129,7 @@ export async function buildNight(u: Shared, map: Texture, slugs: string[], breat
   const boat = build(2);
   boat.group.visible = false;
   await breathe();
-  const lights = buildLights(soft, map);
+  const { lights, sail } = buildLights(soft, map);
   await breathe();
   const harbour = await buildHarbour(build, map, slugs, breathe), rain = buildRain(u), group = new Group();
   group.add(boat.group, ...lights, harbour.group, rain);
@@ -141,7 +142,6 @@ export async function buildNight(u: Shared, map: Texture, slugs: string[], breat
   for (const [x, z, size] of [[-3.1, 0.9, 1.5], [2.9, 1.4, 1.2], [1.7, 2.6, 0.7], [-1.9, 2.7, 0.8]] as const) { const stone = rock(soft, size, size * 0.8, 5 + x, 14); stone.position.set(x, -LEDGE + 0.7, z); treasure.add(stone); }
   treasure.visible = false;
   group.add(treasure);
-  const sail = lights[2].getObjectByName("sail");
-  return { group, boat, lights, harbour, rain, chest, treasure, film: buildFilm(sail as Mesh) };
+  return { group, boat, lights, harbour, rain, chest, treasure, film: buildFilm(sail) };
 }
 export type Night = Awaited<ReturnType<typeof buildNight>>;

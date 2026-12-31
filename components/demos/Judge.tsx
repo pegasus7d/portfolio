@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
 
 type Verdict = "pass" | "warn" | "fail";
 const LABEL: Record<Verdict, string> = { pass: "Passed", warn: "Warned", fail: "Failed" };
-const ROUNDS: { ask: string; expected: string; answer: string; verdict: Verdict; why: string }[] = [
+const ROUNDS: Filled<{ ask: string; expected: string; answer: string; verdict: Verdict; why: string }> = [
   {
     ask: "What was our revenue in March?",
     expected: "$48,200",
@@ -46,7 +48,7 @@ export default function Judge() {
   const timer = useTimer();
 
   const suite = round >= ROUNDS.length;
-  const now = ROUNDS[Math.min(round, ROUNDS.length - 1)];
+  const now = itemAt(ROUNDS, round);
 
   const choose = (v: Verdict) => {
     if (mark) return;
@@ -96,7 +98,7 @@ export default function Judge() {
                 type="button"
                 data-v={v}
                 aria-pressed={mark === v}
-                data-right={(mark && now.verdict === v) || undefined}
+                data-right={(mark !== null && now.verdict === v) || undefined}
                 aria-disabled={mark ? true : undefined}
                 onClick={() => choose(v)}
               >

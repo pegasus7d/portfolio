@@ -15,7 +15,7 @@ export default function SystemDiagram({ steps, label }: { steps: DiagramNode[][]
   return (
     <div ref={ref} className="sd" data-on={seen || undefined} role="group" aria-label={label}>
       {steps.map((nodes, i) => (
-        <div key={nodes[0].name} className="sd-step" style={{ "--i": i } as React.CSSProperties}>
+        <div key={nodes.map((n) => n.name).join()} className="sd-step" style={{ "--i": i }}>
           {i > 0 && (
             <span className="sd-link" aria-hidden="true">
               <i />

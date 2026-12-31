@@ -23,7 +23,7 @@ export function startFlat(canvas: HTMLCanvasElement, host: HTMLElement, dawn: nu
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
   const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
   const program = gl.createProgram();
-  if (!vertex || !fragment || !program) return;
+  if (!vertex || !fragment) return;
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
   gl.linkProgram(program);
@@ -147,7 +147,7 @@ export function startFlat(canvas: HTMLCanvasElement, host: HTMLElement, dawn: nu
     draw();
   });
   const sight = new IntersectionObserver(([entry]) => {
-    seen = entry.isIntersecting;
+    seen = entry?.isIntersecting ?? false;
     play();
   });
   fit();

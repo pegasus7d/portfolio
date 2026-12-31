@@ -123,7 +123,7 @@ export interface ActEnv<S> {
   scaleRef: Ref<number>
   speed: number
   layout: Layout
-  cursor?: { ripple?: boolean; style?: string }
+  cursor?: { ripple?: boolean; style?: string } | undefined
   resolve: (t: Target) => Point
   place: (p: Point) => void
   remeasure: () => void
@@ -338,15 +338,16 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
         }
         offset += text.length
       }
-      if (!chars.length) return 0
-      if (y < chars[0].top) return 0
-      if (y > chars[chars.length - 1].bottom) return offset
+      const first = chars[0], final = chars.at(-1)
+      if (!first || !final) return 0
+      if (y < first.top) return 0
+      if (y > final.bottom) return offset
       // The visual line nearest the pointer, then the boundary nearest it on that line
-      let line = chars[0]
+      let line = first
       for (const ch of chars) if (Math.abs((ch.top + ch.bottom) / 2 - y) < Math.abs((line.top + line.bottom) / 2 - y)) line = ch
       const row = chars.filter((ch) => Math.abs(ch.top - line.top) < (line.bottom - line.top) / 2)
       const next = row.find((ch) => ch.mid > x)
-      return next ? next.at : row[row.length - 1].at + 1
+      return next ? next.at : (row.at(-1) ?? line).at + 1
     },
     async move(to, opts) {
       check()

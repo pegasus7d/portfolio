@@ -2,7 +2,8 @@ import type { Page } from "@playwright/test";
 import sharp from "sharp";
 
 type Rgb = [number, number, number];
-const light = (c: Rgb) => { const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const linear = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+const light = ([r, g, b]: Rgb) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 
 /**
  * The weakest contrast of any words inside a box, measured on the picture itself: the words are hidden for a moment,
@@ -30,14 +31,14 @@ export async function lowest(page: Page, box: string) {
   if (!texts.length) throw new Error(`No words were found in ${box}, so nothing was measured`);
   const hide = await page.addStyleTag({ content: "* { color: transparent !important; text-shadow: none !important; transition: none !important; }" });
   const { data, info } = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  await hide.evaluate((el) => (el as Element).remove());
+  await hide.evaluate((el) => el.parentNode?.removeChild(el));
   let worst = 21;
   for (const { x, y, wide, high, ink } of texts) {
-    const all: number[] = [];
+    const all: number[] = [], [red = 0, green = 0, blue = 0, solid = 255] = ink, part = solid / 255;
     for (let py = Math.floor(y); py < y + high; py += 2) for (let px = Math.floor(x); px < x + wide; px += 2) {
-      const i = (py * info.width + px) * 3, back: Rgb = [data[i], data[i + 1], data[i + 2]], part = ink[3] / 255;
-      const a = light(back), b = light(back.map((v, n) => ink[n] * part + v * (1 - part)) as Rgb);
-      all.push((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05));
+      const i = (py * info.width + px) * 3, [r = 0, g = 0, b = 0] = data.subarray(i, i + 3), over = (paint: number, below: number) => paint * part + below * (1 - part);
+      const back = light([r, g, b]), word = light([over(red, r), over(green, g), over(blue, b)]);
+      all.push((Math.max(back, word) + 0.05) / (Math.min(back, word) + 0.05));
     }
     all.sort((m, n) => m - n);
     // A single bright dot, such as a star behind the glass, does not make a word hard to read

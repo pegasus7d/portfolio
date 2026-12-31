@@ -2,11 +2,13 @@
 
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
 
-const STEPS = [
+const STEPS: Filled<{ name: string; todo: string; built: string }> = [
   { name: "Connect", todo: "Connect the shop's apps.", built: "I built the integrations pages and the first import, with live progress." },
   { name: "Ask", todo: "Ask the shop a question.", built: "I built the assistant that answers in plain English, with the same numbers as the dashboard." },
   { name: "Approve", todo: "The AI wrote a message. Change it if you like, then approve.", built: "I built the review step. Nothing is changed or sent until a person says yes." },
@@ -95,7 +97,7 @@ export default function Workspace() {
   return (
     <div className="demo ws">
       <div className="demo-bar">
-        <p className="demo-hint" aria-live="polite">{STEPS[step].todo}</p>
+        <p className="demo-hint" aria-live="polite">{itemAt(STEPS, step).todo}</p>
         <p className="demo-count">Step {step + 1} of {STEPS.length}</p>
       </div>
 
@@ -173,7 +175,7 @@ export default function Workspace() {
                   <button key={p} type="button" aria-pressed={!skip.includes(p)} onClick={() => setSkip(skip.includes(p) ? skip.filter((s) => s !== p) : [...skip, p])}>{p}</button>
                 ))}
               </fieldset>
-              <p className="ws-idle">{list.length ? `First one: “${draft.replaceAll("{name}", list[0])}”` : "Nobody is selected. Tap a name to add them."}</p>
+              <p className="ws-idle">{list[0] ? `First one: “${draft.replaceAll("{name}", list[0])}”` : "Nobody is selected. Tap a name to add them."}</p>
               <div className="ws-end">
                 <button type="button" className="ws-go" disabled={!list.length || !draft.trim()} onClick={send}>
                   {list.length ? `Approve and send ${list.length}` : "Choose someone first"}
@@ -240,7 +242,7 @@ export default function Workspace() {
         <summary>Every look at the data is on record <span>{log.length}</span></summary>
         <ol>{log.length ? log.map(([what, where, time], i) => <li key={log.length - i}><b>{what}</b><span>{where}</span><span>{time}</span></li>) : <li><b>Nothing yet. Connect an app and look again.</b></li>}</ol>
       </details>
-      <p className="ws-built"><b>My part</b>{STEPS[step].built}</p>
+      <p className="ws-built"><b>My part</b>{itemAt(STEPS, step).built}</p>
       <p className="demo-foot">A simplified copy with a made-up shop and made-up numbers. Nothing is really sent.</p>
     </div>
   );

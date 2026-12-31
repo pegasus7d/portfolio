@@ -133,9 +133,9 @@ const LENGTH = 170;
 
 /** Two shafts of light. The brightness along each line of sight is worked out exactly, so there are no slices or edges. */
 export function buildBeams(u: Shared) {
-  const group = new Group();
+  const group = new Group(), beams: { beam: Mesh; way: Vector3 }[] = [];
   const shape = new ConeGeometry(LENGTH * 0.13, LENGTH, 40, 1, false).rotateX(-Math.PI / 2).translate(0, 0, LENGTH / 2);
-  for (const which of ["uBeamA", "uBeamB"]) {
+  for (const which of ["uBeamA", "uBeamB"] as const) {
     const beam = new Mesh(
       shape,
       new ShaderMaterial({
@@ -154,12 +154,12 @@ export function buildBeams(u: Shared) {
           gl_FragColor=vec4(uWarm*a*mix(.115,.030,uDawn),1.); ${OUTPUT} }`,
       }),
     );
-    beam.name = which;
     beam.frustumCulled = false;
     beam.renderOrder = 5;
     group.add(beam);
+    beams.push({ beam, way: u[which].value });
   }
-  return group;
+  return { group, beams };
 }
 
 const forward = new Vector3(0, 0, 1);

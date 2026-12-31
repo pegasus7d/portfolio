@@ -13,20 +13,20 @@ interface Orders {
   /** Which of the three projects is on show */
   project: number;
   /** How the visitor's system is doing: "bad" brings the storm, "good" calms it */
-  mood?: Beat["mood"];
+  mood?: Beat["mood"] | undefined;
   /** The resume is open: the world goes dark and calm, and the lamp turns to the paper */
   reading: boolean;
   /** The chest with the resume: open from the click on, and found once somebody has opened it from anywhere */
   chest: { open: boolean; found: boolean };
   /** Where the chest is on screen, in pixels. Undefined when it is out of view: then the paper comes from below the screen. */
-  chestAt?: { x: number; y: number };
+  chestAt?: { x: number; y: number } | undefined;
   /** The button that lies over the chest, and the paper of the open resume. Both hand themselves over when they are ready. */
-  chestButton?: HTMLElement;
-  paper?: HTMLElement;
+  chestButton?: HTMLElement | undefined;
+  paper?: HTMLElement | undefined;
   ships: Ship[];
   chosen: string;
   /** Puts the names over the ships. Set while the harbour is on the page. */
-  names?: (harbour: Harbour) => void;
+  names?: ((harbour: Harbour) => void) | undefined;
 }
 export const orders: Orders = { flight: { current: 0 }, port: 0, project: 0, reading: false, chest: { open: false, found: false }, ships: [], chosen: "" };
 let count = 0;

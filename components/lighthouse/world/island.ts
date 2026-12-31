@@ -3,6 +3,8 @@ import {
   InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { smooth } from "@/lib/smooth";
 import { fbm, noise, random, ridged } from "./noise";
 import { GRASS, PAINT, PLAIN, ROCK, surface } from "./materials";
@@ -49,7 +51,7 @@ async function buildRock(breathe: Breathe) {
       const step = noise(y * 0.62 + fbm(px * 0.05, pz * 0.05) * 5, 3.3) - 0.5;
       r += cliff * (crag * 9 + step * 2.6 + (fbm(px * 0.5, y * 0.5, pz * 0.5, 3) - 0.45) * 2.2);
       y += cliff * (fbm(px * 0.3, pz * 0.3, y * 0.3, 3) - 0.45) * 2 + (u < 0.4 ? (noise(px * 0.9, pz * 0.9) - 0.5) * 0.22 * smooth(5, 9, r) : 0);
-      if (s < AROUND && y > 0) shore[s] = Math.max(shore[s], r);
+      if (s < AROUND && y > 0) shore[s] = Math.max(shore[s] ?? 0, r);
       pos[i++] = cx * r; pos[i++] = y; pos[i++] = cz * r;
     }
   }
@@ -73,7 +75,7 @@ async function buildRock(breathe: Breathe) {
 
 const tint = (g: BufferGeometry, hex: number) => {
   const c = new Color(hex);
-  const n = g.attributes.position.count;
+  const n = g.getAttribute("position").count;
   const colors = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) colors.set([c.r, c.g, c.b], i * 3);
   g.setAttribute("color", new BufferAttribute(colors, 3));
@@ -167,7 +169,7 @@ export function buildCottage(u: Shared) {
 }
 
 /** Rocks close to the opening camera: x, y, z, size */
-const CLOSE: [number, number, number, number][] = [[-25.6, 1.5, 85.4, 3.5], [-41.5, 0.7, 80.5, 3.6], [-29.5, -0.6, 81.5, 2.6], [-37.5, -0.9, 77.5, 2.4]];
+const CLOSE: Filled<[number, number, number, number]> = [[-25.6, 1.5, 85.4, 3.5], [-41.5, 0.7, 80.5, 3.6], [-29.5, -0.6, 81.5, 2.6], [-37.5, -0.9, 77.5, 2.4]];
 
 async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
   const next = random(7);
@@ -176,7 +178,7 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
 
   // Boulders along the waterline and a few on the grass
   const stone = new IcosahedronGeometry(1, 3);
-  const p = stone.attributes.position;
+  const p = stone.getAttribute("position");
   for (let i = 0; i < p.count; i++) {
     if (i % 100 === 0) await breathe();
     at.fromBufferAttribute(p, i);
@@ -188,7 +190,7 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
   for (let i = 0; i < 170; i++) {
     const a = next() * Math.PI * 2;
     const onGrass = i > 150;
-    const r = onGrass ? 8 + next() * 15 : shore[Math.floor((a / (Math.PI * 2)) * AROUND) % AROUND] + (next() ** 1.6) * 9 - 2.2;
+    const r = onGrass ? 8 + next() * 15 : (shore[Math.floor((a / (Math.PI * 2)) * AROUND) % AROUND] ?? 0) + (next() ** 1.6) * 9 - 2.2;
     const s = onGrass ? 0.3 + next() * 0.6 : 0.5 + next() ** 2.4 * 3.2;
     at.set(Math.cos(a) * r, onGrass ? ground(Math.cos(a) * r, Math.sin(a) * r) : -0.35 + next() * 0.5, Math.sin(a) * r);
     q.setFromAxisAngle(size.set(next() - 0.5, next(), next() - 0.5).normalize(), next() * 6);
@@ -219,7 +221,7 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
     grass.setMatrixAt(i, m.compose(at.set(x, ground(x, z) - 0.05, z), q, size.set(s, s, s)));
   }
   for (let i = 0; i < near; i++) {
-    const [x, y, z, s] = CLOSE[i % 3 === 0 ? 1 : 0];
+    const [x, y, z, s] = itemAt(CLOSE, i % 3 === 0 ? 1 : 0);
     const a = next() * Math.PI * 2, r = Math.sqrt(next()) * s * 0.62;
     const px = Math.cos(a) * r, pz = Math.sin(a) * r, k = 0.55 + next() * 0.7;
     q.setFromAxisAngle(up, next() * 6.3);

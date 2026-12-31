@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
 
-const STAGES = ["Script", "Shots", "Voice", "Captions", "Pictures", "Assemble", "Film"];
+const STAGES: Filled<string> = ["Script", "Shots", "Voice", "Captions", "Pictures", "Assemble", "Film"];
 const EDITS = [{ name: "Swap one picture", from: 4 }, { name: "Retime a shot", from: 5 }, { name: "Rewrite the script", from: 0 }];
 
 /** Change one thing, or pull the plug, and see how little has to be done again. */
@@ -20,8 +22,8 @@ export default function Rerun() {
     timer.start(1000, () => { setNow(++n); if (n >= STAGES.length) timer.stop(); });
   };
   const crash = () => { timer.stop(); setCrashed(true); };
-  const running = now < STAGES.length && !crashed;
-  const say = crashed ? `The computer crashed during ${STAGES[now].toLowerCase()}. Everything before it is safe.`
+  const here = itemAt(STAGES, now).toLowerCase(), running = now < STAGES.length && !crashed;
+  const say = crashed ? `The computer crashed during ${here}. Everything before it is safe.`
     : running ? "Working. Try pulling the plug."
     : from < 7 ? (from ? `Done. ${from} of 7 steps were reused.` : "Done. A new script changes everything after it.") : "The film is finished. Now change something.";
   return (
@@ -34,7 +36,7 @@ export default function Rerun() {
         })}
       </ol>
       <div className="ck-ideas">
-        {crashed ? <button type="button" className="btn-primary" onClick={() => run(now)}>Carry on from {STAGES[now].toLowerCase()}</button>
+        {crashed ? <button type="button" className="btn-primary" onClick={() => run(now)}>Carry on from {here}</button>
           : running ? <button type="button" className="rr-crash" onClick={crash}>Pull the plug</button>
           : EDITS.map((e) => <button key={e.name} type="button" className="btn-secondary" onClick={() => { setFrom(e.from); run(e.from); }}>{e.name}</button>)}
       </div>

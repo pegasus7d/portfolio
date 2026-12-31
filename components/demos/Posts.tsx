@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import type { ComponentType, CSSProperties } from "react";
+import type { ComponentType } from "react";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { GuidedFor } from "./Guided";
 import "./demos.css";
 import "./more.css";
 
-const MOVES = ["Think", "Search", "Try a tool", "Think again", "Read the result", "Change its mind", "Try again"];
+const MOVES: Filled<string> = ["Think", "Search", "Try a tool", "Think again", "Read the result", "Change its mind", "Try again"];
 const PLAN = ["Read the sentence", "Write the plan", "You say yes", "Run the steps"];
 
 /** Run the same task a few times: one path wanders, the other never changes. */
@@ -14,7 +16,7 @@ function LoopOrPlan() {
   const [runs, setRuns] = useState<string[][]>([["Think", "Search", "Think again", "Try a tool", "Change its mind", "Try again"]]);
   const go = () => {
     const length = 4 + Math.floor(Math.random() * 6);
-    setRuns((all) => [Array.from({ length }, () => MOVES[Math.floor(Math.random() * MOVES.length)]), ...all].slice(0, 3));
+    setRuns((all) => [Array.from({ length }, () => itemAt(MOVES, Math.floor(Math.random() * MOVES.length))), ...all].slice(0, 3));
   };
   return (
     <div className="demo">
@@ -24,7 +26,7 @@ function LoopOrPlan() {
           <section key={side.name}>
             <h2>{side.name}</h2><p>{side.say}</p>
             {/* never changes: the steps of a run that is over */}
-            {side.rows.map((row, r) => <ol key={`${runs.length}-${r}-${row.length}`}>{row.map((m, i) => <li key={i} style={{ "--i": r ? 0 : i } as CSSProperties} data-plan={side.name === "IntentFlow" || undefined}>{m}</li>)}</ol>)}
+            {side.rows.map((row, r) => <ol key={`${runs.length}-${r}-${row.length}`}>{row.map((m, i) => <li key={i} style={{ "--i": r ? 0 : i }} data-plan={side.name === "IntentFlow" || undefined}>{m}</li>)}</ol>)}
           </section>
         ))}
       </div>
@@ -44,7 +46,7 @@ function MergeFiles() {
       <div className="demo-bar"><p className="demo-hint">{merged ? "One shared set. Every AI company gets the same questions." : "Every AI company had its own copy of the same questions."}</p><p className="demo-count">{merged ? 11 : rows * 11} question files</p></div>
       <div className="mf" data-merged={merged || undefined} role="img" aria-label={`${merged ? 11 : rows * 11} files`}>
         {NAMES.slice(0, rows).map((name, r) => (
-          <div key={name} style={{ "--r": r } as CSSProperties}><span>{name}</span><p>{Array.from({ length: 11 }, (_, i) => <i key={i} style={{ "--h": i * 33, "--i": i } as CSSProperties} />)}</p></div>
+          <div key={name} style={{ "--r": r }}><span>{name}</span><p>{Array.from({ length: 11 }, (_, i) => <i key={i} style={{ "--h": i * 33, "--i": i }} />)}</p></div>
         ))}
       </div>
       <div className="ck-ideas">

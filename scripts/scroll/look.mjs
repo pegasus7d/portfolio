@@ -47,7 +47,10 @@ function lines() {
   return out;
 }
 
-/** How many lines of words can be read now */
+/**
+ * How many lines of words can be read now
+ * @returns {Promise<number>}
+ */
 export const readable = async (page) => (await page.evaluate(lines)).filter((l) => !l.under).length;
 
 /** Parts of a chapter that belong together: one changes the other, so both should be whole on the screen at the same time */

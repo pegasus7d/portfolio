@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { Mail } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
+import type { Filled } from "@/lib/list";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import Lit from "@/components/world/Lit";
 import { useWorldMode } from "@/components/world/useWorldMode";
@@ -20,7 +21,7 @@ interface ContactLink {
   icon: ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
 }
 
-const LINKS: ContactLink[] = [
+const LINKS: Filled<ContactLink> = [
   {
     label: "Email",
     href: "mailto:debayan.iitkgp@gmail.com",

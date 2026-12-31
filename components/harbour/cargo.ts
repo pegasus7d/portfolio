@@ -1,5 +1,7 @@
+import type { Filled } from "@/lib/list";
+
 /** What a recruiter might be hiring for, and the skills that go with it */
-export const ROLES: { name: string; needs: string[] }[] = [
+export const ROLES: Filled<{ name: string; needs: string[] }> = [
   { name: "Backend", needs: ["Java", "PostgreSQL", "Redis", "REST APIs"] },
   { name: "AI engineer", needs: ["Python", "Java", "PostgreSQL", "CI/CD"] },
   { name: "Full stack", needs: ["React", "TypeScript", "PostgreSQL", "REST APIs"] },

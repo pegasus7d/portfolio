@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { CSSProperties } from "react";
 import { useWhileInView } from "@/hooks/useInView";
 import type { ProofItem } from "@/lib/types";
 import "./play.css";
@@ -31,7 +30,7 @@ export default function Proof({ items }: { items: ProofItem[] }) {
             <div key={item.label}>
               <dt>{item.label}</dt>
               <dd>
-                <span className="pf-bar" style={{ "--a": item.before / most, "--b": item.after / most } as CSSProperties} aria-hidden="true"><i /></span>
+                <span className="pf-bar" style={{ "--a": item.before / most, "--b": item.after / most }} aria-hidden="true"><i /></span>
                 <span className="pf-value" data-show={!after || undefined}><span className="sr-only">Before: </span>{item.from}</span>
                 <span className="pf-value" data-show={after || undefined}><span className="sr-only">After: </span>{item.to}</span>
               </dd>

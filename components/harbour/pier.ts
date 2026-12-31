@@ -4,7 +4,7 @@ import type { Harbour } from "./harbour";
 /** Puts each name above its ship. Better matches go first; later ones step up out of the way. Returns the way to stop. */
 export function openPier(host: HTMLElement) {
   const plates = [...host.querySelectorAll<HTMLElement>("[data-ship]")], half = new Map<Element, number>();
-  const measure = new ResizeObserver((all) => { for (const e of all) half.set(e.target, (e.target as HTMLElement).offsetWidth / 2); });
+  const measure = new ResizeObserver((all) => { for (const { target } of all) if (target instanceof HTMLElement) half.set(target, target.offsetWidth / 2); });
   plates.forEach((p) => measure.observe(p));
   const names = (harbour: Harbour) => {
     const taken: { x: number; y: number; half: number }[] = [];

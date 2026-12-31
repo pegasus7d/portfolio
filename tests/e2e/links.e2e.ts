@@ -6,7 +6,7 @@ for (const [name, id] of MENU) {
       await page.goto(`/#${id}`);
       await landsOn(page, id);
     });
-    for (const [where, path] of [["the home page", "/"], ["the blog", "/blog"]]) {
+    for (const [where, path] of [["the home page", "/"], ["the blog", "/blog"]] as const) {
       test(`lands from the menu on ${where}`, async ({ page }) => {
         await page.goto(path);
         await page.locator("header").getByRole("link", { name, exact: true }).click();
@@ -32,7 +32,7 @@ test.describe("without the glide", () => {
 });
 
 test("the buttons in the opening land on their sections", async ({ page }) => {
-  for (const [name, id] of [["View projects", "projects"], ["Contact", "contact"]]) {
+  for (const [name, id] of [["View projects", "projects"], ["Contact", "contact"]] as const) {
     await page.goto("/");
     await page.locator("#intro").getByRole("link", { name, exact: true }).click();
     await landsOn(page, id);
@@ -80,7 +80,7 @@ test.describe("on a phone, without the glide", () => {
           bar = document.querySelector(".gu")?.getBoundingClientRect(), menu = document.querySelector("header nav")?.getBoundingClientRect();
         if (!el || !bar || !menu || !el.closest("main") || el.closest("#intro")) return "";
         const { top, bottom } = el.getBoundingClientRect(), middle = (top + bottom) / 2;
-        return middle > bar.top || middle < menu.bottom ? (el.textContent || el.getAttribute("aria-label") || el.tagName).trim().slice(0, 40) : "";
+        return middle > bar.top || middle < menu.bottom ? [el.textContent, el.getAttribute("aria-label"), el.tagName].find(Boolean)?.trim().slice(0, 40) : "";
       });
       if (lost) hidden.add(lost);
     }

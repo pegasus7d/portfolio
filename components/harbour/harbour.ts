@@ -1,5 +1,7 @@
 import { CanvasTexture, Color, Group, MathUtils, Mesh, MeshStandardMaterial, SRGBColorSpace, Vector3 } from "three";
 import type { Camera, Texture } from "three";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { halo } from "@/components/lighthouse/world/life";
 import { inHarbour as at } from "@/components/lighthouse/world/places";
 import type { Breathe } from "@/components/lighthouse/world/breathe";
@@ -11,8 +13,8 @@ import { FACES, SHORT } from "./cargo";
 
 
 /** Berths in order of the match: the best ship lies nearest. Wide screens first, then phones. */
-export const WIDE: [number, number][] = [[0, 0], [-12.6, 4], [12.6, 4], [-19, 21], [19, 21], [-6.5, 31], [8.5, 36], [27, 46]];
-export const TALL: [number, number][] = [[0.4, 1], [-3.6, 15], [4.2, 32], [-22, 9], [22, 9], [-28, 27], [28, 27], [-35, 45]];
+export const WIDE: Filled<[number, number]> = [[0, 0], [-12.6, 4], [12.6, 4], [-19, 21], [19, 21], [-6.5, 31], [8.5, 36], [27, 46]];
+export const TALL: Filled<[number, number]> = [[0.4, 1], [-3.6, 15], [4.2, 32], [-22, 9], [22, 9], [-28, 27], [28, 27], [-35, 45]];
 /** On a phone only three ships are close by; the others wait out of sight */
 const NEARBY = 3;
 const CRATES = 6;
@@ -104,7 +106,7 @@ export async function buildHarbour(build: Shipyard, map: Texture, slugs: string[
   const v = new Vector3();
   const send = () => {
     for (const ship of fleet) {
-      const [x, z] = (tall ? TALL : WIDE)[ship.rank], w = ship.water;
+      const [x, z] = itemAt(tall ? TALL : WIDE, ship.rank), w = ship.water;
       w.goalX = x; w.goalZ = z;
       // The first time, everyone sails in from open water, already in line
       if (!ship.placed) { ship.placed = true; w.x = x * 1.5; w.z = Math.min(86, z + 34); }

@@ -8,7 +8,7 @@ const tooWide = (page: Page) => page.evaluate(() => {
     if (e.closest("[aria-hidden=true]") || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || e.matches(".skip-to-content")) return false;
     const box = e.getBoundingClientRect();
     return box.width > 1 && (box.right > window.innerWidth + 1 || box.left < -1) && !swiped(e);
-  }).map((e) => `${e.tagName.toLowerCase()} "${(e.textContent ?? "").trim().slice(0, 40)}"`);
+  }).map((e) => `${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0, 40)}"`);
   if (document.documentElement.scrollWidth > window.innerWidth) out.push("the page itself, which can be pushed sideways");
   return out;
 });

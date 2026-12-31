@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { itemAt } from "@/lib/list";
 import { CHAPTERS } from "@/lib/journey";
 import { expect, jumpTo, landsOn, playUntil, test } from "./site";
 
@@ -52,7 +53,7 @@ test("the trip joins where the reader is", async ({ page }) => {
   await page.goto("/");
   await jumpTo(page, "#graph");
   await page.getByRole("button", { name: "Sail on for me" }).click();
-  await expect(page.getByRole("complementary", { name: "Your guide" })).toContainText(CHAPTERS[4].say);
+  await expect(page.getByRole("complementary", { name: "Your guide" })).toContainText(itemAt(CHAPTERS, 4).say);
 });
 
 /** The trip is counting down to its start */
