@@ -33,7 +33,7 @@ export default function JourneyRail() {
       className="pointer-events-none fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 xl:block"
       aria-label="On-page sections"
     >
-      <ul className="pointer-events-auto flex flex-col gap-2 rounded-full border border-white/[0.08] bg-[var(--bg)]/75 px-2 py-4 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.65)] backdrop-blur-xl">
+      <ul className="pointer-events-auto flex flex-col rounded-full border border-white/[0.08] bg-[var(--bg)]/75 px-1 py-2 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.65)] backdrop-blur-xl">
         {JOURNEY_STEPS.map((step) => {
           const active = activeId === step.id;
           const isContact = step.id === "contact";
@@ -44,15 +44,18 @@ export default function JourneyRail() {
                 title={step.navLabel}
                 aria-current={active ? "location" : undefined}
                 onClick={() => scrollToSectionId(step.id)}
-                className={[
-                  "relative flex h-2.5 w-2.5 items-center justify-center rounded-full transition-transform duration-200",
+                className="group flex h-6 w-6 items-center justify-center"
+              >
+                <span
+                  className={[
+                  "h-2.5 w-2.5 rounded-full transition-transform duration-200",
                   active
                     ? isContact
                       ? "scale-125 bg-gradient-to-br from-violet-400 to-indigo-400 shadow-[0_0_12px_rgba(167,139,250,0.75)]"
                       : "scale-125 bg-gradient-to-br from-indigo-400 to-blue-400 shadow-[0_0_12px_rgba(99,102,241,0.85)]"
-                    : "bg-white/20 hover:scale-110 hover:bg-white/40",
+                    : "bg-white/20 group-hover:scale-110 group-hover:bg-white/40",
                 ].join(" ")}
-              >
+                />
                 <span className="sr-only">{step.navLabel}</span>
               </button>
             </li>

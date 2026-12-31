@@ -52,7 +52,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen max-w-full overflow-x-hidden bg-background font-sans text-foreground antialiased">
+      <body className="min-h-screen max-w-full overflow-x-clip bg-background font-sans text-foreground antialiased">
         {/* Ambient background glow */}
         <div className="ambient-glow" aria-hidden="true" />
         <div
@@ -68,7 +68,7 @@ export default function RootLayout({
         </a>
         <MotionProvider>
         <Navbar />
-        <main id="main-content" className="min-w-0 max-w-full overflow-x-hidden pt-16">
+        <main id="main-content" className="min-w-0 max-w-full overflow-x-clip pt-16">
           {children}
         </main>
         <JourneyRail />

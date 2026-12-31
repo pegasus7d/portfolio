@@ -4,6 +4,11 @@ slug: "command-center"
 summary: "Local browser cockpit for Claude Code: work, sessions, cost, models and memory in one place"
 outcome: "Every session's cost and progress streams live, and nothing is sent out without a click"
 repo: "https://github.com/pegasus7d/Command-Center"
+diagram:
+  - - { name: "Python engine", note: "collects the data" }
+  - - { name: "Rust API", note: "axum and a job queue" }
+  - - { name: "Live page", note: "Next.js, streamed" }
+  - - { name: "Your click", note: "before anything sends" }
 stack: ["Rust", "axum", "Next.js", "TypeScript", "Python", "SSE"]
 date: "2026-07-12"
 status: "active"

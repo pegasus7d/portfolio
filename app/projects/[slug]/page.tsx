@@ -4,6 +4,8 @@ import { GithubIcon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
+import SystemDiagram from "@/components/projects/SystemDiagram";
+import FilmStory from "@/components/story/FilmStory";
 import { getProjectBySlug, getProjectSlugs } from "@/lib/content";
 
 interface Props {
@@ -22,6 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: project.title,
     description: project.summary,
+    openGraph: { title: `${project.title} | Debayan Biswas`, description: project.summary, type: "article", images: ["/opengraph-image"] },
   };
 }
 
@@ -31,7 +34,8 @@ export default async function ProjectPage({ params }: Props) {
   if (!project) notFound();
 
   return (
-    <article className="mx-auto w-full min-w-0 max-w-3xl px-4 py-20 sm:px-6 sm:py-24 md:py-32">
+    <article className="py-20 sm:py-24 md:py-32">
+      <div className="mx-auto w-full min-w-0 max-w-3xl px-4 sm:px-6">
       <Link
         href="/#projects"
         className="text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
@@ -67,6 +71,17 @@ export default async function ProjectPage({ params }: Props) {
         )}
       </header>
 
+      {project.diagram && (
+        <section className="mt-10">
+          <h2 className="mb-4 text-xl font-semibold">How it works</h2>
+          <SystemDiagram steps={project.diagram} label={`How ${project.title} works`} />
+        </section>
+      )}
+      </div>
+
+      {project.video && <FilmStory />}
+
+      <div className="mx-auto w-full min-w-0 max-w-3xl px-4 sm:px-6">
       {project.video && (
         <figure className="mt-10">
           <video
@@ -87,6 +102,7 @@ export default async function ProjectPage({ params }: Props) {
         className="prose-custom mt-10"
         dangerouslySetInnerHTML={{ __html: project.html }}
       />
+      </div>
     </article>
   );
 }

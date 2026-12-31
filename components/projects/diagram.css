@@ -1,0 +1,54 @@
+/* Runs down the page on phones and across it on wider screens */
+.sd {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  background: radial-gradient(80% 90% at 50% 0%, rgba(10, 132, 255, 0.14), transparent 70%), #0b0b0d;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.sd-step { display: flex; flex-direction: column; align-items: stretch; }
+.sd-nodes { display: grid; gap: 0.5rem; }
+.sd-node {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 400ms ease, transform 500ms var(--ease-out-strong);
+  transition-delay: calc(var(--i) * 260ms);
+}
+.sd-link {
+  position: relative;
+  align-self: center;
+  width: 2px;
+  height: 2rem;
+  overflow: hidden;
+  background: rgba(10, 132, 255, 0.5);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 260ms var(--ease-out-strong);
+  transition-delay: calc(var(--i) * 260ms - 130ms);
+}
+/* The request: passes along each link in turn, three times, then rests */
+.sd-link i { position: absolute; inset: 0; background: linear-gradient(transparent, #9fd0ff, transparent); opacity: 0; }
+.sd[data-on] .sd-node { opacity: 1; transform: none; }
+.sd[data-on] .sd-link { transform: none; }
+.sd[data-on] .sd-link i { animation: sd-down 1800ms ease-in-out calc(1400ms + var(--i) * 260ms) 3 both; }
+@keyframes sd-down { 0% { transform: translateY(-100%); opacity: 1; } 35%, 100% { transform: translateY(100%); opacity: 0; } }
+
+@media (min-width: 768px) {
+  .sd { flex-direction: row; align-items: center; }
+  .sd-step { flex: 1 1 0; flex-direction: row; align-items: center; min-width: 0; }
+  .sd-step:first-child { flex-grow: 0.8; }
+  .sd-nodes { flex: 1; min-width: 0; }
+  .sd-link { width: 2rem; height: 2px; flex: none; transform: scaleX(0); transform-origin: left; }
+  .sd-link i { background: linear-gradient(90deg, transparent, #9fd0ff, transparent); }
+  .sd[data-on] .sd-link i { animation-name: sd-across; }
+  @keyframes sd-across { 0% { transform: translateX(-100%); opacity: 1; } 35%, 100% { transform: translateX(100%); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-node, .sd-link { opacity: 1; transform: none; transition: none; }
+  .sd[data-on] .sd-link i { animation: none; }
+}

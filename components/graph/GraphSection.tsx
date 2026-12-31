@@ -167,9 +167,8 @@ export default function GraphSection({ projects }: GraphSectionProps) {
           data-sys-sub
           className="mt-2 max-w-2xl text-base text-[var(--text-muted)]"
         >
-          How I think in systems: platforms, data paths, and APIs working
-          together — not a pile of isolated tools. Hover to trace connections;
-          click a technology for where I have used it.
+          The tools I have used and how they connect. Hover to trace a link,
+          or click a tool to see where I used it.
         </p>
 
       </div>
@@ -242,8 +241,7 @@ export default function GraphSection({ projects }: GraphSectionProps) {
         </div>
 
         <p className="mt-6 text-center text-xs text-[var(--text-muted)]/55">
-          Calm motion by design — click empty space on the map to clear your
-          selection.
+          Click empty space on the map to clear your selection.
         </p>
 
         <div className="relative mx-auto mt-4 w-full max-w-[1600px] px-4 sm:px-8">

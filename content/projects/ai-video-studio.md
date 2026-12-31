@@ -37,4 +37,4 @@ Bun, TypeScript, Python, React, Hono, SQLite, ffmpeg, Whisper, FLUX, Ollama
 
 ## Outcome
 
-A finished narrated video from one page of notes, with no API keys and no per-minute cost. The editing agent is gated by an eval harness that must pass its oracle at 100 percent.
+A finished narrated video from one page of notes, with no API keys and no per-minute cost. The editing agent only ships when it passes every test in its evaluation set.

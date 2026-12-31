@@ -3,6 +3,11 @@ title: "Distributed Encode Pipeline"
 slug: "distributed-encode"
 summary: "KEDA-driven autoscaling video encode on Kubernetes"
 outcome: "Scales workers from 1 to 5 on queue depth, cutting idle worker time by 35%"
+diagram:
+  - - { name: "Video chunks", note: "on shared NFS storage" }
+  - - { name: "Redis queue", note: "BullMQ encode jobs" }
+    - { name: "KEDA", note: "scales workers on queue depth" }
+  - - { name: "1 to 5 workers", note: "FFmpeg on Kubernetes" }
 stack: ["Kubernetes", "Docker", "Redis", "BullMQ", "NFS", "KEDA", "FFmpeg"]
 date: "2024-07-01"
 status: "archived"

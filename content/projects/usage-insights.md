@@ -3,6 +3,12 @@ title: "Usage Insights"
 slug: "usage-insights"
 summary: "Production analytics platform for AI agent metrics at Cimba.ai"
 outcome: "First-time visibility into agent latency, failures and LLM spend for 10 enterprise customers"
+diagram:
+  - - { name: "Agent platform", note: "latency, tokens, failures" }
+    - { name: "Google Sheets", note: "synced data" }
+  - - { name: "Analytics API", note: "Java, OAuth 2.0, Redis" }
+    - { name: "DuckDB pipeline", note: "files, processed async" }
+  - - { name: "Dashboard", note: "React, ECharts, CSV export" }
 stack: ["Java", "React", "ECharts", "Redis", "DuckDB", "Azure AI Search"]
 date: "2025-08-01"
 status: "active"
