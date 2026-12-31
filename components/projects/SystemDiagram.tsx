@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useInView } from "@/hooks/useInView";
 import "./diagram.css";
 
 export interface DiagramNode {
@@ -10,23 +10,7 @@ export interface DiagramNode {
 
 /** A system drawn as steps: parts appear in order, then a request runs along the links. */
 export default function SystemDiagram({ steps, label }: { steps: DiagramNode[][]; label: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [seen, setSeen] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setSeen(true);
-        observer.disconnect();
-      },
-      { threshold: 0.35 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const { ref, inView: seen } = useInView<HTMLDivElement>({ threshold: 0.35 });
 
   return (
     <div ref={ref} className="sd" data-on={seen || undefined} role="group" aria-label={label}>

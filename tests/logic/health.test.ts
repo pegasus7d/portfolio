@@ -1,0 +1,33 @@
+import { expect, test } from "bun:test";
+import { covered, packages, rules, tests, verdict } from "@/scripts/health/read.mjs";
+
+/** A health screen that says Good when something is wrong is worse than none */
+const half = { percent: 80, lines: 100, files: [{ ran: 0 }, { ran: 80 }] };
+
+test("a check that could not run is broken, never good", () => {
+  expect(tests(false, "command not found", "bun run test").word).toBe("Broken");
+  expect(tests(true, "nothing here", "bun run test").word).toBe("Broken");
+  expect(rules(false, "eslint crashed", true)).toMatchObject({ word: "Broken", says: "it could not run" });
+  expect(rules(true, "", false).word).toBe("Broken");
+});
+test("it counts what both test programs print", () => {
+  expect(tests(true, " 17 pass\n 0 fail", "x").says).toBe("all 17 passed");
+  expect(tests(false, "  2 failed\n  105 passed (50s)", "x").says).toBe("2 of 107 failed");
+  expect(tests(true, "  2 skipped\n  105 passed (50s)", "x").word).toBe("Look at this");
+});
+test("coverage may wobble, but not fall", () => {
+  expect(covered(half, 80.9).word).toBe("Good");
+  expect(covered(half, 81.1)).toMatchObject({ word: "Broken", says: "80% of 100 lines ran, 1 file never. It was 81.1%" });
+});
+test("no answer from the internet is not the same as no problems", () => {
+  expect(packages("error: could not connect")).toBeUndefined();
+  expect(packages("bun audit v1\n{}")?.word).toBe("Good");
+  expect(packages("{\"next\":[{\"severity\":\"high\"},{\"severity\":\"low\"}]}")).toMatchObject({ word: "Look at this", says: "2 known problems, 1 serious" });
+});
+test("the first line names the worst thing", () => {
+  const good = { title: "Types", word: "Good" }, look = { title: "Dead code", word: "Look at this" }, broken = { title: "Rules", word: "Broken" };
+  expect(verdict([good]).says).toBe("Everything is fine.");
+  expect(verdict([good, { ...good, old: true }]).says).toStartWith("Good so far, but 1 slow check is older");
+  expect(verdict([good, look]).says).toBe("Nothing is broken. Look at: Dead code.");
+  expect(verdict([good, look, broken])).toEqual({ word: "Broken", says: "Broken: Rules. Repair this before you publish." });
+});

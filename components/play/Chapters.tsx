@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useWhileInView } from "@/hooks/useInView";
+import { useTimer } from "@/hooks/useTimer";
 import { wantsCalm } from "@/lib/motion";
 import "./play.css";
 
@@ -16,16 +18,12 @@ export default function Chapters() {
   const root = useRef<HTMLDivElement>(null);
   const held = useRef(false);
 
-  useEffect(() => {
-    if (wantsCalm()) return;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const seen = new IntersectionObserver(([entry]) => {
-      clearInterval(timer);
-      if (entry.isIntersecting && !held.current) timer = setInterval(() => { if (!held.current) setAt((a) => Math.min(CHAPTERS.length - 1, a + 1)); }, 2600);
-    }, { threshold: 0.5 });
-    if (root.current) seen.observe(root.current);
-    return () => { seen.disconnect(); clearInterval(timer); };
-  }, []);
+  const timer = useTimer();
+  useWhileInView(root, () => {
+    if (wantsCalm() || held.current) return;
+    timer.start(2600, () => { if (!held.current) setAt((a) => Math.min(CHAPTERS.length - 1, a + 1)); });
+    return timer.stop;
+  }, { threshold: 0.5 });
 
   const now = CHAPTERS[at];
   return (
