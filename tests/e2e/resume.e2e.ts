@@ -2,11 +2,12 @@ import { devices, type Page } from "@playwright/test";
 import { expect, test } from "./site";
 
 /** Opens the resume by keyboard, tries to leave it by keyboard, closes it, and looks for the way back */
-async function readAndClose(page: Page, link: ReturnType<Page["locator"]>) {
+async function keyboardStaysInside(page: Page, link: ReturnType<Page["locator"]>) {
   await link.focus();
   await page.keyboard.press("Enter");
   const sheet = page.getByRole("dialog", { name: "Resume" });
   await expect(sheet).toBeVisible();
+  // by class: the sheet of paper around all the words
   await expect(sheet.locator("[data-paper]"), "The paper should get the keyboard, so the arrow keys scroll it").toBeFocused();
   await expect(sheet).toContainText("Cimba.ai");
   expect(await sheet.evaluate((d) => d.scrollWidth - d.clientWidth), "The resume is wider than the screen").toBeLessThanOrEqual(0);
@@ -25,7 +26,7 @@ async function readAndClose(page: Page, link: ReturnType<Page["locator"]>) {
 
 test("the resume keeps the keyboard inside and gives it back", async ({ page }) => {
   await page.goto("/");
-  await readAndClose(page, page.locator("header").getByRole("link", { name: "Resume", exact: true }));
+  await keyboardStaysInside(page, page.locator("header").getByRole("link", { name: "Resume", exact: true }));
 });
 
 test("a press beside the paper closes the resume, a press on it does not", async ({ page }) => {
@@ -52,7 +53,7 @@ test.describe("on a phone", () => {
   test("the resume opens from the menu, and Escape closes only the resume", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Open menu" }).tap();
-    await readAndClose(page, page.locator("#mobile-menu").getByRole("link", { name: "Resume", exact: true }));
+    await keyboardStaysInside(page, page.locator("#mobile-menu").getByRole("link", { name: "Resume", exact: true }));
     await expect(page.locator("#mobile-menu")).toBeVisible();
   });
 });

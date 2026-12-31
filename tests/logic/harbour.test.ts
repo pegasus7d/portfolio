@@ -41,6 +41,7 @@ for (const [screen, berths] of [["wide", WIDE], ["phone", TALL]] as const) {
     for (let change = 1; change <= CHANGES; change++) {
       const where = `Change ${change} on the ${screen} screen. See it again with: SEED=${SEED} bun run test`;
       shuffled(berths, roll).forEach(([x, z], i) => { fleet[i].goalX = x; fleet[i].goalZ = z; });
+      // on purpose: a change without a way through is counted, and too many of them fail
       if (!route(fleet)) {
         if (++lost > MOST_WITHOUT_ROUTE) throw new Error(`Harbour control found no way through ${lost} times, so ships cut across each other too often. ${where}`);
         for (const s of fleet) { s.x = s.goalX; s.z = s.goalZ; s.vx = s.vz = 0; s.path = undefined; }
@@ -54,7 +55,7 @@ for (const [screen, berths] of [["wide", WIDE], ["phone", TALL]] as const) {
         fleet.forEach(steer);
         const hulls = fleet.map(keel);
         for (let a = 0; a < fleet.length; a++) for (let b = a + 1; b < fleet.length; b++) {
-          // Far apart is the usual case, and quick to see
+          // on purpose: hulls this far apart cannot touch, and that is quick to see
           if (Math.hypot(fleet[a].x - fleet[b].x, fleet[a].z - fleet[b].z) > 2 * HALF_KEEL + HULL_WIDTH) continue;
           const gap = between(hulls[a], hulls[b]) - HULL_WIDTH;
           if (gap < 0) throw new Error(`Ships ${a} and ${b} touch after ${clock.toFixed(1)} s: their hulls overlap by ${(-gap).toFixed(1)}. ${where}`);

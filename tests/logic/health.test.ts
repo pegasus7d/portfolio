@@ -14,7 +14,7 @@ test("things to clean up are counted, and a search that crashed is broken", () =
   expect(twice(false, "Twice: 3 things to repair.")).toMatchObject({ word: "Look at this", says: "3 things to repair" });
   expect(twice(false, "TypeError").word).toBe("Broken");
 });
-test("it counts what both test programs print", () => {
+test("the number of tests is read from both test programs", () => {
   expect(tests(true, " 17 pass\n 0 fail", "x").says).toBe("all 17 passed");
   expect(tests(false, "  2 failed\n  105 passed (50s)", "x").says).toBe("2 of 107 failed");
   expect(tests(true, "  2 skipped\n  105 passed (50s)", "x").word).toBe("Look at this");

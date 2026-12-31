@@ -1,4 +1,4 @@
-import { expect, jumpTo, landsOn, MENU, test } from "./site";
+import { backToTop, expect, jumpTo, landsOn, MENU, test } from "./site";
 
 for (const [name, id] of MENU) {
   test.describe(`the link to ${name}`, () => {
@@ -55,6 +55,6 @@ test("the address and the menu follow the reader", async ({ page }) => {
     await expect(page).toHaveURL(new RegExp(`/#${id}$`));
     await expect(page.locator("header").getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "location");
   }
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await backToTop(page);
   await expect(page).toHaveURL(/\/$/);
 });

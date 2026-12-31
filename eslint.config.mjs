@@ -3,6 +3,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { cssRules, plainText, pluginRules, rules } from "./eslint-rules/index.mjs";
+import { testRules } from "./eslint-rules/tests.mjs";
 
 const a11y = nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"];
 const code = { ...rules, ...pluginRules(a11y) };
@@ -38,6 +39,16 @@ export default defineConfig([
       eqeqeq: ["error", "smart"],
       "no-console": ["error", { allow: ["warn", "error"] }],
     },
+  },
+  {
+    files: ["tests/**/*.ts"],
+    plugins: { tests: { rules: testRules } },
+    rules: on(testRules, "tests"),
+  },
+  {
+    // Rewritten on the branches world, scroll and panels (1 Jan 2027), so its two old tests stay as they are here. Delete this part when those are merged
+    files: ["tests/e2e/3d.e2e.ts"],
+    rules: { "tests/test-finds": "off" },
   },
   {
     files: ["**/*.css"],

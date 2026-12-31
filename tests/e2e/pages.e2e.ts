@@ -1,17 +1,26 @@
-import { expect, PAGES, test } from "./site";
+import type { Page, Request } from "@playwright/test";
+import { expect, PAGES, readDown, test } from "./site";
+
+/** What a page has asked for and not got yet, by name. A film is left out: it goes on arriving while it plays. */
+function stillComing(page: Page) {
+  const open = new Set<Request>();
+  let last = Date.now();
+  page.on("request", (file) => { if (file.resourceType() !== "media") { open.add(file); last = Date.now(); } });
+  page.on("requestfinished", (file) => open.delete(file));
+  page.on("requestfailed", (file) => open.delete(file));
+  // One late part can ask for the next one
+  return () => [...open].map((file) => file.url()).concat(Date.now() - last < 500 ? ["the page asked for something a moment ago"] : []);
+}
 
 for (const path of PAGES) {
   test(`${path} loads whole, with no error and no missing file`, async ({ page }) => {
+    const files = stillComing(page);
     await page.goto(path);
     await expect(page.locator("h1").first()).toBeVisible();
-    // Read down the page like a visitor, so every part that loads late does load
-    await page.evaluate(async () => {
-      const frame = () => new Promise(requestAnimationFrame);
-      for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight / 2) { window.scrollTo({ top: y, behavior: "instant" }); for (let i = 0; i < 4; i++) await frame(); }
-    });
+    await readDown(page);
     const broken = () => page.locator("img").evaluateAll((all) => (all as HTMLImageElement[]).filter((i) => i.checkVisibility() && !(i.complete && i.naturalWidth)).map((i) => i.src));
     await expect.poll(broken, "These pictures never arrived").toEqual([]);
-    await page.waitForLoadState("networkidle");
+    await expect.poll(files, "These files never arrived").toEqual([]);
   });
 }
 

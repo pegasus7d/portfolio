@@ -1,5 +1,5 @@
 import { readdirSync } from "node:fs";
-import { expect, test as plain, type Page } from "@playwright/test";
+import { expect, test as plain, type Locator, type Page } from "@playwright/test";
 import { noteWhatRan } from "./ran";
 
 const slugs = (kind: string) => readdirSync(`content/${kind}`).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();
@@ -73,3 +73,16 @@ export async function playUntil(page: Page, seconds: number, seen: () => Promise
   }
   if (!(await seen())) throw new Error(`${complaint} Waited ${seconds} seconds on the page's clock.`);
 }
+
+/** The same for a part that was already found */
+export const bringUp = (part: Locator) => part.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
+/** Reads down the whole page like a visitor, so every part that loads late does load */
+export const readDown = (page: Page) => page.evaluate(async () => {
+  const frame = () => new Promise(requestAnimationFrame);
+  for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight / 2) { window.scrollTo({ top: y, behavior: "instant" }); for (let i = 0; i < 4; i++) await frame(); }
+});
+export const backToTop = (page: Page) => page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+
+/** A demo with its "Play it for me" bar */
+// by class: some demos stand in a named region and some do not
+export const demoOn = (page: Page, which = 0) => page.locator(".gd").nth(which);

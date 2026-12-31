@@ -32,7 +32,7 @@ test("a post is found by its address, with its table as a table", async () => {
   // Its file is called new.md, but the address in the file counts
   expect(await content.getPostBySlug("new")).toBeNull();
 });
-test("without any projects the site still works", () => {
+test("without any projects the list is empty, and nothing breaks", () => {
   expect(content.getAllProjects()).toEqual([]);
 });
 test("a date is the same day for every reader, wherever they live", () => {

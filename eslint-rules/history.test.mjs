@@ -8,12 +8,13 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import css from "@eslint/css";
-import { Linter } from "eslint";
+import { ESLint, Linter } from "eslint";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import tseslint from "typescript-eslint";
 import { cssRules, plainText, pluginRules, rules } from "./index.mjs";
+import { testRules } from "./tests.mjs";
 
-const code = { ...rules, ...pluginRules(nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"]) };
+const code = { ...rules, ...pluginRules(nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"]), ...testRules };
 
 /** [rule, commit that fixed it, file, what went wrong]. "added" and "today": it came with that commit and was only fixed later. */
 const CASES = [
@@ -40,6 +41,11 @@ const CASES = [
   ["shared-colour", "d83a3b9", "components/journey/ChapterTitle.tsx", "Gold typed by hand"],
   ["scene-keeps-up", "283af3d", "components/sections/Hero.tsx", "The first words stayed on top of the career map", "added", "today"],
   ["image-size", "5e215b6", "components/play/Highlights.tsx", "Logos without a size", "added", "today"],
+  ["test-waits", "25eb820", "tests/e2e/pages.e2e.ts", "Waited for a quiet network", "added", "today"],
+  ["test-steps", "25eb820", "tests/e2e/pages.e2e.ts", "Its own way to scroll", "added", "today"],
+  ["test-finds", "25eb820", "tests/e2e/hero.e2e.ts", "Found a button by its class", "added", "today"],
+  ["test-checks", "25eb820", "tests/e2e/resume.e2e.ts", "A test whose helper did not say that it checks", "added", "today"],
+  ["test-no-way-out", "25eb820", "tests/logic/harbour.test.ts", "Stepped over checks without saying why", "added", "today"],
 ];
 
 /** [rule, file name, how many problems, wrong, right] */
@@ -76,6 +82,13 @@ const SMALL = [
   ["gentle-video", "film.tsx", 2, "const a = <video autoPlay={isLight()} preload='none' />; const b = <video src='a.mp4' />;", "const a = <video autoPlay={!isLight()} preload='none' />; const b = <video autoPlay={false} preload='none' />;"],
   ["named-events", "events.tsx", 2, "new CustomEvent(`star-${a}`); el.addEventListener('star-found', f);", "new CustomEvent(STAR_FOUND); el.addEventListener('pointermove', f); document.addEventListener('DOMContentLoaded', f);"],
   ["keep-the-role", "map.tsx", 1, "const a = <button type='button' role='img' onClick={f} />;", "const a = <button type='button' aria-label='Map' onClick={f} />;"],
+  ["test-checks", "tests/e2e/a.e2e.ts", 4, "const openMenu = async (page) => { await page.click(\"a\"); await expect(page).toHaveURL(\"/\"); }; const menuIsOpen = async (page) => { await page.click(\"a\"); };\ntest(\"the menu opens for everyone\", async ({ page }) => { await page.goto(\"/\"); });test(\"the menu opens for everyone\", async ({ page }) => { await openMenu(page); });test(\"the menu opens for everyone\", async ({ page }) => { await menuIsOpen(page); });test(\"the menu opens for everyone\", async ({ page }) => { await page.evaluate(() => { expect(1); }); });", "const menuIsOpen = async (page) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }; const goneUntil = () => { throw new Error(\"no\"); };\ntest(\"the menu opens for everyone\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); });test(\"the menu opens for everyone\", async ({ page }) => { await menuIsOpen(page); });test(\"the menu opens for everyone\", async ({ page }) => { await landsOn(page, \"about\"); });test(\"the menu opens for everyone\", async ({ page }) => { goneUntil(); });test.describe(\"a\", () => { test.use({ a: 1 }); });"],
+  ["test-waits", "tests/e2e/a.e2e.ts", 5, "test(\"the menu opens for everyone\", async ({ page }) => { await page.waitForTimeout(300); await new Promise((done) => setTimeout(done, 300)); await page.waitForLoadState(\"networkidle\"); expect(await page.getByRole(\"dialog\").isVisible()).toBe(true); expect(await page.locator(\"p\").count()).toBe(2); });", "test(\"the menu opens for everyone\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); test.setTimeout(60_000); await expect(page.locator(\"p\")).toHaveCount(2); expect(await page.evaluate(() => scrollY)).toBe(0); });"],
+  ["test-runs", "tests/logic/a.test.ts", 5, "test.only(\"a b c\", f); test.describe.only(\"a\", f); describe.skip(\"the menu on a phone\", f); test.skip(\"the menu opens for all\", f); test.skip(slow, \"slow\");", "test(\"a b c\", f); test.skip(!chip, \"This machine has no graphics chip\"); test.describe(\"a\", f); list.only();"],
+  ["test-finds", "tests/e2e/a.e2e.ts", 4, "page.locator(\".hl-button\"); page.locator(\"#intro [data-intro]\"); page.locator(`.vy-${a} svg`); jumpTo(page, \".hb\");", "page.getByRole(\"button\", { name: \"Work highlights\" }); page.locator(\"#about h2\"); page.locator(\"main a[href='/']\"); page.locator(\"img[src$='.webp']\");\n// by class: the boat is a drawing without words\npage.locator(\".vy-boat\"); log(\".a\");"],
+  ["test-no-way-out", "tests/e2e/a.e2e.ts", 7, "test(\"the menu opens for everyone\", async ({ page }) => { if (await a.isVisible()) { await expect(page.getByRole(\"dialog\")).toBeVisible(); } if (!a) return; for (const x of y) { if (x) continue; expect(x).toBe(1); } a && expect(a).toBe(1); a ? expect(a).toBe(1) : 0; try { await expect(page.getByRole(\"dialog\")).toBeVisible(); } catch { } await a.click().catch(() => {}); });", "const near = (a) => { if (!a) return 0; return 1; };\ntest(\"the menu opens for everyone\", async ({ page }) => { if (!a) throw new Error(\"no menu\"); if (a > 1) lost.push(a); await page.evaluate(() => { if (!a) return; }); const b = a ? 1 : 2; try { f(); } catch (e) { throw e; }\n// on purpose: a phone has no menu bar\nif (phone) return;\nawait expect(page.getByRole(\"dialog\")).toBeVisible(); });"],
+  ["test-names", "tests/e2e/a.e2e.ts", 7, "test(\"should open the menu\", f1(() => {})); test(\"should open the menu\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test(\"test the menu now\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test(\"the menu works on phones\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test(\"landsOn finds the part\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test(\"the .hl-button opens a list\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test(\"menu\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test.describe(\"menu\", () => { test(\"opens\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); });", "test.describe(\"the menu on a phone\", () => { test(\"opens\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); }); test(\"the menu closes with Escape\", async ({ page }) => { await expect(page.getByRole(\"dialog\")).toBeVisible(); }); test.beforeEach(async () => {});"],
+  ["test-steps", "tests/e2e/a.e2e.ts", 5, "import { expect, test } from \"@playwright/test\"; page.goto(\"https://debayan.vercel.app/\"); part.scrollIntoViewIfNeeded(); page.evaluate(() => window.scrollTo(0, 0));", "import { devices, type Page } from \"@playwright/test\"; import { expect, jumpTo, test } from \"./site\"; page.goto(\"/blog\"); jumpTo(page, \"#about\"); page.mouse.wheel(0, 200);"],
 ];
 
 const show = (ref, file) => execFileSync("git", ["show", `${ref}:${file}`], { encoding: "utf8", maxBuffer: 1e8 });
@@ -104,4 +117,7 @@ for (const [name, file, wanted, wrong, right, from = "copy"] of SMALL) {
 }
 const proven = new Set([...CASES, ...SMALL].map(([name]) => name));
 for (const name of new Set([...Object.keys(code), ...Object.keys(cssRules)])) if (!proven.has(name)) { bad++; console.log(`NO CASE ${name}`); }
+// The rules for tests must also be switched on, together with the one that finds a forgotten await
+const { rules: on } = await new ESLint().calculateConfigForFile("tests/e2e/pages.e2e.ts");
+for (const name of [...Object.keys(testRules).map((n) => `tests/${n}`), "@typescript-eslint/no-floating-promises"]) if (on[name]?.[0] !== 2) { bad++; console.log(`OFF     ${name} is not switched on for tests/. See eslint.config.mjs`); }
 process.exit(bad ? 1 : 0);

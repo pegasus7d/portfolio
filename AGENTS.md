@@ -169,5 +169,30 @@ for a fixed time. For parts that play for long, let the page's clock run fast wi
 workers: more pages at once make the whole computer slow. After a new Playwright version, run
 `node_modules/.bin/playwright install --only-shell chromium` once.
 
+**How to write a test.** Every test follows one pattern, and ESLint holds it (`eslint-rules/tests.mjs`):
+
+```ts
+import { expect, test } from "./site"; // the same visitor for every test, and any console error fails it
+
+test("the highlights button opens the list, and Escape closes it", async ({ page }) => { // what a visitor gets, as a fact
+  await page.goto("/");
+  await page.getByRole("button", { name: "Work highlights" }).click();                    // find it as a visitor does
+  const list = page.getByRole("region", { name: "Work highlights" });
+  await expect(list.getByRole("listitem")).toHaveCount(7);                                // wait for what they see, and check it
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+});
+```
+
+- Every test looks at a result. A helper that does it says so in its name, like `landsOn` or `openingIsGone`.
+- Never wait for a fixed time or a quiet network. Wait for the thing itself, or let the page's clock run with `playUntil`.
+- Opening a section, scrolling and playing a demo are in `tests/e2e/site.ts`: `jumpTo`, `bringUp`, `readDown`, `backToTop`, `demoOn`, `playUntil`. Do not copy them.
+- Find by role, label or words. A section by its address, like `#about`. A class only with the reason above it: `// by class: the boat is a drawing`.
+- No `if` or `try` that can step over a check. Is stepping over right? `// on purpose:` and the reason.
+- `test.skip` needs a condition and a sentence. `test.only` never.
+- Then break the code on purpose and see the test fail. For something important, add that mistake to `scripts/mutants.mjs`.
+
+The rules cannot see if a test checks the right thing, or a class in a list of names that is used later. Read it once more as the owner would.
+
 **Resume.** The page shows words read from `public/assets/resume-new.pdf`. After changing the PDF, run
 `bun run resume` (needs poppler). Do not edit `components/resume/resume.json` by hand.
