@@ -54,7 +54,7 @@ export default function Projects({ projects }: ProjectsSectionProps) {
         {projects.map((project, i) => (
           <ProjectCard
             key={project.slug}
-            lead={i === 0}
+            lead={i === 0 || project.slug === "cimba"}
             project={project}
             highlighted={highlightSlugs.includes(project.slug)}
           />

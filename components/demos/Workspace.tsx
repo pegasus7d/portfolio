@@ -1,0 +1,226 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+const STEPS = [
+  { name: "Connect", todo: "Connect the shop's apps.", built: "I built the integrations pages and the first import, with live progress." },
+  { name: "Ask", todo: "Ask the shop a question.", built: "I built the assistant that answers in plain English, with the same numbers as the dashboard." },
+  { name: "Approve", todo: "The AI wrote a message. Change it if you like, then approve.", built: "I built the review step. Nothing is changed or sent until a person says yes." },
+  { name: "Send", todo: "Switch off server A while it is sending.", built: "I built delivery that survives a crash: another server carries on, in order, with no message sent twice." },
+  { name: "Results", todo: "Refresh the dashboard.", built: "I built dashboards that refresh from live business data without paying for the AI again." },
+];
+const APPS = [["shopify", "Shopify", "Orders and customers"], ["quickbooks", "QuickBooks", "Payments"], ["whatsapp", "WhatsApp", "Messages to customers"]];
+const PEOPLE = ["Asha", "Ben", "Carla", "Dev", "Elena", "Farid"];
+const QUESTIONS = [
+  { ask: "Which regulars have not ordered this month?", say: "Six regulars have not ordered this month. Together they usually spend $540.", bars: [["Asha", 120], ["Ben", 105], ["Carla", 95], ["Dev", 85], ["Elena", 75], ["Farid", 60]] },
+  { ask: "What sold best this week?", say: "Maple candles sold best this week, with 48 sold. Six regulars who love them have not ordered yet.", bars: [["Candles", 48], ["Mugs", 31], ["Throws", 22], ["Soap", 18], ["Cards", 11], ["Trays", 7]] },
+] as const;
+const DRAFT = "Hi {name}, we miss you at Maple & Co! Here is 10% off your next order.";
+
+/** A small shop's working day, in five steps, inside something that behaves like the product. */
+export default function Workspace() {
+  const [step, setStep] = useState(0);
+  const [reached, setReached] = useState(0);
+  const [load, setLoad] = useState(0);
+  const [asked, setAsked] = useState<number | null>(null);
+  const [answered, setAnswered] = useState(false);
+  const [draft, setDraft] = useState(DRAFT);
+  const [skip, setSkip] = useState<string[]>([]);
+  const [sentBy, setSentBy] = useState<string[]>([]);
+  const [down, setDown] = useState(false);
+  const [fresh, setFresh] = useState(false);
+  const downNow = useRef(false);
+  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
+  const pane = useRef<HTMLDivElement>(null);
+  useEffect(() => () => clearInterval(timer.current), []);
+
+  const list = PEOPLE.filter((p) => !skip.includes(p));
+  const sending = step === 3 && sentBy.length < list.length;
+  const go = (to: number) => {
+    setStep(to);
+    setReached((r) => Math.max(r, to));
+    pane.current?.focus({ preventScroll: true });
+  };
+
+  const connect = () => {
+    clearInterval(timer.current);
+    let n = 0;
+    timer.current = setInterval(() => {
+      setLoad((n += 4));
+      if (n >= 100) clearInterval(timer.current);
+    }, 60);
+  };
+  const ask = (i: number) => {
+    setAsked(i);
+    setAnswered(false);
+    clearInterval(timer.current);
+    timer.current = setInterval(() => { setAnswered(true); clearInterval(timer.current); }, 1100);
+  };
+  const send = () => {
+    clearInterval(timer.current);
+    setSentBy([]); setDown(false); downNow.current = false;
+    go(3);
+    let n = 0, wait = 0;
+    timer.current = setInterval(() => {
+      // When server A stops, server B takes a moment to notice, then carries on with the same message
+      if (downNow.current && wait < 1) { wait++; return; }
+      const by = downNow.current ? "B" : "A";
+      setSentBy((all) => [...all, by]);
+      if (++n >= list.length) clearInterval(timer.current);
+    }, 1100);
+  };
+  const again = () => {
+    clearInterval(timer.current);
+    setStep(0); setReached(0); setLoad(0); setAsked(null); setAnswered(false); setDraft(DRAFT);
+    setSkip([]); setSentBy([]); setDown(false); setFresh(false);
+  };
+
+  const q = asked === null ? null : QUESTIONS[asked];
+  const most = q ? Math.max(...q.bars.map((b) => b[1])) : 1;
+
+  return (
+    <div className="demo ws">
+      <div className="demo-bar">
+        <p className="demo-hint" aria-live="polite">{STEPS[step].todo}</p>
+        <p className="demo-count">Step {step + 1} of {STEPS.length}</p>
+      </div>
+
+      <div className="ws-app">
+        <nav className="ws-nav" aria-label="Demo steps">
+          <p>Maple &amp; Co</p>
+          {STEPS.map((s, i) => (
+            <button key={s.name} type="button" disabled={i > reached || (sending && i !== 3)} aria-current={i === step ? "step" : undefined} onClick={() => go(i)}>
+              <span aria-hidden="true">{i < reached ? "✓" : i + 1}</span>{s.name}
+            </button>
+          ))}
+        </nav>
+
+        <div className="ws-pane" key={step} ref={pane} tabIndex={-1}>
+          {step === 0 && (
+            <>
+              <h3>Connections</h3>
+              <ul className="ws-list">
+                {APPS.map(([logo, name, what], i) => {
+                  const part = Math.min(100, Math.max(0, load * 1.5 - i * 25));
+                  return (
+                    <li key={name}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- small local SVG */}
+                      <img src={`/icons/apps/${logo}.svg`} alt="" width={24} height={24} />
+                      <div><b>{name}</b><span>{what}</span></div>
+                      <em data-ok={part >= 100 || undefined}>{part >= 100 ? "Connected" : load ? `${Math.round(part)}%` : "Not connected"}</em>
+                      <i style={{ transform: `scaleX(${part / 100})` }} />
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="ws-end">
+                {load < 100
+                  ? <button type="button" className="ws-go" disabled={load > 0} onClick={connect}>{load ? "Connecting…" : "Connect all three"}</button>
+                  : <button type="button" className="ws-go" onClick={() => go(1)}>Ask a question</button>}
+              </div>
+            </>
+          )}
+
+          {step === 1 && (
+            <>
+              <h3>Ask</h3>
+              <div className="ws-chat" aria-live="polite">
+                {q ? <p className="ws-me">{q.ask}</p> : <p className="ws-idle">Pick a question. The answer comes from the apps you just connected.</p>}
+                {q && !answered && <p className="ws-think"><i /><i /><i /><span className="sr-only">Thinking</span></p>}
+                {q && answered && (
+                  <div className="ws-answer">
+                    <p>{q.say}</p>
+                    <div className="ws-bars">
+                      {q.bars.map(([name, n], i) => (
+                        <div key={name}><b>{asked === 0 ? `$${n}` : n}</b><i style={{ height: `${(n / most) * 72}px`, animationDelay: `${i * 60}ms` }} /><span>{name}</span></div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+              <div className="ws-end">
+                {answered
+                  ? <button type="button" className="ws-go" onClick={() => go(2)}>Write to them for me</button>
+                  : QUESTIONS.map((x, i) => <button key={x.ask} type="button" className="ws-chip" disabled={asked !== null} onClick={() => ask(i)}>{x.ask}</button>)}
+              </div>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <h3>Waiting for your approval</h3>
+              <label className="ws-draft">
+                <span>Message. {"{name}"} becomes each person&apos;s name.</span>
+                <textarea rows={3} maxLength={160} value={draft} onChange={(e) => setDraft(e.target.value)} />
+              </label>
+              <fieldset className="ws-people">
+                <legend>Send to</legend>
+                {PEOPLE.map((p) => (
+                  <button key={p} type="button" aria-pressed={!skip.includes(p)} onClick={() => setSkip(skip.includes(p) ? skip.filter((s) => s !== p) : [...skip, p])}>{p}</button>
+                ))}
+              </fieldset>
+              <p className="ws-idle">First one: “{draft.replace("{name}", list[0] ?? "…")}”</p>
+              <div className="ws-end">
+                <button type="button" className="ws-go" disabled={!list.length || !draft.trim()} onClick={send}>
+                  Approve and send {list.length}
+                </button>
+              </div>
+            </>
+          )}
+
+          {step === 3 && (
+            <>
+              <h3>Sending</h3>
+              <div className="ws-servers">
+                <div data-state={down ? "off" : sending ? "on" : "idle"}><b>Server A</b><span>{down ? "Switched off" : sending ? "Sending" : "Ready"}</span></div>
+                <div data-state={down && sending ? "on" : "idle"}><b>Server B</b><span>{down && sending ? "Took over" : "Ready"}</span></div>
+              </div>
+              <ol className="ws-queue">
+                {list.map((p, i) => {
+                  const by = sentBy[i];
+                  return (
+                    <li key={p} data-state={by ? "sent" : i === sentBy.length ? "now" : undefined}>
+                      <b>{p}</b><span>{by ? `Delivered once, by server ${by}` : i === sentBy.length ? "Sending…" : "Waiting"}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="ws-end">
+                {sending
+                  ? <button type="button" className="ws-stop" disabled={down} onClick={() => { downNow.current = true; setDown(true); }}>{down ? "Server A is off" : "Switch off server A"}</button>
+                  : <>
+                      <button type="button" className="ws-go" onClick={() => go(4)}>See the results</button>
+                      {!down && <button type="button" className="ws-chip" onClick={send}>Send again and switch it off</button>}
+                    </>}
+              </div>
+            </>
+          )}
+
+          {step === 4 && (
+            <>
+              <h3>Dashboard</h3>
+              <div className="ws-kpis" data-fresh={fresh || undefined}>
+                {[["Messages delivered", "0", String(list.length)], ["Orders today", "12", "16"], ["Sent twice", "0", "0"]].map(([name, a, b]) => (
+                  <div key={name}><span>{name}</span><b key={String(fresh)}>{fresh ? b : a}</b></div>
+                ))}
+              </div>
+              <svg className="ws-line" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true" data-fresh={fresh || undefined}>
+                <path d="M0 74L50 66L100 70L150 58L200 62L250 54L300 58L350 50" pathLength={1} />
+                <path d="M350 50L400 16" pathLength={1} />
+              </svg>
+              <p className="ws-idle">{fresh ? "Up to date. The refresh reused the saved steps, so the AI was not called again." : "These numbers are from this morning."}</p>
+              <div className="ws-end">
+                {fresh
+                  ? <button type="button" className="ws-chip" onClick={again}>Start the day again</button>
+                  : <button type="button" className="ws-go" onClick={() => setFresh(true)}>Refresh</button>}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      <p className="ws-built"><b>My part</b>{STEPS[step].built}</p>
+      <p className="demo-foot">A simplified copy with a made-up shop and made-up numbers. Nothing is really sent.</p>
+    </div>
+  );
+}

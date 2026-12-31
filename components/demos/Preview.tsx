@@ -48,4 +48,20 @@ function Tests() {
   );
 }
 
-export const PREVIEWS = { integrations: Apps, "ask-cimba-tests": Tests } as Record<string, () => React.ReactNode>;
+/** The project card's picture for the workspace: a question, its answer, and a person's yes */
+function Shop() {
+  return (
+    <div className="pv pv-shop">
+      <div>
+        <p>Which regulars have not ordered this month?</p>
+        <div className="pv-say">
+          <span>Six regulars. Shall I write to them?</span>
+          <div>{[72, 63, 57, 51, 45, 36].map((h, i) => <i key={h} style={{ height: `${h * 1.3}%`, animationDelay: `${0.9 + i * 0.08}s` }} />)}</div>
+        </div>
+        <b>Approve</b>
+      </div>
+    </div>
+  );
+}
+
+export const PREVIEWS = { cimba: Shop, integrations: Apps, "ask-cimba-tests": Tests } as Record<string, () => React.ReactNode>;
