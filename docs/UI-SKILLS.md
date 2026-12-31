@@ -77,3 +77,4 @@ Visitors never see that button.
 | 31 Dec 2026 | Plain text made playable: a sea chart of my career, before/after results, skills that show where they were used, all demos on the home page, "Play it for me" | `frontend-atlas`, `taste-copywriting`, `accessible-animation` | `components/play/`, `components/sections/About.tsx` |
 | 31 Dec 2026 | Moved from npm to bun: a clean install takes 0.4 s instead of 3.9 s | None | `bun.lock`, `package.json` |
 | 31 Dec 2026 | 3D logos on the sea chart, with each company's current logo. Reviewed, four notes fixed | `agentation-self-driving` | `components/play/Voyage.tsx`, `public/logos/` |
+| 31 Dec 2026 | Every project and both blog posts now have something to play with: AI workers, a render farm, crashing a film, my Claude Code skills, agent loop against compiler, merging files. Four review notes fixed | `agentation-self-driving`, `accessible-animation`, `taste-copywriting` | `components/demos/` |

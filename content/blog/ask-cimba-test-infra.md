@@ -7,7 +7,7 @@ summary: "How I replaced a 700-line Python test runner with modular Java and con
 draft: false
 ---
 
-At Cimba.ai, our LLM regression tests had grown organically. A ~700-line Python runner, 55 separate YAML files per provider, and no isolation between follow-up and general test cases. Adding a new provider meant copying an entire file tree.
+At Cimba.ai, our LLM regression tests had grown organically. A ~700-line Python runner, 55 separate YAML files (11 for each provider), and no isolation between follow-up and general test cases. Adding a new provider meant copying an entire file tree.
 
 ## The problem
 

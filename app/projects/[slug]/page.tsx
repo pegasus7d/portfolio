@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SystemDiagram from "@/components/projects/SystemDiagram";
 import Demo from "@/components/demos";
+import ClaudeSkills from "@/components/demos/ClaudeSkills";
 import { hasDemo } from "@/components/demos/slugs";
 import Chapters from "@/components/play/Chapters";
 import Proof from "@/components/play/Proof";
@@ -87,7 +88,7 @@ export default async function ProjectPage({ params }: Props) {
       )}
       </div>
 
-      {hasDemo(slug) && (
+      {hasDemo(slug) && !project.video && (
         <section aria-label={`Try ${project.title}`} className="mx-auto mt-10 w-full max-w-5xl px-4 sm:px-6">
           <Demo slug={slug} />
         </section>
@@ -106,6 +107,13 @@ export default async function ProjectPage({ params }: Props) {
         <section className="mt-16">
           <h2 className="mb-4 text-xl font-semibold">The story so far</h2>
           <Chapters />
+        </section>
+      )}
+
+      {slug === "cimba" && (
+        <section id="skills" className="mt-16 scroll-mt-24">
+          <h2 className="mb-4 text-xl font-semibold">Skills I wrote for Claude Code</h2>
+          <ClaudeSkills />
         </section>
       )}
 
@@ -135,6 +143,16 @@ export default async function ProjectPage({ params }: Props) {
           </figcaption>
         </figure>
       )}
+      </div>
+
+      {project.video && (
+        <section aria-labelledby="try" className="mx-auto mt-16 w-full max-w-5xl px-4 sm:px-6">
+          <h2 id="try" className="mb-4 text-xl font-semibold">Now try to break it</h2>
+          <Demo slug={slug} />
+        </section>
+      )}
+
+      <div className="mx-auto w-full min-w-0 max-w-3xl px-4 sm:px-6">
 
       <div
         className="prose-custom mt-10"

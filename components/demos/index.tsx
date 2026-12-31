@@ -1,6 +1,9 @@
 import type { ComponentType } from "react";
+import Cockpit from "./Cockpit";
 import Compile from "./Compile";
+import Encode from "./Encode";
 import Judge from "./Judge";
+import Rerun from "./Rerun";
 import Switchboard from "./Switchboard";
 import Week from "./Week";
 import Workspace from "./Workspace";
@@ -11,6 +14,9 @@ const DEMOS: Record<string, ComponentType> = {
   "ask-cimba-tests": Judge,
   "usage-insights": Week,
   intentflow: Compile,
+  "command-center": Cockpit,
+  "distributed-encode": Encode,
+  "ai-video-studio": Rerun,
 };
 
 /** Something the visitor can use, for the projects that have one */

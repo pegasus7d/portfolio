@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
+import PostDemo from "@/components/demos/Posts";
 import { getPostBySlug, getPostSlugs } from "@/lib/content";
 
 interface Props {
@@ -58,6 +59,10 @@ export default async function BlogPost({ params }: Props) {
           ))}
         </div>
       </header>
+
+      <div className="mt-10">
+        <PostDemo slug={slug} />
+      </div>
 
       <div
         className="prose-custom mt-10"
