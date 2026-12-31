@@ -75,3 +75,9 @@ body:has([data-world="afloat"]) .vy-boat { visibility: hidden; }
   /* by hand: the same logos, smaller */
   .vy-mark { width: 72px; height: 34px; margin-left: -36px; bottom: calc(100% + 26px); } .vy-mark[data-round] { width: 56px; height: 56px; margin-left: -28px; bottom: calc(100% + 22px); } .vy-mark img { padding: 2px var(--spacing-1); } .vy-mark img[src*="ittiam"] { padding: 7px 9px; } .vy-mark img[src*="iitkgp"] { padding: 6px; }
 }
+/* On a computer there is room for larger signs and names on the same map */
+@media (min-width: 1024px) and (min-height: 800px) {
+  .vy-port b { font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
+  /* by hand: the same logos, a third larger */
+  .vy-mark { width: 96px; height: 45px; margin-left: -48px; } .vy-mark[data-round] { width: 72px; height: 72px; margin-left: -36px; } .vy-mark img[src*="ittiam"] { padding: 9px var(--spacing-3); }
+}

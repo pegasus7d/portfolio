@@ -27,7 +27,7 @@
     /* Room to travel between two chapters. Never a whole screen, or there is only water. */
     & :is(#projects, #skills, #graph, #contact) { margin-top: 36svh; }
     @media (max-width: 767px) { & :is(#projects, #skills, #graph, #contact) { margin-top: 20svh; } }
-    & :is(#about, #projects, #skills, #graph, #contact) { padding-top: 0; }
+    & :is(#about, #projects, #skills, #graph, #contact) { padding-block: 0; }
     & .scene > header { margin-bottom: 0; }
     & .scene { display: flex; flex-direction: column; min-height: var(--scene); }
     /* What follows begins at the very foot of the screen: its edge can be seen beside the bar, its words not yet */
@@ -40,6 +40,8 @@
     /* Where have I worked? The chart is as large as fits, and never wider than its box */
     & .vy-chart { margin: auto auto 0; }
     & .vy-slider { margin: var(--spacing-3) 0 auto; }
+    /* On a phone the card follows below, so the free room is above the map */
+    @media (max-width: 767px) { & .vy-slider { margin-bottom: 0; } }
     @media (min-width: 768px) and (min-height: 500px) { & :is(.vy-chart, .vy-slider) { width: min(100%, (var(--scene) - 232px) * 1.125); margin-left: 0; } & .vy .vy-jobs { margin-top: 0; } }
     /* Turned sideways the map lies beside its title, and the card has its own stop below */
     @media (min-width: 640px) and (max-width: 1023px) and (max-height: 499px) {
