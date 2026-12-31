@@ -42,7 +42,7 @@ export default function Guide() {
 
   if (!home) return null;
   return (
-    <aside className="gu" aria-label="Your guide through this page" data-trip-on={trip || undefined} data-arming={arming || undefined} style={{ "--n": CHAPTERS.length, "--at": along } as CSSProperties}>
+    <aside className="gu" aria-label="Your guide through this page" data-trip-on={trip || undefined} data-arming={arming || undefined} data-start={(at === 0 && !trip) || undefined} style={{ "--n": CHAPTERS.length, "--at": along } as CSSProperties}>
       <div className="gu-line" aria-hidden="true">
         <i className="gu-done" />
         {CHAPTERS.map((c, i) => <i key={c.id} className="gu-stop" data-past={i <= at || undefined} style={{ "--i": i } as CSSProperties} />)}
@@ -51,7 +51,7 @@ export default function Guide() {
       {!calm && (
         <button type="button" className="gu-trip" onClick={trip ? stop : go}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{trip ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}</svg>
-          <span>{trip ? "Stop" : at === 0 ? "Take the one-minute trip" : "Sail on for me"}</span>
+          <span>{trip ? "Stop" : at === 0 ? <>Take the <em>one-minute </em>trip</> : "Sail on for me"}</span>
         </button>
       )}
       {trip ? <p key={at} aria-live="polite">{CHAPTERS.at(at)?.say}</p>

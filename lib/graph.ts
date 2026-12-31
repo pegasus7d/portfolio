@@ -123,7 +123,7 @@ const IIT_NODE: GraphNode = {
     "Open-source and project work as the bridge into production engineering.",
   ],
   techs: ["algorithms", "systems", "physics"],
-  logo: "/logos/iitkgp.webp",
+  logo: "/logos/iitkgp-white.webp",
   storyOrder: 0,
 };
 

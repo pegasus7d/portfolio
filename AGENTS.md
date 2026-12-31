@@ -18,7 +18,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## House rules for every change
 
-Run `bun run check` after each change and before every commit. It takes a few seconds. The rules in
+Run `bun run check` after each change and before every commit. `bun run build` runs the rules too, so
+a change that breaks one cannot be published. It takes a few seconds. The rules in
 `eslint-rules/` come from bugs that really happened here: each message says what is wrong, why it
 matters with the commit that fixed it, and what to write instead. Follow the message. Do not switch a
 rule off to get past it; if a rule gives wrong advice, change the rule.

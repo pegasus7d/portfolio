@@ -105,6 +105,7 @@ Visitors never see that button.
 | 31 Dec 2026 | Strict checks with messages an agent can act on, each proven on the real broken code from history. They showed one part of the structure was wrong, so everything that moves by itself now lives in its own engine file | None: written from the project's own history | `eslint-rules/`, `AGENTS.md`, `lib/scene.ts` |
 | 31 Dec 2026 | One set of shared colours in `app/globals.css`. Hand-typed colours went from 551 to 269, and a check now catches a new one and can fix it with `bun run lint:fix` | None: written from the project's own styles | `app/globals.css`, `eslint-rules/index.mjs` |
 | 31 Dec 2026 | "Building Cimba" is now called "AI Workspace" | None | `content/projects/cimba.md` |
+| 31 Dec 2026 | Trip reviewed on the real page: on phones the trip button now says what it does, and the IIT logo lost its grey square. The build now stops if a rule is broken | `agentation-self-driving` | `components/journey/`, `package.json` |
 
 ## The design rules
 
@@ -127,7 +128,9 @@ Updated 31 Dec 2026.
 
 - Night harbour for skills: ranked ships, readable crates, and a plain list for weak phones
 - 3D lighthouse that visitors steer, sea chart of my career with 3D logos
-- Results as stars in the sky, a skills sky, and a lamp that shows where you are on the page
+- Results as stars in the sky
+- A one-minute trip through the page, with a boat that shows where you are and what comes next
+- Strict checks written from past bugs, which also stop a bad build
 - Something to play with on every project and both posts, nine demos on the home page
 - Problem, idea and result in three sentences on every project
 - Speed is measured on the live site as well as on my own computer, because the first can hide a slow start
