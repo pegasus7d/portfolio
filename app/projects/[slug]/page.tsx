@@ -43,7 +43,7 @@ export default async function ProjectPage({ params }: Props) {
           {project.stack.map((tech) => (
             <span
               key={tech}
-              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--text-muted)]"
+              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs text-[var(--text-muted)]"
             >
               {tech}
             </span>

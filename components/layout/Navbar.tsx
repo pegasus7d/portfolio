@@ -111,7 +111,7 @@ export default function Navbar() {
 
   const navLinkClass = (active: boolean) =>
     [
-      "relative inline-block text-[13px] font-medium tracking-wide transition-colors duration-200",
+      "relative inline-block text-sm font-medium tracking-wide transition-colors duration-200",
       active
         ? "text-[var(--text-primary)]"
         : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
@@ -155,39 +155,39 @@ export default function Navbar() {
         }}
       />
 
-      <nav className="relative z-[2] mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-3.5 sm:px-6">
+      <nav className="relative z-[2] mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
         <Link
           href="/"
           data-nav-logo
-          className="group relative flex shrink-0 items-baseline gap-0.5"
+          className="group relative flex shrink-0 items-baseline gap-1"
         >
           <span
-            className="bg-gradient-to-r from-[#f4f4f8] via-[#c7d2fe] to-[#a5b4fc] bg-clip-text text-lg font-semibold tracking-tight text-transparent transition-[filter] duration-300 group-hover:drop-shadow-[0_0_14px_rgba(129,140,248,0.45)]"
+            className="bg-gradient-to-r from-[#f4f4f8] via-[#c7d2fe] to-[#a5b4fc] bg-clip-text text-base font-semibold tracking-tight text-transparent transition-[filter] duration-300 group-hover:drop-shadow-[0_0_14px_rgba(129,140,248,0.45)]"
             style={{ WebkitBackgroundClip: "text" }}
           >
             Debayan
           </span>
-          <span className="text-[15px] font-semibold tracking-tight text-[var(--text-muted)] transition-colors duration-200 group-hover:text-[#94a3b8]">
+          <span className="text-base font-semibold tracking-tight text-[var(--text-muted)] transition-colors duration-200 group-hover:text-[#94a3b8]">
             .dev
           </span>
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           <LayoutGroup id="nav-links">
-            <ul className="mr-1 flex items-center gap-0.5">
+            <ul className="mr-1 flex items-center gap-1">
               {NAV_LINKS.map((link) => {
                 const active = linkIsActive(link.sectionId);
                 return (
                   <li key={link.href} data-nav-animate>
                     <Link
                       href={link.href}
-                      className={`${navLinkClass(active)} rounded-lg px-3 py-2 hover:bg-white/[0.04] hover:shadow-[0_0_20px_-4px_rgba(99,102,241,0.25)]`}
+                      className={`${navLinkClass(active)} rounded-lg px-4 py-2 hover:bg-white/[0.04] hover:shadow-[0_0_20px_-4px_rgba(99,102,241,0.25)]`}
                     >
                       <span className="relative z-10">{link.label}</span>
                       {active && (
                         <motion.span
                           layoutId="nav-underline"
-                          className="absolute bottom-0 left-3 right-3 h-[3px] rounded-full bg-gradient-to-r from-indigo-400/90 via-blue-400 to-violet-400/80 shadow-[0_0_14px_rgba(99,102,241,0.55)]"
+                          className="absolute bottom-0 left-4 right-4 h-[3px] rounded-full bg-gradient-to-r from-indigo-400/90 via-blue-400 to-violet-400/80 shadow-[0_0_14px_rgba(99,102,241,0.55)]"
                           aria-hidden
                           transition={{
                             type: "spring",
@@ -204,13 +204,13 @@ export default function Navbar() {
           </LayoutGroup>
 
           <div
-            className="ml-3 border-l border-white/[0.08] pl-4"
+            className="ml-4 border-l border-white/[0.08] pl-4"
             data-nav-animate
           >
             <a
               href={RESUME_HREF}
               download={RESUME_DOWNLOAD_NAME}
-              className="group relative inline-flex overflow-hidden rounded-full bg-gradient-to-r from-indigo-500/90 via-blue-500 to-violet-500/95 px-4 py-2 text-[13px] font-semibold text-white shadow-[0_0_24px_-4px_rgba(99,102,241,0.55)] transition-[transform,box-shadow] duration-200 hover:scale-[1.02] hover:shadow-[0_0_32px_-2px_rgba(99,102,241,0.65)] active:scale-[0.98]"
+              className="group relative inline-flex overflow-hidden rounded-full bg-gradient-to-r from-indigo-500/90 via-blue-500 to-violet-500/95 px-4 py-2 text-sm font-semibold text-white shadow-[0_0_24px_-4px_rgba(99,102,241,0.55)] transition-[transform,box-shadow] duration-200 hover:scale-[1.02] hover:shadow-[0_0_32px_-2px_rgba(99,102,241,0.65)] active:scale-[0.98]"
             >
               <span className="relative z-10">Resume</span>
               <span
@@ -224,7 +224,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] md:hidden"
+          className="flex min-h-12 min-w-12 flex-col items-center justify-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] lg:hidden"
           aria-label="Toggle menu"
           aria-expanded={mobileOpen}
         >
@@ -248,7 +248,7 @@ export default function Navbar() {
 
       {mobileOpen && (
         <div
-          className="fixed inset-0 top-0 z-40 md:hidden"
+          className="fixed inset-0 top-0 z-40 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Navigation menu"
@@ -259,7 +259,7 @@ export default function Navbar() {
             aria-label="Close menu"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="absolute right-0 top-[57px] left-0 max-h-[min(85vh,calc(100dvh-57px))] overflow-y-auto border-b border-white/[0.08] bg-[var(--bg)]/95 px-5 py-8 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.65)] backdrop-blur-2xl">
+          <div className="absolute right-0 top-[57px] left-0 max-h-[min(85vh,calc(100dvh-57px))] overflow-y-auto border-b border-white/[0.08] bg-[var(--bg)]/95 px-6 py-8 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.65)] backdrop-blur-2xl">
             <ul className="flex flex-col gap-1">
               {NAV_LINKS.map((link) => {
                 const active = linkIsActive(link.sectionId);
@@ -269,7 +269,7 @@ export default function Navbar() {
                       href={link.href}
                       onClick={() => setMobileOpen(false)}
                       className={[
-                        "flex items-center rounded-xl px-4 py-3.5 text-base font-medium transition-colors",
+                        "flex items-center rounded-xl px-4 py-4 text-base font-medium transition-colors",
                         active
                           ? "bg-white/[0.08] text-[var(--text-primary)]"
                           : "text-[var(--text-muted)] hover:bg-white/[0.05] hover:text-[var(--text-primary)]",
@@ -277,7 +277,7 @@ export default function Navbar() {
                     >
                       {active && (
                         <span
-                          className="mr-3 h-1.5 w-1.5 shrink-0 rounded-full bg-gradient-to-br from-indigo-400 to-blue-400 shadow-[0_0_10px_rgba(99,102,241,0.8)]"
+                          className="mr-4 h-1.5 w-1.5 shrink-0 rounded-full bg-gradient-to-br from-indigo-400 to-blue-400 shadow-[0_0_10px_rgba(99,102,241,0.8)]"
                           aria-hidden
                         />
                       )}
@@ -292,7 +292,7 @@ export default function Navbar() {
                 href={RESUME_HREF}
                 download={RESUME_DOWNLOAD_NAME}
                 onClick={() => setMobileOpen(false)}
-                className="block rounded-xl bg-gradient-to-r from-indigo-500 via-blue-500 to-violet-500 py-3.5 text-center text-base font-semibold text-white shadow-[0_0_28px_-4px_rgba(99,102,241,0.5)]"
+                className="block rounded-xl bg-gradient-to-r from-indigo-500 via-blue-500 to-violet-500 py-4 text-center text-base font-semibold text-white shadow-[0_0_28px_-4px_rgba(99,102,241,0.5)]"
               >
                 Download resume
               </a>

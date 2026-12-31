@@ -2,6 +2,7 @@
 title: "Usage Insights"
 slug: "usage-insights"
 summary: "Production analytics platform for AI agent metrics at Cimba.ai"
+outcome: "Latency, token usage, failures and active users in one production dashboard"
 stack: ["Java", "React", "ECharts", "Redis", "DuckDB", "Azure AI Search"]
 date: "2025-08-01"
 status: "active"

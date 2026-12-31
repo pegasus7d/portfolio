@@ -2,6 +2,7 @@
 title: "Distributed Encode Pipeline"
 slug: "distributed-encode"
 summary: "KEDA-driven autoscaling video encode on Kubernetes"
+outcome: "Replaced static fleet sizing with autoscaling driven by queue depth"
 stack: ["Kubernetes", "Docker", "Redis", "BullMQ", "NFS", "KEDA", "FFmpeg"]
 date: "2024-07-01"
 status: "archived"

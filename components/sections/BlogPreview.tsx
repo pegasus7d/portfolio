@@ -36,17 +36,17 @@ function BlogCard({ post }: { post: PostMeta }) {
             day: "numeric",
           })}
         </time>
-        <h3 className="mt-2 font-semibold tracking-tight group-hover:text-[var(--accent)] transition-colors">
+        <h3 className="mt-2 text-xl font-semibold tracking-tight group-hover:text-[var(--accent)] transition-colors">
           {post.title}
         </h3>
-        <p className="mt-2 text-sm text-[var(--text-muted)] leading-relaxed line-clamp-3">
+        <p className="mt-2 text-sm text-[var(--text-muted)] line-clamp-3">
           {post.summary}
         </p>
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-4 flex flex-wrap gap-2">
           {post.tags.slice(0, 3).map((tag) => (
             <span
               key={tag}
-              className="rounded-full bg-[var(--bg)] px-2.5 py-0.5 text-[11px] text-[var(--text-muted)]"
+              className="rounded-full bg-[var(--bg)] px-2 py-1 text-xs text-[var(--text-muted)]"
             >
               {tag}
             </span>
@@ -60,7 +60,7 @@ function BlogCard({ post }: { post: PostMeta }) {
 export default function BlogPreview({ posts }: BlogPreviewProps) {
   return (
     <SectionWrapper id="blog" staggerChildren>
-      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <Textify
           variant="reveal"
           content="Blog"

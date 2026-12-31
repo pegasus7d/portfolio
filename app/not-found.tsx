@@ -9,12 +9,12 @@ export default function NotFound() {
       <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
         Page not found
       </h1>
-      <p className="mt-4 max-w-md text-sm text-[var(--text-muted)] sm:text-base">
+      <p className="mt-4 max-w-md text-base text-[var(--text-muted)]">
         The page you are looking for does not exist or has been moved.
       </p>
       <Link
         href="/"
-        className="mt-8 rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition-all hover:opacity-90"
+        className="mt-8 rounded-md bg-[var(--accent)] px-6 py-2 text-sm font-medium text-white transition-all hover:opacity-90"
       >
         Back to home
       </Link>

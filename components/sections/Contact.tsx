@@ -236,7 +236,7 @@ export default function Contact() {
         />
 
         {/* Contact links */}
-        <div className="relative z-10 mt-8 flex flex-col items-center gap-1.5">
+        <div className="relative z-10 mt-8 flex flex-col items-center gap-2">
           {LINKS.map((link, i) => {
             const Icon = link.icon;
             return (
@@ -246,7 +246,7 @@ export default function Contact() {
                 data-contact-link
                 target={link.href.startsWith("mailto") ? undefined : "_blank"}
                 rel={link.href.startsWith("mailto") ? undefined : "noopener noreferrer"}
-                className={`group relative flex w-full max-w-md items-center gap-3 rounded-xl border border-transparent px-4 py-4 text-sm transition-all duration-[350ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:-translate-y-px hover:border-[rgba(42,42,42,0.6)] hover:bg-[rgba(30,30,30,0.5)] hover:shadow-[0_4px_30px_rgba(59,130,246,0.05)] md:hover:translate-x-[5px] sm:gap-4 sm:px-6 ${i === 1 ? "sm:ml-1.5" : ""} ${i === 2 ? "sm:ml-3" : ""}`}
+                className={`group relative flex w-full max-w-md items-center gap-4 rounded-xl border border-transparent px-4 py-4 text-sm transition-all duration-[350ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:-translate-y-px hover:border-[rgba(42,42,42,0.6)] hover:bg-[rgba(30,30,30,0.5)] hover:shadow-[0_4px_30px_rgba(59,130,246,0.05)] md:hover:translate-x-[5px] sm:gap-4 sm:px-6 ${i === 1 ? "sm:ml-2" : ""} ${i === 2 ? "sm:ml-4" : ""}`}
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[rgba(42,42,42,0.5)] bg-[var(--bg)] shadow-[inset_0_1px_2px_rgba(255,255,255,0.03)] transition-all duration-[350ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-[1.08] group-hover:border-[rgba(59,130,246,0.25)] group-hover:bg-[rgba(30,30,30,0.8)] group-hover:shadow-[0_0_20px_rgba(59,130,246,0.1),0_0_8px_rgba(59,130,246,0.06),inset_0_1px_2px_rgba(255,255,255,0.05)]">
                   <Icon
@@ -255,11 +255,11 @@ export default function Contact() {
                   />
                 </span>
 
-                <div className="min-w-0 flex flex-col items-start gap-0.5 text-left sm:flex-row sm:items-center sm:gap-3">
+                <div className="min-w-0 flex flex-col items-start gap-1 text-left sm:flex-row sm:items-center sm:gap-4">
                   <span className="shrink-0 font-medium text-[var(--text-primary)] transition-colors duration-[350ms] group-hover:text-[var(--accent)]">
                     {link.label}
                   </span>
-                  <span className="relative break-all text-xs text-[var(--text-muted)] transition-colors duration-[350ms] group-hover:text-[var(--text-primary)] sm:break-normal sm:text-sm">
+                  <span className="relative break-all text-sm text-[var(--text-muted)] transition-colors duration-[350ms] group-hover:text-[var(--text-primary)] sm:break-normal">
                     {link.display}
                     <span className="absolute bottom-0 left-0 h-px w-0 bg-gradient-to-r from-[var(--accent)]/60 to-[#a78bfa]/40 transition-all duration-[400ms] ease-out group-hover:w-full" />
                   </span>

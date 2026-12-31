@@ -24,6 +24,27 @@
   --font-mono: var(--font-mono);
 }
 
+/* Type scale: line heights sit on the 8-point grid.
+   Section titles 3xl/4xl, card titles xl, body base, secondary sm, chips and meta xs. */
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 2rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 3rem;
+  --text-5xl: 3.5rem;
+  --text-5xl--line-height: 4rem;
+  --text-6xl: 4.5rem;
+  --text-6xl--line-height: 5rem;
+}
+
 *,
 *::before,
 *::after {
@@ -85,8 +106,8 @@ body {
 
 @media (pointer: coarse) {
   a, button {
-    min-height: 44px;
-    min-width: 44px;
+    min-height: 48px;
+    min-width: 48px;
   }
 }
 
@@ -164,8 +185,10 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
   font-size: 0.875rem;
+  line-height: 1.5rem;
   font-weight: 500;
   color: white;
   background: var(--accent);
@@ -199,8 +222,10 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
   font-size: 0.875rem;
+  line-height: 1.5rem;
   font-weight: 500;
   color: var(--text-primary);
   border: 1px solid var(--border);
@@ -271,7 +296,7 @@ body {
 
 /* ── Prose styling for rendered markdown ────────────────────── */
 .prose-custom {
-  line-height: 1.75;
+  line-height: 1.5rem;
   color: var(--text-primary);
   overflow-wrap: break-word;
   word-break: break-word;
@@ -279,14 +304,16 @@ body {
 
 .prose-custom h2 {
   font-size: 1.5rem;
+  line-height: 2rem;
   font-weight: 700;
   margin-top: 2rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
   letter-spacing: -0.02em;
 }
 
 .prose-custom h3 {
   font-size: 1.25rem;
+  line-height: 2rem;
   font-weight: 600;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
@@ -305,7 +332,7 @@ body {
 }
 
 .prose-custom li {
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.5rem;
 }
 
 .prose-custom strong {

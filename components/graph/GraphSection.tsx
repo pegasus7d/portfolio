@@ -133,7 +133,7 @@ export default function GraphSection({ projects }: GraphSectionProps) {
           <h2 className="mb-4 text-3xl font-bold tracking-tight text-white">
             System map
           </h2>
-          <p className="text-muted text-sm leading-relaxed">
+          <p className="text-muted text-sm">
             An interactive view of how I connect platforms, data, and APIs.
             Disabled when reduced motion is preferred.
           </p>
@@ -169,7 +169,7 @@ export default function GraphSection({ projects }: GraphSectionProps) {
         </div>
         <p
           data-sys-sub
-          className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-[var(--text-muted)] sm:text-base"
+          className="mx-auto mt-4 max-w-2xl text-center text-base text-[var(--text-muted)]"
         >
           How I think in systems: platforms, data paths, and APIs working
           together — not a pile of isolated tools. Hover to trace connections;
@@ -178,7 +178,7 @@ export default function GraphSection({ projects }: GraphSectionProps) {
 
         <div
           data-sys-legend
-          className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-xs text-[var(--text-muted)] sm:text-sm"
+          className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-sm text-[var(--text-muted)]"
         >
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.5)]" />
@@ -234,16 +234,16 @@ export default function GraphSection({ projects }: GraphSectionProps) {
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full shrink-0 border-t border-white/[0.08] bg-black/45 px-6 py-8 backdrop-blur-xl sm:px-8 lg:w-[min(100%,340px)] lg:border-l lg:border-t-0 lg:border-white/[0.06]"
               >
-                <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-violet-300/80">
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-violet-300/80">
                   In production systems
                 </p>
                 <h3 className="mt-2 text-xl font-semibold tracking-tight text-white">
                   {selected.label}
                 </h3>
-                <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)]">
+                <p className="mt-4 text-sm text-[var(--text-muted)]">
                   {selected.usage}
                 </p>
-                <p className="mt-5 border-t border-white/10 pt-5 text-sm leading-relaxed">
+                <p className="mt-6 border-t border-white/10 pt-6 text-sm">
                   <span className="font-medium text-sky-400/90">Impact </span>
                   <span className="text-[var(--text-muted)]">
                     {selected.impact}
@@ -261,7 +261,7 @@ export default function GraphSection({ projects }: GraphSectionProps) {
           </AnimatePresence>
         </div>
 
-        <p className="mt-6 text-center text-[11px] text-[var(--text-muted)]/55 sm:text-xs">
+        <p className="mt-6 text-center text-xs text-[var(--text-muted)]/55">
           Calm motion by design — click empty space on the map to clear your
           selection.
         </p>

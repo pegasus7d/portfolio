@@ -114,12 +114,12 @@ export default function Skills() {
             >
               {group.label}
             </h3>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-2">
               {group.items.map((skill) => (
                 <span
                   key={skill}
                   data-skill-chip
-                  className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--text-muted)] transition-all duration-300 hover:border-[var(--accent)] hover:text-[var(--text-primary)] hover:shadow-[0_0_12px_rgba(59,130,246,0.15)]"
+                  className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs text-[var(--text-muted)] transition-all duration-300 hover:border-[var(--accent)] hover:text-[var(--text-primary)] hover:shadow-[0_0_12px_rgba(59,130,246,0.15)]"
                 >
                   {skill}
                 </span>

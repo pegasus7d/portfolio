@@ -47,11 +47,11 @@ export default async function BlogPost({ params }: Props) {
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           {post.title}
         </h1>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {post.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full bg-[var(--surface)] px-2.5 py-0.5 text-xs text-[var(--text-muted)]"
+              className="rounded-full bg-[var(--surface)] px-2 py-1 text-xs text-[var(--text-muted)]"
             >
               {tag}
             </span>

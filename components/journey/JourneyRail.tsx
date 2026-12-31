@@ -33,7 +33,7 @@ export default function JourneyRail() {
       className="pointer-events-none fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 xl:block"
       aria-label="On-page sections"
     >
-      <ul className="pointer-events-auto flex flex-col gap-2.5 rounded-full border border-white/[0.08] bg-[var(--bg)]/75 px-2 py-3 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.65)] backdrop-blur-xl">
+      <ul className="pointer-events-auto flex flex-col gap-2 rounded-full border border-white/[0.08] bg-[var(--bg)]/75 px-2 py-4 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.65)] backdrop-blur-xl">
         {JOURNEY_STEPS.map((step) => {
           const active = activeId === step.id;
           const isContact = step.id === "contact";

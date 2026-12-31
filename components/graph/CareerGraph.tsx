@@ -113,6 +113,8 @@ function computeLayout(
     if (w < 520) {
       const cx = 0.5 * w;
       x = cx + (x - cx) * (0.82 + 0.18 * (w / 520));
+      // Phones: centre the internships and keep the outer tiles and labels inside the canvas
+      if (w < 420) x = fx > 0.2 && fx < 0.8 ? cx : Math.min(Math.max(x, 56), w - 56);
       y = Math.min(Math.max(y, pad + 40), h - pad - 40);
     }
     pos.set(id, { x, y });
@@ -485,7 +487,7 @@ export default function CareerGraph({
               y={my - 6}
               textAnchor="middle"
               fill="rgba(34,211,238,0.38)"
-              fontSize={9}
+              fontSize={12}
               fontStyle="italic"
               fontFamily="Inter, system-ui, sans-serif"
               transform={`rotate(${readable}, ${mx}, ${my - 6})`}
@@ -888,8 +890,7 @@ export default function CareerGraph({
                     : "rgba(120,120,120,0.6)"
                 }
                 fontSize={
-                  (isRoot ? 15 : node.type === "role" ? 13 : 11.5) *
-                  (width < 420 ? 0.9 : 1)
+                  isRoot && width >= 420 ? 16 : 12
                 }
                 fontWeight={inPrimary || isActive ? 600 : 400}
                 fontFamily="Inter, system-ui, sans-serif"

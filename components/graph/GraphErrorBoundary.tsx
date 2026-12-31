@@ -30,7 +30,7 @@ export default class GraphErrorBoundary extends Component<Props, State> {
             </p>
             <button
               onClick={() => this.setState({ hasError: false })}
-              className="mt-3 text-xs text-[var(--accent)] hover:underline"
+              className="mt-4 text-xs text-[var(--accent)] hover:underline"
             >
               Try again
             </button>

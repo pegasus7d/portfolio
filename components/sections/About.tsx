@@ -60,7 +60,7 @@ const BADGE_META: Record<BadgeKind, { label: string; icon: string; color: string
 function GraphSkeleton() {
   return (
     <div className="flex aspect-[10/7] max-h-[min(380px,85vw)] w-full items-center justify-center sm:max-h-[440px] lg:aspect-auto lg:min-h-[min(640px,76vh)] lg:max-h-none">
-      <div className="flex flex-col items-center gap-3">
+      <div className="flex flex-col items-center gap-4">
         <div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--accent)] border-t-transparent" />
         <p className="text-xs text-[var(--text-muted)]">Loading graph&hellip;</p>
       </div>
@@ -111,21 +111,21 @@ function NarrativePanel({ node, compact }: NarrativePanelProps) {
   }, [narrativeKey]);
 
   const pillClass =
-    "rounded-md border border-white/10 bg-black/35 px-2.5 py-1 text-[10px] font-medium text-[var(--text-muted)]";
+    "rounded-md border border-white/10 bg-black/35 px-2 py-1 text-xs font-medium text-[var(--text-muted)]";
 
   if (!node) {
     return (
       <div ref={panelRef} className="flex h-full flex-col justify-center">
-        <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-cyan-400/90">
+        <p className="mb-4 text-xs font-medium uppercase tracking-[0.2em] text-cyan-400/90">
           {DEFAULT_NARRATIVE.eyebrow}
         </p>
-        <h3 className={`mb-3 font-semibold text-[var(--text-primary)] ${compact ? "text-sm" : "text-lg"}`}>
+        <h3 className={`mb-4 font-semibold text-[var(--text-primary)] ${compact ? "text-base" : "text-xl"}`}>
           {DEFAULT_NARRATIVE.title}
         </h3>
-        <p className="mb-4 text-sm leading-relaxed text-[var(--text-muted)]">
+        <p className="mb-4 text-sm text-[var(--text-muted)]">
           {DEFAULT_NARRATIVE.body}
         </p>
-        <div className="flex items-center gap-2 text-[10px] text-[var(--text-muted)]/60">
+        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]/60">
           <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-400/50" />
           Click a node to explore
         </div>
@@ -139,17 +139,17 @@ function NarrativePanel({ node, compact }: NarrativePanelProps) {
   if (roleDetail) {
     return (
       <div ref={panelRef} className="flex h-full flex-col justify-center">
-        <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-cyan-400/90">
+        <p className="mb-4 text-xs font-medium uppercase tracking-[0.2em] text-cyan-400/90">
           {DEFAULT_NARRATIVE.eyebrow}
         </p>
         <h3
-          className={`mb-2 font-semibold text-[var(--text-primary)] ${compact ? "text-xs" : "text-base"}`}
+          className={`mb-2 font-semibold text-[var(--text-primary)] ${compact ? "text-base" : "text-xl"}`}
         >
           {DEFAULT_NARRATIVE.title}
         </h3>
         {node.company && (
           <p
-            className={`font-bold tracking-tight text-white ${compact ? "text-sm" : "text-lg"}`}
+            className={`font-bold tracking-tight text-white ${compact ? "text-base" : "text-xl"}`}
           >
             {node.company}
           </p>
@@ -161,24 +161,24 @@ function NarrativePanel({ node, compact }: NarrativePanelProps) {
           <p className="mt-2 text-sm text-[var(--text-muted)]">{node.period}</p>
         )}
         {node.context && (
-          <p className="mt-1 text-[10px] italic text-cyan-400/45">{node.context}</p>
+          <p className="mt-1 text-xs italic text-cyan-400/45">{node.context}</p>
         )}
 
         {node.badges && node.badges.length > 0 && (
-          <div className="mb-3 mt-3 flex flex-wrap gap-1.5">
+          <div className="mb-4 mt-4 flex flex-wrap gap-2">
             {node.badges.map((b) => {
               const m = BADGE_META[b];
               return (
                 <span
                   key={b}
-                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium"
                   style={{
                     backgroundColor: `${m.color}12`,
                     color: m.color,
                     border: `1px solid ${m.color}28`,
                   }}
                 >
-                  <span className="text-[8px]">{m.icon}</span>
+                  <span className="text-xs">{m.icon}</span>
                   {m.label}
                 </span>
               );
@@ -187,28 +187,28 @@ function NarrativePanel({ node, compact }: NarrativePanelProps) {
         )}
 
         {node.highlights && node.highlights.length > 0 ? (
-          <ul className={`mt-3 list-disc space-y-2 pl-4 text-sm leading-relaxed text-[var(--text-muted)] ${compact ? "text-xs" : ""}`}>
+          <ul className="mt-4 list-disc space-y-2 pl-4 text-sm text-[var(--text-muted)]">
             {node.highlights.map((line, i) => (
               <li key={`${i}-${line.slice(0, 24)}`}>{line}</li>
             ))}
           </ul>
         ) : (
           node.summary && (
-            <p className={`mt-3 text-sm leading-relaxed text-[var(--text-muted)] ${compact ? "text-xs" : ""}`}>
+            <p className="mt-4 text-sm text-[var(--text-muted)]">
               {node.summary}
             </p>
           )
         )}
 
         {node.impact && (
-          <p className={`mt-3 text-xs leading-relaxed ${compact ? "text-[10px]" : ""}`}>
+          <p className="mt-4 text-sm">
             <span className="font-medium text-cyan-400/90">Impact </span>
             <span className="text-[var(--text-muted)]">{node.impact}</span>
           </p>
         )}
 
         {node.techs && node.techs.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-1.5">
+          <div className="mt-4 flex flex-wrap gap-2">
             {node.techs.map((t) => (
               <span key={t} className={pillClass}>
                 {t}
@@ -218,7 +218,7 @@ function NarrativePanel({ node, compact }: NarrativePanelProps) {
         )}
 
         {node.url && (
-          <p className="mt-4 text-[10px] text-[var(--text-muted)]/55">
+          <p className="mt-4 text-xs text-[var(--text-muted)]/55">
             Click again to view full page →
           </p>
         )}
@@ -228,33 +228,33 @@ function NarrativePanel({ node, compact }: NarrativePanelProps) {
 
   return (
     <div ref={panelRef} className="flex h-full flex-col justify-center">
-      <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        <p className="text-[10px] uppercase tracking-widest text-[var(--accent)]">
+      <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p className="text-xs uppercase tracking-widest text-[var(--accent)]">
           {TYPE_LABELS[node.type]}
         </p>
         {node.period && (
-          <span className="text-[10px] text-[var(--text-muted)]/70">{node.period}</span>
+          <span className="text-xs text-[var(--text-muted)]/70">{node.period}</span>
         )}
         {node.context && (
-          <span className="text-[10px] italic text-cyan-400/50">{node.context}</span>
+          <span className="text-xs italic text-cyan-400/50">{node.context}</span>
         )}
       </div>
 
-      <h3 className={`mb-2 font-semibold leading-tight text-[var(--text-primary)] ${compact ? "text-sm" : "text-base"}`}>
+      <h3 className={`mb-2 font-semibold text-[var(--text-primary)] ${compact ? "text-base" : "text-xl"}`}>
         {node.label}
       </h3>
 
       {node.badges && node.badges.length > 0 && (
-        <div className="mb-2.5 flex gap-1.5">
+        <div className="mb-2 flex gap-2">
           {node.badges.map((b) => {
             const m = BADGE_META[b];
             return (
               <span
                 key={b}
-                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium"
                 style={{ backgroundColor: `${m.color}15`, color: m.color, border: `1px solid ${m.color}30` }}
               >
-                <span className="text-[8px]">{m.icon}</span>
+                <span className="text-xs">{m.icon}</span>
                 {m.label}
               </span>
             );
@@ -263,18 +263,18 @@ function NarrativePanel({ node, compact }: NarrativePanelProps) {
       )}
 
       {node.summary && (
-        <p className="mb-2.5 text-sm leading-relaxed text-[var(--text-muted)]">{node.summary}</p>
+        <p className="mb-2 text-sm text-[var(--text-muted)]">{node.summary}</p>
       )}
 
       {node.impact && (
-        <p className="mb-2.5 text-xs leading-relaxed">
+        <p className="mb-2 text-sm">
           <span className="font-medium text-[var(--accent)]">Impact </span>
           <span className="text-[var(--text-muted)]">{node.impact}</span>
         </p>
       )}
 
       {node.techs && node.techs.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {node.techs.map((t) => (
             <span key={t} className={pillClass}>
               {t}
@@ -284,7 +284,7 @@ function NarrativePanel({ node, compact }: NarrativePanelProps) {
       )}
 
       {node.url && (
-        <p className="mt-3 text-[10px] text-[var(--text-muted)]/60">Click again to view full page →</p>
+        <p className="mt-4 text-xs text-[var(--text-muted)]/60">Click again to view full page →</p>
       )}
     </div>
   );
@@ -322,16 +322,16 @@ function Tooltip({ node, containerRef }: TooltipProps) {
   return (
     <div
       ref={ref}
-      className="pointer-events-none absolute z-30 max-w-[220px] rounded-lg border border-white/10 bg-[#0c0d10]/95 backdrop-blur-sm px-3 py-2 shadow-2xl"
+      className="pointer-events-none absolute z-30 max-w-[220px] rounded-lg border border-white/10 bg-[#0c0d10]/95 backdrop-blur-sm px-4 py-2 shadow-2xl"
       style={{ left: pos.x, top: pos.y, transform: "translateY(-100%)" }}
     >
-      <p className="text-[10px] uppercase tracking-wider text-cyan-400/70 mb-0.5">
+      <p className="text-xs uppercase tracking-wider text-cyan-400/70 mb-1">
         {TYPE_LABELS[node.type]}
       </p>
-      <p className="text-xs font-medium text-[var(--text-primary)] leading-tight">{node.label}</p>
-      {node.context && <p className="mt-0.5 text-[9px] italic text-cyan-400/50">{node.context}</p>}
+      <p className="text-xs font-medium text-[var(--text-primary)]">{node.label}</p>
+      {node.context && <p className="mt-1 text-xs italic text-cyan-400/50">{node.context}</p>}
       {node.summary && (
-        <p className="mt-1 text-[10px] text-[var(--text-muted)] leading-snug line-clamp-2">{node.summary}</p>
+        <p className="mt-1 text-xs text-[var(--text-muted)] line-clamp-2">{node.summary}</p>
       )}
     </div>
   );
@@ -476,14 +476,14 @@ export default function About({ overviewData }: AboutProps) {
     return (
       <section id="about" className="px-4 py-16 sm:px-6 sm:py-20 md:px-8">
         <div className="mx-auto max-w-[1400px]">
-          <h2 className="mb-3 text-2xl font-bold tracking-tight text-white text-gradient sm:mb-4 sm:text-3xl">
+          <h2 className="mb-4 text-3xl font-bold tracking-tight text-white text-gradient sm:text-4xl">
             About
           </h2>
-          <p className="text-[var(--text-muted)] leading-relaxed max-w-2xl">
+          <p className="text-[var(--text-muted)] max-w-2xl">
             Backend engineer from IIT Kharagpur specializing in REST API design,
             distributed systems, and PostgreSQL-driven services.
           </p>
-          <p className="mt-3 text-sm text-[var(--text-muted)]/70">
+          <p className="mt-4 text-sm text-[var(--text-muted)]/70">
             Interactive graph disabled for reduced-motion preference.
           </p>
           <SectionContinue cta="See projects I built ↓" toId="projects" />
@@ -506,10 +506,10 @@ export default function About({ overviewData }: AboutProps) {
 
       <div className="relative mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10">
         <div data-anim className="mb-6 sm:mb-10">
-          <h2 className="text-2xl font-bold tracking-tight text-gradient sm:text-4xl md:text-5xl">
+          <h2 className="text-3xl font-bold tracking-tight text-gradient sm:text-4xl">
             About
           </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-muted)] sm:mt-3 sm:text-base">
+          <p className="mt-2 max-w-2xl text-base text-[var(--text-muted)]">
             How my roles, projects, and skills connect — an evolving{" "}
             <strong className="font-semibold text-white/90">system</strong>, not a timeline.
           </p>
@@ -517,7 +517,7 @@ export default function About({ overviewData }: AboutProps) {
 
         <div
           data-anim
-          className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[11px] text-[var(--text-muted)] sm:mb-8 sm:gap-x-8 sm:gap-y-3 sm:text-sm"
+          className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[var(--text-muted)] sm:mb-8 sm:gap-x-8 sm:gap-y-4"
         >
           {LEGEND.map((item) => (
             <div key={item.key} className="flex items-center gap-2">
@@ -534,7 +534,7 @@ export default function About({ overviewData }: AboutProps) {
       {/* Centerpiece: graph + glowing spine + panel share one card height (lg+) */}
       <div
         data-anim
-        className="relative mx-auto w-full max-w-[1600px] px-3 sm:px-4 lg:px-8 xl:px-10"
+        className="relative mx-auto w-full max-w-[1600px] px-4 sm:px-4 lg:px-8 xl:px-10"
       >
         <div className="flex flex-col gap-4 sm:gap-6 lg:gap-0">
           <div
@@ -550,7 +550,7 @@ export default function About({ overviewData }: AboutProps) {
                 "relative isolate w-full min-w-0 overflow-hidden rounded-xl border border-cyan-500/10 bg-[#030508]",
                 "shadow-[0_0_0_1px_rgba(34,211,238,0.06)_inset,0_0_80px_-20px_rgba(34,211,238,0.12)] sm:rounded-2xl",
                 /* Mobile/tablet: fixed aspect + max height — height does NOT come from SVG (prevents runaway vertical growth). */
-                "max-lg:mx-auto max-lg:flex-none max-lg:aspect-[10/7] max-lg:max-h-[min(380px,85vw)] max-lg:min-h-0 sm:max-lg:max-h-[min(440px,82vw)]",
+                "max-lg:mx-auto max-lg:flex-none max-lg:aspect-[10/7] max-sm:aspect-square max-lg:max-h-[min(380px,85vw)] max-lg:min-h-0 sm:max-lg:max-h-[min(440px,82vw)]",
                 "lg:flex-1 lg:aspect-auto lg:max-h-none lg:min-h-0 lg:rounded-none lg:border-0 lg:shadow-none",
               ].join(" ")}
               onMouseMove={onMouseMove}
@@ -619,10 +619,10 @@ export default function About({ overviewData }: AboutProps) {
               }}
             />
 
-            <p className="pointer-events-none absolute bottom-3 left-1/2 z-10 hidden max-w-[min(92%,20rem)] -translate-x-1/2 px-2 text-center text-[11px] leading-snug text-[var(--text-muted)]/55 sm:bottom-4 sm:block sm:max-w-[90%] sm:px-0 sm:text-xs">
+            <p className="pointer-events-none absolute bottom-2 left-1/2 z-10 hidden max-w-[min(92%,20rem)] -translate-x-1/2 px-2 text-center text-xs text-[var(--text-muted)]/55 sm:bottom-4 sm:block sm:max-w-[90%] sm:px-0">
               Guided path highlighted — click any node for details
             </p>
-            <p className="pointer-events-none absolute bottom-3 left-1/2 z-10 max-w-[min(92%,18rem)] -translate-x-1/2 px-2 text-center text-[10px] leading-snug text-[var(--text-muted)]/55 sm:bottom-4 sm:hidden sm:text-[11px]">
+            <p className="pointer-events-none absolute bottom-2 left-1/2 z-10 max-w-[min(92%,18rem)] -translate-x-1/2 px-2 text-center text-xs text-[var(--text-muted)]/55 sm:hidden">
               Tap a node for details
             </p>
             </div>
@@ -638,7 +638,7 @@ export default function About({ overviewData }: AboutProps) {
             </div>
 
             <aside className="hidden min-h-0 min-w-0 shrink-0 flex-col lg:flex lg:w-[min(320px,34%)] lg:max-w-[380px]">
-              <div className="flex h-full min-h-0 flex-col justify-center overflow-y-auto border-t border-white/10 bg-black/40 px-6 py-8 shadow-[inset_12px_0_48px_-28px_rgba(34,211,238,0.12)] backdrop-blur-xl lg:border-t-0 lg:px-7 lg:py-10">
+              <div className="flex h-full min-h-0 flex-col justify-center overflow-y-auto border-t border-white/10 bg-black/40 px-6 py-8 shadow-[inset_12px_0_48px_-28px_rgba(34,211,238,0.12)] backdrop-blur-xl lg:border-t-0 lg:px-8 lg:py-10">
                 <NarrativePanel node={selected} />
               </div>
             </aside>
@@ -647,8 +647,8 @@ export default function About({ overviewData }: AboutProps) {
       </div>
 
       {selected && (
-        <div className="mx-auto mt-4 w-full max-w-[1600px] px-3 sm:mt-6 sm:px-6 lg:hidden">
-          <div className="max-h-[min(70dvh,560px)] overflow-y-auto overscroll-contain rounded-xl border border-white/10 border-l-2 border-l-cyan-400/55 bg-black/40 px-4 py-3.5 shadow-[0_0_40px_-14px_rgba(34,211,238,0.15)] backdrop-blur-xl sm:rounded-2xl sm:px-5 sm:py-4">
+        <div className="mx-auto mt-4 w-full max-w-[1600px] px-4 sm:mt-6 sm:px-6 lg:hidden">
+          <div className="max-h-[min(70dvh,560px)] overflow-y-auto overscroll-contain rounded-xl border border-white/10 border-l-2 border-l-cyan-400/55 bg-black/40 px-4 py-4 shadow-[0_0_40px_-14px_rgba(34,211,238,0.15)] backdrop-blur-xl sm:rounded-2xl sm:px-6 sm:py-4">
             <NarrativePanel key={selected.id} node={selected} compact />
           </div>
         </div>

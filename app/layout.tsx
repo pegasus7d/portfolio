@@ -3,6 +3,7 @@ import { inter, jetbrainsMono } from "@/lib/fonts";
 import { siteUrl, siteUrlObject } from "@/lib/site";
 import { Navbar, Footer } from "@/components/layout";
 import { JourneyRail } from "@/components/journey";
+import { DevAnnotations } from "@/components/DevAnnotations";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -69,6 +70,7 @@ export default function RootLayout({
         </main>
         <JourneyRail />
         <Footer />
+        <DevAnnotations />
       </body>
     </html>
   );

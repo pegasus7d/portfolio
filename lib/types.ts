@@ -2,6 +2,8 @@ export interface ProjectMeta {
   title: string;
   slug: string;
   summary: string;
+  /** One-line result shown on the project card */
+  outcome?: string;
   stack: string[];
   date: string;
   status: "active" | "archived";

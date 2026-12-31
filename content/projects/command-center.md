@@ -2,6 +2,7 @@
 title: "Command Center"
 slug: "command-center"
 summary: "Cross-platform AI workspace that orchestrates 5+ coding agents with concurrent sessions"
+outcome: "10+ concurrent AI sessions, with ~40% fewer manual workflow interruptions"
 stack: ["Electron", "React", "TypeScript", "Node.js", "Vite", "Tailwind CSS"]
 date: "2026-02-01"
 status: "active"

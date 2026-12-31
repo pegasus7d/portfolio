@@ -54,36 +54,42 @@ export default function ProjectCard({ project, highlighted }: ProjectCardProps) 
         ref={cardRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="card-glow group h-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 transition-all duration-300 ease-out sm:p-6"
+        className="card-glow group flex h-full min-w-0 flex-col rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 transition-all duration-300 ease-out sm:p-6"
       >
         {project.featured && (
-          <span className="mb-3 inline-block rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white">
+          <span className="mb-4 self-start rounded-full bg-[var(--accent)] px-2 py-1 text-xs font-medium uppercase tracking-wider text-white">
             Featured
           </span>
         )}
 
-        <h3 className="text-base font-semibold tracking-tight transition-colors group-hover:text-[var(--accent)] sm:text-lg">
+        <h3 className="text-xl font-semibold tracking-tight transition-colors group-hover:text-[var(--accent)]">
           {project.title}
         </h3>
 
-        <p className="mt-2 text-sm text-[var(--text-muted)] leading-relaxed">
+        <p className="mt-2 text-sm text-[var(--text-muted)]">
           {project.summary}
         </p>
 
-        <div className="mt-4 flex flex-wrap gap-1.5">
+        {project.outcome && (
+          <p className="mt-4 border-l-2 border-[var(--accent)] pl-4 text-sm text-foreground/85">
+            {project.outcome}
+          </p>
+        )}
+
+        <div className="mt-4 flex flex-wrap gap-2">
           {project.stack.slice(0, 5).map((tech) => (
             <span
               key={tech}
-              className="rounded-full bg-[var(--bg)] px-2.5 py-0.5 text-[11px] text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-primary)]"
+              className="rounded-full bg-[var(--bg)] px-2 py-1 text-xs text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-primary)]"
             >
               {tech}
             </span>
           ))}
         </div>
 
-        <div className="mt-4 flex items-center gap-1 text-xs text-[var(--accent)] opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="mt-auto flex items-center gap-1 pt-6 text-sm text-[var(--accent)]">
           <span>Read case study</span>
-          <span aria-hidden="true">&rarr;</span>
+          <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">&rarr;</span>
         </div>
       </div>
     </Link>

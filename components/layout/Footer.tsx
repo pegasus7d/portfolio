@@ -52,8 +52,8 @@ export default function Footer() {
         }}
       />
 
-      <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-col items-center gap-5 px-4 py-10 sm:flex-row sm:justify-between sm:px-6">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-col items-center gap-6 px-4 py-10 sm:flex-row sm:justify-between sm:px-6">
+        <div className="flex items-center gap-4">
           <Link
             href="/"
             className="group text-sm font-semibold text-[var(--text-muted)] transition-all duration-300 hover:text-[var(--text-primary)]"
@@ -62,13 +62,13 @@ export default function Footer() {
               Debayan.dev
             </span>
           </Link>
-          <span className="text-[10px] text-[rgba(42,42,42,0.8)]">/</span>
+          <span className="text-xs text-[rgba(42,42,42,0.8)]">/</span>
           <p className="text-xs text-[var(--text-muted)]/60">
             &copy; {new Date().getFullYear()} Debayan Biswas
           </p>
         </div>
 
-        <ul className="flex items-center gap-0.5">
+        <ul className="flex items-center gap-1">
           {SOCIAL_LINKS.map((link) => {
             const Icon = link.icon;
             return (
@@ -78,7 +78,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={link.label}
-                  className="group flex items-center gap-2 rounded-lg px-3 py-2 text-[var(--text-muted)]/70 transition-all duration-300 hover:-translate-y-px hover:text-[var(--text-primary)] hover:bg-[rgba(30,30,30,0.4)]"
+                  className="group flex items-center gap-2 rounded-lg px-4 py-2 text-[var(--text-muted)]/70 transition-all duration-300 hover:-translate-y-px hover:text-[var(--text-primary)] hover:bg-[rgba(30,30,30,0.4)]"
                 >
                   <Icon
                     size={14}

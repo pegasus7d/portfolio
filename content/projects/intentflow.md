@@ -2,6 +2,7 @@
 title: "IntentFlow"
 slug: "intentflow"
 summary: "Compiler-style LLM execution control plane in Go"
+outcome: "Every plan is confirmed by the user before it runs, so execution stays predictable and auditable"
 stack: ["Go", "PostgreSQL", "OpenAPI", "MCP", "LLM APIs"]
 date: "2026-02-01"
 status: "active"

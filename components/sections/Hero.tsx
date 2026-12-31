@@ -2,6 +2,7 @@
 
 import { useRef, useLayoutEffect, useCallback, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { Textify } from "@/components/textify";
 import { SectionContinue } from "@/components/journey";
 import { gsap } from "@/lib/gsap";
@@ -74,7 +75,7 @@ export default function Hero() {
           variant="typewriter"
           content="Debayan Biswas"
           tag="h1"
-          className="text-gradient text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl"
+          className="text-gradient text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl"
           duration={1.4}
           cursor
         />
@@ -82,20 +83,20 @@ export default function Hero() {
           variant="stagger"
           content="Backend engineer specializing in REST API design, distributed systems, and PostgreSQL-driven services."
           tag="p"
-          className="mt-6 text-base text-[var(--text-muted)] sm:text-lg md:text-xl"
+          className="mt-4 text-base text-foreground/75 sm:text-xl"
           delay={1.6}
           duration={1.0}
         />
         <div
           ref={ctaRef}
-          className="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4"
+          className="mt-10 flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:items-center sm:gap-4"
         >
-          <a href="/#about" className="btn-primary w-full justify-center sm:w-auto">
-            <span className="relative z-10">About</span>
-          </a>
-          <a href="/#contact" className="btn-secondary w-full justify-center sm:w-auto">
+          <Link href="/#projects" className="btn-primary w-full justify-center sm:w-auto">
+            <span className="relative z-10">View projects</span>
+          </Link>
+          <Link href="/#contact" className="btn-secondary w-full justify-center sm:w-auto">
             Contact
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -106,7 +107,7 @@ export default function Hero() {
           className="!mt-0 !border-t-0 !pt-0"
         />
         <div ref={scrollRef} className="flex justify-center">
-          <div className="h-6 w-4 animate-bounce rounded-full border-2 border-[var(--text-muted)] p-0.5">
+          <div className="h-6 w-4 animate-bounce rounded-full border-2 border-[var(--text-muted)] p-1">
             <div className="mx-auto h-1.5 w-0.5 rounded-full bg-[var(--text-muted)]" />
           </div>
         </div>

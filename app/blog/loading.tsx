@@ -11,8 +11,8 @@ export default function BlogLoading() {
             className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6"
           >
             <div className="h-3 w-24 animate-pulse rounded bg-[var(--border)]" />
-            <div className="mt-3 h-6 w-3/4 animate-pulse rounded bg-[var(--border)]" />
-            <div className="mt-3 h-4 w-full animate-pulse rounded bg-[var(--border)]" />
+            <div className="mt-4 h-6 w-3/4 animate-pulse rounded bg-[var(--border)]" />
+            <div className="mt-4 h-4 w-full animate-pulse rounded bg-[var(--border)]" />
             <div className="mt-2 h-4 w-2/3 animate-pulse rounded bg-[var(--border)]" />
           </div>
         ))}

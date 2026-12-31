@@ -13,7 +13,7 @@ export default function BlogIndex() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-3xl px-4 py-20 sm:px-6 sm:py-24 md:py-32">
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Blog</h1>
-      <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+      <p className="mt-2 text-base text-[var(--text-muted)]">
         Writing about backend systems, LLMs, infrastructure, and engineering.
       </p>
 
@@ -37,14 +37,14 @@ export default function BlogIndex() {
               <h2 className="mt-1 text-xl font-semibold tracking-tight group-hover:text-[var(--accent)] transition-colors">
                 {post.title}
               </h2>
-              <p className="mt-2 text-sm text-[var(--text-muted)] leading-relaxed">
+              <p className="mt-2 text-sm text-[var(--text-muted)]">
                 {post.summary}
               </p>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap gap-2">
                 {post.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full bg-[var(--bg)] px-2.5 py-0.5 text-xs text-[var(--text-muted)]"
+                    className="rounded-full bg-[var(--bg)] px-2 py-1 text-xs text-[var(--text-muted)]"
                   >
                     {tag}
                   </span>
