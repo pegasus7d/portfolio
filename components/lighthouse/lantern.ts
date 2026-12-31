@@ -2,11 +2,12 @@ import { holds } from "@/lib/invariant";
 import { report } from "@/lib/report";
 import { runScene } from "@/lib/scene";
 import { wantsCalm } from "@/lib/motion";
-import type { World } from "./world/world";
 import { TALL, along, shown } from "@/components/play/chart";
 import { plotCourse } from "@/components/world/course";
 import { lightBoxes } from "@/components/world/boxes";
-import { orders, told, type WorldMode } from "@/components/world/orders";
+import { orders, told } from "@/components/world/orders";
+import type { WorldMode } from "@/components/world/orders";
+import type { World } from "./world/world";
 
 /** Sent on the scene's parent when the visitor's light opens a star. `detail` is which one. */
 export const STAR_FOUND = "star-found";
@@ -26,6 +27,7 @@ const ISLAND = 64, SHARE = { wide: 0.15, tall: 0.22 };
 /** Everything that moves each frame in the one world behind the home page: the camera, the boat, the stars' places, and the steered light */
 export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMode: (mode: WorldMode) => void) {
   const phone = window.matchMedia("(pointer: coarse)").matches;
+  // on purpose: written on only after a visitor has moved the light, long after React has it
   const stage = document.querySelector<HTMLElement>("[data-opening]");
   holds(stage, "The world has no opening: Hero.tsx needs an element with data-opening around its words and stars");
   const stars = [...(stage?.querySelectorAll<HTMLElement>("[data-secret]") ?? [])];
@@ -114,7 +116,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       boxes.light(world.light());
       if (harbour?.group.visible) orders.names?.(harbour);
       // The button lies over the chest it opens
-      const button = document.querySelector<HTMLElement>("[data-chest]"), at = world.chestAt, across = at.wide * width;
+      const button = orders.chestButton, at = world.chestAt, across = at.wide * width;
       // The sign hangs below the chest. While it would lie under the guide bar, it waits.
       const bar = document.querySelector(".gu")?.getBoundingClientRect().top ?? 0, floor = bar > height / 2 ? bar - 24 : height;
       const inView = place > 3.3 && at.seen, seen = inView && at.y * height + Math.max(80, across) / 2 + across * 0.28 + 16 < floor;
@@ -134,7 +136,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       }
       // The light falls on the paper from where the lamp stands
       if (orders.reading) {
-        const paper = document.querySelector<HTMLElement>("[data-paper]"), box = paper?.getBoundingClientRect();
+        const { paper } = orders, box = paper?.getBoundingClientRect();
         if (paper && box?.width) paper.style.setProperty("--lamp-x", `${Math.round(Math.min(100, Math.max(0, ((world.lampX() * width - box.left) / box.width) * 100)))}%`);
       }
       name?.style.setProperty("--beam-x", world.beamX().toFixed(3));

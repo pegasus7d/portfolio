@@ -1,8 +1,10 @@
 "use client";
 
+import type { CSSProperties, ReactNode } from "react";
 import { isLight } from "@/lib/light";
 import { PREVIEWS } from "@/components/demos/Preview";
-import type { CSSProperties, ReactNode } from "react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useWidth } from "@/hooks/useWidth";
 import { Stage } from "./kit/stage";
 import type { Act } from "./kit/act";
 import { Bar, Caret, Text, Window } from "./kit/window";
@@ -10,8 +12,6 @@ import { Chart } from "./kit/chart";
 import { Check } from "./kit/parts/Check";
 import { Spinner } from "./kit/parts/Spinner";
 import { Tabs } from "./kit/controls/Tabs";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useWidth } from "@/hooks/useWidth";
 import "./scenes.css";
 
 /**

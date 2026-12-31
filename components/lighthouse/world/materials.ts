@@ -1,5 +1,7 @@
-import { MeshStandardMaterial, type MeshStandardMaterialParameters } from "three";
-import { COMMON, type Shared } from "./glsl";
+import { MeshStandardMaterial } from "three";
+import type { MeshStandardMaterialParameters } from "three";
+import { COMMON } from "./glsl";
+import type { Shared } from "./glsl";
 
 /**
  * three.js's own lighting and shadows, with three things added: colour and

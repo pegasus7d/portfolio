@@ -1,5 +1,5 @@
-import PostCard from "@/components/play/PostCard";
 import type { Metadata } from "next";
+import PostCard from "@/components/play/PostCard";
 import { getAllPosts } from "@/lib/content";
 
 export const metadata: Metadata = {

@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import type { Visitor } from "./tests/e2e/site";
+import type { Visitor } from "@/tests/e2e/site";
 
 const PORT = Number(process.env.PORT ?? 3700), HOME = `http://localhost:${PORT}`;
 const serve = `node_modules/.bin/next start -p ${PORT}`;

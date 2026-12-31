@@ -1,5 +1,5 @@
-import { lowest } from "./contrast";
 import type { Page } from "@playwright/test";
+import { lowest } from "./contrast";
 import { bringUp, expect, jumpTo, landsOn, needsChip, test } from "./site";
 import { BOXES, chest, glassOf, harbourIs, lightOn, loseTheChip, partIsStill, worldIs } from "./world";
 

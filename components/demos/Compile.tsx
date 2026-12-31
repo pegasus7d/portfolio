@@ -103,6 +103,7 @@ export default function Compile() {
 
       <p className="cp-sentence">
         <span aria-hidden="true">&gt; </span>
+        {/* never changes: within one sentence, and a new sentence starts unlit */}
         {parts.map((p, i) => (
           <span key={i} data-lit={(p.step !== undefined && p.step < shown) || undefined}>{p.text}</span>
         ))}

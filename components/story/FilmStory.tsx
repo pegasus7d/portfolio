@@ -140,6 +140,7 @@ export default function FilmStory() {
               ))}
             </div>
             <p>
+              {/* never changes: the words of the first sentence */}
               {SHOTS[0].line.split(" ").map((word, i) => (
                 <span key={i} className="fs-word">
                   {word}{" "}

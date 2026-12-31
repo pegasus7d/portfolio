@@ -1,4 +1,5 @@
-import { CHAPTERS, restOf, type JourneyStepId } from "@/lib/journey";
+import { CHAPTERS, restOf } from "@/lib/journey";
+import type { JourneyStepId } from "@/lib/journey";
 import { onTrip } from "./trip";
 
 /**

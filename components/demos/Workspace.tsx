@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useTimer } from "@/hooks/useTimer";
 import dynamic from "next/dynamic";
+import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
 

@@ -1,17 +1,20 @@
 import {
   ACESFilmicToneMapping, CatmullRomCurve3, Color, DirectionalLight, HemisphereLight, MathUtils, PCFShadowMap,
-  PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Texture,
+  PerspectiveCamera, Scene, Vector3, WebGLRenderer,
 } from "three";
-import { shared, type Shared } from "./glsl";
+import type { Texture } from "three";
+import { smooth } from "@/lib/smooth";
+import { HARBOUR, MAP, MIDNIGHT, STORM, SUNRISE, rooms } from "@/components/world/course";
+import type { Room } from "@/components/world/course";
+import { shared } from "./glsl";
+import type { Shared } from "./glsl";
 import { LAMP_Y, TOP, buildIsland } from "./island";
 import { aim, buildBeams, buildGlare, buildSea, buildSky } from "./scenery";
 import { buildBirds, buildBoat, buildMist, halo } from "./life";
-import { smooth } from "@/lib/smooth";
 import { slices } from "./breathe";
 import { clear } from "./clear";
 import { buildLightning, swell } from "./weather";
 import { LOOKOUT, STATIONS, inHarbour, seenFrom, spot } from "./places";
-import { HARBOUR, MAP, MIDNIGHT, STORM, SUNRISE, rooms, type Room } from "@/components/world/course";
 import type { Night } from "./night";
 
 /**

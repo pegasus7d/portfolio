@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useRef, useState, type ComponentType, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ComponentType, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { orders, tell } from "@/components/world/orders";
 import { useFound } from "@/components/world/useWorldMode";
@@ -18,6 +19,13 @@ export default function ResumeLink({ className, children, chest }: { className: 
   const [Sheet, setSheet] = useState<Sheet | null>(null);
   const [state, setState] = useState<"shut" | "coming" | "open">("shut");
   const shut = useCallback(() => { setState("shut"); tell({ chest: { open: false, found: true } }); }, []);
+
+  // The world moves this button along with its chest
+  useEffect(() => {
+    if (!chest || !link.current) return;
+    tell({ chestButton: link.current });
+    return () => tell({ chestButton: undefined });
+  }, [chest]);
 
   const open = async (e: MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

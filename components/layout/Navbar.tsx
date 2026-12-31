@@ -11,12 +11,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import ResumeLink from "@/components/resume/ResumeLink";
 import { RESUME_HREF } from "@/components/resume/file";
 import Lit from "@/components/world/Lit";
-import "@/components/world/boxes.css";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import {
   JOURNEY_EVENT,
-  type JourneyDetail,
 } from "@/lib/journey";
+import type { JourneyDetail } from "@/lib/journey";
+import "@/components/world/boxes.css";
 
 const NAV_LINKS = [
   { label: "About", href: "/#about", sectionId: "about" as const },

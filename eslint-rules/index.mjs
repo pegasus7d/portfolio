@@ -39,6 +39,8 @@ const spreads = (el) => el.attributes.some((a) => a.type === "JSXSpreadAttribute
 const UNDO = { setInterval: "clearInterval", setTimeout: "clearTimeout", requestAnimationFrame: "cancelAnimationFrame", requestIdleCallback: "cancelIdleCallback" };
 /** Array methods and hooks that call their function at once, while the page is being drawn */
 const AT_ONCE = ["map", "flatMap", "filter", "forEach", "reduce", "some", "every", "find", "findIndex", "sort", "toSorted", "from", "useState", "useMemo", "useReducer"];
+/** Too heavy for the first load of a page: three.js, the extras of GSAP, the 3D world and each demo. Guided and Posts only hold what a page needs at once. */
+const HEAVY = /^(three|gsap\/(?!ScrollTrigger)[^/]+)(\/|$)|^components\/lighthouse\/world\/|^components\/demos\/(?!Guided|Posts)[A-Z]\w*\.tsx$/;
 const CHAPTERS = ["intro", "about", "projects", "skills", "graph", "contact"];
 
 /* ── One set of names ────────────────────────────────────────── */
@@ -214,22 +216,24 @@ export const rules = {
   }),
 
   "layers": rule({
+    heavy: say("Every visitor of this page downloads {{what}} at once ({{trail}}).", "The first words then wait for it on a slow phone. Three.js alone is bigger than the rest of the home page.", "Load it when it is needed: next/dynamic for a component, or await import() inside an effect. Only types? Write import type."),
     engine: say("This engine imports {{what}}.", "Engines are plain .ts files that know nothing about React, so any part of the page can start and stop them. Mixed files had to be taken apart in d83a3b9.", "Give the engine what it needs as an argument, such as an element or a callback, and let the component import the engine. A type is fine: import type { … }. If this file is really a hook, name it use….ts."),
     server: say("This runs in the browser, but it imports code that reads files on the server ({{trail}}).", "The build fails, and names a file far away from the mistake. The first career graph was broken like this until 89d70c3.", "Read the data in the page or in a section without \"use client\" and pass it down as a prop. If you only need a type or a constant, import it from a file that reads nothing, like @/lib/types."),
   }, (context) => {
     const file = context.filename, engine = /\.ts$/.test(file) && !/(^|\/)use[A-Z]\w*\.ts$|\/index\.ts$/.test(file) && /\/(components|lib)\//.test(file);
-    const browser = context.sourceCode.ast.body.some((n) => n.directive === "use client");
+    const browser = context.sourceCode.ast.body.some((n) => n.directive === "use client"), isPage = /\/app\/.*\.tsx$/.test(file);
+    const trailTo = (end, seen) => { const trail = [end]; for (let f = seen.get(end); f && f !== file; f = seen.get(f)) trail.unshift(f); return trail.map(short).join(" → "); };
     const check = (node) => {
       if (!node.source || node.importKind === "type" || node.exportKind === "type") return;
       if (node.specifiers?.length && node.specifiers.every((s) => s.importKind === "type" || s.exportKind === "type")) return;
       const target = resolve(file, node.source.value);
       if (engine && (target === "react" || target === "framer-motion" || target.endsWith(".tsx"))) context.report({ node, messageId: "engine", data: { what: path.isAbsolute(target) ? `the component ${short(target)}` : target } });
+      const seen = reach([target], file), heavy = isPage && [...seen.keys()].find((f) => HEAVY.test(short(f)));
+      if (heavy) context.report({ node, messageId: "heavy", data: { what: short(heavy), trail: trailTo(heavy, seen) } });
       if (!browser) return;
-      const seen = reach([target], file), end = [...seen.keys()].find((f) => /^(node:)?fs(\/promises)?$/.test(f));
+      const end = [...seen.keys()].find((f) => /^(node:)?fs(\/promises)?$/.test(f));
       if (!end) return;
-      const trail = [end];
-      for (let f = seen.get(end); f && f !== file; f = seen.get(f)) trail.unshift(short(f));
-      context.report({ node, messageId: "server", data: { trail: trail.join(" → ") } });
+      context.report({ node, messageId: "server", data: { trail: trailTo(end, seen) } });
     };
     return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check };
   }),

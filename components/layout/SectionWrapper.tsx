@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useEntrance } from "@/hooks/useEntrance";
 
 interface SectionWrapperProps {

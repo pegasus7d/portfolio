@@ -1,9 +1,9 @@
 /// <reference types="react/canary" />
 import { ViewTransition } from "react";
-import { GithubIcon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GithubIcon } from "@/components/icons";
 import PageBar from "@/components/layout/PageBar";
 import SystemDiagram from "@/components/projects/SystemDiagram";
 import Demo, { SkillsDemo } from "@/components/demos";

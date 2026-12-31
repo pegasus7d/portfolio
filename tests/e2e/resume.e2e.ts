@@ -1,4 +1,5 @@
-import { devices, type Page } from "@playwright/test";
+import { devices } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect, test } from "./site";
 
 /** Opens the resume by keyboard, tries to leave it by keyboard, closes it, and looks for the way back */

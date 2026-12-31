@@ -1,9 +1,12 @@
-import { CanvasTexture, Color, Group, MathUtils, Mesh, MeshStandardMaterial, SRGBColorSpace, Vector3, type Camera, type Texture } from "three";
+import { CanvasTexture, Color, Group, MathUtils, Mesh, MeshStandardMaterial, SRGBColorSpace, Vector3 } from "three";
+import type { Camera, Texture } from "three";
 import { halo } from "@/components/lighthouse/world/life";
 import { inHarbour as at } from "@/components/lighthouse/world/places";
 import type { Breathe } from "@/components/lighthouse/world/breathe";
-import { crateShape, type Shipyard } from "./ship";
-import { route, sail, type Vessel } from "./traffic";
+import { crateShape } from "./ship";
+import type { Shipyard } from "./ship";
+import { route, sail } from "./traffic";
+import type { Vessel } from "./traffic";
 import { FACES, SHORT } from "./cargo";
 
 

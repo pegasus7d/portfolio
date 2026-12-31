@@ -1,5 +1,6 @@
 /// <reference types="react/canary" />
-import { ViewTransition, type ReactNode } from "react";
+import { ViewTransition } from "react";
+import type { ReactNode } from "react";
 
 /** Fades between routes; shared titles morph on top of it. */
 export default function Template({ children }: { children: ReactNode }) {

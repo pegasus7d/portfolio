@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { useWhileInView } from "@/hooks/useInView";
 import type { ProofItem } from "@/lib/types";
 import "./play.css";

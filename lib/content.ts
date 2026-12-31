@@ -4,7 +4,8 @@ import matter from "gray-matter";
 import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 import remarkHtml from "remark-html";
-import { POST, PROJECT, agreed, type Written } from "./contract";
+import { POST, PROJECT, agreed } from "./contract";
+import type { Written } from "./contract";
 import type { ProjectMeta, Project, PostMeta, Post } from "./types";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");

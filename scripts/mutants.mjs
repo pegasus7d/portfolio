@@ -65,12 +65,13 @@ function run(test) {
   const said = stdout + stderr;
   if (status === 0) return { result: "passes" };
   // The test itself has to fail. A build that breaks or a browser that is missing proves nothing.
-  const failed = /^\s*[1-9]\d* (failed|fail)\b/m.test(said), why = said.match(/^\s*(?:\w*Error|error): .+/m)?.[0].trim().slice(0, 160);
-  return failed && why ? { result: "fails", why } : { result: `could not run:\n${said.slice(-1500)}` };
+  const failed = /^\s*[1-9]\d* (failed|fail)\b/m.test(said), why = said.match(/^\s*(?:\w*Error|error): .+/m)?.[0].trim().slice(0, 160), which = said.match(/^ {2}1\) (.+)/m)?.[1];
+  return failed && why ? { result: "fails", why, which } : { result: `could not run:\n${said.slice(-1500)}` };
 }
 
 const code = print();
-let noticed = [];
+const noticed = [];
+let proven = true;
 let holes = 0;
 const complain = (text) => { holes++; console.error(text); };
 for (const { name, file, from, to, test } of wanted) {
@@ -87,14 +88,14 @@ for (const { name, file, from, to, test } of wanted) {
 }
 // Without a mistake the same tests must pass, or "caught" means nothing
 for (const test of holes ? [] : new Set(wanted.map((m) => m.test === "logic" ? "logic" : "(" + wanted.filter((w) => w.test !== "logic").map((w) => w.test).join("|") + ")"))) {
-  const { result } = run(test);
-  if (result !== "passes") noticed = [];
-  if (result !== "passes") complain(`The tests fail without any mistake too, so this run proves nothing: ${result}`);
+  const { result, why = "", which = "" } = run(test);
+  if (result !== "passes") proven = false;
+  if (result !== "passes") complain(`The tests fail without any mistake too, so this run proves nothing: ${result}\n        ${which}\n        ${why}`);
 }
 // For `bun run health`. A part of the list may run alone, so what earlier runs did with the same code counts too.
 const last = load("mistakes"), old = last?.print === code ? last : { noticed: [], tried: [] }, now = wanted.map((m) => m.name);
 const joined = (before, new_) => MISTAKES.map((m) => m.name).filter((n) => (now.includes(n) ? new_ : before).includes(n));
-const caught = joined(old.noticed, noticed), tried = joined(old.tried, now);
+const caught = joined(old.noticed, proven ? noticed : []), tried = joined(old.tried, proven ? now : []);
 save("mistakes", { ...mistakes(caught.length, tried.length, MISTAKES.length), noticed: caught, tried }, code);
 if (holes) process.exit(1);
 console.warn(`All ${wanted.length} mistakes were caught, and the tests pass without them.`);
