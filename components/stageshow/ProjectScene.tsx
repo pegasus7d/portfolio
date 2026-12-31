@@ -256,6 +256,9 @@ function VideoStudio() {
           <div className="pj-studio" data-wide={wide || undefined}>
             {(wide || step >= 9) && (
               <div className="pj-film" data-on={step >= 6 || undefined}>
+                {/* The picture is there from the first moment, and sharpens as the stages finish */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- small local poster */}
+                <img src="/videos/lighthouse-loop.jpg" alt="" style={{ filter: `blur(${Math.max(0, 6 - step) * 2.5}px) brightness(${0.62 + Math.min(step, 6) * 0.063})` }} />
                 {step >= 6 && (
                   <video
                     src="/videos/lighthouse-loop.mp4"

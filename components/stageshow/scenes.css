@@ -225,7 +225,9 @@
     animation: pj-film-in 600ms ease both;
   }
   .pj-studio[data-wide] .pj-stage { height: 32px; }
+  .pj-film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: filter 420ms ease; }
   .pj-film video {
+    position: relative;
     width: 100%;
     height: 100%;
     object-fit: cover;
