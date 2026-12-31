@@ -17,7 +17,7 @@ export default function SkillFinder({ groups, used }: Props) {
   return (
     <div className="mt-10">
       <div className="sk-answer" aria-live="polite">
-        <p><b>{pick}</b>{where.length ? ` in ${where.length} ${where.length === 1 ? "project" : "projects"}` : ". No project on this site shows it yet."}</p>
+        <p><b>{pick}</b>{where.length ? ` in ${where.length} ${where.length === 1 ? "project" : "projects"}` : " is not in a project on this site yet."}</p>
         <div key={pick}>{where.map((p) => <Link key={p.slug} href={`/projects/${p.slug}`}>{p.title} <span aria-hidden="true">&rarr;</span></Link>)}</div>
       </div>
       <div className="mt-6 grid min-w-0 gap-6 sm:grid-cols-2">

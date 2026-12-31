@@ -137,7 +137,7 @@ const ROLES: RoleEntry[] = [
     summary:
       "Agent analytics, LLM quality testing, file ingestion and vector search for 10 enterprise customers.",
     impact:
-      "p99 user lookup cut from 210 to 55 ms; PR builds from 31 to 10 min.",
+      "Finding a user is nearly four times faster, and builds take 10 minutes instead of 31.",
     highlights: [
       "Delivered 10 enterprise customers first-time visibility into agent latency, failures and LLM spend, via a React dashboard, end to end.",
       "Reduced p99 user-lookup latency from 210 to 55 ms by removing a redundant service hop, and moved the list endpoint to server-side pagination.",
@@ -148,7 +148,7 @@ const ROLES: RoleEntry[] = [
     ],
     skills: ["Java", "React", "ECharts", "Redis", "DuckDB", "WebSocket", "Azure AI Search", "S3"],
     projects: ["usage-insights"],
-    logo: "/logos/cimba-logo.png",
+    logo: "/logos/cimba.svg",
   },
   {
     id: "role:ittiam",
@@ -159,7 +159,7 @@ const ROLES: RoleEntry[] = [
     summary:
       "Built a distributed video encoding pipeline with queue-driven autoscaling, and fixed A/V sync in production videos.",
     impact:
-      "Idle worker time down 35%; A/V sync failures eliminated across 20+ production videos.",
+      "Machines sit idle 35% less, and sound stays in sync across more than 20 videos.",
     highlights: [
       "Architected a 3-tier distributed encoding pipeline, using Redis and BullMQ to spread 10–20 concurrent jobs across workers.",
       "Implemented KEDA autoscaling on queue depth, scaling workers from 1 to 5.",
@@ -170,7 +170,7 @@ const ROLES: RoleEntry[] = [
     skills: ["FFmpeg", "NFS", "KEDA", "Redis", "BullMQ", "Docker", "Kubernetes"],
     projects: ["distributed-encode"],
     context: "During IIT Kharagpur",
-    logo: "/logos/ittiam-logo.png",
+    logo: "/logos/ittiam-white.png",
   },
   {
     id: "role:onelot",
@@ -190,7 +190,7 @@ const ROLES: RoleEntry[] = [
     skills: ["React", "Node.js"],
     projects: [],
     context: "During IIT Kharagpur",
-    logo: "/logos/onelot-logo.png",
+    logo: "/logos/onelot.png",
   },
 ];
 

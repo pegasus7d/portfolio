@@ -65,12 +65,8 @@ function Sea({ chart, p, at }: { chart: Chart; p: number; at: number }) {
       {ports.map(([x, y], i) => {
         const s = size / 40;
         return (
-          <g key={i} transform={`translate(${x} ${y - 24 * s}) scale(${s})`} className="vy-light" data-on={i === at || undefined}>
+          <g key={i} transform={`translate(${x} ${y - 38 * s}) scale(${s})`} className="vy-light" data-on={i === at || undefined}>
             <g transform="translate(0 -30)"><g className="vy-beam" fill={`url(#vy-beam-${w})`}><path d="M0 0L120 -17V17Z" /><path d="M0 0L-120 -17V17Z" /></g></g>
-            <path className="vy-tower" d="M-8 14L-5 -22H5L8 14Z" />
-            <path className="vy-band" d="M-7 4L-6.2 -5H6.2L7 4Z" />
-            <path className="vy-tower" d="M-7 -23H7V-25H-7Z M-5 -34H5L0 -41Z" />
-            <circle cy="-29.5" r="4" />
           </g>
         );
       })}
@@ -79,6 +75,21 @@ function Sea({ chart, p, at }: { chart: Chart; p: number; at: number }) {
         <path d="M-15 -7C-4 -10 9 -7 17 0C9 7 -4 10 -15 7Z" /><path d="M-9 -4H1V4H-9Z" className="vy-cabin" />
       </g>
     </svg>
+  );
+}
+
+/** A logo with real thickness: a stack of slices with the picture on the front */
+function Mark({ src, round }: { src: string; round: boolean }) {
+  return (
+    <span className="vy-mark" data-round={round || undefined} aria-hidden="true">
+      <span>
+        {Array.from({ length: 12 }, (_, i) => <i key={i} style={{ transform: `translateZ(${i - 11}px)` }} />)}
+        {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
+        <img src={src} alt="" width={96} height={96} draggable={false} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- the same logo on the back, so a spin never shows a blank */}
+        <img src={src} alt="" width={96} height={96} draggable={false} />
+      </span>
+    </span>
   );
 }
 
@@ -148,12 +159,13 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
             key={job.id} type="button" className="vy-port" aria-pressed={i === at} onClick={() => sail(i)}
             style={{ "--wx": WIDE.ports[i][0] / WIDE.w, "--wy": WIDE.ports[i][1] / WIDE.h, "--tx": TALL.ports[i][0] / TALL.w, "--ty": TALL.ports[i][1] / TALL.h } as React.CSSProperties}
           >
+            {job.logo && <Mark src={job.logo} round={i === 0} />}
             <b>{job.company?.replace(" Systems", "")}</b><span>{job.period?.split(" — ")[0]}</span>
           </button>
         ))}
       </div>
       <label className="vy-slider">
-        <span>Sail through my career</span>
+        <span>Or slide to sail</span>
         <input type="range" min={0} max={last} step={0.01} value={p} onChange={(e) => { cancelAnimationFrame(frame.current); set(Number(e.target.value)); }} onPointerUp={() => sail(Math.round(now.current), 500)} aria-valuetext={`${jobs[at].company}, ${jobs[at].period}`} />
       </label>
 
@@ -171,7 +183,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
               <p className="vy-impact">{job.impact}</p>
               <JobDemo id={job.id} />
               <details>
-                <summary>What else I did there</summary>
+                <summary>{Math.min(4, job.highlights?.length ?? 0)} things I did there</summary>
                 <ul>{job.highlights?.slice(0, 4).map((h) => <li key={h}>{h}</li>)}</ul>
               </details>
             </div>
