@@ -3,7 +3,7 @@
 Which AI design skills are used on [debayan.vercel.app](https://debayan.vercel.app), what each one does, and how changes are checked.
 Update this file whenever a skill is added, dropped or used in a new way.
 
-## Skills used on the site (18)
+## Skills used on the site (19)
 
 | # | Skill | What it did | From |
 |---|---|---|---|
@@ -25,6 +25,7 @@ Update this file whenever a skill is added, dropped or used in a new way.
 | 16 | `taste-copywriting` | Plain, natural wording | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) |
 | 17 | `agentation-self-driving` | Pins design notes on the page | [benjitaylor/agentation](https://github.com/benjitaylor/agentation) |
 | 18 | `3d-website-builder` | Rules for the 3D island: light, camera stops, speed | [Motionsites-AI/claude-skill](https://github.com/Motionsites-AI/claude-skill) |
+| 19 | `break-ui` | Tests the demos like an awkward real visitor | emilkowalski/skills |
 
 The main Taste Skill was used as a checklist only. It is not installed, because it adds a script that runs after every reply.
 
@@ -70,3 +71,4 @@ Visitors never see that button.
 | 31 Dec 2026 | The lighthouse became a real 3D island. Scrolling flies the camera from the sea to the lamp, stopping at three results. All built in code with three.js. The idea of building a whole world in code came from [Athenaion](https://github.com/Leonxlnx/athenaion); no code was copied | `3d-website-builder`, `cinematic-scroll-websites`, `gsap-scrolltrigger`, `accessible-animation` | `components/lighthouse/`, `components/sections/Hero.tsx` |
 | 31 Dec 2026 | Four demos to play with instead of watch: plug in an app, judge an AI answer, find the bad day, compile a sentence. Two new projects | `agentation-self-driving` (four notes fixed), `taste-copywriting`, `accessible-animation` | `components/demos/`, `content/projects/` |
 | 31 Dec 2026 | Building Cimba: one small working product, played in five steps with a made-up shop. New picture on the Integrations card | `taste-copywriting`, `accessible-animation` | `components/demos/Workspace.tsx`, `content/projects/cimba.md` |
+| 31 Dec 2026 | Tried to break the five demos: odd messages, going back mid-way, keyboard only, tiny phones, 200% zoom. Fixed what broke | `break-ui` | `components/demos/` |

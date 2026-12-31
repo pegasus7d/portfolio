@@ -103,6 +103,7 @@
 
 /* Compile */
 .cp { background: radial-gradient(90% 70% at 50% 0%, rgba(124,58,237,.2), transparent 70%), #0d0e12; }
+.cp:focus { outline: none; }
 .cp-sentence { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 16px; line-height: 32px; color: rgba(235,235,245,.78); text-wrap: pretty; }
 @media (min-width: 768px) { .cp-sentence { font-size: 20px; } }
 .cp-sentence > span:first-child { color: #a78bfa; }
@@ -128,8 +129,8 @@
 }
 
 /* Workspace: a light app window, so it reads as a real product on a dark page */
-.ws-app { display: grid; min-height: 480px; border-radius: 24px; overflow: hidden; background: #fff; color: #16202c; box-shadow: 0 24px 64px -24px rgba(0,0,0,.8); }
-@media (min-width: 768px) { .ws-app { grid-template-columns: 184px 1fr; } }
+.ws-app { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 480px; border-radius: 24px; overflow: hidden; background: #fff; color: #16202c; box-shadow: 0 24px 64px -24px rgba(0,0,0,.8); }
+@media (min-width: 768px) { .ws-app { grid-template-columns: 184px minmax(0, 1fr); } }
 .ws-nav { display: flex; gap: 4px; padding: 16px; background: #f3f5f9; overflow-x: auto; }
 .ws-nav > p { display: none; }
 @media (min-width: 768px) { .ws-nav { flex-direction: column; } .ws-nav > p { display: block; padding: 8px 8px 16px; font-size: 16px; line-height: 24px; font-weight: 700; } }
@@ -141,7 +142,7 @@
 @media (max-width: 767px) { .ws-nav { justify-content: space-between; } .ws-nav button { flex-direction: column; justify-content: center; gap: 4px; padding: 8px 4px; font-size: 12px; } }
 .ws-pane { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; outline: none; animation: jd-in 360ms var(--ease-out-strong); }
 .ws-pane h2 { font-size: 20px; line-height: 32px; font-weight: 700; }
-.ws-idle { font-size: 14px; line-height: 24px; color: #55606f; }
+.ws-idle { overflow-wrap: anywhere; font-size: 14px; line-height: 24px; color: #55606f; }
 .ws-end { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
 .ws-end button { min-height: 48px; padding: 0 24px; border-radius: 16px; font-size: 14px; font-weight: 600; text-align: left; transition: transform 160ms var(--ease-out-strong), background-color 160ms ease; }
 .ws-end button:active { transform: scale(.98); }
@@ -180,3 +181,13 @@
 .ws-line { width: 100%; height: 96px; } .ws-line path { fill: none; stroke: #1f5fe0; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .ws-line path + path { stroke: #1fa463; opacity: 0; transition: opacity 400ms ease; } .ws-line[data-fresh] path + path { opacity: 1; }
 .ws-built { padding-left: 16px; border-left: 2px solid var(--accent); font-size: 14px; line-height: 24px; min-height: 48px; } .ws-built b { display: block; font-size: 12px; line-height: 16px; color: #8fbcff; }
+
+/* The smallest phones */
+@media (max-width: 359px) {
+  .demo { padding: 16px; }
+  .ws-nav { gap: 0; padding: 8px; } .ws-nav button { padding: 8px 2px; }
+  .ws-pane { padding: 16px; } .ws-answer { padding: 8px; } .ws-bars { gap: 4px; } .ws-bars b { letter-spacing: -.04em; }
+  .sb-apps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cp-step { width: 34%; padding: 8px 4px; } .cp-step b { letter-spacing: -.02em; } .cp-step span { font-size: 11px; }
+  .cp-keys { gap: 8px; } .cp-keys > * { padding-inline: 16px; }
+}

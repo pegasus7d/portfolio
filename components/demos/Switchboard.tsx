@@ -64,7 +64,7 @@ export default function Switchboard() {
     <div className="demo" ref={board}>
       <div className="demo-bar">
         <p className="demo-hint">Plug in an app. Try two together, like Google Ads and Shopify.</p>
-        <p className="demo-count">28 integrations</p>
+        <p className="demo-count">28 integrations, up to 4 at a time</p>
       </div>
 
       <div className="sb-apps">

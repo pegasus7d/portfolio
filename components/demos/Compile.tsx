@@ -43,6 +43,7 @@ export default function Compile() {
   const [wave, setWave] = useState(-1);
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
   useEffect(() => () => clearInterval(timer.current), []);
+  const root = useRef<HTMLDivElement>(null);
   const plan = PLANS[which];
   const last = Math.max(...plan.steps.map((s) => s.col));
 
@@ -59,6 +60,8 @@ export default function Compile() {
     setWhich(i); setPhase("ready"); setShown(0); setWave(-1);
   };
   const compile = () => {
+    // The button is about to be replaced; keep the keyboard here so y and n work
+    root.current?.focus({ preventScroll: true });
     setShown(0); setWave(-1); setPhase("planning");
     count(520, plan.steps.length, setShown, () => setPhase("asking"));
   };
@@ -83,7 +86,7 @@ export default function Compile() {
 
   return (
     <div
-      className="demo cp" data-phase={phase}
+      ref={root} tabIndex={-1} className="demo cp" data-phase={phase}
       onKeyDown={(e) => {
         if (e.key === "y") answer(true);
         if (e.key === "n") answer(false);

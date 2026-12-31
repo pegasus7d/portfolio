@@ -26,6 +26,8 @@ export default function Workspace() {
   const [answered, setAnswered] = useState(false);
   const [draft, setDraft] = useState(DRAFT);
   const [skip, setSkip] = useState<string[]>([]);
+  // Who was approved. Editing the list afterwards must not change a send that already happened.
+  const [batch, setBatch] = useState<string[]>([]);
   const [sentBy, setSentBy] = useState<string[]>([]);
   const [down, setDown] = useState(false);
   const [fresh, setFresh] = useState(false);
@@ -35,7 +37,7 @@ export default function Workspace() {
   useEffect(() => () => clearInterval(timer.current), []);
 
   const list = PEOPLE.filter((p) => !skip.includes(p));
-  const sending = step === 3 && sentBy.length < list.length;
+  const sending = step === 3 && sentBy.length < batch.length;
   const go = (to: number) => {
     setStep(to);
     setReached((r) => Math.max(r, to));
@@ -58,7 +60,8 @@ export default function Workspace() {
   };
   const send = () => {
     clearInterval(timer.current);
-    setSentBy([]); setDown(false); downNow.current = false;
+    const to = step === 2 ? list : batch;
+    setBatch(to); setSentBy([]); setDown(false); setFresh(false); downNow.current = false;
     go(3);
     let n = 0, wait = 0;
     timer.current = setInterval(() => {
@@ -66,13 +69,13 @@ export default function Workspace() {
       if (downNow.current && wait < 1) { wait++; return; }
       const by = downNow.current ? "B" : "A";
       setSentBy((all) => [...all, by]);
-      if (++n >= list.length) clearInterval(timer.current);
+      if (++n >= to.length) clearInterval(timer.current);
     }, 1100);
   };
   const again = () => {
     clearInterval(timer.current);
     setStep(0); setReached(0); setLoad(0); setAsked(null); setAnswered(false); setDraft(DRAFT);
-    setSkip([]); setSentBy([]); setDown(false); setFresh(false);
+    setSkip([]); setBatch([]); setSentBy([]); setDown(false); setFresh(false);
   };
 
   const q = asked === null ? null : QUESTIONS[asked];
@@ -159,10 +162,10 @@ export default function Workspace() {
                   <button key={p} type="button" aria-pressed={!skip.includes(p)} onClick={() => setSkip(skip.includes(p) ? skip.filter((s) => s !== p) : [...skip, p])}>{p}</button>
                 ))}
               </fieldset>
-              <p className="ws-idle">First one: “{draft.replace("{name}", list[0] ?? "…")}”</p>
+              <p className="ws-idle">{list.length ? `First one: “${draft.replaceAll("{name}", list[0])}”` : "Nobody is selected. Tap a name to add them."}</p>
               <div className="ws-end">
                 <button type="button" className="ws-go" disabled={!list.length || !draft.trim()} onClick={send}>
-                  Approve and send {list.length}
+                  {list.length ? `Approve and send ${list.length}` : "Choose someone first"}
                 </button>
               </div>
             </>
@@ -176,7 +179,7 @@ export default function Workspace() {
                 <div data-state={down && sending ? "on" : "idle"}><b>Server B</b><span>{down && sending ? "Took over" : "Ready"}</span></div>
               </div>
               <ol className="ws-queue">
-                {list.map((p, i) => {
+                {batch.map((p, i) => {
                   const by = sentBy[i];
                   return (
                     <li key={p} data-state={by ? "sent" : i === sentBy.length ? "now" : undefined}>
@@ -200,7 +203,7 @@ export default function Workspace() {
             <>
               <h2>Dashboard</h2>
               <div className="ws-kpis" data-fresh={fresh || undefined}>
-                {[["Messages delivered", "0", String(list.length)], ["Orders today", "12", "16"], ["Sent twice", "0", "0"]].map(([name, a, b]) => (
+                {[["Messages delivered", "0", String(sentBy.length)], ["Orders today", "12", "16"], ["Sent twice", "0", "0"]].map(([name, a, b]) => (
                   <div key={name}><span>{name}</span><b key={String(fresh)}>{fresh ? b : a}</b></div>
                 ))}
               </div>
