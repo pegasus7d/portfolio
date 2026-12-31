@@ -21,7 +21,7 @@
   gap: 1rem;
   max-width: 100%;
   padding: 1.5rem 2.5rem;
-  border-radius: 40px;
+  border-radius: var(--radius-full);
   background: var(--fill);
   box-shadow: inset 0 1px 0 var(--fill-strong), inset 0 0 0 1px var(--fill);
   font-size: var(--text-3xl);
@@ -38,7 +38,7 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 1rem;
+  border-radius: var(--radius-box);
   padding: 1rem;
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--fill);
@@ -48,7 +48,7 @@
 
 .fs-voice { align-self: end; display: grid; justify-items: center; gap: 1rem; width: min(100%, 40rem); }
 .fs-bars { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 5rem; }
-.fs-bar { flex: 1; max-width: 8px; border-radius: 4px; background: var(--accent); }
+.fs-bar { flex: 1; max-width: 8px; border-radius: var(--radius-full); background: var(--accent); }
 .fs-voice p { font-size: var(--text-base); line-height: var(--text-base--line-height); text-align: center; }
 .fs-word { opacity: 0.25; }
 
@@ -56,7 +56,7 @@
   width: min(100%, 64rem, calc((100svh - 20rem) * 2.34));
   aspect-ratio: 960 / 410;
   overflow: hidden;
-  border-radius: 1.5rem;
+  border-radius: var(--radius-card);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
 }
 .fs-film video { width: 100%; height: 100%; object-fit: cover; }

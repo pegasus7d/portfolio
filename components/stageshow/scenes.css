@@ -42,7 +42,7 @@
     justify-content: space-between;
     gap: 8px;
     padding: 8px;
-    border-radius: 8px;
+    border-radius: var(--radius-small);
     background: var(--ss-ink-1);
   }
   .pj-session {
@@ -58,14 +58,14 @@
   .pj-meter {
     width: 30%;
     height: 4px;
-    border-radius: 2px;
+    border-radius: var(--radius-full);
     background: var(--ss-ink-3);
     overflow: hidden;
   }
   .pj-meter > span {
     display: block;
     height: 100%;
-    border-radius: 2px;
+    border-radius: var(--radius-full);
     background: var(--ss-accent);
     transform-origin: left;
     transition: transform 800ms cubic-bezier(0.23, 1, 0.32, 1);
@@ -77,7 +77,7 @@
     display: grid;
     will-change: transform;
     padding: 4px 12px;
-    border-radius: 6px;
+    border-radius: var(--radius-small);
     background: var(--ss-accent);
     color: #fff;
     font-weight: var(--font-weight-semibold);
@@ -114,7 +114,7 @@
     top: 24px;
     left: 24px;
     height: 296px;
-    border-radius: 12px;
+    border-radius: var(--radius-box);
     background: var(--ss-surface);
     box-shadow: var(--ss-shadow-hero);
   }
@@ -127,7 +127,7 @@
   .pj-title { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); line-height: var(--text-sm--line-height); color: var(--ss-text-strong); }
   .pj-export {
     padding: 4px 8px;
-    border-radius: 6px;
+    border-radius: var(--radius-small);
     background: var(--ss-ink-3);
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
@@ -152,7 +152,7 @@
     display: grid;
     gap: 8px;
     padding: 12px;
-    border-radius: 16px;
+    border-radius: var(--radius-box);
     background: var(--ss-surface);
     box-shadow: var(--ss-shadow-ground);
   }
@@ -160,7 +160,7 @@
   .pj-workers { grid-template-columns: repeat(5, 20px); grid-auto-rows: 104px; }
   .pj-chunk {
     height: 20px;
-    border-radius: 5px;
+    border-radius: var(--radius-small);
     background: var(--ss-ink-2);
     position: relative;
   }
@@ -182,7 +182,7 @@
     position: relative;
     display: grid;
     place-items: center;
-    border-radius: 8px;
+    border-radius: var(--radius-small);
     background: var(--ss-ink-2);
     color: #fff;
   }
@@ -192,7 +192,7 @@
   .pj-wire {
     width: 48px;
     height: 2px;
-    border-radius: 1px;
+    border-radius: var(--radius-full);
     background: #0071e3;
     transform: scaleX(0);
     transform-origin: left;
@@ -209,7 +209,7 @@
     flex: 1;
     position: relative;
     height: 376px;
-    border-radius: 12px;
+    border-radius: var(--radius-box);
     background: #111114;
     box-shadow: var(--ss-shadow-hero);
     overflow: hidden;
@@ -241,7 +241,7 @@
     gap: 8px;
     height: 24px;
     padding: 0 12px;
-    border-radius: 6px;
+    border-radius: var(--radius-small);
     background: var(--ss-ink-1);
     font: var(--text-xs)/var(--text-xs--line-height) var(--ss-mono);
     color: var(--ss-text-faint);

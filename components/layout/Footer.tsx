@@ -77,7 +77,7 @@ export default function Footer() {
                   href={link.href}
                   {...(link.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                   aria-label={link.label}
-                  className="group flex items-center gap-2 rounded-lg px-4 py-2 text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)] hover:bg-[rgba(30,30,30,0.4)]"
+                  className="group flex items-center gap-2 rounded-small px-4 py-2 text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)] hover:bg-[rgba(30,30,30,0.4)]"
                 >
                   <Icon
                     size={14}

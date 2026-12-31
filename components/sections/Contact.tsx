@@ -49,7 +49,7 @@ export default function Contact() {
       <div className="relative mx-auto w-full max-w-5xl">
       <div className="relative isolate max-w-md px-6 py-10 sm:px-10">
         <LiquidGlass radius={32} bezel={28} strength={64} />
-        <div className="absolute inset-0 -z-10 rounded-[32px] bg-black/40" aria-hidden="true" />
+        <div className="absolute inset-0 -z-10 rounded-stage bg-black/40" aria-hidden="true" />
         <h2
           className="relative z-10 inline-block text-3xl font-bold sm:text-4xl"
         >
@@ -79,7 +79,7 @@ export default function Contact() {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="contact-link pressable group flex items-center gap-4 rounded-2xl bg-white/[0.06] p-4 text-left text-sm"
+                className="contact-link pressable group flex items-center gap-4 rounded-box bg-white/[0.06] p-4 text-left text-sm"
               >
                 <Icon size={20} className="shrink-0 text-foreground/80" />
                 <span className="min-w-0">

@@ -19,7 +19,7 @@ export default function PostCard({ post }: { post: PostMeta }) {
   }, []);
   return (
     <div ref={box} className="relative h-full">
-      <Link href={`/blog/${post.slug}`} className="card-glow card-lift pressable group flex h-full flex-col overflow-hidden rounded-3xl">
+      <Link href={`/blog/${post.slug}`} className="card-glow card-lift pressable group flex h-full flex-col overflow-hidden rounded-card">
         <div className="h-[288px] shrink-0 overflow-hidden bg-[var(--panel)]" aria-hidden="true">{near && <PostScene key={String(paused)} slug={post.slug} still={paused} />}</div>
         <div className="flex flex-1 flex-col p-6">
           <h3 className="text-balance text-xl font-semibold">{post.title}</h3>

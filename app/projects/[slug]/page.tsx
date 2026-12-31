@@ -152,7 +152,7 @@ export default async function ProjectPage({ params }: Props) {
             playsInline
             poster={project.video.poster}
             src={project.video.src}
-            className="aspect-video w-full rounded-3xl bg-black"
+            className="aspect-video w-full rounded-card bg-black"
           />
           <figcaption className="mt-4 text-center text-xs text-[var(--text-muted)]">
             {project.video.caption}
@@ -183,7 +183,7 @@ export default async function ProjectPage({ params }: Props) {
 
       <Link
         href={`/projects/${next.slug}`}
-        className="pressable card-glow group mt-16 flex items-center justify-between gap-6 rounded-3xl p-6"
+        className="pressable card-glow group mt-16 flex items-center justify-between gap-6 rounded-card p-6"
       >
         <span className="min-w-0">
           <span className="block text-sm text-[var(--text-muted)]">Next project</span>

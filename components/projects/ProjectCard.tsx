@@ -56,17 +56,17 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
     <Link
       href={`/projects/${project.slug}`}
       data-project-slug={project.slug}
-      className={`pressable block h-full rounded-3xl ${lead ? "md:col-span-2" : ""}`}
+      className={`pressable block h-full rounded-card ${lead ? "md:col-span-2" : ""}`}
     >
       <motion.div
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
         style={{ transform }}
-        className="card-glow group flex h-full min-w-0 flex-col rounded-3xl"
+        className="card-glow group flex h-full min-w-0 flex-col rounded-card"
       >
         <div
           ref={picture}
-          className={`h-60 overflow-hidden rounded-t-3xl bg-[var(--panel)] bg-cover bg-center ${lead ? "md:h-80" : ""}`}
+          className={`h-60 overflow-hidden rounded-t-card bg-[var(--panel)] bg-cover bg-center ${lead ? "md:h-80" : ""}`}
           // Something to see before the animation has loaded
           style={project.video ? { backgroundImage: "url(/videos/lighthouse-loop.webp)" } : undefined}
           aria-hidden="true"

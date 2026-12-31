@@ -1,5 +1,5 @@
 /* A night sea chart. Same light as the lighthouse. */
-.vy-chart { position: relative; margin-top: 40px; border-radius: 32px; overflow: hidden; background: radial-gradient(80% 100% at 70% 20%, #12284a, var(--panel) 60%, var(--bg)); box-shadow: inset 0 0 0 1px var(--fill); cursor: grab; touch-action: pan-y; user-select: none; }
+.vy-chart { position: relative; margin-top: 40px; border-radius: var(--radius-stage); overflow: hidden; background: radial-gradient(80% 100% at 70% 20%, #12284a, var(--panel) 60%, var(--bg)); box-shadow: inset 0 0 0 1px var(--fill); cursor: grab; touch-action: pan-y; user-select: none; }
 .vy-chart:active { cursor: grabbing; } .vy-chart svg { display: block; width: 100%; height: auto; }
 .vy-tall { display: none; } @media (max-width: 687px) { .vy-tall { display: block; } .vy-wide { display: none; } }
 .vy-grid path { stroke: rgba(150,185,230,.09); stroke-width: 1; }
@@ -11,7 +11,7 @@
 @keyframes vy-turn { to { transform: rotate(360deg); } }
 .vy-boat path { fill: #e2574c; stroke: #fff; stroke-width: 1.5; } .vy-boat .vy-cabin { fill: #fff; stroke: none; } .vy-ring { fill: var(--gold-wash); animation: vy-pulse 2.4s ease-in-out infinite; }
 @keyframes vy-pulse { 50% { opacity: .35; } }
-.vy-port { position: absolute; left: calc(var(--wx) * 100%); top: calc(var(--wy) * 100% + 44px); min-width: 96px; min-height: 48px; transform: translateX(-50%); padding: 4px 8px; text-align: center; cursor: pointer; border-radius: 12px; text-shadow: 0 1px 8px var(--bg); }
+.vy-port { position: absolute; left: calc(var(--wx) * 100%); top: calc(var(--wy) * 100% + 44px); min-width: 96px; min-height: 48px; transform: translateX(-50%); padding: 4px 8px; text-align: center; cursor: pointer; border-radius: var(--radius-box); text-shadow: 0 1px 8px var(--bg); }
 .vy-port > b, .vy-port > span:last-child { display: block; } .vy-port b { font-size: var(--text-base); line-height: var(--text-base--line-height); white-space: nowrap; } .vy-port > span:last-child { font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: rgba(225,235,248,.78); }
 .vy-port[aria-pressed="true"] b { color: var(--gold); } .vy-port:focus-visible, .vy-slider input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 687px) { .vy-port { left: calc(var(--tx) * 100%); top: calc(var(--ty) * 100% + 24px); min-width: 72px; padding: 4px 0; } .vy-port b { font-size: var(--text-xs); line-height: var(--text-xs--line-height); } }
@@ -19,25 +19,25 @@
 .vy-mark { position: absolute; left: 50%; bottom: calc(100% + 54px); width: 112px; height: 52px; margin-left: -56px; perspective: 420px; filter: drop-shadow(0 12px 10px rgba(0,0,0,.5)); }
 .vy-mark[data-round] { width: 88px; height: 88px; margin-left: -44px; bottom: calc(100% + 50px); }
 .vy-mark > span { position: absolute; inset: 0; transform-style: preserve-3d; animation: vy-sway 6s ease-in-out infinite alternate; }
-.vy-mark i, .vy-mark img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; } .vy-mark[data-round] i, .vy-mark[data-round] img { border-radius: 50%; }
+.vy-mark i, .vy-mark img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--radius-small); } .vy-mark[data-round] i, .vy-mark[data-round] img { border-radius: 50%; }
 .vy-mark i { background: #a9b4c2; } .vy-port[aria-pressed="true"] .vy-mark i { background: #d6a552; }
 .vy-mark img { object-fit: contain; padding: 4px 8px; background: #fff; backface-visibility: hidden; transform: translateZ(1px); } .vy-mark img + img { transform: rotateY(180deg) translateZ(12px); }
 .vy-mark img[src*="iitkgp"] { padding: 9px; background: radial-gradient(circle at 35% 25%, #fff, #dfe3e8); mix-blend-mode: normal; } .vy-mark img[src*="cimba"] { background: #faf7f2; padding: 0 4px; } .vy-mark img[src*="ittiam"] { background: #f5a04a; padding: 10px 14px; } .vy-mark img[src*="onelot"] { padding: 0 8px; }
 .vy-port[aria-pressed="true"] .vy-mark > span { animation: vy-arrive 1.3s var(--ease-out-strong), vy-sway 6s ease-in-out 1.3s infinite alternate; }
 @keyframes vy-sway { from { transform: rotateX(6deg) rotateY(-26deg); } to { transform: rotateX(6deg) rotateY(26deg); } }
 @keyframes vy-arrive { from { transform: rotateX(6deg) rotateY(-386deg); } to { transform: rotateX(6deg) rotateY(-26deg); } }
-@media (max-width: 687px) { .vy-mark { width: 72px; height: 34px; margin-left: -36px; bottom: calc(100% + 30px); } .vy-mark[data-round] { width: 56px; height: 56px; margin-left: -28px; bottom: calc(100% + 26px); } .vy-mark i, .vy-mark img { border-radius: 8px; } .vy-mark img { padding: 2px 4px; } .vy-mark img[src*="ittiam"] { padding: 7px 9px; } .vy-mark img[src*="iitkgp"] { padding: 6px; } }
+@media (max-width: 687px) { .vy-mark { width: 72px; height: 34px; margin-left: -36px; bottom: calc(100% + 30px); } .vy-mark[data-round] { width: 56px; height: 56px; margin-left: -28px; bottom: calc(100% + 26px); } .vy-mark i, .vy-mark img { border-radius: var(--radius-small); } .vy-mark img { padding: 2px 4px; } .vy-mark img[src*="ittiam"] { padding: 7px 9px; } .vy-mark img[src*="iitkgp"] { padding: 6px; } }
 .vy-slider { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
-.vy-slider button { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 24px; background: var(--fill); color: var(--gold); cursor: pointer; } .vy-slider button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } @media (hover: hover) { .vy-slider button:hover { background: var(--fill-strong); } }
-.vy-slider input { flex: 1; min-width: 0; height: 48px; appearance: none; background: none; cursor: ew-resize; border-radius: 24px; }
-.vy-slider input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--gold) calc(var(--fill) * 100%), var(--fill-strong) 0); } .vy-slider input::-moz-range-track { height: 8px; border-radius: 4px; background: var(--fill-strong); } .vy-slider input::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--gold); }
+.vy-slider button { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: var(--radius-full); background: var(--fill); color: var(--gold); cursor: pointer; } .vy-slider button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } @media (hover: hover) { .vy-slider button:hover { background: var(--fill-strong); } }
+.vy-slider input { flex: 1; min-width: 0; height: 48px; appearance: none; background: none; cursor: ew-resize; border-radius: var(--radius-full); }
+.vy-slider input::-webkit-slider-runnable-track { height: 8px; border-radius: var(--radius-full); background: linear-gradient(90deg, var(--gold) calc(var(--fill) * 100%), var(--fill-strong) 0); } .vy-slider input::-moz-range-track { height: 8px; border-radius: var(--radius-full); background: var(--fill-strong); } .vy-slider input::-moz-range-progress { height: 8px; border-radius: var(--radius-full); background: var(--gold); }
 .vy-slider input::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: var(--gold-bright); box-shadow: 0 0 16px 4px rgba(255,215,154,.6); } .vy-slider input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--gold-bright); box-shadow: 0 0 16px 4px rgba(255,215,154,.6); }
 @media (prefers-reduced-motion: reduce) { .vy-slider button { display: none; } }
 
 .vy-jobs { display: grid; margin-top: 16px; }
-.vy-jobs article { grid-area: 1 / 1; display: grid; gap: 24px; align-content: start; min-width: 0; padding: 24px; border-radius: 32px; background: var(--panel); opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity 260ms ease, transform 420ms var(--ease-out-strong), visibility 0s 260ms; }
+.vy-jobs article { grid-area: 1 / 1; display: grid; gap: 24px; align-content: start; min-width: 0; padding: 24px; border-radius: var(--radius-stage); background: var(--panel); opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity 260ms ease, transform 420ms var(--ease-out-strong), visibility 0s 260ms; }
 .vy-jobs article[data-on] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; } @media (min-width: 768px) { .vy-jobs article { grid-template-columns: 208px minmax(0, 1fr); padding: 32px; } }
-.vy-jobs img { width: 96px; height: 48px; object-fit: contain; padding: 4px; border-radius: 8px; background: #fff; } .vy-jobs img[src*="cimba"] { background: #faf7f2; } .vy-jobs img[src*="ittiam"] { background: #f5a04a; padding: 8px; }
+.vy-jobs img { width: 96px; height: 48px; object-fit: contain; padding: 4px; border-radius: var(--radius-small); background: #fff; } .vy-jobs img[src*="cimba"] { background: #faf7f2; } .vy-jobs img[src*="ittiam"] { background: #f5a04a; padding: 8px; }
 .vy-jobs h3 { margin-top: 16px; font-size: var(--text-xl); line-height: var(--text-xl--line-height); font-weight: var(--font-weight-semibold); } .vy-jobs header p { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--text-quiet); }
 .vy-impact { margin-bottom: 16px; font-size: var(--text-xl); line-height: var(--text-xl--line-height); font-weight: var(--font-weight-semibold); text-wrap: balance; }
 .vy-jobs details { margin-top: 16px; font-size: var(--text-sm); line-height: var(--text-sm--line-height); } .vy-jobs summary { width: fit-content; padding: 8px 0; color: var(--link); cursor: pointer; } .vy-jobs ul { display: grid; gap: 8px; padding-left: 16px; list-style: disc; color: rgba(235,235,245,.78); }

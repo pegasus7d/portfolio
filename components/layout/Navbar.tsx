@@ -192,7 +192,7 @@ export default function Navbar() {
             <motion.div
               key="menu"
               id="mobile-menu"
-              className="glass glass--thick absolute inset-x-0 top-full mt-2 max-h-[calc(100dvh-5rem)] origin-top-right overflow-y-auto rounded-3xl p-2 lg:hidden"
+              className="glass glass--thick absolute inset-x-0 top-full mt-2 max-h-[calc(100dvh-5rem)] origin-top-right overflow-y-auto rounded-card p-2 lg:hidden"
               initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={
@@ -208,7 +208,7 @@ export default function Navbar() {
                     <Link
                       href={link.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`pressable flex h-12 items-center rounded-2xl px-4 text-base font-semibold ${
+                      className={`pressable flex h-12 items-center rounded-box px-4 text-base font-semibold ${
                         linkIsActive(link.sectionId)
                           ? "bg-white/[0.12] text-white"
                           : "text-foreground/80"
@@ -219,7 +219,7 @@ export default function Navbar() {
                   </li>
                 ))}
               </ul>
-              <ResumeLink className="pressable mt-2 flex h-12 items-center justify-center rounded-2xl bg-white text-base font-semibold text-black" />
+              <ResumeLink className="pressable mt-2 flex h-12 items-center justify-center rounded-box bg-white text-base font-semibold text-black" />
             </motion.div>
           )}
         </AnimatePresence>

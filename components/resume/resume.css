@@ -7,11 +7,11 @@
 /* The bar: what this is, take it with you, close it */
 .rs-bar { position: sticky; top: 0; z-index: 2; padding: max(8px, env(safe-area-inset-top)) 16px 8px; background: var(--bg); box-shadow: 0 1px 0 var(--line); }
 .rs-bar > div { display: flex; align-items: center; gap: 8px; max-width: 800px; margin: 0 auto; } .rs-bar h2 { flex: 1; font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: var(--font-weight-semibold); }
-.rs-close { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; background: var(--fill); cursor: pointer; } @media (hover: hover) { .rs-close:hover { background: var(--fill-strong); } }
+.rs-close { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-full); background: var(--fill); cursor: pointer; } @media (hover: hover) { .rs-close:hover { background: var(--fill-strong); } }
 .rs .btn-primary { white-space: nowrap; } .rs :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .rs-paper :focus-visible { outline-color: var(--paper-blue); } .rs .rs-paper:focus { outline: none; }
 
 /* The paper, a little warmer where the light falls */
-.rs-paper { position: relative; z-index: 1; max-width: 800px; margin: 24px auto max(48px, env(safe-area-inset-bottom)); padding: 56px; border-radius: 16px; font-size: var(--text-base); line-height: var(--text-base--line-height); color: var(--paper-ink); background: radial-gradient(120% 640px at 0 0, var(--gold-bright), transparent) var(--paper); box-shadow: 0 0 0 1px var(--gold-line), 0 0 96px -16px var(--gold-line); overflow-wrap: break-word; }
+.rs-paper { position: relative; z-index: 1; max-width: 800px; margin: 24px auto max(48px, env(safe-area-inset-bottom)); padding: 56px; border-radius: var(--radius-box); font-size: var(--text-base); line-height: var(--text-base--line-height); color: var(--paper-ink); background: radial-gradient(120% 640px at 0 0, var(--gold-bright), transparent) var(--paper); box-shadow: 0 0 0 1px var(--gold-line), 0 0 96px -16px var(--gold-line); overflow-wrap: break-word; }
 .rs-paper h3 { font-size: var(--text-3xl); line-height: var(--text-3xl--line-height); font-weight: var(--font-weight-bold); letter-spacing: -.02em; } .rs-paper header p { margin-top: 8px; }
 .rs-paper header ul { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 8px; font-size: var(--text-sm); line-height: var(--text-sm--line-height); } .rs-paper header li { display: flex; align-items: center; min-height: 40px; } .rs-paper header a { display: flex; align-items: center; min-height: 40px; }
 .rs-paper a:not(.btn-primary) { color: var(--paper-blue); text-decoration: underline; text-underline-offset: 4px; }
