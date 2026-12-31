@@ -1,6 +1,6 @@
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry,
-  ShaderMaterial, SphereGeometry, TorusGeometry, TubeGeometry, Vector3, type Material, type Texture,
+  ShaderMaterial, SphereGeometry, TorusGeometry, TubeGeometry, Vector3, type Texture,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -143,7 +143,7 @@ const PLANKS = /* glsl */ `
   diffuseColor.rgb=mix(diffuseColor.rgb, diffuseColor.rgb*.5, smoothstep(.52,.75,fbm2(Q.xz*.8+3.)));
   bumpH=grain*.02-max(gap,butt)*.03;`;
 
-export const PAINTS = [0x24405e, 0x2f5a49, 0x7b2f29, 0x3a3f4a, 0x2a5f73, 0x5b4636, 0x44527e, 0x6d6a3c];
+const PAINTS = [0x24405e, 0x2f5a49, 0x7b2f29, 0x3a3f4a, 0x2a5f73, 0x5b4636, 0x44527e, 0x6d6a3c];
 
 export function shipyard(u: Shared, glow: Texture) {
   const worn = surface(u, "worn", { vertexColors: true, roughness: 0.62, metalness: 0.08 }, WORN);
@@ -205,4 +205,3 @@ export type Shipyard = ReturnType<typeof shipyard>;
 
 /** Wooden crates. The picture is lit by the scene, but keeps enough light of its own to be read at night. */
 export const crateShape = () => new RoundedBoxGeometry(1.5, 1.5, 1.5, 2, 0.06);
-export type Paint = Material;

@@ -13,7 +13,7 @@ import path from "node:path";
 
 /** `test` is "logic", or the title of a browser test. `from` must be in the file exactly once. */
 const MISTAKES = [
-  { name: "ships may pass through each other", file: "components/harbour/traffic.ts", from: "export const CLEAR = 12.2;", to: "export const CLEAR = 5;", test: "logic" },
+  { name: "ships may pass through each other", file: "components/harbour/traffic.ts", from: "const CLEAR = 12.2;", to: "const CLEAR = 5;", test: "logic" },
   { name: "ships ignore who is already in a berth", file: "components/harbour/traffic.ts", from: "return false; return true; });", to: "return true; return true; });", test: "logic" },
   { name: "ships only look at where others were", file: "components/harbour/traffic.ts", from: "Math.max(0, Math.min(1, -(px * vx + pz * vz) / s))", to: "0", test: "logic" },
   { name: "ships follow their route too slowly", file: "components/harbour/traffic.ts", from: "Math.exp(-dt * 6)", to: "Math.exp(-dt * 0.1)", test: "logic" },

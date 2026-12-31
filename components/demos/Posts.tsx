@@ -10,7 +10,7 @@ const MOVES = ["Think", "Search", "Try a tool", "Think again", "Read the result"
 const PLAN = ["Read the sentence", "Write the plan", "You say yes", "Run the steps"];
 
 /** Run the same task a few times: one path wanders, the other never changes. */
-export function LoopOrPlan() {
+function LoopOrPlan() {
   const [runs, setRuns] = useState<string[][]>([["Think", "Search", "Think again", "Try a tool", "Change its mind", "Try again"]]);
   const go = () => {
     const length = 4 + Math.floor(Math.random() * 6);
@@ -34,7 +34,7 @@ export function LoopOrPlan() {
 
 const NAMES = ["OpenAI", "Claude", "Azure", "DeepSeek", "Gemini", "A sixth one"];
 /** Fold five copies of the same questions into one, then see what a new provider costs. */
-export function MergeFiles() {
+function MergeFiles() {
   const [merged, setMerged] = useState(false);
   const [six, setSix] = useState(false);
   const rows = six ? 6 : 5;

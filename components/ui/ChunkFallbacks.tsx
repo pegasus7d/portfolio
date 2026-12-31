@@ -37,27 +37,6 @@ export function GraphChunkFallback() {
   );
 }
 
-export function BlogChunkFallback() {
-  return (
-    <section
-      id="blog"
-      className="relative mx-auto max-w-5xl overflow-hidden px-4 py-20 sm:px-6 sm:py-24 md:py-32"
-      aria-busy="true"
-      aria-label="Loading blog section"
-    >
-      <div className="h-9 max-w-[8rem] animate-pulse rounded-small bg-fill" />
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <div
-            key={i}
-            className="h-48 animate-pulse rounded-small border border-fill bg-surface/50"
-          />
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function ContactChunkFallback() {
   return (
     <section

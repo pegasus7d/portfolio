@@ -1,5 +1,5 @@
 /** One moment of a guided run: what is pressed (or slid), and what it means in plain words */
-export interface Moment { press?: string; slide?: number; say: string; look: number; /** Only when this step shows its result somewhere else */ shows?: string }
+interface Moment { press?: string; slide?: number; say: string; look: number; /** Only when this step shows its result somewhere else */ shows?: string }
 export interface Tour { moments: Moment[]; meaning: string; /** Where the result of each step shows, so the page can keep it in view */ shows: string }
 
 export const TOURS = {

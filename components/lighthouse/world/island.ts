@@ -20,7 +20,7 @@ const edge = (a: number) => {
 };
 
 /** Height of the grassy top, before the cliff starts */
-export function ground(x: number, z: number) {
+function ground(x: number, z: number) {
   const r = Math.hypot(x, z);
   const calm = smooth(5, 15, r);
   return TOP + calm * (fbm(x * 0.07 + 3, z * 0.07, 0, 3) - 0.45) * 5.4 - (r / 34) ** 2 * 2.6;
@@ -82,7 +82,7 @@ const tint = (g: BufferGeometry, hex: number) => {
 const box = (w: number, h: number, d: number, x: number, y: number, z: number, hex: number, turn = 0) =>
   tint(new BoxGeometry(w, h, d).rotateY(turn).translate(x, y, z), hex);
 
-export function buildTower(u: Shared) {
+function buildTower(u: Shared) {
   const group = new Group();
   const CREAM = 0xd8cfbf, DARK = 0x23262c, IRON = 0x17191d;
   const walls: BufferGeometry[] = [];

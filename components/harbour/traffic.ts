@@ -2,7 +2,7 @@
 export interface Vessel { x: number; z: number; vx: number; vz: number; goalX: number; goalZ: number; turn: number; path?: [number, number][] }
 
 /** Ships are about 12 long and 4 wide. Paths keep this much between any two centres. */
-export const CLEAR = 12.2;
+const CLEAR = 12.2;
 const TOP = 15;
 
 /** Shortest gap between two centres when both move in a straight line over the same time */
@@ -35,7 +35,7 @@ const TURNS = Array.from({ length: 16 }, (_, i) => [Math.sin((i / 16) * Math.PI 
  * routes already given, waiting or going round where it must, so no two ever cross.
  * Returns false if someone found no way through.
  */
-export function plan(fleet: Vessel[], order: number[]) {
+function plan(fleet: Vessel[], order: number[]) {
   const routes: number[][][] = [], horizon = 34;
   const where = (r: number[][], t: number) => r[Math.min(t, r.length - 1)];
   // Ships still without a route are where they are now, for the first moments

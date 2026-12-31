@@ -1,5 +1,5 @@
-import { SectionWrapper } from "@/components/layout";
-import { ChapterTitle } from "@/components/journey";
+import SectionWrapper from "@/components/layout/SectionWrapper";
+import ChapterTitle from "@/components/journey/ChapterTitle";
 import SkillHarbour from "@/components/harbour/SkillHarbour";
 import { getAllProjects } from "@/lib/content";
 

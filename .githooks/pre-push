@@ -1,0 +1,33 @@
+#!/bin/sh
+# The gate: every check runs before anything leaves for GitHub, because Vercel publishes a push to main at once.
+# Turn on once with: bun run hooks
+# In an emergency, skip it from a terminal: git push --no-verify
+. .githooks/tools.sh
+
+# Git says what is being pushed, one per line. A deleted branch has only zeros and nothing to check.
+commits=$(while read -r _ commit _; do case $commit in (*[!0]*) echo "$commit";; esac; done | sort -u)
+[ -n "$commits" ] || exit 0
+
+unset $(git rev-parse --local-env-vars)
+here=$PWD
+box=$(mktemp -d) || exit 1
+clean() { git -C "$here" worktree remove --force "$box/site" 2>/dev/null; rm -rf "$box"; }
+trap clean EXIT
+trap 'exit 1' INT TERM HUP
+
+for commit in $commits; do
+  echo "Checking $(git log -1 --format='%h %s' "$commit") before it is pushed. This takes a minute or two."
+  # The exact commit in a folder of its own: unfinished work here can not hide a problem, or cause one
+  git worktree add --quiet --detach "$box/site" "$commit" || exit 1
+  # `busy` is the list the agents on this computer share. With it, the gate waits for its turn.
+  turn=; command -v busy >/dev/null && turn="busy run build -- busy run browser:2 --"
+  if ! (cd "$box/site" && $turn bun run --silent ci); then
+    if [ -d "$box/site/node_modules/.cache/e2e" ]; then
+      rm -rf node_modules/.cache/e2e-push && mkdir -p node_modules/.cache && cp -R "$box/site/node_modules/.cache/e2e" node_modules/.cache/e2e-push
+      echo "Pictures of the failed browser tests: node_modules/.cache/e2e-push"
+    fi
+    echo "Nothing was pushed. Commit the repair, then push again."
+    exit 1
+  fi
+  git worktree remove --force "$box/site"
+done

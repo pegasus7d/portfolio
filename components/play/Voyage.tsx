@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from "rea
 import { wantsCalm } from "@/lib/motion";
 import { onTrip } from "@/components/journey/trip";
 import Safe from "@/components/ui/Safe";
-import type { GraphNode } from "@/lib/graph-types";
+import type { Job } from "@/lib/jobs";
 import { tell } from "@/components/world/orders";
 import { TALL, WIDE, along, legs, type Chart, type Point } from "./chart";
 import { glide } from "./glide";
@@ -22,7 +22,7 @@ function coast([x, y]: Point, r: number, seed: number) {
   }).join("") + "Z";
 }
 /** "Jun to Jul 2024" started in Jun 2024 */
-const started = (period = "") => `${period.slice(0, 3)} ${period.match(/20\d\d/)?.[0] ?? ""}`;
+const started = (period: string) => `${period.slice(0, 3)} ${period.match(/20\d\d/)?.[0] ?? ""}`;
 /** How long the boat waits at each port, long enough to watch what happens there */
 const STAY = 7000;
 const line = (l: Point[]) => `M${l[0]}C${l[1]} ${l[2]} ${l[3]}`;
@@ -84,7 +84,7 @@ function Mark({ src, round }: { src: string; round: boolean }) {
 }
 
 /** Four ports, one route. Drag the boat, use the slider, or pick a port. */
-export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
+export default function Voyage({ jobs }: { jobs: Job[] }) {
   const last = jobs.length - 1;
   const [p, setP] = useState(last);
   const root = useRef<HTMLDivElement>(null);
@@ -171,8 +171,8 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
             key={job.id} type="button" className="vy-port" aria-pressed={i === at} onClick={() => { setTouring(false); sail(i); }}
             style={{ "--wx": WIDE.ports[i][0] / WIDE.w, "--wy": WIDE.ports[i][1] / WIDE.h, "--tx": TALL.ports[i][0] / TALL.w, "--ty": TALL.ports[i][1] / TALL.h } as React.CSSProperties}
           >
-            {job.logo && <Mark src={job.logo} round={i === 0} />}
-            <b>{job.company?.replace(" Systems", "")}</b><span>{started(job.period)}</span>
+            <Mark src={job.logo} round={i === 0} />
+            <b>{job.company.replace(" Systems", "")}</b><span>{started(job.period)}</span>
           </button>
         ))}
       </div>
@@ -188,7 +188,7 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
           <article key={job.id} data-on={i === at || undefined} inert={i !== at}>
             <header>
               {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
-              {job.logo && <img src={job.logo} alt="" width={64} height={40} loading="lazy" />}
+              <img src={job.logo} alt="" width={64} height={40} loading="lazy" />
               <h3>{job.company}</h3>
               <p>{job.jobTitle}</p>
               <p>{job.period}</p>
@@ -197,8 +197,8 @@ export default function Voyage({ jobs }: { jobs: GraphNode[] }) {
               <p className="vy-impact">{job.impact}</p>
               <Safe><JobDemo id={job.id} auto={inView && i === at} /></Safe>
               <details>
-                <summary>{Math.min(4, job.highlights?.length ?? 0)} things I did there</summary>
-                <ul>{job.highlights?.slice(0, 4).map((h) => <li key={h}>{h}</li>)}</ul>
+                <summary>{Math.min(4, job.highlights.length)} things I did there</summary>
+                <ul>{job.highlights.slice(0, 4).map((h) => <li key={h}>{h}</li>)}</ul>
               </details>
             </div>
           </article>

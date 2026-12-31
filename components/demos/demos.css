@@ -25,13 +25,12 @@
 .sb-logo { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-box); background: var(--text-primary); color: var(--paper-ink); font-size: var(--text-sm); line-height: var(--text-sm--line-height); transition: box-shadow var(--time-normal) ease, transform var(--time-normal) var(--ease-out-strong); }
 .sb-logo img { width: 24px; height: 24px; object-fit: contain; } .sb-logo img[src$=".webp"] { width: 32px; height: 32px; border-radius: var(--radius-small); }
 .sb-app[aria-pressed="true"] .sb-logo { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--gold), var(--shadow-glow); transform: translateY(-2px); }
-.sb-name { width: calc(100% + 16px); margin: 0 -8px; font-size: var(--text-xs); line-height: var(--text-xs--line-height); text-align: center; color: var(--text-quiet); overflow-wrap: anywhere; }
+.sb-name { width: calc(100% + 16px); margin: 0 calc(var(--spacing-2) * -1); font-size: var(--text-xs); line-height: var(--text-xs--line-height); text-align: center; color: var(--text-quiet); overflow-wrap: anywhere; }
 @media (hover: hover) { .sb-app:hover .sb-logo { transform: translateY(-2px); } }
 .sb-cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 .sb-cables path { fill: none; stroke-linecap: round; }
 .sb-shadow { stroke: var(--shade); stroke-width: 7; opacity: 0; animation: sb-show var(--time-slow) ease 200ms forwards; }
-/* by hand: a copper cable */
-.sb-cable { stroke: #b98a4e; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: sb-plug var(--time-long) var(--ease-in-out-strong) forwards; }
+.sb-cable { stroke: var(--copper); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: sb-plug var(--time-long) var(--ease-in-out-strong) forwards; }
 .sb-data { stroke: var(--gold-bright); stroke-width: 3; stroke-dasharray: 2 26; opacity: 0; transition: opacity var(--time-slow) ease; }
 .sb-cables [data-live] .sb-data { opacity: 1; animation: sb-flow 900ms linear infinite; }
 @keyframes sb-plug { to { stroke-dashoffset: 0; } }
@@ -103,7 +102,7 @@
 @media (min-width: 768px) { .wk-note { min-height: 48px; } }
 
 /* Compile */
-.cp { --violet-deep: #8b5cf6; background: radial-gradient(90% 70% at 50% 0%, var(--accent-glow), transparent 70%), var(--panel); }
+.cp { background: radial-gradient(90% 70% at 50% 0%, var(--accent-glow), transparent 70%), var(--panel); }
 .cp:focus { outline: none; }
 .cp-sentence { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: var(--text-base); line-height: var(--text-base--line-height); color: var(--text-soft); text-wrap: pretty; }
 @media (min-width: 768px) { .cp-sentence { font-size: var(--text-xl); line-height: var(--text-xl--line-height); } }
@@ -194,7 +193,6 @@
 }
 
 /* Play it for me */
-.ws-top { display: flex; align-items: center; gap: var(--spacing-4); }
 .ws-hand { position: absolute; z-index: 3; left: 0; top: 0; opacity: 0; pointer-events: none; transform: translate(80%, 60px); transition: transform var(--time-long) var(--ease-in-out-strong), opacity var(--time-fast) ease; filter: drop-shadow(0 4px 8px var(--shade)); }
 .ws-hand[data-on] { opacity: 1; } .ws-hand svg { display: block; /* by hand: the script lifts the hand again after 140ms */ transition: transform 120ms ease; } .ws-hand[data-press] svg { transform: scale(.8); }
 

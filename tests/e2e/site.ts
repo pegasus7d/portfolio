@@ -66,6 +66,9 @@ export async function playUntil(page: Page, seconds: number, seen: () => Promise
   for (let ms = 0; ms < seconds * 1000; ms += 200) {
     if (await seen()) return;
     await page.clock.runFor(200);
+    // The page's clock runs ahead, but the browser reports a scroll in real time. On a busy computer that comes too
+    // late for a short chapter, so tell the page now. The place itself is already right.
+    await page.evaluate(() => { window.dispatchEvent(new Event("scroll")); });
   }
   if (!(await seen())) throw new Error(`${complaint} Waited ${seconds} seconds on the page's clock.`);
 }

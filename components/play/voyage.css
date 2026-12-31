@@ -57,8 +57,7 @@
 .vy-landing { position: absolute; left: calc(var(--wx) * 100%); top: calc(var(--wy) * 100%); width: 15%; height: 0; pointer-events: none; } @media (max-width: 767px) { .vy-landing { left: calc(var(--tx) * 100%); top: calc(var(--ty) * 100%); width: 22%; } }
 /* With the 3D sea underneath, the chart is only lines on the water, and its first island is the real one */
 @media (prefers-reduced-motion: no-preference) {
-  /* by hand: only a breath of dark over the living water */
-  body:has(.world:is([data-world="ready"], [data-world="afloat"])) .vy-chart { background: linear-gradient(180deg, rgba(10, 20, 38, .16), rgba(10, 20, 38, .4)); }
+  body:has(.world:is([data-world="ready"], [data-world="afloat"])) .vy-chart { background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 16%, transparent), color-mix(in srgb, var(--panel) 40%, transparent)); }
   body:has(.world:is([data-world="ready"], [data-world="afloat"])) :is(.vy-land, .vy-light)[data-first] { visibility: hidden; }
   body:has(.world:is([data-world="ready"], [data-world="afloat"])) .vy-depth[data-first] { fill: none; }
   @supports (animation-timeline: view()) {

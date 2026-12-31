@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## House rules for every change
 
-Run `bun run check` after each change and before every commit. It runs TypeScript (`bun run typecheck`) and the rules. `bun run build` runs the rules too, so
+Run `bun run check` after each change and before every commit. It runs TypeScript (`bun run typecheck`), the rules, and the search for dead code (`bun run dead`). `bun run build` runs the rules too, so
 a change that breaks one cannot be published. It takes a few seconds. The rules in
 `eslint-rules/` come from bugs that really happened here: each message says what is wrong, why it
 matters with the commit that fixed it, and what to write instead. Follow the message. Do not switch a
@@ -58,7 +58,7 @@ one lap around the lighthouse; places are in `components/lighthouse/world/places
 the visitor chose with `tell({ … })` from `components/world/orders.ts`. `useWorldMode()` says whether the world is there; on "flat" the
 page has to be complete without it. Everything after the map loads later, in `world/night.ts`: keep it out of `world/world.ts`.
 
-**Server and browser.** A file with `"use client"` may not reach `lib/content.ts` or `lib/graph.ts`, not even
+**Server and browser.** A file with `"use client"` may not reach `lib/content.ts`, not even
 through another file. Read the data in a page or a server section and pass it down.
 
 **Styles.** Import the style file of every class you use, in the file that uses it. Give each `<img>` its real
@@ -90,9 +90,27 @@ and no more: the scale, names by use, and a component's own variables where it r
 ```
 
 By hand is right for 0, 1px lines, percentages, widths and heights, loops, waits, and a negative margin that centres
-something. A part of a colour is `color-mix(in srgb, var(--gold) 30%, transparent)`. Another value in a drawing needs a reason
-above it: `/* by hand: the paint of the lighthouse */`. Media queries cannot read variables: use 360, 640, 768, 1024 or
+something: half the width or height in the same rule. A part of a colour is `color-mix(in srgb, var(--gold) 30%, transparent)`. Another value in a drawing needs a reason
+above it: `/* by hand: the paint of the lighthouse */`. The same goes for a size in em, and a colour with a name of its own needs
+a comment that says what it is for. Media queries cannot read variables: use 360, 640, 768, 1024 or
 1280, and one less for `max-width`. `bun run lint:fix` writes the names for you.
+
+**How to find dead code.** Run `bun run dead`. It takes about two seconds, changes nothing, and is part of `bun run check`.
+The first line is the verdict. Below it are short lists with file and line, and what to do: files, functions, types, packages,
+style names and pictures nobody uses, parts imported but never shown, and code behind a condition that is always the same.
+
+- "No other file imports it": take away the word `export` if its own file uses it. Otherwise delete it. Git remembers.
+- Import from the file itself, never through an `index.ts` that only passes things on: it pulls extra code into a page.
+- Write names in full in the code: `on ? "card-on" : "card-off"`. A name put together, like `card-${state}`, hides dead styles.
+- Something must stay? Add it to `scripts/dead/exceptions.mjs`, with the reason. A line that is no longer needed is reported too.
+- It cannot see conditions that depend on data, fields nobody reads, or two class names that never meet.
+
+**Checks that run by themselves.** `bun run ci` runs everything on this computer in about a minute and stops at the
+first failure: `lint:proof` and `test`, then `build` (which starts with `check`), then `test:e2e`. `bun run hooks`
+turns on two git hooks, once for all worktrees of a clone: a commit checks the changed files, and a push runs
+`bun run ci` on the exact commit. Vercel publishes a push to main at once, so that push hook is the gate. Never use
+`--no-verify` on your own; it is for the owner, in an emergency. The bun and Node.js versions are set in
+`package.json` only. A build must work without a network.
 
 When the same kind of error keeps coming back in one file, do not patch it a third time. Ask whether
 the code is in the wrong kind of file.
