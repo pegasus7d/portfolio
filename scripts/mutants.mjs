@@ -32,6 +32,14 @@ const MISTAKES = [
   { name: "the space bar only scrolls past the chest", file: "components/resume/ResumeLink.tsx", from: "e.preventDefault(); e.currentTarget.click(); };", to: "};", test: "the space bar opens it" },
   { name: "the chest forgets that it was opened", file: "components/resume/ResumeLink.tsx", from: "tell({ chest: { open: false, found: true } });", to: "tell({ chest: { open: false, found: false } });", test: "a press opens it, and it stays ajar" },
   { name: "the page takes a reader along when the world gives up", file: "components/world/course.ts", from: "if (Math.abs(off) > 1) window.scrollBy", to: "if (Math.abs(off) > 99999) window.scrollBy", test: "a reader keeps their place" },
+  { name: "what plays in view goes on out of view", file: "hooks/useInView.ts", from: "        leave();\n", to: "", test: "a story waits for the reader" },
+  { name: "something in view never starts", file: "hooks/useInView.ts", from: "stop = begin();", to: "stop = undefined;", test: "a story waits for the reader" },
+  { name: "a timer goes on beside the new one", file: "hooks/useTimer.ts", from: "{ stop(); id = setInterval", to: "{ id = setInterval", test: "a second press starts the demo again" },
+  { name: "a timer goes on after its part has left", file: "hooks/useTimer.ts", from: "useEffect(() => timer.stop, [timer]);", to: "useEffect(() => {}, [timer]);", test: "a timer stops when its part leaves the page" },
+  { name: "the width is measured only once", file: "hooks/useWidth.ts", from: "setWidth(el.clientWidth)", to: "setWidth((w) => w || el.clientWidth)", test: "a film fits its card" },
+  { name: "nobody looks where the page is at the start", file: "hooks/useScroll.ts", from: "    onChange();\n", to: "", test: "a page opened half way" },
+  { name: "nobody follows the scroll", file: "hooks/useScroll.ts", from: "window.addEventListener(\"scroll\", onChange, { passive: true });", to: "", test: "the bar names the page" },
+  { name: "nobody follows the size of the window", file: "hooks/useScroll.ts", from: "window.addEventListener(\"resize\", onChange);", to: "", test: "when the window changes size" },
 ];
 
 const wanted = MISTAKES.filter((m) => m.name.includes(process.argv[2] ?? "") || m.test.includes(process.argv[2] ?? ""));

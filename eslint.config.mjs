@@ -40,6 +40,11 @@ export default defineConfig([
     },
   },
   {
+    // Temporary: other work is still changing these six files. They move to the shared hooks after that, and this block goes.
+    files: ["components/play/Voyage.tsx", "components/play/Showcase.tsx", "components/graph/SystemFlow.tsx", "components/journey/Guide.tsx", "components/journey/HomeScrollBridge.tsx", "components/ui/LiquidGlass.tsx"],
+    rules: { "house/shared-effect": "off" },
+  },
+  {
     files: ["**/*.css"],
     language: "css/css",
     languageOptions: { tolerant: true },

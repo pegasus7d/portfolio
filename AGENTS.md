@@ -48,6 +48,18 @@ that uses React is a hook: name it `use….ts`. A component may not have a loop 
 same one in the function the effect returns. This is also true for a timer that starts in a click handler.
 Every 3D scene ends with `clear(scene)` and then `renderer.dispose()`.
 
+**Which effect for which job.** Use the shared hook. Two rules stop a new copy, and an effect without a list.
+
+| Job | Use |
+| --- | --- |
+| Is it on the screen? | `useInView` |
+| Start when it comes into view, stop when it leaves | `useWhileInView`, in `hooks/useInView.ts` |
+| Something every few moments | `useTimer`: `start(ms, tick)`, `stop()` |
+| How wide is it? | `useWidth` |
+| Follow the scroll or the window size | `useScroll` |
+| Move, measure or draw in its own way | An engine in a `.ts` file, started in one effect |
+| Wait once, or listen to a key | `useEffect` by hand, with a list and a way to stop |
+
 **Scroll scenes.** What is visible follows from where the page is. An animation that holds on to elements goes on
 moving the old ones after React has swapped them. Write numbers on the section and let the styles read them, like
 `components/lighthouse/flight.ts` and `components/sections/hero.css`. In such a number write `visible`, never
@@ -161,7 +173,7 @@ against good code that must stay quiet. A rule without a case fails.
 | --- | --- | --- |
 | `bun run test` | The logic: ships, dates, content files, problem reports, the search for dead code | 3 s |
 | `bun run test:e2e` | Builds the site and uses it like a visitor. `BUILT=1` skips the build, only if you just made it | 50 s |
-| `bun run test:mutants` | Makes 12 deliberate mistakes in a copy, and shows that a test notices each | 3 min |
+| `bun run test:mutants` | Makes 24 deliberate mistakes in a copy, and shows that a test notices each | 6 min |
 
 Run one part with `bun run test:e2e hero`. After changing words on purpose, run `bun run test:e2e calm --update-snapshots`
 and read the difference in `tests/e2e/golden/`: it holds every word and number of every page. A new browser test imports
