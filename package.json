@@ -9,7 +9,8 @@
     "lint": "eslint --max-warnings 0",
     "lint:fix": "eslint --fix",
     "lint:proof": "node eslint-rules/history.test.mjs",
-    "check": "tsc --noEmit && eslint --max-warnings 0"
+    "resume": "node scripts/resume.mjs",
+    "check": "tsc --noEmit && eslint --max-warnings 0 && node scripts/resume.mjs --check"
   },
   "dependencies": {
     "@tsparticles/react": "^3.0.0",

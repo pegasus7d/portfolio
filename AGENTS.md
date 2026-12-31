@@ -35,6 +35,7 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | `components/harbour/pier.ts` | The ships and their names |
 | `components/demos/player.ts` | "Play it for me" |
 | `components/journey/trip.ts` | The guided trip through the page |
+| `components/resume/sheet.ts` | Opening and closing the resume, and where the keyboard goes |
 
 **Colours.** Use the shared variables in `:root` in `app/globals.css`. `bun run lint:fix` replaces a
 hand-typed colour that matches, or nearly matches, one of them.
@@ -44,3 +45,6 @@ the code is in the wrong kind of file.
 
 After a new bug, add a rule for it and a case to `eslint-rules/history.test.mjs`, then run
 `bun run lint:proof`, which checks every rule against the real broken code from history.
+
+**Resume.** The page shows words read from `public/assets/resume-new.pdf`. After changing the PDF, run
+`bun run resume` (needs poppler). Do not edit `components/resume/resume.json` by hand.

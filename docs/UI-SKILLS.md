@@ -107,6 +107,7 @@ Visitors never see that button.
 | 31 Dec 2026 | "Building Cimba" is now called "AI Workspace" | None | `content/projects/cimba.md` |
 | 31 Dec 2026 | Trip reviewed on the real page: on phones the trip button now says what it does, and the IIT logo lost its grey square. The build now stops if a rule is broken | `agentation-self-driving` | `components/journey/`, `package.json` |
 | 31 Dec 2026 | The "Race again" button only replayed an animation. A slider now shows what the faster search means in seconds of waiting | `taste-copywriting` | `components/play/JobDemos.tsx` |
+| 31 Dec 2026 | Resume opens on the page as paper lit by the lighthouse, with Download and Close always in reach. The words are read from the PDF by `bun run resume`, so they fit a phone, and `bun run check` fails if the PDF changes and the page does not. Nothing is loaded before the click | `frontend-atlas` (one effect: the beam swings once), `emil-design-eng` (how fast it opens and closes), `mobile-native` (screen height, notch, scrolling, 48 px touch targets) | `components/resume/`, `scripts/resume.mjs`, `components/layout/Navbar.tsx` |
 
 ## The design rules
 

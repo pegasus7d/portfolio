@@ -1,0 +1,43 @@
+/* The resume, read at night by the light of the lighthouse. The dialog is the whole screen and scrolls by itself. */
+.rs { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden auto; overscroll-behavior: contain; color: var(--text-primary); background: var(--bg); }
+.rs::backdrop { background: transparent; }
+/* Sky, horizon and sea stay where they are while the paper moves */
+.rs::before { content: ""; position: fixed; inset: 0; background: linear-gradient(180deg, var(--bg) 0%, #14233d 78%, #0a1a30 78%, var(--bg) 100%); }
+
+/* The bar: what this is, take it with you, close it */
+.rs-bar { position: sticky; top: 0; z-index: 2; padding: max(8px, env(safe-area-inset-top)) 16px 8px; background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+.rs-bar > div { display: flex; align-items: center; gap: 8px; max-width: 800px; margin: 0 auto; } .rs-bar h2 { flex: 1; font-size: 16px; line-height: 24px; font-weight: 600; }
+.rs-close { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; background: var(--fill); cursor: pointer; } @media (hover: hover) { .rs-close:hover { background: var(--fill-strong); } }
+.rs .btn-primary { white-space: nowrap; } .rs :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .rs-paper :focus-visible { outline-color: var(--paper-blue); } .rs .rs-paper:focus { outline: none; }
+
+/* The paper, a little warmer where the light falls */
+.rs-paper { position: relative; z-index: 1; max-width: 800px; margin: 24px auto max(48px, env(safe-area-inset-bottom)); padding: 56px; border-radius: 16px; font-size: 16px; line-height: 24px; color: var(--paper-ink); background: radial-gradient(120% 640px at 0 0, var(--gold-bright), transparent) var(--paper); box-shadow: 0 0 0 1px var(--gold-line), 0 0 96px -16px var(--gold-line); overflow-wrap: break-word; }
+.rs-paper h3 { font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -.02em; } .rs-paper header p { margin-top: 8px; }
+.rs-paper header ul { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 8px; font-size: 14px; line-height: 24px; } .rs-paper header li { display: flex; align-items: center; min-height: 40px; } .rs-paper header a { display: flex; align-items: center; min-height: 40px; }
+.rs-paper a:not(.btn-primary) { color: var(--paper-blue); text-decoration: underline; text-underline-offset: 4px; }
+.rs-paper section { margin-top: 32px; } .rs-paper h4 { padding-bottom: 8px; border-bottom: 2px solid var(--gold); font-size: 14px; line-height: 24px; font-weight: 600; letter-spacing: .06em; color: var(--paper-blue); }
+.rs-entry { margin-top: 24px; } .rs-head { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; } .rs-head p, .rs-head span, .rs-head a { font-size: 14px; line-height: 24px; font-weight: 400; color: var(--paper-quiet); } .rs-dates, .rs-where { text-align: right; } .rs-head h5 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; font-size: 16px; line-height: 24px; font-weight: 600; } .rs-head h5 a { margin: -12px 0; padding: 12px 0; }
+.rs-entry ul { margin-top: 16px; padding-left: 16px; list-style: disc; } .rs-entry li { margin-top: 8px; padding-left: 8px; } .rs-entry li::marker { color: var(--paper-quiet); } .rs-tools { margin-top: 16px; font-size: 14px; line-height: 24px; color: var(--paper-quiet); }
+.rs-paper dl > div { display: grid; grid-template-columns: 200px 1fr; column-gap: 24px; margin-top: 16px; } .rs-paper dt { font-weight: 600; }
+.rs-end { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--gold); font-size: 14px; line-height: 24px; color: var(--paper-quiet); }
+
+/* The lighthouse stands in the free space, so only on a screen that has some */
+.rs-house { display: none; } .rs-house svg { position: relative; display: block; }
+.rs-beam { position: absolute; left: 80px; top: -174px; width: 100vw; height: 480px; background: linear-gradient(90deg, var(--gold-line), transparent 80%); clip-path: polygon(0 49%, 100% 0, 100% 100%, 0 51%); transform: rotate(-12deg); transform-origin: 0 50%; }
+.rs-rock { fill: #1b2740; } .rs-tower { fill: #e9e2d3; } .rs-band { fill: #b5483a; } .rs-shade { fill: rgba(7, 13, 25, .34); } .rs-iron { fill: #26334d; } .rs-lamp { fill: var(--gold); } .rs-window { fill: var(--gold); }
+@media (min-width: 1200px) { .rs-house { display: block; position: fixed; left: calc((100vw - 800px) / 4 - 80px); bottom: 14vh; } }
+
+/* On a phone everything stands in one column */
+@media (max-width: 687px) {
+  .rs-paper { margin: 16px 8px max(24px, env(safe-area-inset-bottom)); padding: 24px 16px; } .rs-paper header ul { column-gap: 16px; } .rs-paper header li, .rs-paper header a { min-height: 48px; }
+  .rs-head { grid-template-columns: 1fr; } .rs-dates, .rs-where { text-align: left; } .rs-paper dl > div { grid-template-columns: 1fr; } .rs-end .btn-primary { flex: 1; justify-content: center; }
+}
+
+/* It opens the way a lamp is lit: the night falls, the paper comes up, and the beam swings onto it once */
+.rs { opacity: 0; transition: opacity 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete; } .rs[open] { opacity: 1; } @starting-style { .rs[open] { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .rs-paper { transform: translateY(16px); transition: transform 200ms var(--ease-out-strong); } .rs[open] .rs-paper { transform: none; transition-duration: 320ms; } @starting-style { .rs[open] .rs-paper { transform: translateY(24px); } }
+  .rs[open] .rs-beam { animation: rs-swing 1100ms var(--ease-out-strong) both; } @keyframes rs-swing { from { opacity: 0; transform: rotate(-64deg); } }
+}
+@media (prefers-contrast: more) { .rs-paper { background: var(--paper); } }
+@media (max-width: 359px) { .rs-bar .btn-primary { padding: 0 16px; } }

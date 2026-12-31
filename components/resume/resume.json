@@ -1,0 +1,147 @@
+{
+  "pdf": "2eec19233723caae96505ca2af3f34af62c7d958c68da54f0ee3d8bf58905118",
+  "name": "DEBAYAN BISWAS",
+  "role": "Backend engineer specialized in REST API design and distributed systems.",
+  "place": "Kolkata, India",
+  "links": [
+    {
+      "label": "debayan.iitkgp@gmail.com",
+      "href": "mailto:debayan.iitkgp@gmail.com"
+    },
+    {
+      "label": "Github",
+      "href": "https://github.com/pegasus7d"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/debayan-biswas"
+    },
+    {
+      "label": "Portfolio",
+      "href": "https://debayan.vercel.app/"
+    }
+  ],
+  "sections": [
+    {
+      "title": "EDUCATION",
+      "entries": [
+        {
+          "title": "Indian Institute of Technology, Kharagpur",
+          "note": "Kharagpur, West Bengal",
+          "href": "",
+          "org": "Bachelor of Science, Physics",
+          "dates": "Nov 2021 - Apr 2025",
+          "where": [],
+          "points": [],
+          "tools": ""
+        }
+      ],
+      "rows": []
+    },
+    {
+      "title": "WORK EXPERIENCE",
+      "entries": [
+        {
+          "title": "Software Engineer",
+          "note": "Full-time",
+          "href": "",
+          "org": "Cimba.ai",
+          "dates": "May 2025 - Present",
+          "where": [
+            "On-site",
+            "Kolkata, West Bengal"
+          ],
+          "points": [
+            "Delivered 10 enterprise customers **first-time visibility** into agent latency, failures, and LLM spend, via a React dashboard, end to end.",
+            "Reduced p99 user-lookup latency from **210 to 55 ms** by removing redundant service hop, and moved list endpoint to server-side pagination.",
+            "Rebuilt file ingestion to run CSV/XLSX asynchronously on DuckDB and S3 to streamline the data path and reduce processing overhead.",
+            "Designed **LLM output-quality regression testing**, 104 cases across 5 providers with an LLM-as-judge validator and split CI, cutting PR builds **31 to 10 min**.",
+            "Cut over vector search from Pinecone to Azure AI Search agent-by-agent with **zero downtime for all 10 customers**, replacing a Python service with Java.",
+            "Raised analytics backend test coverage from **10% to 80%** with characterization tests, then refactored with zero regressions across all the 10 customers."
+          ],
+          "tools": "Java, React, ECharts, Redis, DuckDB, WebSocket, Azure AI Search, S3"
+        },
+        {
+          "title": "Software Engineer Intern",
+          "note": "Internship",
+          "href": "",
+          "org": "Ittiam Systems",
+          "dates": "Jun 2024 - Jul 2024",
+          "where": [
+            "On-site",
+            "Bangalore, Karnataka"
+          ],
+          "points": [
+            "Architected a **3-tier distributed video encoding pipeline**, using **Redis and BullMQ** to distribute **10-20 concurrent encode jobs** across worker instances.",
+            "Implemented **KEDA event-driven autoscaling** based on queue depth, scaling workers from **1 to 5** and reducing idle worker time by 35%.",
+            "Removed **redundant media copies between encoding workers** using NFS shared storage, enabling concurrent Kubernetes pods to access common media files.",
+            "Eliminated **A/V sync failures** across **20+ production videos** by redesigning chunked-media processing with FFmpeg split-and-stitch workflows.",
+            "Built a **5-service Kubernetes** dev stack on Minikube (dashboard, ingress, metrics server, registry) with Docker images, halving environment setup time."
+          ],
+          "tools": "FFmpeg, NFS, KEDA, Redis, BullMQ, Docker, Kubernetes"
+        },
+        {
+          "title": "Software Engineer Intern",
+          "note": "Internship",
+          "href": "",
+          "org": "OneLot",
+          "dates": "Dec 2023 - Apr 2024",
+          "where": [
+            "Remote",
+            "Manila, Philippines"
+          ],
+          "points": [
+            "Streamlined **onboarding and KYC processing** with validated Node.js APIs and consistent error handling, improving data quality across **1,000 applications**.",
+            "Simplified user onboarding through a guided multi-step React workflow with persistent state and inline validation, preventing data loss during navigation.",
+            "Expanded **identity verification** coverage across 3 verification methods by integrating ID upload, selfie capture, and document submission into a unified onboarding workflow."
+          ],
+          "tools": "React, Node.js"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "title": "PROJECTS",
+      "entries": [
+        {
+          "title": "AI Video Studio",
+          "note": "GitHub",
+          "href": "https://github.com/pegasus7d/ai-video-studio",
+          "org": "Solo Developer",
+          "dates": "Dec 2026 - Present",
+          "where": [],
+          "points": [
+            "Built a **local-first video pipeline** turning a topic and source notes into a 1080p narrated MP4 with burned captions on a 16 GB laptop, with no API keys and no per-minute cost.",
+            "Modelled the pipeline as **seven typed stages over a generated provider registry**, so swapping a model or canvas is a profile change, guarded by module-boundary and schema-drift checks in CI.",
+            "Designed the artifact store as **content-addressed with an append-only DAG run history**, so a crashed render resumes and retiming one shot recomputes only downstream stages.",
+            "Implemented an editing agent that compiles natural-language instructions into **typed, validated timeline edits** and refuses edits to clips the instruction did not name, gated by an eval harness that must pass its oracle at 100 percent."
+          ],
+          "tools": "Bun, TypeScript, Python, React, Hono, SQLite, ffmpeg, Whisper, FLUX, Ollama"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "title": "SKILLS",
+      "entries": [],
+      "rows": [
+        {
+          "label": "Databases",
+          "text": "PostgreSQL, Redis, SQL, DuckDB, MongoDB"
+        },
+        {
+          "label": "Frameworks & Libraries",
+          "text": "REST APIs, microservices, distributed systems, system design, event-driven workers, WebSockets, React, Node.js, ECharts, Electron, BullMQ, Tailwind CSS"
+        },
+        {
+          "label": "Programming Languages",
+          "text": "Java, Python, Go, TypeScript, JavaScript, C++"
+        },
+        {
+          "label": "Tools & Platforms",
+          "text": "AWS, Azure, Docker, Kubernetes, CI/CD, Git, Linux, DataDog"
+        }
+      ]
+    }
+  ]
+}
