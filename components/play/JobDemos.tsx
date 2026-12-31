@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { wantsCalm } from "@/lib/motion";
 import "./play.css";
 
 /** `auto` is true while this job is the one on show: the demo then plays by itself */
@@ -17,29 +18,36 @@ function useAuto(auto: boolean, start: () => void | (() => void)) {
   }, [auto]);
 }
 
-/** Two lookups side by side, slowed down so the difference can be seen */
+/** Seconds for one slow search, before and after: the p99 of 210 ms and 55 ms */
+const BEFORE = 0.21, AFTER = 0.055, MOST = 100;
+/** What a fifth of a second means once many people are waiting */
 export function Lookup({ auto }: DemoProps) {
-  const [run, setRun] = useState(0);
-  const [done, setDone] = useState<string[]>([]);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  const go = () => {
-    timers.current.forEach(clearTimeout);
-    setDone([]);
-    setRun(run + 1);
-    timers.current = [["new", 550], ["old", 2100]].map(([id, ms]) => setTimeout(() => setDone((d) => [...d, id as string]), ms as number));
-  };
-  useAuto(auto, go);
+  const [searches, setSearches] = useState(1);
+  const tour = useRef<ReturnType<typeof setInterval>>(undefined);
+  useAuto(auto, () => {
+    if (wantsCalm()) { setSearches(MOST); return; }
+    let n = 1;
+    tour.current = setInterval(() => {
+      n = Math.min(MOST, n + 2);
+      setSearches(n);
+      if (n === MOST) clearInterval(tour.current);
+    }, 60);
+    return () => clearInterval(tour.current);
+  });
+  const saved = searches * (BEFORE - AFTER);
   return (
     <div className="jb">
-      {([["old", "Before", "210 ms", 2100], ["new", "After", "55 ms", 550]] as const).map(([id, name, value, ms]) => (
-        <div key={id} className="jb-lane" data-done={done.includes(id) || undefined}>
+      {([["old", "Before", BEFORE], ["new", "After", AFTER]] as const).map(([id, name, each]) => (
+        <div key={id} className="jb-lane" data-done={id === "new" || undefined}>
           <span>{name}</span>
-          <span className="jb-track"><i key={run} data-run={run > 0 || undefined} style={{ "--ms": `${ms}ms` } as CSSProperties} /></span>
-          <b>{value}</b>
+          <span className="jb-track"><i style={{ transform: `scaleX(${(searches * each) / (MOST * BEFORE)})` }} /></span>
+          <b>{(searches * each).toFixed(1)} s</b>
         </div>
       ))}
-      <div className="jb-foot"><button type="button" onClick={go}>{run ? "Race again" : "Race them"}</button><span>{done.length === 2 ? "The same search, done in about a quarter of the time." : "Slowed down ten times, so you can see it."}</span></div>
+      <label className="jb-foot">
+        <input type="range" min={1} max={MOST} value={searches} onChange={(e) => { clearInterval(tour.current); setSearches(Number(e.target.value)); }} aria-label="Searches, one after another" />
+        <output>{searches} {searches === 1 ? "search" : "searches"}, {saved.toFixed(1)} s less waiting</output>
+      </label>
     </div>
   );
 }
@@ -147,7 +155,7 @@ export function Years({ auto }: DemoProps) {
 
 const JOBS: Partial<Record<string, { title: string; Play: (p: DemoProps) => React.ReactNode }>> = {
   "role:iit": { title: "Studying and working at the same time", Play: Years },
-  "role:cimba": { title: "Searching for one person: before my change, and after", Play: Lookup },
+  "role:cimba": { title: "Drag to add slow searches, one after another", Play: Lookup },
   "role:ittiam": { title: "More videos switch on more machines. Fewer switch them off", Play: Scale },
   "role:onelot": { title: "The sign-up form catches mistakes as people type", Play: Check },
 };

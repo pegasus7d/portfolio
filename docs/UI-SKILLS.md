@@ -106,6 +106,7 @@ Visitors never see that button.
 | 31 Dec 2026 | One set of shared colours in `app/globals.css`. Hand-typed colours went from 551 to 269, and a check now catches a new one and can fix it with `bun run lint:fix` | None: written from the project's own styles | `app/globals.css`, `eslint-rules/index.mjs` |
 | 31 Dec 2026 | "Building Cimba" is now called "AI Workspace" | None | `content/projects/cimba.md` |
 | 31 Dec 2026 | Trip reviewed on the real page: on phones the trip button now says what it does, and the IIT logo lost its grey square. The build now stops if a rule is broken | `agentation-self-driving` | `components/journey/`, `package.json` |
+| 31 Dec 2026 | The "Race again" button only replayed an animation. A slider now shows what the faster search means in seconds of waiting | `taste-copywriting` | `components/play/JobDemos.tsx` |
 
 ## The design rules
 
