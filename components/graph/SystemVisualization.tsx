@@ -8,12 +8,12 @@ import {
   useState,
 } from "react";
 import type { SystemGraphData, SystemNode } from "@/lib/system-graph";
-import { layoutPosition } from "@/lib/system-graph";
+import { layoutGroups, layoutPosition } from "@/lib/system-graph";
 
 const NODE_R = 24;
 const HIT_PAD = 10;
 /** Sine wobble layered on top of linear drift */
-const FLOAT_AMP = 5.2;
+const FLOAT_AMP = 2.4;
 const FLOAT_PERIOD_MIN = 4600;
 const FLOAT_PERIOD_MAX = 7200;
 
@@ -90,7 +90,8 @@ interface Particle {
 /** Background specks — a bit calmer than nodes */
 const BG_PARTICLE_SPEED = 0.32;
 /** Graph nodes — faster bounce so the map feels alive */
-const NODE_DRIFT_SPEED = 0.45;
+// Icons sway around their own spot; free drift made them pile up and hide labels
+const NODE_DRIFT_SPEED = 0;
 
 function makeParticles(w: number, h: number, count: number): Particle[] {
   const out: Particle[] = [];
@@ -355,6 +356,14 @@ export default function SystemVisualization({
         ctx.restore();
       }
 
+      ctx.save();
+      ctx.font = "600 13px -apple-system, Inter, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = `rgba(235,235,245,${fadeOthers ? 0.3 : 0.6})`;
+      for (const t of layoutGroups(width, height).titles) ctx.fillText(t.label, t.x, t.y);
+      ctx.restore();
+
       // Nodes
       for (const n of data.nodes) {
         const { x, y } = nodeXY(n.id);
@@ -398,16 +407,10 @@ export default function SystemVisualization({
           const iw = img.naturalWidth;
           const ih = img.naturalHeight;
           const aspect = iw / ih;
-          const d = NODE_R * 1.76;
-          let dw: number;
-          let dh: number;
-          if (aspect > 1) {
-            dh = d;
-            dw = d * aspect;
-          } else {
-            dw = d;
-            dh = d / aspect;
-          }
+          // Fit the whole logo inside the disc, never cropped
+          const d = NODE_R * 1.14;
+          const dw = aspect > 1 ? d : d * aspect;
+          const dh = aspect > 1 ? d / aspect : d;
           ctx.globalAlpha = alpha * 0.95;
           ctx.drawImage(img, x - dw / 2, y - dh / 2, dw, dh);
           ctx.restore();
@@ -432,7 +435,7 @@ export default function SystemVisualization({
         ctx.fillStyle =
           alpha > 0.5 ? "rgba(237,242,255,0.92)" : "rgba(148,163,184,0.35)";
         ctx.globalAlpha = alpha;
-        ctx.font = "600 11px Inter, system-ui, sans-serif";
+        ctx.font = "500 11px -apple-system, Inter, system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         const short =

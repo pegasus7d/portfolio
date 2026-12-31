@@ -21,7 +21,7 @@ import {
 } from "@/lib/journey";
 import { systemNodeMatchesStack } from "@/lib/stack-match";
 import type { ProjectMeta } from "@/lib/types";
-import { buildSystemGraph } from "@/lib/system-graph";
+import { buildSystemGraph, mapHeight } from "@/lib/system-graph";
 import type { SystemNode } from "@/lib/system-graph";
 
 const SystemVisualization = dynamic(() => import("./SystemVisualization"), {
@@ -52,9 +52,7 @@ export default function GraphSection({ projects }: GraphSectionProps) {
     const rect = el.getBoundingClientRect();
     const w = Math.round(rect.width);
     if (w < 32) return;
-    const h = Math.max(360, Math.round(rect.height));
-    const maxCanvasH = w < 768 ? 520 : 640;
-    setDims({ width: w, height: Math.min(h, maxCanvasH) });
+    setDims({ width: w, height: mapHeight(w) });
   }, []);
 
   useEffect(() => {
@@ -77,18 +75,16 @@ export default function GraphSection({ projects }: GraphSectionProps) {
 
     const heading = sectionRef.current.querySelector("[data-sys-heading]");
     const sub = sectionRef.current.querySelector("[data-sys-sub]");
-    const legend = sectionRef.current.querySelector("[data-sys-legend]");
     const canvas = sectionRef.current.querySelector("[data-sys-canvas]");
 
-    const targets = [heading, sub, legend, canvas].filter(Boolean);
-    gsap.set(targets, { opacity: 0, y: 36, filter: "blur(4px)" });
+    const targets = [heading, sub, canvas].filter(Boolean);
+    gsap.set(targets, { opacity: 0, y: 24 });
 
     const tween = gsap.to(targets, {
       opacity: 1,
       y: 0,
-      filter: "blur(0px)",
-      duration: 0.75,
-      stagger: 0.12,
+      duration: 0.6,
+      stagger: 0.08,
       ease: "power3.out",
       scrollTrigger: {
         trigger: sectionRef.current,
@@ -130,8 +126,8 @@ export default function GraphSection({ projects }: GraphSectionProps) {
     return (
       <section id="graph" className="relative w-full py-24">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-          <h2 className="mb-4 text-3xl font-bold tracking-tight text-white">
-            System map
+          <h2 className="mb-4 text-3xl font-bold text-white">
+            Architecture
           </h2>
           <p className="text-muted text-sm">
             An interactive view of how I connect platforms, data, and APIs.
@@ -161,48 +157,32 @@ export default function GraphSection({ projects }: GraphSectionProps) {
         aria-hidden
       />
 
-      <div className="relative mx-auto w-full max-w-[1600px] px-4 sm:px-8">
-        <div data-sys-heading className="text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            System map
+      <div className="relative mx-auto w-full max-w-5xl px-4 sm:px-6">
+        <div data-sys-heading>
+          <h2 className="text-3xl font-bold text-white sm:text-4xl">
+            Architecture
           </h2>
         </div>
         <p
           data-sys-sub
-          className="mx-auto mt-4 max-w-2xl text-center text-base text-[var(--text-muted)]"
+          className="mt-2 max-w-2xl text-base text-[var(--text-muted)]"
         >
           How I think in systems: platforms, data paths, and APIs working
           together — not a pile of isolated tools. Hover to trace connections;
           click a technology for where I have used it.
         </p>
 
-        <div
-          data-sys-legend
-          className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-sm text-[var(--text-muted)]"
-        >
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.5)]" />
-            Platform &amp; runtime
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-violet-400 shadow-[0_0_10px_rgba(167,139,250,0.45)]" />
-            Data &amp; messaging
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="inline-block h-px w-6 bg-gradient-to-r from-transparent via-sky-400/50 to-transparent" />
-            Real architectural links
-          </div>
-        </div>
       </div>
 
       <div
         data-sys-canvas
-        className="relative mx-auto mt-12 w-full max-w-[1420px] px-4 sm:px-6"
+        className="relative mx-auto mt-8 w-full max-w-5xl px-4 sm:px-6"
       >
-        <div className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#05060a]/85 shadow-[0_0_0_1px_rgba(255,255,255,0.04)_inset,0_0_100px_-40px_rgba(59,130,246,0.12)] lg:flex-row lg:items-stretch">
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#05060a]/85 shadow-[0_0_0_1px_rgba(255,255,255,0.04)_inset,0_0_100px_-40px_rgba(59,130,246,0.12)]">
           <div
             ref={canvasWrapRef}
-            className="relative h-[clamp(420px,52vh,600px)] w-full flex-1 overflow-hidden bg-[#05060a] lg:min-h-[520px]"
+            className="relative w-full overflow-hidden bg-[#05060a]"
+            style={{ height: dims.height || 520 }}
           >
             <GraphErrorBoundary>
               {dims.width > 0 && dims.height > 0 && (
@@ -228,16 +208,16 @@ export default function GraphSection({ projects }: GraphSectionProps) {
             {selected && (
               <motion.aside
                 key={selected.id}
-                initial={{ opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 12 }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className="w-full shrink-0 border-t border-white/[0.08] bg-black/45 px-6 py-8 backdrop-blur-xl sm:px-8 lg:w-[min(100%,340px)] lg:border-l lg:border-t-0 lg:border-white/[0.06]"
+                className="w-full shrink-0 border-t border-white/[0.08] bg-black/45 px-6 py-8 backdrop-blur-xl sm:px-8"
               >
                 <p className="text-xs font-medium uppercase tracking-[0.2em] text-violet-300/80">
                   In production systems
                 </p>
-                <h3 className="mt-2 text-xl font-semibold tracking-tight text-white">
+                <h3 className="mt-2 text-xl font-semibold text-white">
                   {selected.label}
                 </h3>
                 <p className="mt-4 text-sm text-[var(--text-muted)]">
@@ -251,7 +231,7 @@ export default function GraphSection({ projects }: GraphSectionProps) {
                 </p>
                 <button
                   type="button"
-                  className="mt-6 text-xs text-[var(--text-muted)]/70 underline-offset-4 transition hover:text-white hover:underline"
+                  className="mt-6 text-xs text-[var(--text-muted)]/70 underline-offset-4 transition-colors hover:text-white hover:underline"
                   onClick={() => setSelected(null)}
                 >
                   Close
@@ -267,7 +247,7 @@ export default function GraphSection({ projects }: GraphSectionProps) {
         </p>
 
         <div className="relative mx-auto mt-4 w-full max-w-[1600px] px-4 sm:px-8">
-          <SectionContinue cta="Read my thinking ↓" toId="blog" />
+          <SectionContinue cta="Read my thinking" toId="blog" />
         </div>
       </div>
     </section>

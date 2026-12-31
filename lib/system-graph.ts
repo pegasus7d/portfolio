@@ -28,38 +28,22 @@ export interface SystemGraphData {
   edges: SystemEdge[];
 }
 
-/** Normalized [0–1] positions — spread for ~27 nodes */
-const LAYOUT: Record<string, [number, number]> = {
-  claude: [0.03, 0.28],
-  cursor: [0.03, 0.46],
-  kubernetes: [0.11, 0.18],
-  keda: [0.11, 0.32],
-  docker: [0.11, 0.48],
-  ffmpeg: [0.11, 0.64],
-  apachekafka: [0.22, 0.12],
-  redis: [0.22, 0.32],
-  postgresql: [0.22, 0.52],
-  duckdb: [0.22, 0.72],
-  go: [0.34, 0.2],
-  java: [0.34, 0.56],
-  spring: [0.34, 0.74],
-  typescript: [0.46, 0.14],
-  react: [0.46, 0.34],
-  nextdotjs: [0.46, 0.54],
-  nodejs: [0.46, 0.72],
-  playwright: [0.58, 0.2],
-  apacheecharts: [0.58, 0.38],
-  slack: [0.58, 0.55],
-  azuredevops: [0.58, 0.72],
-  microsoftazure: [0.7, 0.18],
-  chatgpt: [0.82, 0.1],
-  googlegemini: [0.92, 0.1],
-  deepseek: [0.88, 0.24],
-  prometheus: [0.82, 0.58],
-  snyk: [0.92, 0.72],
-};
+/** Every technology belongs to one group; the map draws each group as its own cluster. */
+export const SYSTEM_GROUPS: { label: string; ids: string[] }[] = [
+  { label: "AI", ids: ["claude", "cursor", "chatgpt", "googlegemini", "deepseek", "ollama", "modelcontextprotocol"] },
+  { label: "Frontend", ids: ["typescript", "react", "nextdotjs", "tailwindcss", "framer", "apacheecharts", "playwright", "vercel"] },
+  { label: "Backend", ids: ["java", "spring", "go", "rust", "python", "nodejs", "bun", "ffmpeg"] },
+  { label: "Data", ids: ["postgresql", "redis", "duckdb", "sqlite", "apachekafka", "microsoftazure", "amazons3"] },
+  { label: "Infrastructure", ids: ["docker", "kubernetes", "keda", "azuredevops", "githubactions", "prometheus", "snyk", "slack"] },
+];
 
-const MOVE = 2.35;
+/** Below this width the clusters stack, four icons to a row. */
+const WIDE = 760;
+const PHONE_COLS = 4;
+const PHONE_ROW = 84;
+const PHONE_TITLE = 40;
+
+const MOVE = 1;
 
 export function buildSystemGraph(): SystemGraphData {
   const nodes: SystemNode[] = [
@@ -89,7 +73,7 @@ export function buildSystemGraph(): SystemGraphData {
       brandColor: "326CE5",
       logoUrl: "/icons/kubernetes.svg",
       usage:
-        "Production workloads at Ittiam: dev clusters, KEDA-scaled media pipelines, and service rollout patterns.",
+        "A 5-service dev stack on Minikube at Ittiam, running KEDA-scaled media pipelines.",
       impact: "Repeatable deployments and autoscaling without sacrificing observability.",
     },
     {
@@ -311,6 +295,94 @@ export function buildSystemGraph(): SystemGraphData {
         "Dependency and security scanning gates in Java and TypeScript repos (recurring in sprint notes).",
       impact: "Fewer vulnerable packages slipping through to production branches.",
     },
+    {
+      id: "ollama",
+      label: "Ollama",
+      brandColor: "FFFFFF",
+      logoUrl: "/icons/ollama.svg",
+      usage: "Runs the language models in AI Video Studio on the laptop itself.",
+      impact: "Scripts and edits are written with no API keys and no per-minute cost.",
+    },
+    {
+      id: "modelcontextprotocol",
+      label: "MCP",
+      brandColor: "C8C8D0",
+      logoUrl: "/icons/modelcontextprotocol.svg",
+      usage: "Tool discovery and execution in IntentFlow, with separate servers and tokens for each user.",
+      impact: "The planner knows which tools exist before it writes a plan.",
+    },
+    {
+      id: "tailwindcss",
+      label: "Tailwind CSS",
+      brandColor: "06B6D4",
+      logoUrl: "/icons/tailwindcss.svg",
+      usage: "Styling for this portfolio: one type scale and an 8-point spacing grid.",
+      impact: "Every page shares the same sizes and spacing.",
+    },
+    {
+      id: "framer",
+      label: "Framer Motion",
+      brandColor: "0055FF",
+      logoUrl: "/icons/framer.svg",
+      usage: "Spring animations on this portfolio: the menu highlight, mobile menu and project cards.",
+      impact: "Motion that can be interrupted and respects reduced-motion settings.",
+    },
+    {
+      id: "vercel",
+      label: "Vercel",
+      brandColor: "FFFFFF",
+      logoUrl: "/icons/vercel.svg",
+      usage: "Hosts this portfolio and deploys it from the main branch.",
+      impact: "A push to main is live in about a minute.",
+    },
+    {
+      id: "rust",
+      label: "Rust",
+      brandColor: "CE422B",
+      logoUrl: "/icons/rust.svg",
+      usage: "The Command Center backend: an axum API with a job queue and live server-sent events.",
+      impact: "Live status for every session without polling.",
+    },
+    {
+      id: "python",
+      label: "Python",
+      brandColor: "3776AB",
+      logoUrl: "/icons/python.svg",
+      usage: "AI Video Studio model sidecars, and the engine that collects data for Command Center.",
+      impact: "Model code stays separate from the app that drives it.",
+    },
+    {
+      id: "bun",
+      label: "Bun",
+      brandColor: "FBF0DF",
+      logoUrl: "/icons/bun.svg",
+      usage: "Runs the TypeScript pipeline, command line and API in AI Video Studio.",
+      impact: "One fast runtime for the whole orchestrator.",
+    },
+    {
+      id: "sqlite",
+      label: "SQLite",
+      brandColor: "0F80CC",
+      logoUrl: "/icons/sqlite.svg",
+      usage: "Append-only run history in AI Video Studio.",
+      impact: "A crashed render picks up where it stopped.",
+    },
+    {
+      id: "amazons3",
+      label: "Amazon S3",
+      brandColor: "569A31",
+      logoUrl: "/icons/amazons3.svg",
+      usage: "File ingestion at Cimba.ai: CSV and XLSX files processed asynchronously with DuckDB.",
+      impact: "A simpler data path with less processing overhead.",
+    },
+    {
+      id: "githubactions",
+      label: "GitHub Actions",
+      brandColor: "2088FF",
+      logoUrl: "/icons/githubactions.svg",
+      usage: "Lint, test and build checks for IntentFlow.",
+      impact: "Problems are caught before code is merged.",
+    },
   ];
 
   const edges: SystemEdge[] = [
@@ -360,17 +432,69 @@ export function buildSystemGraph(): SystemGraphData {
       label: "cloud · Azure OAI",
     },
     { source: "prometheus", target: "kubernetes", label: "observe" },
+    { source: "ollama", target: "python", label: "models" },
+    { source: "modelcontextprotocol", target: "go", label: "tools" },
+    { source: "modelcontextprotocol", target: "claude", label: "tools" },
+    { source: "tailwindcss", target: "react", label: "styles" },
+    { source: "framer", target: "react", label: "motion" },
+    { source: "vercel", target: "nextdotjs", label: "hosts" },
+    { source: "rust", target: "nextdotjs", label: "API" },
+    { source: "python", target: "rust", label: "data" },
+    { source: "python", target: "bun", label: "sidecar" },
+    { source: "bun", target: "typescript", label: "runtime" },
+    { source: "bun", target: "sqlite", label: "history" },
+    { source: "bun", target: "ffmpeg", label: "render" },
+    { source: "amazons3", target: "duckdb", label: "files" },
+    { source: "amazons3", target: "java", label: "ingest" },
+    { source: "githubactions", target: "go", label: "CI" },
   ];
 
   return { nodes, edges };
 }
 
-export function layoutPosition(
-  id: string,
-  w: number,
-  h: number,
-): { x: number; y: number } {
-  const f = LAYOUT[id];
-  if (!f) return { x: w * 0.5, y: h * 0.5 };
-  return { x: f[0] * w, y: f[1] * h };
+/** Height the map needs at a given width. */
+export function mapHeight(w: number): number {
+  if (w >= WIDE) return 520;
+  return SYSTEM_GROUPS.reduce(
+    (sum, g) => sum + PHONE_TITLE + Math.ceil(g.ids.length / PHONE_COLS) * PHONE_ROW,
+    24,
+  );
+}
+
+/** Where each group's title sits, and where its icons go. */
+export function layoutGroups(w: number, h: number) {
+  const icons = new Map<string, { x: number; y: number }>();
+  const titles: { label: string; x: number; y: number }[] = [];
+  if (w >= WIDE) {
+    const groupW = w / SYSTEM_GROUPS.length;
+    const row = (h - 104) / 4;
+    SYSTEM_GROUPS.forEach((g, gi) => {
+      titles.push({ label: g.label, x: groupW * (gi + 0.5), y: 32 });
+      g.ids.forEach((id, i) => {
+        const alone = i === g.ids.length - 1 && i % 2 === 0;
+        icons.set(id, {
+          x: groupW * (gi + (alone ? 0.5 : i % 2 ? 0.74 : 0.26)),
+          y: 96 + Math.floor(i / 2) * row,
+        });
+      });
+    });
+  } else {
+    let y = 16;
+    for (const g of SYSTEM_GROUPS) {
+      titles.push({ label: g.label, x: w / 2, y: y + 8 });
+      y += PHONE_TITLE;
+      g.ids.forEach((id, i) => {
+        const r = Math.floor(i / PHONE_COLS);
+        const inRow = Math.min(PHONE_COLS, g.ids.length - r * PHONE_COLS);
+        const col = (i % PHONE_COLS) + (PHONE_COLS - inRow) / 2;
+        icons.set(id, { x: (w / PHONE_COLS) * (col + 0.5), y: y + 24 + r * PHONE_ROW });
+      });
+      y += Math.ceil(g.ids.length / PHONE_COLS) * PHONE_ROW;
+    }
+  }
+  return { icons, titles };
+}
+
+export function layoutPosition(id: string, w: number, h: number): { x: number; y: number } {
+  return layoutGroups(w, h).icons.get(id) ?? { x: w * 0.5, y: h * 0.5 };
 }
