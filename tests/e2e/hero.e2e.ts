@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, jumpTo, landsOn, test } from "./site";
+import { expect, jumpTo, landsOn, resizeTo, test } from "./site";
 
 /** Once the map is up, the words and buttons of the opening must be gone: they once stayed on top of the map */
 async function openingIsGone(page: Page, when: string) {
@@ -26,7 +26,7 @@ test("the opening is gone once the map is up, however you get there", async ({ p
   await landsOn(page, "about");
   await openingIsGone(page, "after the back button");
 
-  await page.setViewportSize({ width: 1100, height: 700 });
+  await resizeTo(page, 1100, 700);
   await jumpTo(page, "#about");
   await openingIsGone(page, "after the window changed size");
 });

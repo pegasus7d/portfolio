@@ -119,6 +119,15 @@ export async function bringUp(part: Locator) {
   await part.waitFor(); // as in jumpTo
   await part.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
 }
+/**
+ * Gives the window another size, and waits until the page has heard of it. The browser lays the page out first and tells
+ * it after that. A test that scrolls in between is taken back, because the page still holds the place from before.
+ */
+export async function resizeTo(page: Page, width: number, height: number) {
+  const heard = page.evaluate(() => new Promise<void>((done) => { window.addEventListener("resize", () => { done(); }, { once: true }); }));
+  await page.setViewportSize({ width, height });
+  await heard;
+}
 /** Scrolls to a height of the page, in pixels from its top, and lets the page draw it */
 export const scrollToY = (page: Page, y: number) => page.evaluate(async (top) => { window.scrollTo({ top, behavior: "instant" }); for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame); }, y);
 /** Reads down the whole page like a visitor, so every part that loads late does load */
