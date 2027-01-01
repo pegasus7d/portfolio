@@ -57,7 +57,7 @@
   position: relative;
   /* The paper sinks into the night over this length, and the demo begins where it ends */
   padding-bottom: var(--spacing-28);
-  color: var(--paper-ink);
+  color: var(--bg);
 }
 .kr-paper {
   position: absolute;
@@ -89,7 +89,7 @@
 .kr-tags span {
   padding: var(--spacing-1) var(--spacing-3);
   border-radius: var(--radius-full);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper-ink) 55%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 55%, transparent);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
   font-weight: var(--font-weight-semibold);

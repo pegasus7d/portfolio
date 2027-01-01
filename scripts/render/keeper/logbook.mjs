@@ -3,11 +3,11 @@ import { curve, pull, slab, wire } from "../shapes.mjs";
 import { V } from "../ship/tools.mjs";
 
 const PAGE = { wide: 0.27, high: 0.37 },
-  PAPER = [0.62, 0.52, 0.36],
+  PAPER = [0.74, 0.65, 0.49],
   INK = [0.022, 0.028, 0.05];
 
 /** How high a page lies at a share of its width, seen from the fold: it comes up out of the fold, and sinks to its edge */
-const curved = (t, thick) => thick * (0.25 + 0.75 * Math.sin(Math.min(1, t * 3.2) * (Math.PI / 2))) - 0.006 * t * t;
+const curved = (t, thick) => thick * (0.25 + 0.75 * Math.sin(Math.min(1, t * 9) * (Math.PI / 2))) - 0.006 * t * t;
 const across = (side, thick, steps) =>
   Array.from({ length: steps + 1 }, (_, i) => V(((side * i) / steps) * PAGE.wide, curved(i / steps, thick), 0));
 

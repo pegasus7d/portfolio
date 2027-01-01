@@ -194,7 +194,7 @@ const ROOM = {
 /** Bent over the empty page, for a post. Its words stand there, so the page lies in the middle and its lower end leaves the picture. */
 const PAGE = {
   ...ROOM,
-  lamp: 1.3,
+  lamp: 2.1,
   eye: [0.24, 1.3, -1.19],
   look: [0.24, 0.81, -1.435],
   lens: 25,

@@ -64,6 +64,8 @@ Halfway up the tower, round, lined with dark oak. One deep window looks over the
   left, and the posts begin where the desk ends. Only the flame of the lamp moves.
 - **A post** is an entry on an empty page of that book: date, title and what it is about, in dark ink on paper in lamplight. Its lower end sinks into the night, and
   everything that is read for long stands below it on the quiet night, as on every page. Nothing moves there at all.
+- The paper behind the words is the lightest thing on the page and lies flat from just beside the fold. Towards the fold a page turns away from the lamp and gets grey: there no word
+  may stand. The eye forgives it, the measure does not (it was 2 to 1 once, and looked fine).
 - The handwriting on the other page cannot be read, on purpose: nothing in a picture may say something that is not on the site.
 - Cold light comes only through the window, warm light only from the lamp. Indoors wood is dry and rubbed smooth, and glass has no drops, except the window.
 

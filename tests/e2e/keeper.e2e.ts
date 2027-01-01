@@ -28,7 +28,7 @@ for (const [device, width, height, shape] of SIZES) {
         expect(
           await lowest(page, words),
           `The words at the top of ${path} are hard to read on the picture`,
-        ).toBeGreaterThan(4.5);
+        ).toBeGreaterThan(6);
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
           `${path} is wider than the screen`,
