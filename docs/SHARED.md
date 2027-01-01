@@ -23,6 +23,10 @@ words are the comment above each function. Something shared that is missing here
 | `OUT` | As long as --time-out in app/globals.css: the old words are gone, then the new ones come | `hooks/useTurn.ts` |
 | `useTurn` | For a box whose content is too heavy to keep twice: the old content stays until it has faded out, then the new one takes its place | `hooks/useTurn.ts` |
 | `useWidth` | The width of an element, also after it changes. | `hooks/useWidth.ts` |
+| `EMAIL` | How to reach me. | `lib/address.ts` |
+| `LINKEDIN` | How to reach me. | `lib/address.ts` |
+| `GITHUB` | How to reach me. | `lib/address.ts` |
+| `plainAddress` | An address as people write it: without https:// and www. | `lib/address.ts` |
 | `getAllProjects` | Every project, the newest first | `lib/content.ts` |
 | `getProjectBySlug` | One project with its text as HTML, or null | `lib/content.ts` |
 | `getProjectSlugs` | The address of every project | `lib/content.ts` |

@@ -9,6 +9,7 @@ import Lit from "@/components/world/Lit";
 import { useWorldMode } from "@/components/world/useWorldMode";
 import Chest from "@/components/resume/Chest";
 import Safe from "@/components/ui/Safe";
+import { EMAIL, GITHUB, LINKEDIN, plainAddress } from "@/lib/address";
 import "@/components/world/boxes.css";
 import "@/components/world/scene.css";
 
@@ -24,25 +25,25 @@ interface ContactLink {
 const LINKS: Filled<ContactLink> = [
   {
     label: "Email",
-    href: "mailto:debayan.iitkgp@gmail.com",
-    display: "debayan.iitkgp@gmail.com",
+    href: `mailto:${EMAIL}`,
+    display: EMAIL,
     icon: Mail,
   },
   {
     label: "LinkedIn",
-    href: "https://www.linkedin.com/in/debayan-biswas",
-    display: "linkedin.com/in/debayan-biswas",
+    href: LINKEDIN,
+    display: plainAddress(LINKEDIN),
     icon: LinkedinIcon,
   },
   {
     label: "GitHub",
-    href: "https://github.com/pegasus7d",
-    display: "github.com/pegasus7d",
+    href: GITHUB,
+    display: plainAddress(GITHUB),
     icon: GithubIcon,
   },
 ];
 
-const [EMAIL, ...PROFILES] = LINKS;
+const [WRITE, ...PROFILES] = LINKS;
 
 /** The page ends where it began: the same lighthouse, now at sunrise. */
 export default function Contact() {
@@ -70,11 +71,11 @@ export default function Contact() {
           </p>
 
           <div className="relative z-10 mt-8">
-            <a href={EMAIL.href} className="btn-primary w-full justify-center sm:w-auto">
+            <a href={WRITE.href} className="btn-primary w-full justify-center sm:w-auto">
               <Mail size={16} />
               Email me
             </a>
-            <p className="mt-2 text-sm text-primary/70">{EMAIL.display}</p>
+            <p className="mt-2 text-sm text-primary/70">{WRITE.display}</p>
           </div>
 
           <div className="relative z-10 mt-8 grid gap-2">

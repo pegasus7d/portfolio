@@ -1,4 +1,5 @@
 import type { Locator, Page, Request } from "@playwright/test";
+import { EMAIL } from "@/lib/address";
 import { bringUp, expect, PAGES, POSTS, readDown, test } from "./site";
 
 /** What a page has asked for and not got yet, by name. A film is left out: it goes on arriving while it plays. */
@@ -119,13 +120,7 @@ test.describe("without scripts", () => {
       await page.goto(path);
       const words =
         path === "/"
-          ? [
-              "Where have I worked?",
-              "What have I built?",
-              "What if things go wrong?",
-              "Shall we talk?",
-              "debayan.iitkgp@gmail.com",
-            ]
+          ? ["Where have I worked?", "What have I built?", "What if things go wrong?", "Shall we talk?", EMAIL]
           : ["Read the technical version"];
       for (const text of words)
         await expect(

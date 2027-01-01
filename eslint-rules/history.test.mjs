@@ -14,6 +14,7 @@ import { format, resolveConfig } from "prettier";
 import ts from "typescript";
 import tseslint from "typescript-eslint";
 import { cssRules, plainText, pluginRules, rules } from "./index.mjs";
+import { oneHomeRules } from "./one-home.mjs";
 import { oneWayRules } from "./one-way.mjs";
 import { partRules } from "./parts.mjs";
 import { testRules } from "./tests.mjs";
@@ -23,6 +24,7 @@ const code = {
   ...pluginRules(nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"]),
   ...partRules,
   ...oneWayRules,
+  ...oneHomeRules,
   ...testRules,
 };
 
@@ -134,10 +136,22 @@ const CASES = [
     "added",
     "today",
   ],
+  // One home for each value: eslint-rules/one-home.mjs
+  ["one-address", "ded30c0", "components/layout/Footer.tsx", "My addresses, typed a second time", "added", "today"],
+  ["one-address", "ded30c0", "components/sections/Contact.tsx", "And a third time", "added", "today"],
+  ["one-address", "ded30c0", "lib/jsonld.ts", "And for search engines", "added", "today"],
 ];
 
 /** [rule, file name, how many problems, wrong, right] */
 const SMALL = [
+  // One home for each value: eslint-rules/one-home.mjs
+  [
+    "one-address",
+    "check.tsx",
+    4,
+    "const a = <a href='mailto:debayan.iitkgp@gmail.com'>debayan.iitkgp@gmail.com</a>; const b = `see ${c} github.com/pegasus7d`; const d = 'https://linkedin.com/in/debayan-biswas/';",
+    "const a = <a href={`mailto:${EMAIL}`}>{EMAIL}</a>; const b = 'https://github.com/pegasus7d/IntentFlow'; const c = 'https://github.com/pegasus7dx';",
+  ],
   [
     "whole-selector",
     "check.css",

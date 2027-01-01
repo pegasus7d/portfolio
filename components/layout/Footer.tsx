@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
+import { EMAIL, GITHUB, LINKEDIN } from "@/lib/address";
 
 const SOCIAL_LINKS: {
   label: string;
@@ -10,17 +11,17 @@ const SOCIAL_LINKS: {
 }[] = [
   {
     label: "LinkedIn",
-    href: "https://www.linkedin.com/in/debayan-biswas",
+    href: LINKEDIN,
     icon: LinkedinIcon,
   },
   {
     label: "GitHub",
-    href: "https://github.com/pegasus7d",
+    href: GITHUB,
     icon: GithubIcon,
   },
   {
     label: "Email",
-    href: "mailto:debayan.iitkgp@gmail.com",
+    href: `mailto:${EMAIL}`,
     icon: Mail,
   },
 ];

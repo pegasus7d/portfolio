@@ -1,3 +1,4 @@
+import { GITHUB, LINKEDIN } from "./address";
 import { siteUrl } from "./site";
 
 /** Who I am, in the form search engines read */
@@ -24,6 +25,6 @@ export function getPersonSchema() {
       "Kubernetes",
       "DuckDB",
     ],
-    sameAs: ["https://www.linkedin.com/in/debayan-biswas", "https://github.com/pegasus7d"],
+    sameAs: [LINKEDIN, GITHUB],
   };
 }
