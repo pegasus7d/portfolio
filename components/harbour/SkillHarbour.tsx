@@ -55,13 +55,11 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
 
   const toggle = (skill: string) => { setAsked(null); setPicks((all) => (all.includes(skill) ? all.filter((s) => s !== skill) : [...all, skill].slice(-6))); };
   // Always in the same order in the page, so the browser never has to move them about
-  const card = (p: Project) => {
-    const s = fleet.find((f) => f.slug === p.slug);
-    if (!s) return null;
+  const card = (s: (typeof fleet)[number]) => {
     const place = s.crates.length ? matches.indexOf(s) + 1 : 0;
     return (
-      <button key={p.slug} type="button" data-ship={p.slug} data-place={place || undefined} data-low={place > 3 || undefined} aria-pressed={ship?.slug === p.slug} disabled={!place} style={{ order: s.rank }} onClick={() => setAsked(p.slug)}>
-        {place > 0 && <i aria-hidden="true">{place}</i>}<b>{p.title}</b>{place > 0 && <span>{s.crates.length} of {picks.length}</span>}
+      <button key={s.slug} type="button" data-ship={s.slug} data-place={place || undefined} data-low={place > 3 || undefined} aria-pressed={ship?.slug === s.slug} disabled={!place} style={{ order: s.rank }} onClick={() => setAsked(s.slug)}>
+        {place > 0 && <i aria-hidden="true">{place}</i>}<b>{s.title}</b>{place > 0 && <span>{s.crates.length} of {picks.length}</span>}
       </button>
     );
   };
@@ -76,7 +74,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
       </div>
 
       <div className="hb-stage" ref={stage} data-mode={mode} data-stage="" data-view="">
-        <div className="hb-names" role="group" aria-label="Projects, best match first">{projects.map(card)}</div>
+        <div className="hb-names" role="group" aria-label="Projects, best match first">{projects.flatMap((p) => fleet.filter((s) => s.slug === p.slug)).map(card)}</div>
       </div>
       </div>
 

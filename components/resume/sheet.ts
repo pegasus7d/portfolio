@@ -63,6 +63,6 @@ export function openSheet(dialog: HTMLDialogElement, onClosed: () => void) {
     dialog.removeEventListener("close", closed);
     window.removeEventListener("popstate", stepped);
     cancelAnimationFrame(frame);
-    if (dialog.open) dialog.close();
+    dialog.close();
   };
 }

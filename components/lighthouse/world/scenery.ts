@@ -3,6 +3,7 @@ import {
    RedFormat, RepeatWrapping, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, CanvasTexture, Vector3,
 } from "three";
 import type { Quaternion } from "three";
+import { penFor } from "@/lib/pen";
 import { COMMON } from "./glsl";
 import type { Shared } from "./glsl";
 
@@ -167,10 +168,7 @@ export const aim = (mesh: { quaternion: Quaternion }, d: Vector3) => mesh.quater
 
 /** Glare around the lamp; it grows when a beam looks at you */
 export function buildGlare() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const g = c.getContext("2d");
-  if (!g) throw new Error("no 2D canvas for the glare");
+  const { canvas, pen: g } = penFor(256);
   const fade = g.createRadialGradient(128, 128, 0, 128, 128, 128);
   fade.addColorStop(0, "rgba(255,240,210,1)");
   fade.addColorStop(0.08, "rgba(255,214,150,.55)");
@@ -178,7 +176,7 @@ export function buildGlare() {
   fade.addColorStop(1, "rgba(255,150,60,0)");
   g.fillStyle = fade;
   g.fillRect(0, 0, 256, 256);
-  const map = new CanvasTexture(c);
+  const map = new CanvasTexture(canvas);
   const glare = new Sprite(new SpriteMaterial({ map, blending: AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }));
   glare.renderOrder = 6;
   return { glare, map };

@@ -11,7 +11,6 @@ import { hasDemo } from "@/components/demos/slugs";
 import Chapters from "@/components/play/Chapters";
 import Proof from "@/components/play/Proof";
 import Story from "@/components/play/Story";
-import LazyScene from "@/components/stageshow/LazyScene";
 import FilmStory from "@/components/story";
 import { getAllProjects, getProjectBySlug, getProjectSlugs } from "@/lib/content";
 import { shared } from "@/lib/site";
@@ -45,7 +44,6 @@ export default async function ProjectPage({ params }: Props) {
   const at = all.findIndex((p) => p.slug === slug);
   const next = all[(at + 1) % all.length];
   const previous = all[(at - 1 + all.length) % all.length];
-  if (!next || !previous) notFound();
 
   return (
     <article className="pb-20 pt-6 sm:pb-24 md:pb-32">
@@ -53,8 +51,8 @@ export default async function ProjectPage({ params }: Props) {
       <PageBar
         back={{ href: "/#projects", title: "Projects" }}
         title={project.title}
-        previous={{ href: `/projects/${previous.slug}`, title: previous.title }}
-        next={{ href: `/projects/${next.slug}`, title: next.title }}
+        previous={previous && { href: `/projects/${previous.slug}`, title: previous.title }}
+        next={next && { href: `/projects/${next.slug}`, title: next.title }}
       />
       </div>
       <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
@@ -88,12 +86,6 @@ export default async function ProjectPage({ params }: Props) {
         )}
       </header>
 
-      {/* The encode diagram already shows the queue and its workers */}
-      {!project.video && !hasDemo(slug) && slug !== "distributed-encode" && (
-        <div className="mt-10">
-          <LazyScene slug={project.slug} />
-        </div>
-      )}
       </div>
 
       {hasDemo(slug) && !project.video && (
@@ -179,7 +171,7 @@ export default async function ProjectPage({ params }: Props) {
         </details>
       )}
 
-      <Link
+      {next && <Link
         href={`/projects/${next.slug}`}
         className="pressable card-glow group mt-16 flex items-center justify-between gap-6 rounded-card p-6"
       >
@@ -191,7 +183,7 @@ export default async function ProjectPage({ params }: Props) {
         <span className="card-arrow text-link" aria-hidden="true">
           &rarr;
         </span>
-      </Link>
+      </Link>}
       </div>
     </article>
   );

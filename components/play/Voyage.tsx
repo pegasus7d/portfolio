@@ -169,7 +169,9 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
     if (!touring) return;
     setTouring(false);
     halt.current?.();
-    if (Math.round(now.current) === at) sail(at, 400); else set(at);
+    // Another port can be next already, before its card has come
+    set(Math.round(now.current) === at ? now.current : at);
+    sail(at, 400);
   };
 
   return (

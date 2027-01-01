@@ -1,5 +1,6 @@
 import { CanvasTexture, Color, Group, MathUtils, Mesh, MeshStandardMaterial, SRGBColorSpace, Vector3 } from "three";
 import type { Camera, Texture } from "three";
+import { penFor } from "@/lib/pen";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { halo } from "@/components/lighthouse/world/life";
@@ -10,7 +11,6 @@ import type { Shipyard } from "./ship";
 import { route, sail } from "./traffic";
 import type { Vessel } from "./traffic";
 import { FACES, SHORT } from "./cargo";
-
 
 /** Berths in order of the match: the best ship lies nearest. Wide screens first, then phones. */
 export const WIDE: Filled<[number, number]> = [[0, 0], [-12.6, 4], [12.6, 4], [-19, 21], [19, 21], [-6.5, 31], [8.5, 36], [27, 46]];
@@ -40,11 +40,8 @@ export interface Harbour {
 
 /** A crate's face, drawn once per skill */
 function face(skill: string, redraw: () => void): Texture {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const g = c.getContext("2d");
-  if (!g) throw new Error("no 2D canvas for the crates");
-  const map = new CanvasTexture(c);
+  const { canvas, pen: g } = penFor(256);
+  const map = new CanvasTexture(canvas);
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 4;
   const crate = () => {

@@ -89,9 +89,7 @@ export function settleOn(id: string, past?: number) {
   let quiet: ReturnType<typeof setTimeout> | undefined;
   const fix = () => {
     // Asked again each time: a placeholder may have been replaced by the real section
-    const el = document.getElementById(id);
-    if (!el) return;
-    const off = offBy(el) + (past ?? 0);
+    const el = document.getElementById(id), off = el ? offBy(el) + (past ?? 0) : 0;
     if (Math.abs(off) > (back ? 1 : 4)) window.scrollBy({ top: off, behavior: "instant" });
   };
   // Wait for a smooth scroll to finish before correcting it. A return does not glide: the browser may still go to the

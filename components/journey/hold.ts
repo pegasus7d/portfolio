@@ -15,11 +15,8 @@ export function holdPlace() {
     // The jump made below is not the reader's
     if (Math.abs(y - own) < 2) return;
     own = -1;
-    const here = chapterHere();
-    const rest = here && restOf(here.id), el = here && document.getElementById(here.id);
-    if (!here || !el || rest === null || rest === undefined) return;
-    const past = y - rest;
-    place = { id: here.id, share: Math.abs(past) < 24 ? 0 : past / el.offsetHeight };
+    const here = chapterHere(), rest = here && restOf(here.id), el = here && document.getElementById(here.id);
+    if (here && el && typeof rest === "number") place = { id: here.id, share: Math.abs(y - rest) < 24 ? 0 : (y - rest) / el.offsetHeight };
   };
   const goBack = () => {
     const rest = place && restOf(place.id), el = place && document.getElementById(place.id);

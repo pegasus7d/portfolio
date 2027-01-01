@@ -71,8 +71,6 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       return world;
     },
     draw(world, seconds) {
-      // The visitor has gone to another page. One more frame can come before React stops this world, and there is nothing left to measure.
-      if (!host.isConnected) return;
       const step = before ? seconds - before : 0;
       before = seconds;
       const goal = course.place(), y = window.scrollY;

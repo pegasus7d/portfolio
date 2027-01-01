@@ -36,6 +36,7 @@ words are the comment above each function. Something shared that is missing here
 | `jetbrainsMono` |  | `lib/fonts.ts` |
 | `DEFAULTS` |  | `lib/gsap.ts` |
 | `whenMotionAllowed` | Runs an entrance only when motion is allowed, and undoes it if that changes. | `lib/gsap.ts` |
+| `whenIdle` | Runs something once the page has a free moment, and returns the way to call that off. | `lib/idle.ts` |
 | `holds` | For something that must always be true, where a mistake would otherwise pass in silence. | `lib/invariant.ts` |
 | `JOBS` | My degree and my jobs, oldest first: the order the boat sails in | `lib/jobs.ts` |
 | `CHAPTERS` | The page as one night at sea. | `lib/journey.ts` |
@@ -54,8 +55,10 @@ words are the comment above each function. Something shared that is missing here
 | `pairs` | Every item with the one after it: a, b, c gives a with b, and b with c | `lib/list.ts` |
 | `swap` | Two items of a list change places | `lib/list.ts` |
 | `wantsCalm` | True when this visitor asked their device for less motion. | `lib/motion.ts` |
+| `penFor` | A square to draw on that is not on the page, for pictures made in code. | `lib/pen.ts` |
 | `report` | Sends one line about a problem to our own server log (app/api/problem). | `lib/report.ts` |
-| `runScene` | Runs a 3D scene: loads it shortly before it is needed, draws only while it is on screen, holds still for people who want less motion, lowers its own sharpness to stay smooth, and gives up politely. | `lib/scene.ts` |
+| `runScene` | Runs a 3D scene: loads it shortly before it is needed, draws only while it is on screen, lowers its own sharpness to stay smooth, and gives up politely. | `lib/scene.ts` |
+| `siteFrom` | Canonical origin for Open Graph, sitemap, robots, and JSON-LD. | `lib/site.ts` |
 | `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
 | `siteUrlObject` | The same, for places that want a URL and not a text | `lib/site.ts` |
 | `shared` | What a page says about itself, in the browser tab and when its link is shared. | `lib/site.ts` |
@@ -84,6 +87,8 @@ The steps and the data that tests share. What a test expects stays in the test i
 | `scrollToY` | Scrolls to a height of the page, in pixels from its top, and lets the page draw it | `tests/e2e/site.ts` |
 | `readDown` | Reads down the whole page like a visitor, so every part that loads late does load | `tests/e2e/site.ts` |
 | `backToTop` | Goes to the top of the page at once | `tests/e2e/site.ts` |
+| `loseTheCode` | The code that holds these words never arrives, as with a bad connection. | `tests/e2e/site.ts` |
+| `slowFrames` | Every frame says that it took 40 ms, as on a weak phone. | `tests/e2e/site.ts` |
 | `demoOn` | A demo with its "Play it for me" bar | `tests/e2e/site.ts` |
 | `worldIs` | Waits until the world is "drawn", or "afloat" with its ships as well, or "flat" when it gave up | `tests/e2e/world.ts` |
 | `loseTheChip` | Takes the graphics chip away from the world, as a busy phone does | `tests/e2e/world.ts` |
