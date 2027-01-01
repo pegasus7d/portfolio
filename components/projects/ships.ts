@@ -8,6 +8,8 @@ interface Ship {
   old: string;
   /** The middle of the nearest lamp in the wide picture, in percent from the left and from the top. Its light flickers there. */
   flame: [number, number];
+  /** How far down the lamp of the lighthouse is, in percent */
+  light: number;
 }
 
 export const SHIPS: Partial<Record<string, Ship>> = {
@@ -17,6 +19,7 @@ export const SHIPS: Partial<Record<string, Ship>> = {
     tall: "/world/usage-insights-tall-390.avif 390w, /world/usage-insights-tall-780.avif 780w",
     old: "/world/usage-insights-wide-1440.webp",
     flame: [92, 46],
+    light: 13,
   },
   cimba: {
     seen: "The deck of the AI Workspace ship at night. A brass speaking tube stands beside an open book and a stamp, in the light of a lantern. The lighthouse shines behind the wheelhouse.",
@@ -24,6 +27,7 @@ export const SHIPS: Partial<Record<string, Ship>> = {
     tall: "/world/cimba-tall-390.avif 390w, /world/cimba-tall-780.avif 780w",
     old: "/world/cimba-wide-1440.webp",
     flame: [87, 71],
+    light: 12,
   },
   integrations: {
     seen: "The deck of the Integrations ship at night. 28 small lamps hang from the mast to every side, and a lantern stands on the cargo. The lighthouse shines behind the wheelhouse.",
@@ -31,6 +35,7 @@ export const SHIPS: Partial<Record<string, Ship>> = {
     tall: "/world/integrations-tall-390.avif 390w, /world/integrations-tall-780.avif 780w",
     old: "/world/integrations-wide-1440.webp",
     flame: [86, 64],
+    light: 13,
   },
   intentflow: {
     seen: "The deck of the IntentFlow ship at night. The handle that gives orders to the engine points straight up, and a plan with four steps lies beside it. The lighthouse shines behind the wheelhouse.",
@@ -38,6 +43,7 @@ export const SHIPS: Partial<Record<string, Ship>> = {
     tall: "/world/intentflow-tall-390.avif 390w, /world/intentflow-tall-780.avif 780w",
     old: "/world/intentflow-wide-1440.webp",
     flame: [91, 75],
+    light: 9,
   },
   "ask-cimba-tests": {
     seen: "The deck of the Ask Cimba Tests ship at night. A brass balance holds weights on one side and a bag on the other, and it is level. The lighthouse shines behind the wheelhouse.",
@@ -45,6 +51,7 @@ export const SHIPS: Partial<Record<string, Ship>> = {
     tall: "/world/ask-cimba-tests-tall-390.avif 390w, /world/ask-cimba-tests-tall-780.avif 780w",
     old: "/world/ask-cimba-tests-wide-1440.webp",
     flame: [91, 72],
+    light: 11,
   },
   "distributed-encode": {
     seen: "The deck of the Distributed Encode ship at night. Three of five lanterns on a bench are lit, and before them boxes of one size wait in a line. The lighthouse shines behind the wheelhouse.",
@@ -52,6 +59,7 @@ export const SHIPS: Partial<Record<string, Ship>> = {
     tall: "/world/distributed-encode-tall-390.avif 390w, /world/distributed-encode-tall-780.avif 780w",
     old: "/world/distributed-encode-wide-1440.webp",
     flame: [78, 71],
+    light: 7,
   },
   "ai-video-studio": {
     seen: "The deck of the AI Video Studio ship at night. A film projector with two reels stands on the cargo, beside seven film cans. The lighthouse shines behind the wheelhouse.",
@@ -59,6 +67,7 @@ export const SHIPS: Partial<Record<string, Ship>> = {
     tall: "/world/ai-video-studio-tall-390.avif 390w, /world/ai-video-studio-tall-780.avif 780w",
     old: "/world/ai-video-studio-wide-1440.webp",
     flame: [92, 46],
+    light: 8,
   },
   "command-center": {
     seen: "The deck of the Command Center ship at night. A brass telescope stands beside a signal lamp with its shutter closed. The lighthouse shines behind the wheelhouse.",
@@ -66,5 +75,6 @@ export const SHIPS: Partial<Record<string, Ship>> = {
     tall: "/world/command-center-tall-390.avif 390w, /world/command-center-tall-780.avif 780w",
     old: "/world/command-center-wide-1440.webp",
     flame: [92, 46],
+    light: 8,
   },
 };

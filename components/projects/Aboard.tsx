@@ -20,7 +20,7 @@ export default function Aboard({ slug }: { slug: string }) {
   const [x, y] = ship.flame;
   return (
     <div className="ab-scene">
-      <div className="ab-frame" style={{ "--x": `${x}%`, "--y": `${y}%` }}>
+      <div className="ab-frame" style={{ "--x": `${x}%`, "--y": `${y}%`, "--light": `${ship.light}%` }}>
         <picture>
           <source media={SCREENS.desktop} type="image/avif" srcSet={ship.wide} sizes="100vw" />
           <source type="image/avif" srcSet={ship.tall} sizes="100vw" />

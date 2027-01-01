@@ -10,7 +10,7 @@
   inset: -4rem 0 auto;
   height: var(--high);
   overflow: hidden;
-  mask-image: linear-gradient(transparent 2.5rem, black 6rem, black 68%, transparent);
+  mask-image: linear-gradient(transparent 2.5rem, black 6rem, black 80%, transparent);
 }
 /* Lower than the bar with the way back, or it would hide the lamp of the lighthouse */
 .ab-frame {
@@ -41,10 +41,15 @@
   background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 34%, transparent), transparent);
 }
 .ab-lamp {
-  top: 10%;
+  top: var(--light);
   left: 54%;
   width: 16%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold-bright) 40%, transparent), transparent);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--gold-bright) 40%, transparent),
+    color-mix(in srgb, var(--gold-bright) 9%, transparent) 40%,
+    transparent
+  );
   opacity: 0.3;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -143,10 +148,10 @@
   .ab-words {
     --high: max(44rem, min(100svh, 62.5vw));
   }
-  /* Starts behind the menu, so the lamp of the lighthouse stands free below it */
+  /* Starts behind the menu, so the lamp of the lighthouse stands free below it, and ends where the first box begins */
   .ab-scene {
     height: calc(var(--high) + 2.5rem);
-    mask-image: linear-gradient(transparent 2.5rem, black 5rem, black 88%, transparent);
+    mask-image: linear-gradient(transparent 2.5rem, black 5rem, black 86%, transparent 95%);
   }
   /* As large as it has to be to fill the scene, so a place on it is always the same place in the picture */
   .ab-frame {
