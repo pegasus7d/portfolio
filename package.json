@@ -19,6 +19,8 @@
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && eslint --max-warnings 0 && bun run honest && node scripts/resume.mjs --check && node scripts/icons.mjs --check && bun run dead && bun run twice",
     "scroll": "node scripts/scroll.mjs",
+    "render": "node scripts/render.mjs",
+    "render:sizes": "node scripts/render/sizes.mjs",
     "dead": "node scripts/dead.mjs",
     "honest": "node scripts/honest.mjs",
     "twice": "node scripts/twice.mjs",
