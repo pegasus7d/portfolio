@@ -136,6 +136,10 @@
     }
     /* by hand: a low window. The panel and the footer still fit on one screen, and the chest with its sign stands above the footer */
     @media (min-width: 1024px) and (max-height: 799px) {
+      /* by hand: as high as the footer and no more, or the end of the page pushes the panel up against the menu */
+      & #contact .scene {
+        padding-bottom: 192px;
+      }
       & #contact .scene > div:first-child {
         padding-block: var(--spacing-6);
       }
