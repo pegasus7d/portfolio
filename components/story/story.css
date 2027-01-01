@@ -32,6 +32,7 @@
   .fs-scene h2 {
     font-size: var(--text-3xl);
     line-height: var(--text-3xl--line-height);
+    letter-spacing: var(--text-3xl--letter-spacing);
   }
 }
 .fs-scene p {

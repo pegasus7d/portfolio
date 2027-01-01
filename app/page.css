@@ -48,6 +48,7 @@
   .page-title {
     font-size: var(--text-4xl);
     line-height: var(--text-4xl--line-height);
+    letter-spacing: var(--text-4xl--letter-spacing);
   }
 }
 /* The small words on a page: what it was built with, or what it is about */

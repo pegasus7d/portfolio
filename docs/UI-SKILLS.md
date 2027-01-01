@@ -82,6 +82,7 @@ Visitors never see that button.
 - Real facts only, from the resume and repos. No invented numbers.
 
 ## Change log
+| 1 Jan 2027 | Second step without Tailwind: the width of a page, sections, chapter titles, footer, blog, post card, "page not found" and small parts have their own styles, each beside its part. Compared at five widths, in two low windows, sideways, with more contrast, in forced colours, printed and with movement: nothing is painted differently. In the footer a colour changes on the usual curve now, and its words in 200 ms and not in 300 | None | `app/page.css`, `app/blog/blog.css`, `components/layout/footer.css`, `components/play/post-card.css`, `components/ui/broken.css` |
 | 1 Jan 2027 | First step without Tailwind: what it took away from the browsers, such as space around headings, is our own small file now. The built styles are the same to the letter, apart from the names of the two fonts | None | `app/reset.css`, `app/globals.css` |
 | 1 Jan 2027 | No file grows without an end: 400 lines of code or 600 of styles, and a ceiling of its own for the seven that were longer already. Nothing was split | None | `scripts/health/limits.json`, `eslint-rules/even.mjs`, `scripts/honest/settings.mjs` |
 | 1 Jan 2027 | One part for everything that is folded away, in the two looks there were: the golden button, and a blue line of words. Nothing looks different | None | `components/ui/Fold.tsx`, `components/ui/fold.css`, `eslint-rules/even.mjs` |

@@ -23,7 +23,10 @@
   letter-spacing: var(--text-xs--letter-spacing);
   color: var(--text-soft);
 }
+/* With a finger every link is higher than its words, see app/globals.css, so the words stand in its middle */
 .footer-name a {
+  display: flex;
+  align-items: center;
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
   letter-spacing: normal;
