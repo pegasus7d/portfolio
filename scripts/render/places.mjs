@@ -174,7 +174,7 @@ const CLEAR = {
   cimba: { 3: AWAY },
   integrations: { 3: AWAY, 5: AWAY },
   intentflow: {},
-  "ask-cimba-tests": { 5: AWAY, 6: AWAY },
+  "ask-cimba-tests": { 5: AWAY, 6: AWAY, 7: AWAY },
   "distributed-encode": {},
   "ai-video-studio": {},
   "command-center": {},
