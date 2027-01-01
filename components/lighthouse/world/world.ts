@@ -708,7 +708,15 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
         }
       }
       turnSky(hourAt(world.progress, place), u.uTurn.value);
-      const now = { place, progress: world.progress, seconds, storm, boat: night?.boat.rock, free: rooms[STORM] };
+      const now = {
+        place,
+        progress: world.progress,
+        seconds,
+        storm,
+        boat: night?.boat.rock,
+        free: rooms[STORM],
+        tall: world.window.tall,
+      };
       fading = false;
       extras.forEach((e, i) => {
         const here = e.extra.here(now),

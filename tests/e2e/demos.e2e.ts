@@ -163,7 +163,7 @@ test("in the race of one search the new way is there first, and the numbers are 
   await page.clock.runFor(500);
   expect((await at())[0], "The search before this one ended it").toContain("Still looking");
   // The other thing: everything moves, and the ten lamps stay as they are
-  await race.getByRole("button", { name: "A new one, without a break" }).click();
+  await race.getByRole("button", { name: "Moved, without a break" }).click();
   await race.getByRole("button", { name: "Move them over" }).click();
   await page.clock.runFor(1200);
   const lamps = race.locator(".mv-lamps i"); // by class: lamps, only drawn

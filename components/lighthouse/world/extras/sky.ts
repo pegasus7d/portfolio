@@ -124,13 +124,13 @@ function buildMilkyWay(u: Shared) {
         float band=exp(-pow(b/wide,2.))*(.55+.75*heart)*(.45+1.1*n)+exp(-pow(b/.17,2.))*.16;
         // Dust in front of it: one dark lane that winds, splits and ends
         float way=b-.014+.030*(vn(vec2(l*3.1,2.))-.5)+.018*(vn(vec2(l*11.,7.))-.5);
-        float lane=exp(-pow(way/(.008+.016*vn(vec2(l*5.,3.))),2.))*smoothstep(.22,.50,vn(vec2(l*2.2,9.))+.25*heart);
-        band*=1.-.86*lane;
+        float lane=exp(-pow(way/(.006+.012*vn(vec2(l*5.,3.))),2.))*smoothstep(.34,.66,vn(vec2(l*4.6,9.))+.22*heart);
+        band*=1.-.74*lane;
         // Stars too faint to stand alone: grain, not fog
         vec2 cell=vec2(l*300.,vB.y*300.), id=floor(cell); float r=h21(id+.7);
         vec2 jit=vec2(h21(id+3.3),h21(id+8.1))*.7+.15;
         float grain=pow(r,7.)*smoothstep(.24,.0,length(fract(cell)-jit))*(band*2.6+.03)*(1.-.7*lane);
-        gl_FragColor=vec4(vec3(.66,.76,.95)*(band*.060+grain*.36)*vA,1.);
+        gl_FragColor=vec4(vec3(.66,.76,.95)*(band*.072+grain*.36)*vA,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

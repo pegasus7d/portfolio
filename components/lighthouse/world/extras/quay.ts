@@ -205,6 +205,10 @@ export async function buildQuay(soft: Shared, glow: Texture, breathe: Breathe): 
     group,
     here: ({ place }) => (place > 1.25 && place < 2.85 ? 1 : 0),
     waits: true,
+    // On an upright screen the end of the wall comes in, or only its lamp would be seen, hanging at the edge
+    move: ({ tall }) => {
+      group.position.x = tall ? 6 : 0;
+    },
     // Stone cannot be half there. It rises out of the water instead, and the lamps are lit at the end.
     show(now) {
       much = now;

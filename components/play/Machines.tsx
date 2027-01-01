@@ -63,7 +63,7 @@ export default function Machines({ auto }: { auto: boolean }) {
           </div>
         </div>
       ))}
-      <button type="button" className="btn-secondary self-start" onClick={play}>
+      <button type="button" className="btn-secondary" onClick={play}>
         Send a rush of videos
       </button>
       <p className="jb-say">

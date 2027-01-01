@@ -106,7 +106,7 @@ export async function buildSwellLines(u: Shared, breathe: Breathe): Promise<Extr
         float crest=pow(max(.5+.5*(a*.62+b*.38),0.),7.);
         float edge=smoothstep(0.,.09,m.x)*smoothstep(1.,.9,m.x)*smoothstep(0.,.1,m.y)*smoothstep(1.,.92,m.y);
         float broken=.45+.75*vn(vP.xz*vec2(.05,.09)+uTime*.05);
-        gl_FragColor=vec4((vec3(.052,.082,.118)*crest*broken*s.g+uWarm*beamOn(vP)*crest*.03)*edge*uMuch*(1.-uDawn),1.);
+        gl_FragColor=vec4((vec3(.039,.062,.089)*crest*broken*s.g+uWarm*beamOn(vP)*crest*.03)*edge*uMuch*(1.-uDawn),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

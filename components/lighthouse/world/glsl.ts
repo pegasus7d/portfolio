@@ -22,6 +22,8 @@ export const shared = () => ({
   uTurn: { value: new Matrix3() },
   /** 1 when the real stars are there, and the made up ones step back */
   uStars: { value: 0 },
+  /** How strong and wide the edge of light is that the morning sun gives to things. More for what must be found at once. */
+  uEdge: { value: 1 },
   /** The share of the grass that is drawn, 0 to 1. Less from far away, see grass.ts. */
   uGrass: { value: 1 },
   /** 1 when the tufts in front of the opening camera are there */

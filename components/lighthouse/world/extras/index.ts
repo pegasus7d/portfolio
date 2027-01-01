@@ -15,6 +15,8 @@ export interface Moment {
   seconds: number;
   storm: number;
   boat: Object3D | undefined;
+  /** An upright screen shows the harbour much narrower */
+  tall?: boolean;
   /** The part of the picture without words in the storm, in shares of the screen */
   free?: Room | undefined;
 }

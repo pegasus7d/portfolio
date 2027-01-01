@@ -146,13 +146,13 @@ function Years({ auto }: DemoProps) {
   );
 }
 
-const CIMBA = ["A faster search", "A new one, without a break"];
+const CIMBA = ["Faster", "Moved, without a break"];
 /** Two things at Cimba.ai, one at a time */
 function Searches({ auto }: DemoProps) {
   const [at, setAt] = useState(0);
   return (
     <div className="jb">
-      <Choices className="jb-two" label="What to see" names={CIMBA} at={at} onPick={setAt} />
+      <Choices className="choices-tray jb-two" label="What to see" names={CIMBA} at={at} onPick={setAt} />
       {at ? <Move /> : <Race auto={auto} />}
     </div>
   );

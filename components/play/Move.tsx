@@ -45,7 +45,7 @@ export default function Move() {
           {home("New search", moved)}
         </div>
       </div>
-      <button type="button" className="btn-secondary self-start" onClick={play}>
+      <button type="button" className="btn-secondary" onClick={play}>
         Move them over
       </button>
       <p className="jb-say" aria-live="polite">

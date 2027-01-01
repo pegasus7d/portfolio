@@ -137,3 +137,12 @@ test("the swell runs straight over deep water, and comes later and lower behind 
   expect(behind.high, "It lost strength on the way around").toBeLessThan(open.high * 2);
   expect(land.high, "No waves on land").toBe(0);
 });
+
+test("on an upright screen the end of the harbour wall comes into the picture", () => {
+  const quay = extras.find((e) => e.name === "quay");
+  quay?.move?.(at(2, { tall: true }));
+  const upright = quay?.group.position.x ?? 0;
+  quay?.move?.(at(2, { tall: false }));
+  // The harbour is seen from the north, so right in the picture is less here
+  expect(upright).toBeGreaterThan(quay?.group.position.x ?? NaN);
+});
