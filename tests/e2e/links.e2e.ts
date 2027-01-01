@@ -168,6 +168,8 @@ test("the keyboard stays on a button that is busy", async ({ page }) => {
   await page.goto("/");
   await jumpTo(page, "#graph");
   const what = page.getByRole("button", { name: /^What if/ }), words = page.locator("#graph [aria-live]");
+  // The first system starts by itself when it comes into view. A press before that would be overtaken by it
+  await expect(words).not.toHaveText("Send something through, and follow the light.");
   await what.press("Enter");
   await expect(what, "It plays, so it cannot be pressed again for now").toBeDisabled();
   await expect(what, "The keyboard fell off the button. Use aria-disabled, because the browser takes the keyboard away from a disabled button.").toBeFocused();

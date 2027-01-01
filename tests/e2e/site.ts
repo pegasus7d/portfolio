@@ -28,7 +28,7 @@ export interface Visitor {
 export const test = plain.extend<Visitor & { troubles: string[] }>({
   device: ["weak", { option: true }],
   offerTrip: [false, { option: true }],
-  troubles: [async ({ page, device, offerTrip }, run, { testId }) => {
+  troubles: [async ({ page, device, offerTrip, javaScriptEnabled }, run, { testId }) => {
     const troubles: string[] = [];
     noteTroubles(page, troubles);
     await page.addInitScript(({ memory, quiet }) => {
@@ -36,7 +36,8 @@ export const test = plain.extend<Visitor & { troubles: string[] }>({
       Object.defineProperty(navigator, "deviceMemory", { value: memory });
       if (quiet) sessionStorage.setItem("trip-offered", "1");
     }, { memory: device === "weak" ? 2 : 8, quiet: !offerTrip });
-    await noteWhatRan(page, testId, () => run(troubles));
+    // Without scripts no line can run, and the browser refuses to count
+    if (javaScriptEnabled) await noteWhatRan(page, testId, () => run(troubles)); else await run(troubles);
     expect(troubles, "The page reported problems. A visitor may see something broken. Open the page and read the console.").toEqual([]);
   }, { auto: true }],
 });
