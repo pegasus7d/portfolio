@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { lowest } from "./contrast";
-import { bringUp, expect, jumpTo, landsOn, needsChip, scrollToY, test } from "./site";
+import { bringUp, expect, jumpTo, landsOn, needsChip, resizeTo, scrollToY, test } from "./site";
 import { BOXES, chest, glassOf, harbourIs, lightOn, loseTheChip, partIsStill, worldIs } from "./world";
 
 /** The same promises as in the flat picture, on a real graphics chip. Machines without one, like GitHub's, skip these. */
@@ -247,30 +247,30 @@ test("two presses on two links open one resume", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Resume" }), "A second resume lay under the first").toHaveCount(0);
 });
 
-for (const [width, height] of [
-  [1112, 834],
-  [1180, 820],
-  [1194, 834],
-  [1280, 800],
-] as const) {
-  test(`the sign on the chest leaves the links of the footer free, ${width}x${height}`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await page.goto("/");
-    await jumpTo(page, "#contact");
+test("the sign on the chest leaves the links of the footer free", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/#contact");
+  await worldIs(page, "afloat");
+  const sign = chest(page).getByText("Open my resume"),
+    link = page.locator("footer").getByRole("link", { name: "LinkedIn" });
+  for (const [width, height] of [
+    [1112, 834],
+    [1180, 820],
+    [1194, 834],
+    [1280, 800],
+  ] as const) {
+    await resizeTo(page, width, height);
     await scrollToY(page, 1e6);
+    // Until the sign has found its place. It never stands quite still: the view sways a little all the time
+    await page.clock.runFor(500);
     await expect(chest(page)).toBeVisible({ timeout: 20_000 });
-    await partIsStill(chest(page), "The chest");
-    const sign = chest(page).getByText("Open my resume"),
-      link = page.locator("footer").getByRole("link", { name: "LinkedIn" });
-    await expect
-      .poll(async () => {
-        const a = await sign.boundingBox(),
-          b = await link.boundingBox();
-        return a && b ? Math.round(b.y - a.y - a.height) : "not there";
-      }, "The sign lies on the links of the footer. See [data-view] of #contact in components/world/scene.css.")
-      .toBeGreaterThanOrEqual(0);
-  });
-}
+    const [a, b] = [await sign.boundingBox(), await link.boundingBox()];
+    expect(
+      a && b ? Math.round(b.y - a.y - a.height) : "not there",
+      `The sign lies on the links of the footer at ${width}x${height}. See [data-view] of #contact in components/world/scene.css.`,
+    ).toBeGreaterThanOrEqual(0);
+  }
+});
 
 /** Where the star stands, and by how many pixels its words leave the screen. A star that has moved out of view says nothing. */
 const starNow = (star: Locator) =>
@@ -279,10 +279,12 @@ const starNow = (star: Locator) =>
     const [light, words] = [".hl-star", ".hl-words"].map((name) => el.querySelector(name)?.getBoundingClientRect());
     if (!light || !words) throw new Error("A star has lost its light or its words. See Highlights.tsx.");
     const over = Math.max(-words.left, words.right - window.innerWidth, -words.top, words.bottom - window.innerHeight);
+    const seen = getComputedStyle(el).visibility === "visible";
     return {
       x: light.left + light.width / 2,
       y: light.top + light.height / 2,
-      cutOff: getComputedStyle(el).visibility === "visible" ? Math.round(Math.max(0, over)) : 0,
+      seen,
+      cutOff: seen ? Math.round(Math.max(0, over)) : 0,
     };
   });
 /** A phone, upright and on its side. Every other size is tried in tests/logic/starwords.test.ts, in no time. */
@@ -293,33 +295,38 @@ for (const [width, height] of [
   test.describe(`on a touch screen of ${width}x${height}`, () => {
     test.use({ viewport: { width, height }, isMobile: true, hasTouch: true });
     test("the words of every star are whole on the screen", async ({ page }) => {
+      // The fast clock draws every picture, and that takes longer while others use the graphics chip
       test.setTimeout(60_000);
+      await page.clock.install();
       await page.goto("/");
       await worldIs(page, "drawn");
       const way = await page.evaluate(() => (document.getElementById("intro")?.offsetHeight ?? 0) - window.innerHeight);
       const stars = page.locator("[data-secret]"); // by class: see starNow() above
       await expect(stars).toHaveCount(7);
+      // The visitor's own light opens the first one. It marks a star as found, and that is what shows its words. So the others get the mark at once
+      const first = stars.first();
+      await expect(first).toHaveCSS("visibility", "visible");
+      await expect(async () => {
+        const { x, y } = await starNow(first);
+        await page.touchscreen.tap(x, y);
+        await expect(first).toHaveAttribute("data-found", "", { timeout: 1500 });
+      }).toPass({ timeout: 15_000 });
+      await stars.evaluateAll((all) => {
+        for (const star of all) star.setAttribute("data-found", "");
+      });
       for (let i = 0; i < 7; i++) {
-        const star = stars.nth(i),
-          // One star at the start, and two for each of the three results
-          place = (i / 6) * 0.7;
-        await scrollToY(page, way * place);
-        await expect(star).toHaveCSS("visibility", "visible");
-        await expect(async () => {
-          const { x, y } = await starNow(star);
-          // On its side a phone has a star right behind the menu. The light reaches it from just below as well
-          await page.touchscreen.tap(x, Math.max(y, 76));
-          await expect(star).toHaveAttribute("data-found", "", { timeout: 1500 });
-        }).toPass({ timeout: 15_000 });
+        // One star at the start, and two for each of the three results
+        const place = (i / 6) * 0.7,
+          starAt = async (place: number) => {
+            await scrollToY(page, way * place);
+            // The flight follows the scroll softly. The page's own clock runs ahead until the camera is there
+            await page.clock.runFor(900);
+            return starNow(stars.nth(i));
+          },
+          wrong = `So many pixels of the words of star ${i + 1} are cut off. See components/lighthouse/starwords.ts.`;
+        expect(await starAt(place), wrong).toMatchObject({ seen: true, cutOff: 0 });
         // Also a little further on: the star goes on moving with the camera
-        for (const more of [0, 0.04]) {
-          await scrollToY(page, way * (place + more));
-          await partIsStill(star, `Star ${i + 1}`);
-          expect(
-            (await starNow(star)).cutOff,
-            `So many pixels of the words of star ${i + 1} are cut off. See components/lighthouse/starwords.ts.`,
-          ).toBe(0);
-        }
+        expect((await starAt(place + 0.04)).cutOff, wrong).toBe(0);
       }
     });
   });

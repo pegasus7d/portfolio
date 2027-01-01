@@ -25,6 +25,8 @@ export interface Extra {
   /** How much of it belongs in the picture here, 0 to 1 */
   here(now: Moment): number;
   move?(now: Moment): void;
+  /** It would look wrong if it came in while somebody looks, so it waits until it is out of the picture */
+  waits?: boolean;
   /** From 0, not there and not drawn, to 1 */
   show(much: number): void;
 }

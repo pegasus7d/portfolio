@@ -262,7 +262,7 @@ export const MISTAKES = [
   {
     name: "the sign of the chest lies on the footer",
     file: "components/sections/contact.css",
-    from: "bottom: 176px;",
+    from: "bottom: 200px;",
     to: "bottom: 128px;",
     test: "the sign on the chest leaves the links",
   },
@@ -433,6 +433,20 @@ export const MISTAKES = [
     from: "phone ? 2 : 1.5",
     to: "phone ? 1.25 : 1.5",
     test: "the lighthouse is sharp",
+  },
+  {
+    name: "a slow phone gets a softer picture and keeps the extras",
+    file: "lib/sharpness.ts",
+    from: "if (shown) shown--;\n        else if (now <= least)",
+    to: "if (now <= least)",
+    test: "logic",
+  },
+  {
+    name: "the harbour wall rises before the eyes of a visitor",
+    file: "components/lighthouse/world/extras/fade.ts",
+    from: "if (waits && goal > much) return { much, moving: false };",
+    to: "",
+    test: "logic",
   },
   {
     name: "a picture that got softer never gets sharp again",

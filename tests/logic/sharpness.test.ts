@@ -59,3 +59,40 @@ test("a phone begins as sharp as it can carry, and a weak one as before", () => 
   expect(between).toBeLessThan(2);
   expect(firstSharpness(PHONE, 11, 11)).toBe(1.25);
 });
+
+test("the extras come one by one when the picture is sharp, and a strong phone gets all of them", () => {
+  const sharpness = keepSharp({ ...PHONE, start: 1.25 }),
+    steps: string[] = [];
+  sharpness.offer(5);
+  for (let t = 0; t < 30_000; t += SCREEN)
+    if (sharpness.frame(SCREEN) === "change") steps.push(`${sharpness.now().toFixed(2)} ${sharpness.shown()}`);
+  expect(steps).toEqual(["1.56 0", "1.95 0", "2.00 0", "2.00 1", "2.00 2", "2.00 3", "2.00 4", "2.00 5"]);
+});
+
+test("when pictures come late the extras leave first, and only then the picture gets softer", () => {
+  const sharpness = keepSharp({ ...PHONE, start: 2 }),
+    steps: string[] = [];
+  sharpness.offer(2);
+  for (let t = 0; t < 6000; t += SCREEN) sharpness.frame(SCREEN);
+  expect(sharpness.shown()).toBe(2);
+  for (let i = 0; i < 24; i++)
+    if (sharpness.frame(40) === "change") steps.push(`${sharpness.now().toFixed(2)} ${sharpness.shown()}`);
+  expect(steps).toEqual(["2.00 1", "2.00 0", "1.60 0", "1.28 0"]);
+});
+
+test("a phone that cannot carry an extra stops trying, so nothing comes and goes for ever", () => {
+  const sharpness = keepSharp({ ...PHONE, start: 2 });
+  sharpness.offer(5);
+  let changes = 0,
+    late = 0;
+  for (let t = 0; t < 300_000;) {
+    const ms = sharpness.shown() ? 2 * SCREEN : SCREEN;
+    t += ms;
+    if (ms > SCREEN) late++;
+    if (sharpness.frame(ms) === "change") changes++;
+  }
+  expect(sharpness.shown()).toBe(0);
+  expect(sharpness.now()).toBe(2);
+  expect(changes, "three tries, each in and out again").toBe(6);
+  expect(late, "pictures that came late in five minutes").toBeLessThan(20);
+});

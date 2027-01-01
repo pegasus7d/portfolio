@@ -204,6 +204,7 @@ export async function buildQuay(soft: Shared, glow: Texture, breathe: Breathe): 
     name: "quay",
     group,
     here: ({ place }) => (place > 1.25 && place < 2.85 ? 1 : 0),
+    waits: true,
     // Stone cannot be half there. It rises out of the water instead, and the lamps are lit at the end.
     show(now) {
       much = now;

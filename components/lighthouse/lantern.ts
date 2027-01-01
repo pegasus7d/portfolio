@@ -104,6 +104,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     const only = new URLSearchParams(window.location.search).get("extras"),
       made = await buildExtras(world.kit.u, world.kit.glow, world.kit.shore, slices());
     if (!left()) await world.join(made.filter((e) => only === null || only.split(",").includes(e.name)));
+    if (!left()) scene.offer(made.length);
     host.dataset.extras = "there";
   };
 
@@ -130,7 +131,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       );
       return world;
     },
-    draw(world, seconds) {
+    draw(world, seconds, extras) {
       const step = before ? seconds - before : 0;
       before = seconds;
       const goal = course.place(),
@@ -212,7 +213,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
             return { wide: box?.offsetWidth ?? 0, high: box?.offsetHeight ?? 0 };
           }),
         };
-      if (host.dataset.show) world.extras = Number(host.dataset.show);
+      world.extras = Number(host.dataset.show ?? extras);
       world.place = place;
       world.project = orders.project;
       world.mood = orders.mood;

@@ -33,6 +33,7 @@ import type { Shot } from "./shots";
 import { inHarbour, LOOKOUT, MORNING, seenFrom, spot, STATIONS, SUN, towards } from "./places";
 import type { Night } from "./night";
 import type { Extra } from "./extras";
+import { fade } from "./extras/fade";
 import { hourAt, turnSky } from "./extras/hours";
 
 /** What a box in this place would be lit by. Everything runs from 0 to 1 unless it says otherwise. */
@@ -478,7 +479,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     toCamera.divideScalar(away);
     return out.multiplyScalar((-away / Math.min(-0.2, out.dot(toCamera))) * 0.78).add(camera.position);
   };
-  let extras: { extra: Extra; much: number }[] = [];
+  let extras: { extra: Extra; much: number }[] = [],
+    fading = false;
   let spots: { stop: number; x: number; y: number }[] = [];
   let places: Vector3[] = [];
   const settle = () => {
@@ -522,7 +524,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     window: { x: 0.5, y: 0.5, high: 0.5, tall: false },
     kit: { u, glow: map, shore },
     night: () => night,
-    extras: Infinity,
+    extras: 0,
     async join(made) {
       for (const extra of made) {
         extra.show(0);
@@ -541,7 +543,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       Math.abs(world.project - station) > 0.01 ||
       speed > 0.4 ||
       Boolean(night?.chest.moving(world.chest.open, world.chest.found)) ||
-      (world.place > 1.4 && world.place < 2.6 && Boolean(night?.harbour.busy())),
+      (world.place > 1.4 && world.place < 2.6 && Boolean(night?.harbour.busy())) ||
+      fading,
     landing: null,
     pointer: { x: 0, y: 0 },
     steer: null,
@@ -702,11 +705,19 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       }
       turnSky(hourAt(world.progress, place), u.uTurn.value);
       const now = { place, progress: world.progress, seconds, storm, boat: night?.boat.rock, free: rooms[STORM] };
+      fading = false;
       extras.forEach((e, i) => {
-        const goal = extras.length - i <= world.extras ? 1 : 0;
-        e.much = Math.abs(goal - e.much) < 0.01 ? goal : nearer(e.much, goal, 2.5, step);
+        const here = e.extra.here(now),
+          { much, moving } = fade(e.much, {
+            goal: extras.length - i <= world.extras ? 1 : 0,
+            here,
+            step,
+            waits: e.extra.waits,
+          });
+        e.much = much;
+        fading ||= moving;
         e.extra.move?.(now);
-        e.extra.show(e.much * e.extra.here(now));
+        e.extra.show(much * here);
       });
       toCamera.copy(camera.position).sub(u.uLamp.value);
       const near = toCamera.length();
