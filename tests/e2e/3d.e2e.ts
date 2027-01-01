@@ -119,6 +119,9 @@ test.describe("the chest with the resume", () => {
     await page.goto("/");
     // The rest of the night loads when a visitor comes near, and the chest is part of it
     await jumpTo(page, "#contact");
+    await worldIs(page, "afloat");
+    // On a phone the panel stands before it. At the end of the page everybody sees the chest
+    await scrollToY(page, 1e6);
     await expect(chest(page)).toBeVisible({ timeout: 20_000 });
     await expect(chest(page), "Nobody has opened it yet, so its lid should be shut").toHaveAttribute(
       "data-chest",
@@ -143,6 +146,46 @@ test.describe("the chest with the resume", () => {
       await expect(box, "Once found, the chest should stay a little open").toHaveAttribute("data-chest", "found");
     });
   }
+
+  /** Every way to close the resume */
+  type Press = (what: Locator) => Promise<void>;
+  const WAYS = {
+    Escape: (page: Page) => page.keyboard.press("Escape"),
+    "the X": (page: Page, press: Press) =>
+      press(page.getByRole("dialog", { name: "Resume" }).getByRole("button", { name: "Close" })),
+    Back: (page: Page) => page.goBack(),
+  };
+  /** Is there a mark around the chest itself, and one on its sign? */
+  const marks = (page: Page) =>
+    chest(page).evaluate((el) => {
+      const mark = (part: Element | null) => (part ? getComputedStyle(part).outlineStyle !== "none" : null);
+      return { chest: mark(el), sign: mark(el.querySelector("span")) };
+    });
+  for (const device of ["a computer", "a phone"] as const)
+    test.describe(`on ${device}`, () => {
+      if (device === "a phone") test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      test("nobody gets a rectangle in the picture, and the keyboard gets its mark on the sign", async ({ page }) => {
+        const box = chest(page),
+          sheet = page.getByRole("dialog", { name: "Resume" }),
+          hand: Press = (what) => (device === "a phone" ? what.tap() : what.click()),
+          keyboard: Press = (what) => what.press("Enter");
+        for (const [name, press] of Object.entries({ hand, keyboard }))
+          for (const [way, close] of Object.entries(WAYS)) {
+            await press(box);
+            await expect(sheet).toBeVisible();
+            await close(page, press);
+            await expect(sheet).toBeHidden();
+            await expect(box).toBeFocused();
+            expect(
+              await marks(page),
+              `Opened with the ${name}, closed with ${way}. See sheet.ts and chest.css.`,
+            ).toEqual({
+              chest: false,
+              sign: name === "keyboard",
+            });
+          }
+      });
+    });
 
   test("the chest is ajar as well after the resume was opened from the menu", async ({ page }) => {
     await page.locator("header").getByRole("link", { name: "Resume", exact: true }).click();

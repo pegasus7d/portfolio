@@ -200,6 +200,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 1 Jan 2027 | The words of a star in the sky stay whole on a phone. They find a place inside the screen, above the guide bar, and off the tower where there is room | `agentation-self-driving` | `components/lighthouse/starwords.ts`, `components/play/highlights.css` |
 | 1 Jan 2027 | The browser tests wait less and check the same. The sign of the chest no longer lies 12 pixels over the links of the footer in a window 800 high | | `tests/e2e/3d.e2e.ts`, `tests/e2e/site.ts`, `components/world/scene.css` |
 | 1 Jan 2027 | Less grass from far away: 165,000 triangles fewer at the projects, the harbour and the storm, 57,000 fewer at sunrise, and the pictures stay the same. Tufts sink into the ground one after the other, so nothing jumps | none | `components/lighthouse/world/grass.ts` |
+| 1 Jan 2027 | No rectangle in the 3D picture any more. The keyboard gets a round mark on the sign of the chest and on the names of the ports, white beside dark, so it can be seen on the night and on the sunrise. Who came with the mouse or a finger gets no mark | `agentation-self-driving` | `components/resume/sheet.ts`, `components/resume/chest.css`, `components/play/voyage.css` |
 
 ## The design rules
 
