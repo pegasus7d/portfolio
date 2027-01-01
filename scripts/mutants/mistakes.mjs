@@ -142,7 +142,7 @@ export const MISTAKES = [
   },
   {
     name: "sections wait for a place that has moved",
-    file: "hooks/useEntrance.ts",
+    file: "lib/entrance.ts",
     from: "if (!entry?.isIntersecting) return;",
     to: "if (!entry?.isIntersecting || window.scrollY > 0) return;",
     test: "every section is seen after a jump",

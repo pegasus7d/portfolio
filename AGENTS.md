@@ -251,6 +251,7 @@ so do not put `busy run` in front of it.
 can work meanwhile. Time counts only in quiet moments (load under 8, nobody else on `busy`), and it goes on where it stopped.
 A change is faster only when no run of one side reaches the other side, with 5 runs each. `bun run speed` is the quick look at the home page.
 What moves on every step of a scroll is written straight to the styles, never through React (see `Navbar.tsx` and `Guide.tsx`; a test counts it).
+What follows the scroll uses `soften()` and a chapter comes in with `useEntrance`; GSAP is 43 KB and only for scenes that load later, like the film.
 Long work in the 3D world awaits `breathe()` between its parts, or the page stops. Styles stand in front of the first words, so a part has its
 own style file and imports only that. Before you try something for speed, look in `docs/SPEED.md` if it was tried already.
 

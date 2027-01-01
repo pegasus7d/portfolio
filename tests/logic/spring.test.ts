@@ -1,37 +1,8 @@
-import { afterEach, beforeEach, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 import { arrivesIn, spring } from "@/lib/spring";
+import { stoppedClock } from "./frames";
 
-const real = { ask: globalThis.requestAnimationFrame, off: globalThis.cancelAnimationFrame };
-const clock = performance.now.bind(performance);
-let now = 0,
-  waiting: FrameRequestCallback | undefined;
-/** Lets time pass, frame by frame */
-const pass = (ms: number, step = 1) => {
-  for (const end = now + ms; now < end;) {
-    now += step;
-    const then = waiting;
-    waiting = undefined;
-    then?.(now);
-  }
-};
-beforeEach(() => {
-  now = 0;
-  waiting = undefined;
-  performance.now = () => now;
-  Object.assign(globalThis, {
-    requestAnimationFrame: (then: FrameRequestCallback) => {
-      waiting = then;
-      return 1;
-    },
-    cancelAnimationFrame: () => {
-      waiting = undefined;
-    },
-  });
-});
-afterEach(() => {
-  Object.assign(globalThis, { requestAnimationFrame: real.ask, cancelAnimationFrame: real.off });
-  performance.now = clock;
-});
+const { pass, now, moving } = stoppedClock();
 
 /** One number on the spring of the phone menu, and where it is */
 const one = () => {
@@ -52,7 +23,7 @@ test("the menu moves on the same curve as it did with framer-motion, goes a litt
     [51, 0.2394],
     [102, 0.5835],
   ] as const) {
-    pass(ms - (now - 1));
+    pass(ms - (now() - 1));
     expect(menu.at()).toBeCloseTo(place, 2);
   }
   let most = 0;
@@ -63,7 +34,7 @@ test("the menu moves on the same curve as it did with framer-motion, goes a litt
   expect(most).toBeGreaterThan(1);
   expect(most).toBeLessThan(1.02);
   expect(menu.at()).toBe(1);
-  expect(waiting, "It asks for frames although nothing moves any more").toBeUndefined();
+  expect(moving(), "It asks for frames although nothing moves any more").toBe(false);
 });
 
 test("a spring that is turned round on its way keeps its speed, unless it is told where to begin", () => {

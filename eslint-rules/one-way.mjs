@@ -109,7 +109,7 @@ export const oneWayRules = {
       second: say(
         "{{name}} is a second library for movement.",
         "framer-motion added 43 KB to the first load of every page until 1 Jan 2027, for a menu and a card. The rest of the site moves with GSAP and CSS.",
-        "For a simple change use a CSS transition. For scroll scenes and entrances use gsap and whenMotionAllowed from @/lib/gsap. For something that follows the visitor or turns round on its way use spring from @/lib/spring.",
+        "For a simple change use a CSS transition. For something that follows the scroll use soften from @/lib/soften, and for an entrance useEntrance. Only a scene with many steps, like FilmStory.tsx, is worth the 43 KB of gsap with whenMotionAllowed from @/lib/gsap. For something that follows the visitor or turns round on its way use spring from @/lib/spring.",
       ),
     },
     (context) => {

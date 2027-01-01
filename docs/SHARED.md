@@ -34,10 +34,10 @@ words are the comment above each function. Something shared that is missing here
 | `POST` | The fields of a file in content/blog/ | `lib/contract.ts` |
 | `agreed` | Gives the fields back with their type, or stops with every problem in the file | `lib/contract.ts` |
 | `shortDate` | One way to write a date everywhere: 1 Mar 2026 | `lib/date.ts` |
+| `enter` | Hides the parts of an element, and brings them in one after another as soon as it comes on screen. | `lib/entrance.ts` |
 | `inter` | Fonts live in the project, so a build never has to download them. | `lib/fonts.ts` |
 | `jetbrainsMono` |  | `lib/fonts.ts` |
-| `DEFAULTS` |  | `lib/gsap.ts` |
-| `whenMotionAllowed` | Runs an entrance only when motion is allowed, and undoes it if that changes. | `lib/gsap.ts` |
+| `whenMotionAllowed` | For a scene with many steps, like FilmStory.tsx. | `lib/gsap.ts` |
 | `whenIdle` | Runs something once the page has a free moment, and returns the way to call that off. | `lib/idle.ts` |
 | `holds` | For something that must always be true, where a mistake would otherwise pass in silence. | `lib/invariant.ts` |
 | `JOBS` | My degree and my jobs, oldest first: the order the boat sails in | `lib/jobs.ts` |
@@ -58,6 +58,7 @@ words are the comment above each function. Something shared that is missing here
 | `pairs` | Every item with the one after it: a, b, c gives a with b, and b with c | `lib/list.ts` |
 | `swap` | Two items of a list change places | `lib/list.ts` |
 | `wantsCalm` | True when this visitor asked their device for less motion. | `lib/motion.ts` |
+| `whileMotionIsFine` | Runs something that moves only while motion is allowed. `build` gives back the way to undo it, for when that changes or the part goes. | `lib/motion.ts` |
 | `penFor` | A square to draw on that is not on the page, for pictures made in code. | `lib/pen.ts` |
 | `report` | Sends one line about a problem to our own server log (app/api/problem). | `lib/report.ts` |
 | `runScene` | Runs a 3D scene: loads it shortly before it is needed, draws only while it is on screen, lowers its own sharpness to stay smooth, and gives up politely. | `lib/scene.ts` |
@@ -75,6 +76,9 @@ words are the comment above each function. Something shared that is missing here
 | `smooth` | Goes from 0 to 1 while x goes from a to b, softly at both ends. | `lib/smooth.ts` |
 | `slowEnds` | For a way that takes a fixed time: slow at both ends. `t` goes from 0 to 1. | `lib/smooth.ts` |
 | `nearer` | One step nearer to a goal that may move, as quick on a slow screen as on a fast one. `step` is in seconds, and a larger `pull` is quicker. | `lib/smooth.ts` |
+| `comeIn` | Quick at first and slow at the end: gone is the way that is done, 0 to 1. | `lib/soften.ts` |
+| `catchUp` | The same, but much quicker at first. | `lib/soften.ts` |
+| `soften` | Moves one number to its goal in a fixed time, and hands it to `draw` on every frame until it is there. | `lib/soften.ts` |
 | `arrivesIn` | A spring that is there after this many seconds. `bounce` says how far it goes past its place, from 0 to 1. | `lib/spring.ts` |
 | `spring` | Moves a few numbers as if each hung on a spring, and hands them to `draw` on every frame until they are at rest. | `lib/spring.ts` |
 
@@ -113,3 +117,4 @@ The steps and the data that tests share. What a test expects stays in the test i
 | `glassOf` | The glass of a box, without its words | `tests/e2e/world.ts` |
 | `lightOn` | One kind of light on a box, such as "dawn", or "rim" for the beam on its edge | `tests/e2e/world.ts` |
 | `partIsStill` | Waits until a part has faded in and has not moved for 300 ms | `tests/e2e/world.ts` |
+| `stoppedClock` | A browser's frames for a quick test: time stands still until the test lets it pass. | `tests/logic/frames.ts` |

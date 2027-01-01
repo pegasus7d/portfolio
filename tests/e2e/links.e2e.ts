@@ -161,7 +161,7 @@ test("every section is seen after a jump, also when the page got shorter on the 
     await jumpTo(page, `#${id}`);
     await expect(
       page.locator(`#${id} h2`).first(),
-      `#${id} stays invisible after a jump to it. See hooks/useEntrance.ts.`,
+      `#${id} stays invisible after a jump to it. See lib/entrance.ts.`,
     ).toBeVisible();
     await expect
       .poll(
@@ -174,7 +174,7 @@ test("every section is seen after a jump, also when the page got shorter on the 
               for (let e: Element | null = el; e; e = e.parentElement) seen *= Number(getComputedStyle(e).opacity);
               return seen;
             }),
-        `#${id} stays invisible after a jump to it. See hooks/useEntrance.ts.`,
+        `#${id} stays invisible after a jump to it. See lib/entrance.ts.`,
       )
       .toBe(1);
   }
@@ -243,6 +243,23 @@ test("the light in the menu glides to the next section and stays there", async (
   expect(at).toBeLessThan(to);
   await page.clock.runFor(1500);
   expect(Math.abs((await middle(light)) - to)).toBeLessThanOrEqual(1);
+});
+
+test("the film page tidies up its story when the reader leaves, and tells it again after Back", async ({ page }) => {
+  await page.goto("/projects/ai-video-studio");
+  const second = page.getByRole("region", { name: "How the studio makes a film" }).locator(".fs-scene").nth(1); // by class: hidden until its turn, so it has no role yet
+  await expect(second).toHaveCSS("visibility", "hidden");
+  const old = await second.evaluateHandle((el: HTMLElement) => el);
+  await page.locator("header").getByRole("link", { name: "Blog", exact: true }).click();
+  await page.waitForURL("**/blog");
+  await expect
+    .poll(
+      () => old.evaluate((el) => el.style.visibility),
+      "GSAP still holds the scene of a page that is gone, and works on it with every scroll. See whenMotionAllowed() in lib/gsap.ts.",
+    )
+    .toBe("");
+  await page.goBack();
+  await expect(second).toHaveCSS("visibility", "hidden");
 });
 
 /** How far the line above the menu has grown, and where the boat on the guide's line is: both from 0 to 1 */
