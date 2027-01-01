@@ -135,10 +135,10 @@ test("a page that is ready during the way to a place does not stop it", async ({
   await landsOn(page, "film", "/projects/ai-video-studio");
 });
 
-test("the back link of a project lands on Projects", async ({ page }) => {
+test("the way back from a project leads to the harbour, where its ship lies", async ({ page }) => {
   await page.goto("/projects/cimba");
-  await page.getByRole("navigation", { name: "Page" }).getByRole("link", { name: "Projects", exact: true }).click();
-  await landsOn(page, "projects");
+  await page.getByRole("navigation", { name: "Page" }).getByRole("link", { name: "Harbour", exact: true }).click();
+  await landsOn(page, "skills");
 });
 
 test("the address and the menu follow the reader", async ({ page }) => {

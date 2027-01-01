@@ -1,8 +1,9 @@
 - main:
   - article:
+    - img "The deck of the AI Workspace ship at night. A brass speaking tube stands beside an open book and a stamp, in the light of a lantern. The lighthouse shines behind the wheelhouse."
     - navigation "Page":
-      - link "Projects":
-        - /url: /#projects
+      - link "Harbour":
+        - /url: /#skills
       - 'link "Previous: AI Video Studio"':
         - /url: /projects/ai-video-studio
       - 'link "Next: Command Center"':

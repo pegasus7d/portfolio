@@ -1,8 +1,9 @@
 - main:
   - article:
+    - img "The deck of the Distributed Encode ship at night. Three of five lanterns on a bench are lit, and before them boxes of one size wait in a line. The lighthouse shines behind the wheelhouse."
     - navigation "Page":
-      - link "Projects":
-        - /url: /#projects
+      - link "Harbour":
+        - /url: /#skills
       - 'link "Previous: Usage Insights"':
         - /url: /projects/usage-insights
       - 'link "Next: AI Video Studio"':

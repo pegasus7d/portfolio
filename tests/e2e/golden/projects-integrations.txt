@@ -1,8 +1,9 @@
 - main:
   - article:
+    - img "The deck of the Integrations ship at night. 28 small lamps hang from the mast to every side, and a lantern stands on the cargo. The lighthouse shines behind the wheelhouse."
     - navigation "Page":
-      - link "Projects":
-        - /url: /#projects
+      - link "Harbour":
+        - /url: /#skills
       - 'link "Previous: Command Center"':
         - /url: /projects/command-center
       - 'link "Next: Ask Cimba Tests"':

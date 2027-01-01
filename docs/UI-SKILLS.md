@@ -31,6 +31,10 @@ Update this file whenever a skill is added, dropped or used in a new way.
 | 22 | `threejs` | Read for the ships and the stars, little applied | Source not written down |
 | 23 | `apple-design` | Checked the design rules below | emilkowalski/skills |
 
+**[Athenaion](https://github.com/Leonxlnx/athenaion)** (MIT) is not a skill, but the pages beside the home page follow its way of working: an art bible
+before anything is built (`docs/WORLD.md`), a target for each place, and a loop of render, compare and repair the three biggest differences. The
+code is our own. What we did not take is its size: a visitor gets a light picture here, and no 3D.
+
 `dataviz` comes with Claude Code. It gave the harbour its rule: the place of a ship has to mean something.
 
 ## Skills for checking, not for design
@@ -207,6 +211,10 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 1 Jan 2027 | Five additions to the night, and a camera that glides. The real stars of a late February night that turn with the hours, a Milky Way, swell that bends around the islands, a harbour wall with lamps, a thundercloud with surf, and birds at sunrise. The sun now comes up in the east, beside the tower. They leave first when a device is slow. Ideas only from Strada, Cinetic, Komorebi, Claude of Duty and Golden Temple, no code taken. The stars come from the Yale Bright Star Catalogue | `design-taste-frontend`, `agentation-self-driving` | `components/lighthouse/world/extras/`, `components/lighthouse/world/way.ts` |
 | 1 Jan 2027 | What is better now feels better: a race of one search, machines that are on for nothing or off, ten lamps that stay lit while a search moves, and results as dials, squares and sheets instead of bars. 80 percent no longer looked like all of it | `design-taste-frontend`, `agentation-self-driving` | `components/play/Race.tsx`, `Machines.tsx`, `Move.tsx`, `Proof.tsx` |
 | 1 Jan 2027 | Less grass from far away: 165,000 triangles fewer at the projects, the harbour and the storm, 57,000 fewer at sunrise, and the pictures stay the same. Tufts sink into the ground one after the other, so nothing jumps | none | `components/lighthouse/world/grass.ts` |
+| 1 Jan 2027 | Every project page is on board that project's ship from the harbour: eight still pictures of the real 3D world, made on this Mac by a renderer of our own. Each ship carries one thing that stands for a fact on its page, such as 28 lamps for 28 apps. The way back leads to the harbour | `3d-website-builder`, `frontend-atlas`, `agentation-self-driving`. Way of working from Athenaion | `docs/WORLD.md`, `scripts/render.mjs`, `scripts/render/`, `components/projects/Aboard.tsx`, `public/world/` |
+||||||| ded30c0
+||||||| d9e3139
+||||||| 8add71c
 
 ## The design rules
 

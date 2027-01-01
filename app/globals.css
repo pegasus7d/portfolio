@@ -116,10 +116,8 @@
 @theme inline {
   --color-*: initial;
   --color-panel: var(--panel);
-  --color-surface: var(--surface);
   --color-primary: var(--text-primary);
   --color-muted: var(--text-muted);
-  --color-border: var(--border);
   --color-line: var(--line);
   --color-fill: var(--fill);
   --color-accent: var(--accent);

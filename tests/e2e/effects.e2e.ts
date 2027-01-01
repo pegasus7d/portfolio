@@ -141,7 +141,7 @@ test("a timer stops when its part leaves the page", async ({ page }) => {
   await page.clock.pauseAt(MINUTE);
   await skill(page, "Ask the product").click();
   await expect.poll(going).toBe(1);
-  await barOf(page).getByRole("link", { name: "Projects", exact: true }).dispatchEvent("click");
+  await barOf(page).getByRole("link", { name: "Harbour", exact: true }).dispatchEvent("click");
   await expect(barOf(page)).toHaveCount(0);
   await expect.poll(going, "The timer of the demo goes on after its page is gone. See hooks/useTimer.ts.").toBe(0);
 });
