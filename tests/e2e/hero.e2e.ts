@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, jumpTo, landsOn, resizeTo, test } from "./site";
+import { expect, jumpTo, landsOn, resizeTo, scrollToY, test } from "./site";
 
 /** Once the map is up, the words and buttons of the opening must be gone: they once stayed on top of the map */
 async function openingIsGone(page: Page, when: string) {
@@ -76,4 +76,33 @@ test("the highlights button opens the list, and Escape closes it", async ({ page
   await page.keyboard.press("Escape");
   await expect(page.getByRole("region", { name: "Work highlights" })).toBeHidden();
   await expect(button).toBeFocused();
+});
+
+test.describe("the opening on an upright phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  /** How much can be seen of the first words, and of the result that is on show, from 0 to 1 */
+  const seen = (page: Page) =>
+    page.evaluate(() => {
+      const look = getComputedStyle(document.getElementById("intro") ?? document.body),
+        much = (name: string) => Number(look.getPropertyValue(name));
+      return { first: much("--intro"), result: Math.max(much("--stop-1"), much("--stop-2"), much("--stop-3")) };
+    });
+  test("the first words leave before the lamp is there, and no long way is without words", async ({ page }) => {
+    await page.goto("/");
+    const way = await page.evaluate(() => (document.getElementById("intro")?.offsetHeight ?? 0) - window.innerHeight);
+    await scrollToY(page, way * 0.07);
+    await expect
+      .poll(
+        () => seen(page),
+        "The name and the buttons lie on the lamp. See UPRIGHT in components/lighthouse/results.ts.",
+      )
+      .toMatchObject({ first: 0 });
+    // Just after one result and just before the next: here nothing was told, and the tower hardly moved
+    for (const at of [0.17, 0.31, 0.4, 0.55, 0.63, 0.77]) {
+      await scrollToY(page, way * at);
+      await expect
+        .poll(async () => (await seen(page)).result, `No words at ${at} of the opening. See UPRIGHT in results.ts.`)
+        .toBeGreaterThan(0.3);
+    }
+  });
 });

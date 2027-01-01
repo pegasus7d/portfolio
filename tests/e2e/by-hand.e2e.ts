@@ -138,6 +138,34 @@ for (const { what, path, which = 0, first, press: name, then } of BUSY)
     expect(await demo.innerHTML(), "A press on a busy button should change nothing").toBe(before);
   });
 
+test("the keyboard stays in the shop from the first button to the last", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/projects/cimba");
+  const demo = demoOn(page),
+    button = (name: string | RegExp) => demo.getByRole("button", { name });
+  const staysIn = (when: string) =>
+    expect
+      .poll(() => demo.evaluate((el) => el.contains(document.activeElement)), `The keyboard left the shop ${when}`)
+      .toBe(true);
+  await button("Connect all three").press("Enter");
+  await expect(button("Connecting…")).toBeFocused();
+  await page.clock.runFor(2000);
+  await expect(button("Ask a question")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await button("What sold best this week?").press("Enter");
+  await expect(button("What sold best this week?")).toBeFocused();
+  await page.clock.runFor(1500);
+  await expect(button("Write to them for me")).toBeVisible();
+  await staysIn("when the answer came");
+  await button("Write to them for me").press("Enter");
+  await button(/^Approve/).press("Enter");
+  await button("Switch off server A").press("Enter");
+  await expect(button("Server A is off")).toBeFocused();
+  await page.clock.runFor(10_000);
+  await expect(button("See the results")).toBeVisible();
+  await staysIn("when all was sent");
+});
+
 test("the yes to a plan keeps the keyboard, and so does the no", async ({ page }) => {
   await page.clock.install();
   await page.goto("/projects/intentflow");

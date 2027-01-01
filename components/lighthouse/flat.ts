@@ -52,7 +52,8 @@ export function startFlat(canvas: HTMLCanvasElement, host: HTMLElement, dawn: nu
   let still = reduced;
   const full = window.devicePixelRatio || 1;
   const phone = window.matchMedia("(pointer: coarse)").matches;
-  const wanted = Math.min(full, phone ? 1 : 1.5);
+  // Never more than fit() below finds it can afford
+  const wanted = Math.min(full, phone ? 2 : 1.5);
   let scale = wanted;
   let lampX = 0;
   let frame = 0;

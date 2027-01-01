@@ -59,7 +59,7 @@ export default function Hero() {
         <div data-dusk className="dusk world-end absolute inset-0 bg-bg" aria-hidden="true" />
         <div
           data-ends
-          className="world-end absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-bg via-bg/50 to-transparent landscape:h-40 landscape:via-transparent"
+          className="world-end absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-bg via-bg/40 to-transparent landscape:h-40 landscape:via-transparent"
           aria-hidden="true"
         />
 

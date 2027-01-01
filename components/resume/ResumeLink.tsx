@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
+import { report } from "@/lib/report";
 import { orders, tell } from "@/components/world/orders";
 import { useFound, useResume } from "@/components/world/useWorldMode";
 import { RESUME_HREF } from "./file";
@@ -45,7 +46,8 @@ export default function ResumeLink({
     try {
       await import("./ResumeSheet");
       tell({ resume: { state: "open", loaded: true } });
-    } catch {
+    } catch (error) {
+      report(error);
       tell({ resume: { state: "shut", loaded }, chest: { open: false, found: before } });
       window.location.assign(RESUME_HREF);
     }

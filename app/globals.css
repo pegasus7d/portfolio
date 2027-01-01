@@ -776,6 +776,46 @@ canvas:not([data-scene]) ~ .steer-hint {
   font-style: italic;
 }
 
+/* A part whose code did not arrive says so in its own place. See components/ui/Safe.tsx and lib/lost-files.ts */
+.late-note {
+  position: sticky;
+  top: 40svh;
+  bottom: 104px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2) var(--spacing-4);
+  width: fit-content;
+  max-width: 100%;
+  min-height: 64px;
+  margin-inline: auto;
+  padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-6);
+  border-radius: var(--radius-stage);
+  background: var(--pane);
+  box-shadow: var(--shadow-pane), var(--shadow-float);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  color: var(--text-soft);
+  pointer-events: auto;
+}
+/* It lies over the words that came with the page, and takes no room: nothing moves when it comes or goes */
+.lost-note {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-bar);
+  display: grid;
+  align-items: end;
+  padding: var(--spacing-4);
+  pointer-events: none;
+}
+.lost-note > .late-note {
+  top: auto;
+}
+:where(:has(> .lost-note)) {
+  position: relative;
+}
+
 /* The way back: a small bar that stays under the menu */
 .pb {
   display: flex;

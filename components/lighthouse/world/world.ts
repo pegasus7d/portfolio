@@ -54,7 +54,15 @@ const SHOTS: Filled<Shot> = [
     lens: 44,
     tall: { from: [22, 40, 50], to: [0, 24, 0] },
   },
-  { from: [-31, 50, 40], to: [0, 24, -8], shift: [-0.22, 0.04], phone: [0, 0.08], lens: 46 },
+  {
+    from: [-31, 50, 40],
+    to: [0, 24, -8],
+    shift: [-0.22, 0.04],
+    phone: [0, 0.08],
+    lens: 46,
+    // From the other side, where the cottage stands behind the tower and not under the words
+    tall: { from: [44, 66, 20], to: [0, 20, -2] },
+  },
 ];
 const TURN = 18;
 /**
@@ -720,6 +728,13 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       fill.groundColor.lerpColors(dark.ground, port.ground, docked).lerp(day.ground, lit);
       fill.intensity =
         MathUtils.lerp(MathUtils.lerp(0.42, 0.9, docked), 0.62, lit) - storm * 0.12 * (1 - lit) + u.uFlash.value * 0.12;
+
+      // The lower half of an upright screen is rock and grass. A little more light from the sky, or nobody sees the camera move
+      if (width < height && !away) {
+        const more = 1 - smooth(LEGS - 1, LEGS, at);
+        fill.intensity *= 1 + 1.1 * more;
+        sun.intensity *= 1 + 0.35 * more;
+      }
 
       // Only what is near is drawn. The rings of the sea go with the camera; the waves stay where they are.
       sea.position.set(camera.position.x, 0, camera.position.z);

@@ -4,73 +4,15 @@ import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import SmallPicture from "@/components/ui/SmallPicture";
 import { itemAt } from "@/lib/list";
-import type { Filled } from "@/lib/list";
+import BusyButton from "@/components/ui/BusyButton";
+import Fold from "@/components/ui/Fold";
+import Safe from "@/components/ui/Safe";
 import { useTimer } from "@/hooks/useTimer";
+import { APPS, DRAFT, PEOPLE, QUESTIONS, STEPS } from "./shop";
 import "./demos.css";
 import "./more.css";
 
-const STEPS: Filled<{ name: string; todo: string; built: string }> = [
-  {
-    name: "Connect",
-    todo: "Connect the shop's apps.",
-    built: "I built the integrations pages and the first import, with live progress.",
-  },
-  {
-    name: "Ask",
-    todo: "Ask the shop a question.",
-    built: "I built the assistant that answers in plain English, with the same numbers as the dashboard.",
-  },
-  {
-    name: "Approve",
-    todo: "The AI wrote a message. Change it if you like, then approve.",
-    built: "I built the review step. Nothing is changed or sent until a person says yes.",
-  },
-  {
-    name: "Send",
-    todo: "Switch off server A while it is sending.",
-    built: "I built delivery that survives a crash: another server carries on, in order, with no message sent twice.",
-  },
-  {
-    name: "Results",
-    todo: "Refresh the dashboard.",
-    built: "I built dashboards that refresh from live business data without paying for the AI again.",
-  },
-];
-const APPS = [
-  ["shopify-2", "Shopify", "Orders and customers"],
-  ["quickbooks", "QuickBooks", "Payments"],
-  ["whatsapp", "WhatsApp", "Messages to customers"],
-];
-const PEOPLE = ["Asha", "Ben", "Carla", "Dev", "Elena", "Farid"];
-const QUESTIONS = [
-  {
-    ask: "Which regulars have not ordered this month?",
-    say: "Six regulars have not ordered this month. Together they usually spend $540.",
-    bars: [
-      ["Asha", 120],
-      ["Ben", 105],
-      ["Carla", 95],
-      ["Dev", 85],
-      ["Elena", 75],
-      ["Farid", 60],
-    ],
-  },
-  {
-    ask: "What sold best this week?",
-    say: "Maple candles sold best this week, with 48 sold. Six regulars who love them have not ordered yet.",
-    bars: [
-      ["Candles", 48],
-      ["Mugs", 31],
-      ["Throws", 22],
-      ["Soap", 18],
-      ["Cards", 11],
-      ["Trays", 7],
-    ],
-  },
-] as const;
 const CustomerPhone = dynamic(() => import("./CustomerPhone"), { ssr: false });
-
-const DRAFT = "Hi {name}, we miss you at Maple & Co! Here is 10% off your next order.";
 
 /** A small shop's working day, in five steps, inside something that behaves like the product. */
 export default function Workspace() {
@@ -98,6 +40,11 @@ export default function Workspace() {
     pane.current?.focus({ preventScroll: true });
   };
 
+  /** The button somebody stands on is about to go. The keyboard stays in the demo. */
+  const hold = () => {
+    if (pane.current?.contains(document.activeElement)) pane.current.focus({ preventScroll: true });
+  };
+
   const connect = () => {
     let n = 0;
     timer.start(60, () => {
@@ -108,9 +55,9 @@ export default function Workspace() {
   const ask = (i: number) => {
     setAsked(i);
     setAnswered(false);
-    timer.start(1100, () => {
+    timer.once(1100, () => {
+      hold();
       setAnswered(true);
-      timer.stop();
     });
   };
   const send = () => {
@@ -132,7 +79,9 @@ export default function Workspace() {
       }
       const by = downNow.current ? "B" : "A";
       setSentBy((all) => [...all, by]);
-      if (++n >= to.length) timer.stop();
+      if (++n < to.length) return;
+      timer.stop();
+      hold();
     });
   };
   const again = () => {
@@ -186,6 +135,7 @@ export default function Workspace() {
             <button
               key={s.name}
               type="button"
+              // off for now: a step ahead has not been there yet, and sending moves the keyboard into the pane
               disabled={i > reached || (sending && i !== 3)}
               aria-current={i === step ? "step" : undefined}
               onClick={() => go(i)}
@@ -219,15 +169,10 @@ export default function Workspace() {
                 })}
               </ul>
               <div className="ws-end">
-                {load < 100 ? (
-                  <button type="button" className="ws-go" disabled={load > 0} onClick={connect}>
-                    {load ? "Connecting…" : "Connect all three"}
-                  </button>
-                ) : (
-                  <button type="button" className="ws-go" onClick={() => go(1)}>
-                    Ask a question
-                  </button>
-                )}
+                {/* One button all the time, so it keeps the keyboard */}
+                <BusyButton className="ws-go" busy={load > 0 && load < 100} onClick={() => (load ? go(1) : connect())}>
+                  {load >= 100 ? "Ask a question" : load ? "Connecting…" : "Connect all three"}
+                </BusyButton>
               </div>
             </>
           )}
@@ -271,15 +216,9 @@ export default function Workspace() {
                   </button>
                 ) : (
                   QUESTIONS.map((x, i) => (
-                    <button
-                      key={x.ask}
-                      type="button"
-                      className="ws-chip"
-                      disabled={asked !== null}
-                      onClick={() => ask(i)}
-                    >
+                    <BusyButton key={x.ask} className="ws-chip" busy={asked !== null} onClick={() => ask(i)}>
                       {x.ask}
-                    </button>
+                    </BusyButton>
                   ))
                 )}
               </div>
@@ -312,7 +251,13 @@ export default function Workspace() {
                   : "Nobody is selected. Tap a name to add them."}
               </p>
               <div className="ws-end">
-                <button type="button" className="ws-go" disabled={!list.length || !draft.trim()} onClick={send}>
+                <button
+                  type="button"
+                  className="ws-go"
+                  // off for now: only the names and the message change that, so the keyboard is there and not here
+                  disabled={!list.length || !draft.trim()}
+                  onClick={send}
+                >
                   {list.length ? `Approve and send ${list.length}` : "Choose someone first"}
                 </button>
               </div>
@@ -346,26 +291,28 @@ export default function Workspace() {
                     );
                   })}
                 </ol>
-                <CustomerPhone
-                  name={batch[0] ?? ""}
-                  text={draft.replaceAll("{name}", batch[0] ?? "")}
-                  arrived={sentBy.length > 0}
-                  replied={batch.length > 0 && !sending}
-                />
+                {/* A drawing. Without it the day in the shop still goes on. */}
+                <Safe>
+                  <CustomerPhone
+                    name={batch[0] ?? ""}
+                    text={draft.replaceAll("{name}", batch[0] ?? "")}
+                    arrived={sentBy.length > 0}
+                    replied={batch.length > 0 && !sending}
+                  />
+                </Safe>
               </div>
               <div className="ws-end">
                 {sending ? (
-                  <button
-                    type="button"
+                  <BusyButton
                     className="ws-stop"
-                    disabled={down}
+                    busy={down}
                     onClick={() => {
                       downNow.current = true;
                       setDown(true);
                     }}
                   >
                     {down ? "Server A is off" : "Switch off server A"}
-                  </button>
+                  </BusyButton>
                 ) : (
                   <>
                     <button type="button" className="ws-go" onClick={() => go(4)}>
@@ -428,10 +375,15 @@ export default function Workspace() {
         </div>
       </div>
 
-      <details className="ws-log">
-        <summary>
-          Every look at the data is on record <span>{log.length}</span>
-        </summary>
+      <Fold
+        look="own"
+        className="ws-log"
+        title={
+          <>
+            Every look at the data is on record <span>{log.length}</span>
+          </>
+        }
+      >
         <ol>
           {log.length ? (
             log.map(([what, where, time], i) => (
@@ -447,7 +399,7 @@ export default function Workspace() {
             </li>
           )}
         </ol>
-      </details>
+      </Fold>
       <p className="ws-built">
         <b>My part</b>
         {itemAt(STEPS, step).built}
