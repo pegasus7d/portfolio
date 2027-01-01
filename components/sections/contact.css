@@ -154,6 +154,9 @@
       & #contact .scene > div:first-child > :is(p, div) {
         margin-top: var(--spacing-3);
       }
+      & #contact [data-view]:empty {
+        bottom: 216px;
+      }
       & #contact .contact-link {
         padding: var(--spacing-1) var(--spacing-4);
       }

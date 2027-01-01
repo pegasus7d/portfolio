@@ -258,6 +258,7 @@ test("the sign on the chest leaves the links of the footer free", async ({ page 
     [1180, 820],
     [1194, 834],
     [1280, 800],
+    [800, 700],
   ] as const) {
     await resizeTo(page, width, height);
     await scrollToY(page, 1e6);
@@ -267,7 +268,7 @@ test("the sign on the chest leaves the links of the footer free", async ({ page 
     const [a, b] = [await sign.boundingBox(), await link.boundingBox()];
     expect(
       a && b ? Math.round(b.y - a.y - a.height) : "not there",
-      `The sign lies on the links of the footer at ${width}x${height}. See [data-view] of #contact in components/world/scene.css.`,
+      `The sign lies on the links of the footer at ${width}x${height}. See [data-view] of #contact in components/sections/contact.css.`,
     ).toBeGreaterThanOrEqual(0);
   }
 });
