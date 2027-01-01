@@ -7,26 +7,107 @@ import type { Filled } from "@/lib/list";
 import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 
-interface Step { id: string; col: number; row: number; title: string; tool: string; words: string; after: string[]; result: string }
+interface Step {
+  id: string;
+  col: number;
+  row: number;
+  title: string;
+  tool: string;
+  words: string;
+  after: string[];
+  result: string;
+}
 const PLANS: Filled<{ name: string; sentence: string; steps: Step[] }> = [
   {
     name: "Tidy a folder",
     sentence: "Sort my Downloads folder into pictures and documents then email me a summary",
     steps: [
-      { id: "a", col: 0, row: 0, title: "List the files", tool: "list_directory", words: "Downloads folder", after: [], result: "46 files" },
-      { id: "b", col: 1, row: -1, title: "Move pictures", tool: "file/move", words: "pictures", after: ["a"], result: "28 moved" },
-      { id: "c", col: 1, row: 1, title: "Move documents", tool: "file/move", words: "documents", after: ["a"], result: "18 moved" },
-      { id: "d", col: 2, row: 0, title: "Email the summary", tool: "email/send", words: "email me", after: ["b", "c"], result: "Sent" },
+      {
+        id: "a",
+        col: 0,
+        row: 0,
+        title: "List the files",
+        tool: "list_directory",
+        words: "Downloads folder",
+        after: [],
+        result: "46 files",
+      },
+      {
+        id: "b",
+        col: 1,
+        row: -1,
+        title: "Move pictures",
+        tool: "file/move",
+        words: "pictures",
+        after: ["a"],
+        result: "28 moved",
+      },
+      {
+        id: "c",
+        col: 1,
+        row: 1,
+        title: "Move documents",
+        tool: "file/move",
+        words: "documents",
+        after: ["a"],
+        result: "18 moved",
+      },
+      {
+        id: "d",
+        col: 2,
+        row: 0,
+        title: "Email the summary",
+        tool: "email/send",
+        words: "email me",
+        after: ["b", "c"],
+        result: "Sent",
+      },
     ],
   },
   {
     name: "Send a report",
     sentence: "Find the March invoices and the March receipts then email both to my accountant",
     steps: [
-      { id: "a", col: 0, row: -1, title: "Find invoices", tool: "file/search", words: "March invoices", after: [], result: "7 found" },
-      { id: "b", col: 0, row: 1, title: "Find receipts", tool: "file/search", words: "March receipts", after: [], result: "12 found" },
-      { id: "c", col: 1, row: 0, title: "Attach them", tool: "email/draft", words: "both", after: ["a", "b"], result: "19 files" },
-      { id: "d", col: 2, row: 0, title: "Send the email", tool: "email/send", words: "my accountant", after: ["c"], result: "Sent" },
+      {
+        id: "a",
+        col: 0,
+        row: -1,
+        title: "Find invoices",
+        tool: "file/search",
+        words: "March invoices",
+        after: [],
+        result: "7 found",
+      },
+      {
+        id: "b",
+        col: 0,
+        row: 1,
+        title: "Find receipts",
+        tool: "file/search",
+        words: "March receipts",
+        after: [],
+        result: "12 found",
+      },
+      {
+        id: "c",
+        col: 1,
+        row: 0,
+        title: "Attach them",
+        tool: "email/draft",
+        words: "both",
+        after: ["a", "b"],
+        result: "19 files",
+      },
+      {
+        id: "d",
+        col: 2,
+        row: 0,
+        title: "Send the email",
+        tool: "email/send",
+        words: "my accountant",
+        after: ["c"],
+        result: "Sent",
+      },
     ],
   },
 ];
@@ -55,23 +136,32 @@ export default function Compile() {
     let n = 0;
     timer.start(ms, () => {
       each(++n);
-      if (n >= until) { timer.stop(); end(); }
+      if (n >= until) {
+        timer.stop();
+        end();
+      }
     });
   };
   const pick = (i: number) => {
     timer.stop();
-    setWhich(i); setPhase("ready"); setShown(0); setWave(-1);
+    setWhich(i);
+    setPhase("ready");
+    setShown(0);
+    setWave(-1);
   };
   const compile = () => {
     // The button is about to be replaced; keep the keyboard here so y and n work
     root.current?.focus({ preventScroll: true });
-    setShown(0); setWave(-1); setPhase("planning");
+    setShown(0);
+    setWave(-1);
+    setPhase("planning");
     count(520, plan.steps.length, setShown, () => setPhase("asking"));
   };
   const answer = (yes: boolean) => {
     if (phase !== "asking") return;
     if (!yes) return setPhase("stopped");
-    setPhase("running"); setWave(0);
+    setPhase("running");
+    setWave(0);
     count(900, last + 1, setWave, () => setPhase("done"));
   };
 
@@ -89,46 +179,69 @@ export default function Compile() {
 
   return (
     <div
-      ref={root} tabIndex={-1} role="group" aria-label="Turn a sentence into a plan" className="demo cp" data-phase={phase}
+      ref={root}
+      tabIndex={-1}
+      role="group"
+      aria-label="Turn a sentence into a plan"
+      className="demo cp"
+      data-phase={phase}
       onKeyDown={(e) => {
         if (e.key === "y") answer(true);
         if (e.key === "n") answer(false);
       }}
     >
       <div className="demo-bar">
-        <p className="demo-hint" aria-live="polite">{SAY[phase]}</p>
-        <Choices className="choices-tray demo-tabs" label="Example sentence" names={PLANS.map((p) => p.name)} at={which} onPick={pick} />
+        <p className="demo-hint" aria-live="polite">
+          {SAY[phase]}
+        </p>
+        <Choices
+          className="choices-tray demo-tabs"
+          label="Example sentence"
+          names={PLANS.map((p) => p.name)}
+          at={which}
+          onPick={pick}
+        />
       </div>
 
       <p className="cp-sentence">
         <span aria-hidden="true">&gt; </span>
         {/* never changes: within one sentence, and a new sentence starts unlit */}
         {parts.map((p, i) => (
-          <span key={i} data-lit={(p.step !== undefined && p.step < shown) || undefined}>{p.text}</span>
+          <span key={i} data-lit={(p.step !== undefined && p.step < shown) || undefined}>
+            {p.text}
+          </span>
         ))}
       </p>
 
       <div className="cp-plan">
         <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
           {plan.steps.flatMap((s, i) =>
-            plan.steps.filter((from) => s.after.includes(from.id)).map((from) => {
-              const x = (c: number) => ((c + 0.5) / (last + 1)) * 300, y = (r: number) => 50 + r * 27;
-              const mid = (x(from.col) + x(s.col)) / 2;
-              return (
-                <path
-                  key={from.id + s.id} pathLength={1}
-                  d={`M${x(from.col)} ${y(from.row)}C${mid} ${y(from.row)} ${mid} ${y(s.row)} ${x(s.col)} ${y(s.row)}`}
-                  data-on={i < shown || undefined} data-live={wave > from.col || undefined}
-                />
-              );
-            }),
+            plan.steps
+              .filter((from) => s.after.includes(from.id))
+              .map((from) => {
+                const x = (c: number) => ((c + 0.5) / (last + 1)) * 300,
+                  y = (r: number) => 50 + r * 27;
+                const mid = (x(from.col) + x(s.col)) / 2;
+                return (
+                  <path
+                    key={from.id + s.id}
+                    pathLength={1}
+                    d={`M${x(from.col)} ${y(from.row)}C${mid} ${y(from.row)} ${mid} ${y(s.row)} ${x(s.col)} ${y(s.row)}`}
+                    data-on={i < shown || undefined}
+                    data-live={wave > from.col || undefined}
+                  />
+                );
+              }),
           )}
         </svg>
         {plan.steps.map((s, i) => {
           const state = i >= shown ? "hidden" : wave > s.col ? "done" : wave === s.col ? "running" : "waiting";
           return (
             <div
-              key={which + s.id} className="cp-step" data-state={state} aria-hidden={state === "hidden" || undefined}
+              key={which + s.id}
+              className="cp-step"
+              data-state={state}
+              aria-hidden={state === "hidden" || undefined}
               style={{ "--x": (s.col + 0.5) / (last + 1), "--y": 0.5 + s.row * 0.27 }}
             >
               <b>{s.title}</b>
@@ -141,12 +254,27 @@ export default function Compile() {
       <div className="cp-keys">
         {phase === "asking" ? (
           <>
-            <button type="button" className="btn-primary" onClick={() => answer(true)}><kbd>y</kbd> Run it</button>
-            <button type="button" className="btn-secondary" onClick={() => answer(false)}><kbd>n</kbd> Stop</button>
+            <button type="button" className="btn-primary" onClick={() => answer(true)}>
+              <kbd>y</kbd> Run it
+            </button>
+            <button type="button" className="btn-secondary" onClick={() => answer(false)}>
+              <kbd>n</kbd> Stop
+            </button>
           </>
         ) : (
-          <button type="button" className="btn-primary" disabled={phase === "planning" || phase === "running"} onClick={compile}>
-            {phase === "done" || phase === "stopped" ? "Compile again" : phase === "planning" ? "Compiling…" : phase === "running" ? "Running…" : "Compile"}
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={phase === "planning" || phase === "running"}
+            onClick={compile}
+          >
+            {phase === "done" || phase === "stopped"
+              ? "Compile again"
+              : phase === "planning"
+                ? "Compiling…"
+                : phase === "running"
+                  ? "Running…"
+                  : "Compile"}
           </button>
         )}
       </div>

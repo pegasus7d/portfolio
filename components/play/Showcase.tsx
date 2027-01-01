@@ -27,11 +27,15 @@ const BEST = [
   { slug: "integrations", value: "1 question", note: "answered from several business apps at once" },
   { slug: "ai-video-studio", value: "Notes → film", note: "in seven steps, and a crash never means starting over" },
 ];
-const STAY = 8000, HURRY = 4400;
+const STAY = 8000,
+  HURRY = 4400;
 
 /** Three projects, one at a time. They turn by themselves until someone picks one. `children` is the chapter's title. */
 export default function Showcase({ projects, children }: { projects: ProjectMeta[]; children: ReactNode }) {
-  const list = BEST.flatMap((b) => { const p = projects.find((q) => q.slug === b.slug); return p ? [{ ...p, ...b }] : []; });
+  const list = BEST.flatMap((b) => {
+    const p = projects.find((q) => q.slug === b.slug);
+    return p ? [{ ...p, ...b }] : [];
+  });
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
   const reading = useReading();
@@ -46,38 +50,85 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
   }, [seen, playing, reading, at, list.length]);
 
   // Each project is a light at sea; the world behind the page sails to the one on show
-  useEffect(() => { tell({ project: at }); }, [at]);
+  useEffect(() => {
+    tell({ project: at });
+  }, [at]);
 
-  const turn = useTurn(at), film = list[turn.shown];
+  const turn = useTurn(at),
+    film = list[turn.shown];
   return (
     <div className="sw" ref={root} data-trip data-running={(seen && playing && !reading) || undefined}>
       <div className="scene">
-      {children}
-      <i data-view="" aria-hidden="true" />
+        {children}
+        <i data-view="" aria-hidden="true" />
       </div>
       <Choices
-        className="sw-tabs" label="My three best projects" names={list.map((p) => p.title)} at={at} onPick={(i) => { setPlaying(false); setAt(i); }}
-        draw={(title) => <><span>{title}</span><i aria-hidden="true" /></>}
-        after={<button type="button" className="sw-pause" onClick={() => setPlaying(!playing)} aria-label={playing ? "Stop turning" : "Turn by itself"}>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{playing ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}</svg>
-        </button>}
+        className="sw-tabs"
+        label="My three best projects"
+        names={list.map((p) => p.title)}
+        at={at}
+        onPick={(i) => {
+          setPlaying(false);
+          setAt(i);
+        }}
+        draw={(title) => (
+          <>
+            <span>{title}</span>
+            <i aria-hidden="true" />
+          </>
+        )}
+        after={
+          <button
+            type="button"
+            className="sw-pause"
+            onClick={() => setPlaying(!playing)}
+            aria-label={playing ? "Stop turning" : "Turn by itself"}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              {playing ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}
+            </svg>
+          </button>
+        }
       />
       {/* Someone who reaches in with the keyboard is reading: the box must not change under them */}
       <article className="box" data-rest="" onFocus={() => setPlaying(false)}>
         <Lit fit={at} />
-        <div className="sw-film box-one" aria-hidden="true" data-on="" data-leaving={turn.leaving || undefined}>{near && film && (film.slug === "ai-video-studio"
-          // The film itself says more than its steps
-          ? <video src="/videos/lighthouse-loop.mp4" poster="/videos/lighthouse-loop.webp" autoPlay={!isLight()} preload={isLight() ? "none" : "auto"} muted loop playsInline />
-          : <Safe key={film.slug}><ProjectScene slug={film.slug} /></Safe>)}</div>
+        <div className="sw-film box-one" aria-hidden="true" data-on="" data-leaving={turn.leaving || undefined}>
+          {near &&
+            film &&
+            (film.slug === "ai-video-studio" ? (
+              // The film itself says more than its steps
+              <video
+                src="/videos/lighthouse-loop.mp4"
+                poster="/videos/lighthouse-loop.webp"
+                autoPlay={!isLight()}
+                preload={isLight() ? "none" : "auto"}
+                muted
+                loop
+                playsInline
+              />
+            ) : (
+              <Safe key={film.slug}>
+                <ProjectScene slug={film.slug} />
+              </Safe>
+            ))}
+        </div>
         {/* All three lie in the same place, so the box always has room for the longest and the page below never moves */}
-        <div className="sw-all">{list.map((p, i) => (
-          <div key={p.slug} className="sw-words box-each" data-on={i === at || undefined} inert={i !== at}>
-            <h3>{p.title}</h3>
-            <p>{p.why}</p>
-            <p className="sw-result"><b>{p.value}</b>{p.note}</p>
-            <Link href={`/projects/${p.slug}`} className="btn-primary self-start">Try it <span aria-hidden="true">&rarr;</span></Link>
-          </div>
-        ))}</div>
+        <div className="sw-all">
+          {list.map((p, i) => (
+            <div key={p.slug} className="sw-words box-each" data-on={i === at || undefined} inert={i !== at}>
+              <h3>{p.title}</h3>
+              <p>{p.why}</p>
+              <p className="sw-result">
+                <b>{p.value}</b>
+                {p.note}
+              </p>
+              <Link href={`/projects/${p.slug}`} className="btn-primary self-start">
+                Try it <span aria-hidden="true">&rarr;</span>
+              </Link>
+            </div>
+          ))}
+        </div>
       </article>
     </div>
   );

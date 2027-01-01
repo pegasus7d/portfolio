@@ -14,7 +14,17 @@ export const siteUrl = siteFrom(process.env.NEXT_PUBLIC_SITE_URL);
 export const siteUrlObject = new URL(siteUrl);
 
 /** What a page says about itself, in the browser tab and when its link is shared. Without this a page is shared as the home page. */
-export function shared({ title, description, path, type }: { title: string; description: string; path: string; type: "article" | "website" }): Metadata {
+export function shared({
+  title,
+  description,
+  path,
+  type,
+}: {
+  title: string;
+  description: string;
+  path: string;
+  type: "article" | "website";
+}): Metadata {
   const own = { title: `${title} | Debayan Biswas`, description };
   return {
     title,

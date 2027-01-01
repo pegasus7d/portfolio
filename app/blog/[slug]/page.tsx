@@ -34,40 +34,36 @@ export default async function BlogPost({ params }: Props) {
 
   return (
     <div className="pb-20 pt-6 sm:pb-24 md:pb-32">
-    <div className="sticky top-20 z-bar mx-auto h-14 w-full max-w-3xl px-4 sm:px-6">
-      <PageBar back={{ href: "/blog", title: "Blog" }} title={post.title} next={next && { href: `/blog/${next.slug}`, title: next.title }} />
-    </div>
-    <article className="mx-auto mt-10 w-full min-w-0 max-w-3xl px-4 sm:px-6">
-
-      <header className="mt-6">
-        <time className="text-xs text-muted">
-          {shortDate(post.date)}
-        </time>
-        <h1 className="mt-2 text-balance text-4xl font-bold sm:text-5xl">
-          {post.title}
-        </h1>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full bg-surface px-2 py-1 text-xs text-muted"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-      </header>
-
-      <div className="mt-10">
-        <PostDemo slug={slug} />
+      <div className="sticky top-20 z-bar mx-auto h-14 w-full max-w-3xl px-4 sm:px-6">
+        <PageBar
+          back={{ href: "/blog", title: "Blog" }}
+          title={post.title}
+          next={next && { href: `/blog/${next.slug}`, title: next.title }}
+        />
       </div>
+      <article className="mx-auto mt-10 w-full min-w-0 max-w-3xl px-4 sm:px-6">
+        <header className="mt-6">
+          <time className="text-xs text-muted">{shortDate(post.date)}</time>
+          <h1 className="mt-2 text-balance text-4xl font-bold sm:text-5xl">{post.title}</h1>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {post.tags.map((tag) => (
+              <span key={tag} className="rounded-full bg-surface px-2 py-1 text-xs text-muted">
+                {tag}
+              </span>
+            ))}
+          </div>
+        </header>
 
-      {post.ideas && <Ideas ideas={post.ideas} />}
-      <details className="full-story mt-6">
-        <summary>Read the technical version</summary>
-        <div className="prose-custom mt-4" dangerouslySetInnerHTML={{ __html: post.html }} />
-      </details>
-    </article>
+        <div className="mt-10">
+          <PostDemo slug={slug} />
+        </div>
+
+        {post.ideas && <Ideas ideas={post.ideas} />}
+        <details className="full-story mt-6">
+          <summary>Read the technical version</summary>
+          <div className="prose-custom mt-4" dangerouslySetInnerHTML={{ __html: post.html }} />
+        </details>
+      </article>
     </div>
   );
 }

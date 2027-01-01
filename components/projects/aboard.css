@@ -1,0 +1,149 @@
+/* On board a project's ship. The picture fills the first screen, and the words lie on the quiet water to the left. */
+.ab {
+  --high: max(44rem, min(100svh, 62.5vw));
+  position: relative;
+}
+.ab-scene {
+  position: absolute;
+  z-index: -1;
+  inset: -4rem 0 auto;
+  height: var(--high);
+  overflow: hidden;
+  mask-image: linear-gradient(black 88%, transparent);
+}
+/* As large as it has to be to fill the scene, so a place on it is always the same place in the picture */
+.ab-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--high) * 1.6);
+  aspect-ratio: 1.6;
+  transform: translate(-50%, -50%);
+}
+.ab-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A flame is never quite still. It changes how strong the light is, and nothing else, so it costs nothing. */
+.ab-flame,
+.ab-lamp {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.ab-flame {
+  top: var(--y);
+  left: var(--x);
+  width: 15%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 34%, transparent), transparent);
+}
+.ab-lamp {
+  top: 14%;
+  left: 54%;
+  width: 16%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold-bright) 40%, transparent), transparent);
+  opacity: 0.3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ab-flame {
+    animation: ab-flicker 5.2s ease-in-out infinite;
+  }
+  .ab-lamp {
+    animation: ab-turn 9s ease-in-out infinite;
+  }
+}
+@keyframes ab-flicker {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  18% {
+    opacity: 1;
+  }
+  31% {
+    opacity: 0.8;
+  }
+  47% {
+    opacity: 0.95;
+  }
+  62% {
+    opacity: 0.66;
+  }
+  80% {
+    opacity: 0.9;
+  }
+}
+@keyframes ab-turn {
+  0%,
+  62%,
+  100% {
+    opacity: 0.15;
+  }
+  78% {
+    opacity: 1;
+  }
+}
+
+.ab-words {
+  position: relative;
+  min-height: calc(var(--high) - 13rem);
+  margin-top: var(--spacing-10);
+}
+.ab-words > * {
+  max-width: 27rem;
+}
+.ab-words p {
+  color: var(--text-primary);
+}
+/* A soft shade behind the words, so that no lit window shines through a letter */
+.ab-words::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -5rem;
+  left: -4rem;
+  width: 39rem;
+  max-width: none;
+  height: 29rem;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 72%, transparent) 45%, transparent);
+  pointer-events: none;
+}
+.ab-chip {
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-full);
+  background: var(--glass-chip);
+  box-shadow: var(--shadow-chip);
+  color: var(--text-soft);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
+/* On a phone or an upright tablet the picture is upright too, and the words come right after it */
+@media (max-width: 1023px) {
+  .ab {
+    --high: min(125vw, 62svh);
+  }
+  .ab-scene {
+    mask-image: linear-gradient(black 66%, transparent);
+  }
+  .ab-frame {
+    inset: 0;
+    width: auto;
+    aspect-ratio: auto;
+    transform: none;
+  }
+  .ab-flame,
+  .ab-lamp,
+  .ab-words::before {
+    display: none;
+  }
+  .ab-words {
+    min-height: 0;
+    margin-top: calc(var(--high) - 13.5rem);
+  }
+}

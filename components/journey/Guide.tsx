@@ -23,45 +23,92 @@ export default function Guide() {
   const [along, setAlong] = useState(0);
   const [trip, setTrip] = useState(false);
   const [arming, setArming] = useState(false);
-  const home = pathname === "/", at = Math.floor(along), next = CHAPTERS.at(at + 1);
+  const home = pathname === "/",
+    at = Math.floor(along),
+    next = CHAPTERS.at(at + 1);
 
   const stop = useCallback(() => end.current?.(), []);
   const go = useCallback(() => {
     end.current?.();
     setTrip(true);
-    end.current = startTrip(() => { end.current = undefined; setTrip(false); });
+    end.current = startTrip(() => {
+      end.current = undefined;
+      setTrip(false);
+    });
   }, []);
 
   useScroll(() => setAlong(Math.round(whereabouts() * 500) / 500), home);
   useEffect(() => (home && !calm ? offerTrip(setArming, go) : undefined), [home, calm, go]);
   useEffect(() => stop, [stop, pathname]);
   // Less motion can also be asked for on the way
-  useEffect(() => { if (calm) stop(); }, [calm, stop]);
+  useEffect(() => {
+    if (calm) stop();
+  }, [calm, stop]);
 
   if (!home) return null;
   return (
-    <aside className="gu box" aria-label="Your guide through this page" data-trip-on={trip || undefined} data-arming={arming || undefined} data-start={(at === 0 && !trip) || undefined} data-end={!next || undefined} style={{ "--n": CHAPTERS.length, "--at": along }}>
+    <aside
+      className="gu box"
+      aria-label="Your guide through this page"
+      data-trip-on={trip || undefined}
+      data-arming={arming || undefined}
+      data-start={(at === 0 && !trip) || undefined}
+      data-end={!next || undefined}
+      style={{ "--n": CHAPTERS.length, "--at": along }}
+    >
       <Lit over />
       <div className="gu-line" aria-hidden="true">
         <i className="gu-done" />
-        {CHAPTERS.map((c, i) => <i key={c.id} className="gu-stop" data-past={i <= at || undefined} style={{ "--i": i }} />)}
-        <span className="gu-boat"><svg width="32" height="24" viewBox="0 0 32 24">
-          {/* by hand: the paint of a small boat */}
-          <path d="M4 14h24l-4 7H8z" fill="#c9503f" />
-          {/* by hand: the paint of a small boat */}
-          <path d="M9 7h8v7H9z" fill="#f4ecdb" /><path d="M11 9h4v3h-4z" fill="var(--gold)" />
-          {/* by hand: the paint of a small boat */}
-          <path d="M20 3v11M20 4l6 8h-6z" stroke="#f4ecdb" strokeWidth="1.4" fill="#f4ecdb" strokeLinejoin="round" /></svg></span>
+        {CHAPTERS.map((c, i) => (
+          <i key={c.id} className="gu-stop" data-past={i <= at || undefined} style={{ "--i": i }} />
+        ))}
+        <span className="gu-boat">
+          <svg width="32" height="24" viewBox="0 0 32 24">
+            {/* by hand: the paint of a small boat */}
+            <path d="M4 14h24l-4 7H8z" fill="#c9503f" />
+            {/* by hand: the paint of a small boat */}
+            <path d="M9 7h8v7H9z" fill="#f4ecdb" />
+            <path d="M11 9h4v3h-4z" fill="var(--gold)" />
+            {/* by hand: the paint of a small boat */}
+            <path d="M20 3v11M20 4l6 8h-6z" stroke="#f4ecdb" strokeWidth="1.4" fill="#f4ecdb" strokeLinejoin="round" />
+          </svg>
+        </span>
       </div>
       {!calm && (
         <button type="button" className="gu-trip" onClick={trip ? stop : go}>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{trip ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}</svg>
-          <span>{trip ? "Stop" : at === 0 ? <>Take the <em>one-minute </em>trip</> : "Sail on for me"}</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            {trip ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}
+          </svg>
+          <span>
+            {trip ? (
+              "Stop"
+            ) : at === 0 ? (
+              <>
+                Take the <em>one-minute </em>trip
+              </>
+            ) : (
+              "Sail on for me"
+            )}
+          </span>
         </button>
       )}
-      {trip ? <p key={at} aria-live="polite">{CHAPTERS.at(at)?.say}</p>
-        : next ? <button type="button" className="gu-next" onClick={() => scrollToSectionId(next.id)}><small>Next</small><b key={next.id}>{next.question}</b><span aria-hidden="true">&darr;</span></button>
-        : <button type="button" className="gu-next" onClick={() => scrollPageTo(0, gently())}><small>The end</small><b>Back to the start</b><span aria-hidden="true">&uarr;</span></button>}
+      {trip ? (
+        <p key={at} aria-live="polite">
+          {CHAPTERS.at(at)?.say}
+        </p>
+      ) : next ? (
+        <button type="button" className="gu-next" onClick={() => scrollToSectionId(next.id)}>
+          <small>Next</small>
+          <b key={next.id}>{next.question}</b>
+          <span aria-hidden="true">&darr;</span>
+        </button>
+      ) : (
+        <button type="button" className="gu-next" onClick={() => scrollPageTo(0, gently())}>
+          <small>The end</small>
+          <b>Back to the start</b>
+          <span aria-hidden="true">&uarr;</span>
+        </button>
+      )}
     </aside>
   );
 }

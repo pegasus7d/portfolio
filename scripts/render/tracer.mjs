@@ -6,7 +6,9 @@ import { COMMON } from "@/components/lighthouse/world/glsl";
 import { MADE_OF } from "./gather.mjs";
 import { LOOKS } from "./looks.mjs";
 
-export const MOST_LAMPS = 72, ACROSS = 4096, MOST_MARKS = 8;
+export const MOST_LAMPS = 72,
+  ACROSS = 4096,
+  MOST_MARKS = 8;
 
 const READ = /* glsl */ `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
@@ -141,12 +143,12 @@ vec3 path(vec3 ro, vec3 rd){
     if(kind==${MADE_OF.water}){
       float e=.012+far*.0011, calm=1./(1.+far*.012); vec2 q=p.xz*3.1; float w=ripple(q), wx=ripple(q+vec2(e*3.1,0.)), wz=ripple(q+vec2(0.,e*3.1));
       n=normalize(n+vec3((w-wx)/e,0.,(w-wz)/e)*.045*calm); if(dot(n,v)<.02) n=normalize(n+v*(.03-dot(n,v)));
-      float off=length(p.xz)-edgeAt(p.xz), br=fbm2(p.xz*.55), fi=fbm2(p.xz*2.1), foam=smoothstep(5.2,.2,off+br*3.6-1.6)*smoothstep(.30,.62,fi+br*.3);
+      float off=length(p.xz)-edgeAt(p.xz), br=fbm2(p.xz*.55), fi=fbm2(p.xz*2.1), foam=max(smoothstep(8.5,.4,off+br*5.-2.2)*smoothstep(.30,.60,fi+br*.3),.85*smoothstep(1.6,.1,off+br*1.6-.5));
       r=.07+.0009*min(far,200.); f0=vec3(.022); skin=mix(vec3(.004,.012,.017),vec3(.55,.60,.64),foam); dull=1.;
       if(foam>.3) r=.8;
       if(first){ oSkin=vec4(.05,.06,.08,1.); oShape=vec4(n,far); first=false; }
       sum+=left*vec3(.0016,.0060,.0088)*(1.-foam);
-      sum+=left*direct(p,vec3(0.,1.,0.),v,n,skin,f0,r,dull,true);
+      sum+=left*min(direct(p,vec3(0.,1.,0.),v,n,skin,f0,r,dull,true),vec3(9.));
       float f=.022+.978*pow(1.-max(dot(n,v),0.),5.); if(foam>.3){ left*=skin; rd=about(n,vec3(0.,0.,1.)); break; }
       left*=f; rd=reflect(rd,n); rd.y=abs(rd.y)+.001; rd=normalize(rd); ro=p+vec3(0.,.004,0.); clear=bounce<2;
       // The lamps themselves are already counted
@@ -162,7 +164,7 @@ vec3 path(vec3 ro, vec3 rd){
     skin=max(diffuseColor.rgb,0.); r=clamp(rough,.05,1.);
     skin*=mix(1.,.42,wetness); r=mix(r,.07,smoothstep(.2,.95,wetness)); f0=mix(vec3(.04),skin,metal); dull=1.-metal; if(wetness>.5) f0=max(f0,vec3(.03));
     if(first){ oSkin=vec4(mix(skin,f0,metal)+.02,1.); oShape=vec4(n,far); first=false; }
-    vec3 near=direct(p,g,v,n,skin,f0,r,dull,bounce==0); sum+=left*(bounce==0?near:min(near,vec3(2.5)));
+    vec3 near=direct(p,g,v,n,skin,f0,r,dull,bounce==0); sum+=left*min(near,vec3(bounce==0?14.:2.5));
     if(++bounce>3) break;
     // Where the ray goes next: off the shine, or anywhere off the dull base
     vec3 fr=f0+(1.-f0)*pow(1.-max(dot(n,v),0.),5.)*(1.-r*.7); float shine=clamp(max(fr.r,max(fr.g,fr.b)),.06,metal>.5?.97:.75);

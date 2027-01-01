@@ -9,5 +9,9 @@ import "./chest.css";
  * (components/lighthouse/lantern.ts). Without the world there is no chest, and the menu has the same resume.
  */
 export default function Chest() {
-  return useWorldMode() === "afloat" ? <ResumeLink chest className="chest"><span>Open my resume</span></ResumeLink> : null;
+  return useWorldMode() === "afloat" ? (
+    <ResumeLink chest className="chest">
+      <span>Open my resume</span>
+    </ResumeLink>
+  ) : null;
 }

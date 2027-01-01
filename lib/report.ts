@@ -17,7 +17,12 @@ export function report(problem: unknown) {
     told.add(what);
     const [, file, spot] = /\/_next\/(\S+?\.js)\S*?(:\d+:\d+)/.exec(stack) ?? [];
     const where = file ? file + spot : "";
-    navigator.sendBeacon("/api/problem", JSON.stringify({ what, where, page: location.pathname, phone: matchMedia("(pointer: coarse)").matches }));
+    navigator.sendBeacon(
+      "/api/problem",
+      JSON.stringify({ what, where, page: location.pathname, phone: matchMedia("(pointer: coarse)").matches }),
+    );
     return true;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }

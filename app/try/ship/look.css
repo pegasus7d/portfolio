@@ -1,63 +1,295 @@
 /* Three looks for a project page. Only for choosing: this file goes, and one look stays. */
-.sh { position: relative; padding-top: var(--spacing-6); padding-bottom: var(--spacing-24); }
-.sh-scene { position: absolute; inset: -4rem 0 auto; height: min(100svh, 62.5vw); min-height: 44rem; overflow: hidden; z-index: -1; }
-.sh-view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.sh-words { position: relative; width: 100%; max-width: 64rem; margin: var(--spacing-10) auto 0; padding: 0 var(--spacing-6); }
-.sh-words > * { max-width: 27rem; }
-.sh-words p { color: var(--text-primary); }
-.sh-chip { padding: var(--spacing-1) var(--spacing-3); border-radius: var(--radius-full); background: var(--glass-chip); box-shadow: var(--shadow-chip); color: var(--text-soft); font-size: var(--text-xs); line-height: var(--text-xs--line-height); }
-.sh-below { position: relative; display: grid; gap: var(--spacing-12); width: 100%; max-width: 64rem; margin: 0 auto; padding: 0 var(--spacing-6); }
-.sh-below > * { min-width: 0; }
+.sh {
+  position: relative;
+  padding-top: var(--spacing-6);
+  padding-bottom: var(--spacing-24);
+}
+.sh-scene {
+  position: absolute;
+  inset: -4rem 0 auto;
+  height: min(100svh, 62.5vw);
+  min-height: 44rem;
+  overflow: hidden;
+  z-index: -1;
+}
+.sh-view img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sh-words {
+  position: relative;
+  width: 100%;
+  max-width: 64rem;
+  margin: var(--spacing-10) auto 0;
+  padding: 0 var(--spacing-6);
+}
+.sh-words > * {
+  max-width: 27rem;
+}
+.sh-words p {
+  color: var(--text-primary);
+}
+.sh-chip {
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-full);
+  background: var(--glass-chip);
+  box-shadow: var(--shadow-chip);
+  color: var(--text-soft);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+.sh-below {
+  position: relative;
+  display: grid;
+  gap: var(--spacing-12);
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 var(--spacing-6);
+}
+.sh-below > * {
+  min-width: 0;
+}
 
 /* A flame is never quite still. It changes how strong the light is, and nothing else, so it costs nothing. */
-.sh-flame, .sh-lamp { position: absolute; border-radius: var(--radius-full); pointer-events: none; mix-blend-mode: screen; }
-.sh-flame { background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 34%, transparent), transparent); }
-.sh-lamp { background: radial-gradient(closest-side, color-mix(in srgb, var(--gold-bright) 40%, transparent), transparent); opacity: .3; }
-@media (prefers-reduced-motion: no-preference) {
-  .sh-flame { animation: sh-flicker 5.2s ease-in-out infinite; }
-  .sh-lamp { animation: sh-turn 9s ease-in-out infinite; }
+.sh-flame,
+.sh-lamp {
+  position: absolute;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  mix-blend-mode: screen;
 }
-@keyframes sh-flicker { 0%, 100% { opacity: .72; } 18% { opacity: 1; } 31% { opacity: .8; } 47% { opacity: .95; } 62% { opacity: .66; } 80% { opacity: .9; } }
-@keyframes sh-turn { 0%, 62%, 100% { opacity: .15; } 78% { opacity: 1; } }
+.sh-flame {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 34%, transparent), transparent);
+}
+.sh-lamp {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold-bright) 40%, transparent), transparent);
+  opacity: 0.3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sh-flame {
+    animation: sh-flicker 5.2s ease-in-out infinite;
+  }
+  .sh-lamp {
+    animation: sh-turn 9s ease-in-out infinite;
+  }
+}
+@keyframes sh-flicker {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  18% {
+    opacity: 1;
+  }
+  31% {
+    opacity: 0.8;
+  }
+  47% {
+    opacity: 0.95;
+  }
+  62% {
+    opacity: 0.66;
+  }
+  80% {
+    opacity: 0.9;
+  }
+}
+@keyframes sh-turn {
+  0%,
+  62%,
+  100% {
+    opacity: 0.15;
+  }
+  78% {
+    opacity: 1;
+  }
+}
 
-.sh-choose { position: fixed; z-index: var(--layer-guide); bottom: var(--spacing-4); left: 50%; transform: translateX(-50%); display: flex; gap: var(--spacing-1); padding: var(--spacing-1); border-radius: var(--radius-full); background: var(--glass-chip); box-shadow: var(--shadow-chip); }
-.sh-choose a { display: flex; align-items: center; min-height: 2.5rem; padding: 0 var(--spacing-4); border-radius: var(--radius-full); color: var(--text-soft); font-size: var(--text-sm); line-height: var(--text-sm--line-height); white-space: nowrap; }
-.sh-choose a[aria-current] { background: var(--gold); color: var(--gold-ink); }
+.sh-choose {
+  position: fixed;
+  z-index: var(--layer-guide);
+  bottom: var(--spacing-4);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: var(--spacing-1);
+  padding: var(--spacing-1);
+  border-radius: var(--radius-full);
+  background: var(--glass-chip);
+  box-shadow: var(--shadow-chip);
+}
+.sh-choose a {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--spacing-4);
+  border-radius: var(--radius-full);
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  white-space: nowrap;
+}
+.sh-choose a[aria-current] {
+  background: var(--gold);
+  color: var(--gold-ink);
+}
 
 /* Words on a picture: a soft shade behind them, so that no lit window shines through a letter */
-.sh-1 .sh-words::before, .sh-2 .sh-words::before { content: ""; position: absolute; z-index: -1; left: -4rem; top: -5rem; width: 39rem; height: 29rem; max-width: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 72%, transparent) 45%, transparent); pointer-events: none; }
+.sh-1 .sh-words::before,
+.sh-2 .sh-words::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -4rem;
+  top: -5rem;
+  width: 39rem;
+  height: 29rem;
+  max-width: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 72%, transparent) 45%, transparent);
+  pointer-events: none;
+}
 
 /* 1. On deck: the picture fills the first screen, and the words lie on the quiet water to the left. */
-.sh-1 .sh-scene { mask-image: linear-gradient(black 72%, transparent); }
-.sh-1 .sh-words { min-height: calc(min(100svh, 62.5vw) - 13rem); }
-.sh-1 .sh-flame { left: 74%; top: 54%; width: 14%; aspect-ratio: 1; }
-.sh-1 .sh-lamp { left: 46%; top: 5%; width: 16%; aspect-ratio: 1; }
+.sh-1 .sh-scene {
+  mask-image: linear-gradient(black 72%, transparent);
+}
+.sh-1 .sh-words {
+  min-height: calc(min(100svh, 62.5vw) - 13rem);
+}
+.sh-1 .sh-flame {
+  left: 74%;
+  top: 54%;
+  width: 14%;
+  aspect-ratio: 1;
+}
+.sh-1 .sh-lamp {
+  left: 46%;
+  top: 5%;
+  width: 16%;
+  aspect-ratio: 1;
+}
 
 /* 2. In the wheelhouse: the room stays around the page. While you read, its lamp is turned down. */
-.sh-2 .sh-scene { position: fixed; inset: 0; height: auto; min-height: 0; }
-.sh-2 .sh-words { min-height: calc(100svh - 13rem); }
-.sh-2 .sh-room { position: fixed; inset: 0; z-index: -1; background: var(--bg); opacity: .9; }
-.sh-2 .sh-flame { left: 72%; top: 9%; width: 20%; aspect-ratio: 1; }
-.sh-2 .sh-lamp { left: 48%; top: 30%; width: 8%; aspect-ratio: 1; }
-@supports (animation-timeline: scroll()) { .sh-2 .sh-room { opacity: 0; animation: sh-turned-down linear both; animation-timeline: scroll(root); animation-range: 0 70svh; } }
-@keyframes sh-turned-down { from { opacity: 0; } to { opacity: .9; } }
+.sh-2 .sh-scene {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+}
+.sh-2 .sh-words {
+  min-height: calc(100svh - 13rem);
+}
+.sh-2 .sh-room {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  opacity: 0.9;
+}
+.sh-2 .sh-flame {
+  left: 72%;
+  top: 9%;
+  width: 20%;
+  aspect-ratio: 1;
+}
+.sh-2 .sh-lamp {
+  left: 48%;
+  top: 30%;
+  width: 8%;
+  aspect-ratio: 1;
+}
+@supports (animation-timeline: scroll()) {
+  .sh-2 .sh-room {
+    opacity: 0;
+    animation: sh-turned-down linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 70svh;
+  }
+}
+@keyframes sh-turned-down {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
 
 /* 3. At the rail: a wide band of picture, and the words below it on the calm night. The quickest way to the text. */
-.sh-3 .sh-scene { height: min(66svh, 41.7vw); min-height: 27rem; mask-image: linear-gradient(black 88%, transparent); }
-.sh-3 .sh-words { margin-top: calc(max(27rem, min(66svh, 41.7vw)) - 12rem); padding-bottom: var(--spacing-12); display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--spacing-12); }
-.sh-3 .sh-words > * { max-width: none; margin-top: var(--spacing-4); }
-.sh-3 .sh-words > h1 { grid-column: 1 / -1; margin-top: 0; }
-.sh-3 .sh-flame { left: 42%; top: 48%; width: 16%; aspect-ratio: 1; }
-.sh-3 .sh-lamp { left: 58%; top: 2%; width: 13%; aspect-ratio: 1; }
+.sh-3 .sh-scene {
+  height: min(66svh, 41.7vw);
+  min-height: 27rem;
+  mask-image: linear-gradient(black 88%, transparent);
+}
+.sh-3 .sh-words {
+  margin-top: calc(max(27rem, min(66svh, 41.7vw)) - 12rem);
+  padding-bottom: var(--spacing-12);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--spacing-12);
+}
+.sh-3 .sh-words > * {
+  max-width: none;
+  margin-top: var(--spacing-4);
+}
+.sh-3 .sh-words > h1 {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+.sh-3 .sh-flame {
+  left: 42%;
+  top: 48%;
+  width: 16%;
+  aspect-ratio: 1;
+}
+.sh-3 .sh-lamp {
+  left: 58%;
+  top: 2%;
+  width: 13%;
+  aspect-ratio: 1;
+}
 
 /* On a phone or an upright tablet every look starts with an upright picture, and the words come right after it. */
 @media (max-width: 1023px) {
-  .sh { --high: min(125vw, 62svh); }
-  .sh .sh-scene { position: absolute; inset: -4rem 0 auto; height: var(--high); min-height: 0; mask-image: linear-gradient(black 66%, transparent); }
-  .sh .sh-words { display: block; min-height: 0; margin-top: calc(var(--high) - 13.5rem); padding-bottom: var(--spacing-10); }
-  .sh .sh-words > * + * { margin-top: var(--spacing-6); }
-  .sh .sh-words::before, .sh-2 .sh-room { display: none; }
-  .sh .sh-flame, .sh .sh-lamp { display: none; }
-  .sh-words, .sh-below { padding-right: var(--spacing-4); padding-left: var(--spacing-4); }
-  .sh-choose a { padding: 0 var(--spacing-3); font-size: var(--text-xs); line-height: var(--text-xs--line-height); }
+  .sh {
+    --high: min(125vw, 62svh);
+  }
+  .sh .sh-scene {
+    position: absolute;
+    inset: -4rem 0 auto;
+    height: var(--high);
+    min-height: 0;
+    mask-image: linear-gradient(black 66%, transparent);
+  }
+  .sh .sh-words {
+    display: block;
+    min-height: 0;
+    margin-top: calc(var(--high) - 13.5rem);
+    padding-bottom: var(--spacing-10);
+  }
+  .sh .sh-words > * + * {
+    margin-top: var(--spacing-6);
+  }
+  .sh .sh-words::before,
+  .sh-2 .sh-room {
+    display: none;
+  }
+  .sh .sh-flame,
+  .sh .sh-lamp {
+    display: none;
+  }
+  .sh-words,
+  .sh-below {
+    padding-right: var(--spacing-4);
+    padding-left: var(--spacing-4);
+  }
+  .sh-choose a {
+    padding: 0 var(--spacing-3);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
 }

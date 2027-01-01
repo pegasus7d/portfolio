@@ -22,17 +22,15 @@ export default function Projects({ projects }: ProjectsSectionProps) {
 
   return (
     <SectionWrapper id="projects">
-      <Showcase projects={projects}><ChapterTitle id="projects">Three to remember. They turn by themselves, or pick one.</ChapterTitle></Showcase>
+      <Showcase projects={projects}>
+        <ChapterTitle id="projects">Three to remember. They turn by themselves, or pick one.</ChapterTitle>
+      </Showcase>
 
       <details className="fold more-work">
         <summary>See all {projects.length} projects</summary>
         <div className="mt-6 grid min-w-0 gap-6 md:grid-cols-2">
           {projects.map((project, i) => (
-            <ProjectCard
-              key={project.slug}
-              lead={i === 0 || project.slug === "cimba"}
-              project={project}
-            />
+            <ProjectCard key={project.slug} lead={i === 0 || project.slug === "cimba"} project={project} />
           ))}
         </div>
         <p className="mt-6 text-center text-xs text-muted">
@@ -41,7 +39,11 @@ export default function Projects({ projects }: ProjectsSectionProps) {
       </details>
       <details className="fold more-work" ref={demos}>
         <summary>Play with all nine demos here</summary>
-        {nearDemos && <Safe say="The demos did not load"><Playground /></Safe>}
+        {nearDemos && (
+          <Safe say="The demos did not load">
+            <Playground />
+          </Safe>
+        )}
       </details>
     </SectionWrapper>
   );

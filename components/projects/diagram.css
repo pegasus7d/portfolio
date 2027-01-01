@@ -7,8 +7,15 @@
   background: var(--pane);
   box-shadow: var(--shadow-pane);
 }
-.sd-step { display: flex; flex-direction: column; align-items: stretch; }
-.sd-nodes { display: grid; gap: var(--spacing-2); }
+.sd-step {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.sd-nodes {
+  display: grid;
+  gap: var(--spacing-2);
+}
 .sd-node {
   padding: var(--spacing-4);
   border-radius: var(--radius-box);
@@ -16,7 +23,9 @@
   box-shadow: var(--shadow-card);
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity var(--time-slow) ease, transform var(--time-slow) var(--ease-out-strong);
+  transition:
+    opacity var(--time-slow) ease,
+    transform var(--time-slow) var(--ease-out-strong);
   transition-delay: calc(var(--i) * 260ms);
 }
 .sd-link {
@@ -32,23 +41,85 @@
   transition-delay: calc(var(--i) * 260ms - 130ms);
 }
 /* The request: passes along each link in turn, three times, then rests */
-.sd-link i { position: absolute; inset: 0; background: linear-gradient(transparent, var(--link-soft), transparent); opacity: 0; }
-.sd[data-on] .sd-node { opacity: 1; transform: none; }
-.sd[data-on] .sd-link { transform: none; }
-.sd[data-on] .sd-link i { animation: sd-down 1800ms ease-in-out calc(1400ms + var(--i) * 260ms) 3 both; }
-@keyframes sd-down { 0% { transform: translateY(-100%); opacity: 1; } 35%, 100% { transform: translateY(100%); opacity: 0; } }
+.sd-link i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, var(--link-soft), transparent);
+  opacity: 0;
+}
+.sd[data-on] .sd-node {
+  opacity: 1;
+  transform: none;
+}
+.sd[data-on] .sd-link {
+  transform: none;
+}
+.sd[data-on] .sd-link i {
+  animation: sd-down 1800ms ease-in-out calc(1400ms + var(--i) * 260ms) 3 both;
+}
+@keyframes sd-down {
+  0% {
+    transform: translateY(-100%);
+    opacity: 1;
+  }
+  35%,
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
 
 @media (min-width: 768px) {
-  .sd { flex-direction: row; align-items: center; }
-  .sd-step { flex: 1 1 0; flex-direction: row; align-items: center; min-width: 0; }
-  .sd-step:first-child { flex-grow: 0.8; }
-  .sd-nodes { flex: 1; min-width: 0; }
-  .sd-link { width: 2rem; height: 2px; flex: none; transform: scaleX(0); transform-origin: left; }
-  .sd-link i { background: linear-gradient(90deg, transparent, var(--link-soft), transparent); }
-  .sd[data-on] .sd-link i { animation-name: sd-across; }
-  @keyframes sd-across { 0% { transform: translateX(-100%); opacity: 1; } 35%, 100% { transform: translateX(100%); opacity: 0; } }
+  .sd {
+    flex-direction: row;
+    align-items: center;
+  }
+  .sd-step {
+    flex: 1 1 0;
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+  }
+  .sd-step:first-child {
+    flex-grow: 0.8;
+  }
+  .sd-nodes {
+    flex: 1;
+    min-width: 0;
+  }
+  .sd-link {
+    width: 2rem;
+    height: 2px;
+    flex: none;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .sd-link i {
+    background: linear-gradient(90deg, transparent, var(--link-soft), transparent);
+  }
+  .sd[data-on] .sd-link i {
+    animation-name: sd-across;
+  }
+  @keyframes sd-across {
+    0% {
+      transform: translateX(-100%);
+      opacity: 1;
+    }
+    35%,
+    100% {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sd-node, .sd-link { opacity: 1; transform: none; transition: none; }
-  .sd[data-on] .sd-link i { animation: none; }
+  .sd-node,
+  .sd-link {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .sd[data-on] .sd-link i {
+    animation: none;
+  }
 }

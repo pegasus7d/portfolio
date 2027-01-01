@@ -10,5 +10,10 @@ export default defineConfig({
   ...built,
   testDir: ".",
   projects: (built.projects ?? []).filter((p) => p.name === "3d").map((p) => ({ ...p, testMatch: "**/*.e2e.ts" })),
-  webServer: { command: `node_modules/.bin/next dev -p ${PORT}`, cwd: "../..", url: `http://localhost:${PORT}/robots.txt`, timeout: 60_000 },
+  webServer: {
+    command: `node_modules/.bin/next dev -p ${PORT}`,
+    cwd: "../..",
+    url: `http://localhost:${PORT}/robots.txt`,
+    timeout: 60_000,
+  },
 });

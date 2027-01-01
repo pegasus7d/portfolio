@@ -31,24 +31,23 @@ const SKILL_GROUPS = [
   },
   {
     label: "Tools & Platforms",
-    items: [
-      "AWS",
-      "Azure",
-      "Docker",
-      "Kubernetes",
-      "CI/CD",
-      "Git",
-      "Linux",
-      "DataDog",
-    ],
+    items: ["AWS", "Azure", "Docker", "Kubernetes", "CI/CD", "Git", "Linux", "DataDog"],
   },
 ] as const;
 
 /** Skills whose project tag is worded differently, or that the project page describes in words */
 const ALSO: Partial<Record<string, string[]>> = {
-  Go: ["intentflow"], "REST APIs": ["usage-insights", "intentflow"], React: ["cimba"], Docker: ["distributed-encode"],
-  "Distributed Systems": ["distributed-encode"], "Event-Driven Workers": ["distributed-encode", "ai-video-studio"], "CI/CD": ["ask-cimba-tests", "intentflow"],
-  Azure: ["usage-insights"], Kubernetes: ["distributed-encode"], SQL: ["cimba"], "System Design": ["intentflow", "distributed-encode"],
+  Go: ["intentflow"],
+  "REST APIs": ["usage-insights", "intentflow"],
+  React: ["cimba"],
+  Docker: ["distributed-encode"],
+  "Distributed Systems": ["distributed-encode"],
+  "Event-Driven Workers": ["distributed-encode", "ai-video-studio"],
+  "CI/CD": ["ask-cimba-tests", "intentflow"],
+  Azure: ["usage-insights"],
+  Kubernetes: ["distributed-encode"],
+  SQL: ["cimba"],
+  "System Design": ["intentflow", "distributed-encode"],
 };
 
 export default function Skills() {
@@ -56,9 +55,7 @@ export default function Skills() {
   const used = Object.fromEntries(
     SKILL_GROUPS.flatMap((g) => [...g.items]).map((skill) => [
       skill,
-      projects
-        .filter((p) => p.stack.includes(skill) || ALSO[skill]?.includes(p.slug))
-        .map((p) => p.slug),
+      projects.filter((p) => p.stack.includes(skill) || ALSO[skill]?.includes(p.slug)).map((p) => p.slug),
     ]),
   );
   const groups = SKILL_GROUPS.map((g) => ({ label: g.label, items: g.items }));

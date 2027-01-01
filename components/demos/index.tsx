@@ -25,5 +25,9 @@ export default function Demo({ slug }: { slug: string }) {
 
 /** The second demo on the AI Workspace page */
 export function SkillsDemo() {
-  return <Guided tour="skills"><ClaudeSkills /></Guided>;
+  return (
+    <Guided tour="skills">
+      <ClaudeSkills />
+    </Guided>
+  );
 }

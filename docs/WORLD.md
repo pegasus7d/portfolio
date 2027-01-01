@@ -39,15 +39,22 @@ storm lantern 45 cm high. The ships of the home page carry crates of 1.5 m so th
 
 ## The eight ships
 
-A ship keeps the paint it has on the home page, its crates are what the project is made with, and its lamps say what the project does.
-Nothing on board may claim a thing the project page does not say.
+A ship keeps the paint it has on the home page, its crates are what the project is made with, and one thing on deck says what the
+project does. Nothing on board may claim a thing the project page does not say. `tests/logic/render.test.ts` holds the numbers.
 
-| Project | Hull | What its light is |
-|---|---|---|
-| Usage Insights | navy | to be drawn in step 2 |
-| AI Workspace | green | somebody still at work behind the window |
-| Integrations | dark red | 28 small lamps, all joined to one: the 28 apps |
-| IntentFlow, Ask Cimba Tests, Distributed Encode, Command Center, AI Video Studio | as on the home page | to be drawn in step 2 |
+| Project | Hull | What only this ship carries | The words on its page |
+|---|---|---|---|
+| Usage Insights | navy | ten brass gauges on one board | "10 enterprise customers can see what their AI costs" |
+| AI Workspace | green | a speaking tube, and an open book with a stamp | "Ask in plain English, then approve what happens next" |
+| Integrations | dark red | 28 small lamps, all joined to one mast | "28 apps, and one place to ask" |
+| IntentFlow | slate | the handle that gives orders to the engine, still upright, and a plan of four steps | "Nothing runs until you have read the plan and said yes" |
+| Ask Cimba Tests | teal | a level balance, weights on one pan and a bag on the other | "Two right answers can look completely different" |
+| Distributed Encode | brown | boxes of one size in a line, and five lanterns, three of them lit | "Scales workers from 1 to 5" |
+| AI Video Studio | violet blue | a film projector, and seven cans | "The seven stages" |
+| Command Center | olive | a telescope, and a signal lamp with its shutter closed | "Everything is in view, and nothing is sent without a click" |
+
+All eight are seen from the same place on deck, so they belong together. The beam of the lighthouse has turned a little further on each:
+it is one night, and time goes on. A small lamp under the roof of the wheelhouse stands opposite the eye, so the wet deck between them shines.
 
 ## Materials
 

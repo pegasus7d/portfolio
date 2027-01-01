@@ -20,11 +20,17 @@ export default function FlatScene({ dawn = 0, className = "" }: FlatSceneProps) 
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const canvas = ref.current, host = canvas?.parentElement;
+    const canvas = ref.current,
+      host = canvas?.parentElement;
     // The words come first: start the scene once the page has settled
     let stop: (() => void) | undefined;
-    const callOff = whenIdle(() => { stop = canvas && host ? startFlat(canvas, host, dawn, () => setReady(true)) : undefined; });
-    return () => { callOff(); stop?.(); };
+    const callOff = whenIdle(() => {
+      stop = canvas && host ? startFlat(canvas, host, dawn, () => setReady(true)) : undefined;
+    });
+    return () => {
+      callOff();
+      stop?.();
+    };
   }, [dawn]);
 
   return (

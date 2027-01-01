@@ -6,14 +6,19 @@ import type * as Content from "@/lib/content";
 import { shortDate } from "@/lib/date";
 
 /** The content readers with a small made-up blog: the order, the names in the address, and what stays hidden */
-const home = process.cwd(), made = mkdtempSync(path.join(tmpdir(), "portfolio-content-"));
-const post = (name: string, date: string, more = "") => writeFileSync(path.join(made, "content/blog", name), `---\ntitle: "${name}"\ndate: "${date}"\ntags: ["AI"]\nsummary: "Short."\n${more}---\n\n| a | b |\n|---|---|\n| 1 | 2 |\n`);
+const home = process.cwd(),
+  made = mkdtempSync(path.join(tmpdir(), "portfolio-content-"));
+const post = (name: string, date: string, more = "") =>
+  writeFileSync(
+    path.join(made, "content/blog", name),
+    `---\ntitle: "${name}"\ndate: "${date}"\ntags: ["AI"]\nsummary: "Short."\n${more}---\n\n| a | b |\n|---|---|\n| 1 | 2 |\n`,
+  );
 let content: typeof Content;
 
 beforeAll(async () => {
   mkdirSync(path.join(made, "content/blog"), { recursive: true });
   post("old.md", "2025-12-31");
-  post("new.md", "2026-03-01", "slug: \"another-address\"\n");
+  post("new.md", "2026-03-01", 'slug: "another-address"\n');
   post("secret.md", "2026-04-01", "draft: true\n");
   writeFileSync(path.join(made, "content/blog/notes.txt"), "not a post");
   // The readers look in the folder they were started in
@@ -37,7 +42,10 @@ test("without any projects the list is empty, and nothing breaks", () => {
 });
 test("a date is the same day for every reader, wherever they live", () => {
   const before = process.env.TZ;
-  for (const zone of ["America/Los_Angeles", "Asia/Tokyo"]) { process.env.TZ = zone; expect(shortDate("2026-03-01")).toBe("1 Mar 2026"); }
+  for (const zone of ["America/Los_Angeles", "Asia/Tokyo"]) {
+    process.env.TZ = zone;
+    expect(shortDate("2026-03-01")).toBe("1 Mar 2026");
+  }
   process.env.TZ = before ?? "";
   if (before === undefined) delete process.env.TZ;
 });

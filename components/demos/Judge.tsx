@@ -68,7 +68,11 @@ export default function Judge() {
   };
   const again = () => {
     timer.stop();
-    setRound(0); setMark(null); setScore(0); setDone(0); setRerun(false);
+    setRound(0);
+    setMark(null);
+    setScore(0);
+    setDone(0);
+    setRerun(false);
   };
 
   const seen = Array.from({ length: TOTAL }, (_, i) => i % BATCH < done);
@@ -79,7 +83,9 @@ export default function Judge() {
     <div className="demo">
       <div className="demo-bar">
         <p className="demo-hint">
-          {suite ? `You agreed with the judge on ${score} of ${ROUNDS.length}. Now it marks all ${TOTAL}.` : "You be the judge. Is the AI's answer right?"}
+          {suite
+            ? `You agreed with the judge on ${score} of ${ROUNDS.length}. Now it marks all ${TOTAL}.`
+            : "You be the judge. Is the AI's answer right?"}
         </p>
         <p className="demo-count">{suite ? "Full run" : `${round + 1} of ${ROUNDS.length}`}</p>
       </div>
@@ -88,8 +94,14 @@ export default function Judge() {
         <div className="jd" key={round}>
           <p className="jd-ask">{now.ask}</p>
           <div className="jd-pair">
-            <div><span>Expected</span><p>{now.expected}</p></div>
-            <div><span>The AI said</span><p>{now.answer}</p></div>
+            <div>
+              <span>Expected</span>
+              <p>{now.expected}</p>
+            </div>
+            <div>
+              <span>The AI said</span>
+              <p>{now.answer}</p>
+            </div>
           </div>
           <div className="jd-marks" role="group" aria-label="Your verdict">
             {(["pass", "warn", "fail"] as const).map((v) => (
@@ -110,7 +122,9 @@ export default function Judge() {
           <div className="jd-why" aria-live="polite" data-on={mark ? true : undefined}>
             {mark && (
               <>
-                <p><b data-v={now.verdict}>Judge: {LABEL[now.verdict]}</b> {now.why}</p>
+                <p>
+                  <b data-v={now.verdict}>Judge: {LABEL[now.verdict]}</b> {now.why}
+                </p>
                 <button type="button" className="btn-secondary" onClick={next}>
                   {round + 1 < ROUNDS.length ? "Next answer" : "Run the full suite"}
                 </button>
@@ -136,21 +150,44 @@ export default function Judge() {
           <div className="sk-msg" data-on={done >= BATCH || undefined}>
             <i aria-hidden="true">T</i>
             <div>
-              <p><b>Test runner</b> <span>APP</span> <time>9:41</time></p>
-              <p>{done < BATCH ? "Running 45 questions…" : rerun ? "Ran the 2 failed questions again. Both passed." : "Finished 45 questions. 2 failed:"}</p>
-              {done >= BATCH && !rerun && <ul><li>Which stores lost money in May?</li><li>Split revenue by new and returning customers</li></ul>}
+              <p>
+                <b>Test runner</b> <span>APP</span> <time>9:41</time>
+              </p>
+              <p>
+                {done < BATCH
+                  ? "Running 45 questions…"
+                  : rerun
+                    ? "Ran the 2 failed questions again. Both passed."
+                    : "Finished 45 questions. 2 failed:"}
+              </p>
+              {done >= BATCH && !rerun && (
+                <ul>
+                  <li>Which stores lost money in May?</li>
+                  <li>Split revenue by new and returning customers</li>
+                </ul>
+              )}
             </div>
           </div>
           <dl className="jd-tally" aria-live="polite">
             {(["pass", "warn", "fail"] as const).map((v) => (
-              <div key={v} data-v={v}><dd>{tally(v)}</dd><dt>{LABEL[v]}</dt></div>
+              <div key={v} data-v={v}>
+                <dd>{tally(v)}</dd>
+                <dt>{LABEL[v]}</dt>
+              </div>
             ))}
           </dl>
           <div className="jd-end" data-on={done >= BATCH || undefined}>
-            <button type="button" className="btn-primary" disabled={done < BATCH || rerun} onClick={() => setRerun(true)}>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={done < BATCH || rerun}
+              onClick={() => setRerun(true)}
+            >
               {rerun ? "Both passed this time" : "Run only the failed ones"}
             </button>
-            <button type="button" className="btn-secondary" disabled={done < BATCH} onClick={again}>Start again</button>
+            <button type="button" className="btn-secondary" disabled={done < BATCH} onClick={again}>
+              Start again
+            </button>
           </div>
         </div>
       )}

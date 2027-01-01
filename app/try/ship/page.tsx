@@ -15,21 +15,37 @@ export const metadata: Metadata = { title: "Three looks for a project page", rob
 
 const SLUG = "integrations";
 /** The pictures of a look: wide, upright for phones, and one for browsers without AVIF. Written in full, so `bun run dead` sees what is used. */
-interface Look { name: string; seen: string; wide: string; tall: string; old: string; high: number }
+interface Look {
+  name: string;
+  seen: string;
+  wide: string;
+  tall: string;
+  old: string;
+  high: number;
+}
 const LOOKS: Filled<Look> = [
   {
-    name: "On deck", high: 900,
-    wide: "/world/integrations-deck-wide-1440.avif 1440w, /world/integrations-deck-wide-2880.avif 2880w", tall: "/world/integrations-deck-tall-390.avif 390w, /world/integrations-deck-tall-780.avif 780w", old: "/world/integrations-deck-wide-1440.webp",
+    name: "On deck",
+    high: 900,
+    wide: "/world/integrations-deck-wide-1440.avif 1440w, /world/integrations-deck-wide-2880.avif 2880w",
+    tall: "/world/integrations-deck-tall-390.avif 390w, /world/integrations-deck-tall-780.avif 780w",
+    old: "/world/integrations-deck-wide-1440.webp",
     seen: "The deck of the Integrations ship at night. Small lamps hang from the mast to every side, and a lantern stands on the cargo. The lighthouse shines behind the wheelhouse.",
   },
   {
-    name: "Wheelhouse", high: 900,
-    wide: "/world/integrations-wheelhouse-wide-1440.avif 1440w, /world/integrations-wheelhouse-wide-2880.avif 2880w", tall: "/world/integrations-wheelhouse-tall-390.avif 390w, /world/integrations-wheelhouse-tall-780.avif 780w", old: "/world/integrations-wheelhouse-wide-1440.webp",
+    name: "Wheelhouse",
+    high: 900,
+    wide: "/world/integrations-wheelhouse-wide-1440.avif 1440w, /world/integrations-wheelhouse-wide-2880.avif 2880w",
+    tall: "/world/integrations-wheelhouse-tall-390.avif 390w, /world/integrations-wheelhouse-tall-780.avif 780w",
+    old: "/world/integrations-wheelhouse-wide-1440.webp",
     seen: "Inside the wheelhouse of the Integrations ship. A lamp lights the chart table, and the lighthouse shines through the wet window.",
   },
   {
-    name: "At the rail", high: 600,
-    wide: "/world/integrations-rail-wide-1440.avif 1440w, /world/integrations-rail-wide-2880.avif 2880w", tall: "/world/integrations-rail-tall-390.avif 390w, /world/integrations-rail-tall-780.avif 780w", old: "/world/integrations-rail-wide-1440.webp",
+    name: "At the rail",
+    high: 600,
+    wide: "/world/integrations-rail-wide-1440.avif 1440w, /world/integrations-rail-wide-2880.avif 2880w",
+    tall: "/world/integrations-rail-tall-390.avif 390w, /world/integrations-rail-tall-780.avif 780w",
+    old: "/world/integrations-rail-wide-1440.webp",
     seen: "A storm lantern on the rail of the Integrations ship. The harbour and the lighthouse lie soft behind it.",
   },
 ];
@@ -44,8 +60,10 @@ const View = ({ seen, wide, tall, old, high }: Look) => (
 );
 
 export default async function TryShip({ searchParams }: { searchParams: Promise<{ look?: string | string[] }> }) {
-  const { look } = await searchParams, project = (await getProjectBySlug(SLUG)) ?? notFound();
-  const at = Math.min(LOOKS.length, Math.max(1, Number(look) || 1)) - 1, chosen = itemAt(LOOKS, at);
+  const { look } = await searchParams,
+    project = (await getProjectBySlug(SLUG)) ?? notFound();
+  const at = Math.min(LOOKS.length, Math.max(1, Number(look) || 1)) - 1,
+    chosen = itemAt(LOOKS, at);
   const short = project.html.slice(0, Math.max(0, project.html.search(/<h2[^>]*>Problem/)));
 
   return (
@@ -62,14 +80,29 @@ export default async function TryShip({ searchParams }: { searchParams: Promise<
       <header className="sh-words">
         <h1 className="text-4xl font-bold sm:text-5xl">{project.title}</h1>
         <p className="mt-4 text-xl">{project.summary}</p>
-        {project.why && <p className="why mt-6 text-base"><b>Why it matters</b>{project.why}</p>}
+        {project.why && (
+          <p className="why mt-6 text-base">
+            <b>Why it matters</b>
+            {project.why}
+          </p>
+        )}
         <ul className="mt-6 flex flex-wrap gap-2">
-          {project.stack.map((tech) => <li key={tech} className="sh-chip">{tech}</li>)}
+          {project.stack.map((tech) => (
+            <li key={tech} className="sh-chip">
+              {tech}
+            </li>
+          ))}
         </ul>
       </header>
       <div className="sh-below">
-        <section aria-label={`Try ${project.title}`}><Demo slug={SLUG} /></section>
-        {project.story && <section aria-label="The story in short"><Story lines={project.story} /></section>}
+        <section aria-label={`Try ${project.title}`}>
+          <Demo slug={SLUG} />
+        </section>
+        {project.story && (
+          <section aria-label="The story in short">
+            <Story lines={project.story} />
+          </section>
+        )}
         {project.diagram && (
           <section>
             <h2 className="mb-4 text-xl font-semibold">How it works</h2>
@@ -79,7 +112,11 @@ export default async function TryShip({ searchParams }: { searchParams: Promise<
         <div className="prose-custom max-w-3xl" dangerouslySetInnerHTML={{ __html: short }} />
       </div>
       <nav className="sh-choose" aria-label="Looks to choose from">
-        {LOOKS.map(({ name }, i) => <Link key={name} href={`/try/ship?look=${i + 1}`} aria-current={i === at ? "page" : undefined}>{i + 1}. {name}</Link>)}
+        {LOOKS.map(({ name }, i) => (
+          <Link key={name} href={`/try/ship?look=${i + 1}`} aria-current={i === at ? "page" : undefined}>
+            {i + 1}. {name}
+          </Link>
+        ))}
       </nav>
     </article>
   );

@@ -1,25 +1,289 @@
 /* Projects as ships, skills as crates. Names are real buttons laid over the 3D picture. */
-.hb-roles { flex-wrap: wrap; align-items: center; margin-bottom: var(--spacing-4); font-size: var(--text-base); line-height: var(--text-base--line-height); } .hb-roles span { margin-right: var(--spacing-2); color: var(--text-soft); } @media (max-width: 767px) { .hb-roles { display: grid; grid-template-columns: 1fr 1fr; } .hb-roles span { grid-column: 1 / -1; } }
-.hb button:focus-visible, .hb a:focus-visible, .hb summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
-.hb-stage { position: relative; height: 472px; border-radius: var(--radius-stage); overflow: hidden; background: linear-gradient(180deg, var(--bg), var(--horizon) 46%, var(--sea)); box-shadow: var(--shadow-edge); } @media (max-width: 767px) { .hb-stage { height: 520px; } }
-.hb-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity var(--time-long) ease; } .hb-stage[data-mode="sea"] canvas { opacity: 1; }
-.hb-names button { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: var(--spacing-2); min-height: 40px; padding: 0 var(--spacing-3) 0 var(--spacing-2); border-radius: var(--radius-full); background: var(--glass-chip); box-shadow: var(--shadow-edge-gold-soft); font-size: var(--text-sm); line-height: var(--text-sm--line-height); white-space: nowrap; cursor: pointer; visibility: hidden; transition: background-color var(--time-fast) ease, box-shadow var(--time-fast) ease; }
-.hb-names i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--gold-wash); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-style: normal; font-weight: var(--font-weight-semibold); color: var(--gold); } .hb-names b { font-weight: var(--font-weight-semibold); } .hb-names span { color: var(--gold); }
-.hb-names button[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); box-shadow: var(--shadow-glow); } .hb-names button[aria-pressed="true"] i { background: color-mix(in srgb, var(--gold-ink) 16%, transparent); color: var(--gold-ink); } .hb-names button[aria-pressed="true"] span { color: var(--gold-ink); }
+.hb-roles {
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: var(--spacing-4);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+.hb-roles span {
+  margin-right: var(--spacing-2);
+  color: var(--text-soft);
+}
+@media (max-width: 767px) {
+  .hb-roles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .hb-roles span {
+    grid-column: 1 / -1;
+  }
+}
+.hb button:focus-visible,
+.hb a:focus-visible,
+.hb summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.hb-stage {
+  position: relative;
+  height: 472px;
+  border-radius: var(--radius-stage);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bg), var(--horizon) 46%, var(--sea));
+  box-shadow: var(--shadow-edge);
+}
+@media (max-width: 767px) {
+  .hb-stage {
+    height: 520px;
+  }
+}
+.hb-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--time-long) ease;
+}
+.hb-stage[data-mode="sea"] canvas {
+  opacity: 1;
+}
+.hb-names button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: 40px;
+  padding: 0 var(--spacing-3) 0 var(--spacing-2);
+  border-radius: var(--radius-full);
+  background: var(--glass-chip);
+  box-shadow: var(--shadow-edge-gold-soft);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  white-space: nowrap;
+  cursor: pointer;
+  visibility: hidden;
+  transition:
+    background-color var(--time-fast) ease,
+    box-shadow var(--time-fast) ease;
+}
+.hb-names i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--gold-wash);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-style: normal;
+  font-weight: var(--font-weight-semibold);
+  color: var(--gold);
+}
+.hb-names b {
+  font-weight: var(--font-weight-semibold);
+}
+.hb-names span {
+  color: var(--gold);
+}
+.hb-names button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--gold-ink);
+  box-shadow: var(--shadow-glow);
+}
+.hb-names button[aria-pressed="true"] i {
+  background: color-mix(in srgb, var(--gold-ink) 16%, transparent);
+  color: var(--gold-ink);
+}
+.hb-names button[aria-pressed="true"] span {
+  color: var(--gold-ink);
+}
 /* Fourth place and below speak more quietly */
-.hb-stage[data-mode="sea"] .hb-names button[data-low]:not([aria-pressed="true"]) { min-height: 32px; font-size: var(--text-xs); line-height: var(--text-xs--line-height); } .hb-stage[data-mode="sea"] .hb-names button[data-low]:not([aria-pressed="true"]) span { display: none; }
-.hb-names button:disabled { min-height: 24px; padding: 0 var(--spacing-2); background: none; box-shadow: none; font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: var(--text-muted); cursor: default; }
+.hb-stage[data-mode="sea"] .hb-names button[data-low]:not([aria-pressed="true"]) {
+  min-height: 32px;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+.hb-stage[data-mode="sea"] .hb-names button[data-low]:not([aria-pressed="true"]) span {
+  display: none;
+}
+.hb-names button:disabled {
+  min-height: 24px;
+  padding: 0 var(--spacing-2);
+  background: none;
+  box-shadow: none;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--text-muted);
+  cursor: default;
+}
 /* A small pointer ties each name to its ship */
-.hb-stage[data-mode="sea"] .hb-names button:not(:disabled)::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 12px; margin-left: -1px; background: linear-gradient(var(--gold), transparent); }
-@media (hover: hover) { .hb-names button:not(:disabled, [aria-pressed="true"]):hover { background: var(--raised); } }
+.hb-stage[data-mode="sea"] .hb-names button:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  background: linear-gradient(var(--gold), transparent);
+}
+@media (hover: hover) {
+  .hb-names button:not(:disabled, [aria-pressed="true"]):hover {
+    background: var(--raised);
+  }
+}
 /* The same ranking without 3D. It follows the world and not data-mode, which comes late: see OneWorld.tsx */
-body:has(.world[data-world="flat"]) .hb-stage { height: auto; padding: var(--spacing-4); } body:has(.world[data-world="flat"]) .hb-stage canvas { display: none; } body:has(.world[data-world="flat"]) .hb-stage .hb-names { display: grid; gap: var(--spacing-2); } body:has(.world[data-world="flat"]) .hb-stage .hb-names button { position: static; width: 100%; min-height: 48px; padding: 0 var(--spacing-4) 0 var(--spacing-3); border-radius: var(--radius-full); transform: none !important; visibility: visible !important; }
-.hb-names button:disabled { display: none; } body:has(.world[data-world="flat"]) .hb-stage .hb-names span { margin-left: auto; }
-.hb-card { margin-top: var(--spacing-4); --box-round: var(--radius-card); } .hb-answer { position: relative; padding: var(--spacing-6); }
-.hb-card header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-2) var(--spacing-6); } .hb-card header p { font-size: var(--text-xl); line-height: var(--text-xl--line-height); color: var(--text-soft); } .hb-card header b { color: var(--text-primary); } .hb-card a { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--link); }
-.hb-card ul { display: grid; gap: var(--spacing-4) var(--spacing-8); margin: var(--spacing-4) 0 0; padding: 0; list-style: none; } @media (min-width: 768px) { .hb-card ul { grid-template-columns: 1fr 1fr; } } .hb-card li { display: flex; gap: var(--spacing-4); } .hb-card li i { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: var(--radius-box); background: var(--paper); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-style: normal; font-weight: var(--font-weight-semibold); color: var(--paper-ink); } .hb-card li img { width: 24px; height: 24px; object-fit: contain; } .hb-card li p { font-size: var(--text-base); line-height: var(--text-base--line-height); color: var(--text-soft); } .hb-card li b { display: block; color: var(--text-primary); }
-.hb-miss { margin-top: var(--spacing-4); } .hb-miss, .hb-none { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--text-quiet); } .hb-none { font-size: var(--text-base); line-height: var(--text-base--line-height); }
-.hb-more { margin-top: var(--spacing-4); } .hb-picks { display: grid; gap: var(--spacing-4) var(--spacing-10); margin-top: var(--spacing-2); } @media (min-width: 768px) { .hb-picks { grid-template-columns: 1fr 1fr; } } .hb-picks h3 { margin-bottom: var(--spacing-2); font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--text-quiet); } .hb-picks > div > div { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
-@media (prefers-reduced-motion: reduce) { .hb * { transition: none !important; } }
+body:has(.world[data-world="flat"]) .hb-stage {
+  height: auto;
+  padding: var(--spacing-4);
+}
+body:has(.world[data-world="flat"]) .hb-stage canvas {
+  display: none;
+}
+body:has(.world[data-world="flat"]) .hb-stage .hb-names {
+  display: grid;
+  gap: var(--spacing-2);
+}
+body:has(.world[data-world="flat"]) .hb-stage .hb-names button {
+  position: static;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--spacing-4) 0 var(--spacing-3);
+  border-radius: var(--radius-full);
+  transform: none !important;
+  visibility: visible !important;
+}
+.hb-names button:disabled {
+  display: none;
+}
+body:has(.world[data-world="flat"]) .hb-stage .hb-names span {
+  margin-left: auto;
+}
+.hb-card {
+  margin-top: var(--spacing-4);
+  --box-round: var(--radius-card);
+}
+.hb-answer {
+  position: relative;
+  padding: var(--spacing-6);
+}
+.hb-card header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2) var(--spacing-6);
+}
+.hb-card header p {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  color: var(--text-soft);
+}
+.hb-card header b {
+  color: var(--text-primary);
+}
+.hb-card a {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--link);
+}
+.hb-card ul {
+  display: grid;
+  gap: var(--spacing-4) var(--spacing-8);
+  margin: var(--spacing-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .hb-card ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.hb-card li {
+  display: flex;
+  gap: var(--spacing-4);
+}
+.hb-card li i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-box);
+  background: var(--paper);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-style: normal;
+  font-weight: var(--font-weight-semibold);
+  color: var(--paper-ink);
+}
+.hb-card li img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.hb-card li p {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  color: var(--text-soft);
+}
+.hb-card li b {
+  display: block;
+  color: var(--text-primary);
+}
+.hb-miss {
+  margin-top: var(--spacing-4);
+}
+.hb-miss,
+.hb-none {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--text-quiet);
+}
+.hb-none {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+.hb-more {
+  margin-top: var(--spacing-4);
+}
+.hb-picks {
+  display: grid;
+  gap: var(--spacing-4) var(--spacing-10);
+  margin-top: var(--spacing-2);
+}
+@media (min-width: 768px) {
+  .hb-picks {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.hb-picks h3 {
+  margin-bottom: var(--spacing-2);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--text-quiet);
+}
+.hb-picks > div > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hb * {
+    transition: none !important;
+  }
+}
 /* On the smallest phones a long name needs the room its score takes; the score is in the card below */
-@media (max-width: 359px) { .hb-stage[data-mode="sea"] .hb-names button { font-size: var(--text-xs); line-height: var(--text-xs--line-height); } .hb-stage[data-mode="sea"] .hb-names button span { display: none; } }
+@media (max-width: 359px) {
+  .hb-stage[data-mode="sea"] .hb-names button {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+  .hb-stage[data-mode="sea"] .hb-names button span {
+    display: none;
+  }
+}

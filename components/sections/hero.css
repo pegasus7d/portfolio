@@ -1,16 +1,82 @@
 /* What the opening shows. The numbers come from the scroll (components/lighthouse/flight.ts) and sit on the section, so
    any element is right from its first moment. The second value is for before the scroll is known, and for reduced motion. */
-#intro [data-intro] { opacity: var(--intro, 1); visibility: var(--intro-seen, visible); transform: var(--intro-move, none); }
-#intro [data-ends] { opacity: var(--ends, 1); visibility: var(--ends-seen, visible); }
-#intro [data-dusk] { opacity: var(--dusk, 0); visibility: var(--dusk-seen, hidden); }
+#intro [data-intro] {
+  opacity: var(--intro, 1);
+  visibility: var(--intro-seen, visible);
+  transform: var(--intro-move, none);
+}
+#intro [data-ends] {
+  opacity: var(--ends, 1);
+  visibility: var(--ends-seen, visible);
+}
+#intro [data-dusk] {
+  opacity: var(--dusk, 0);
+  visibility: var(--dusk-seen, hidden);
+}
 /* by hand: large text, set by the visitor. The name and the words grow until they would leave the screen, so the buttons below can always be reached */
-#intro h1 { font-size: min(var(--text-5xl), 17.6vw, 16svh); line-height: min(var(--text-5xl--line-height), 20.1vw, 18svh); }
-@media (min-width: 1024px) { #intro h1 { font-size: min(var(--text-6xl), 17.6vw, 16svh); line-height: min(var(--text-6xl--line-height), 20.1vw, 18svh); } }
-#intro [data-opening] { padding-top: min(var(--spacing-28), 20svh); } @media (orientation: landscape) { #intro [data-opening] { padding-top: min(var(--spacing-16), 20svh); } }
-@media (max-width: 639px) { #intro h1 + p { font-size: min(var(--text-base), 6vw); line-height: min(var(--text-base--line-height), 9vw); } }
+#intro h1 {
+  font-size: min(var(--text-5xl), 17.6vw, 16svh);
+  line-height: min(var(--text-5xl--line-height), 20.1vw, 18svh);
+}
+@media (min-width: 1024px) {
+  #intro h1 {
+    font-size: min(var(--text-6xl), 17.6vw, 16svh);
+    line-height: min(var(--text-6xl--line-height), 20.1vw, 18svh);
+  }
+}
+#intro [data-opening] {
+  padding-top: min(var(--spacing-28), 20svh);
+}
+@media (orientation: landscape) {
+  #intro [data-opening] {
+    padding-top: min(var(--spacing-16), 20svh);
+  }
+}
+@media (max-width: 639px) {
+  #intro h1 + p {
+    font-size: min(var(--text-base), 6vw);
+    line-height: min(var(--text-base--line-height), 9vw);
+  }
+}
 /* by hand: both are as always with text of the usual size. Larger text needs room above the bar, and the place of the small hint */
-@media (min-width: 1024px) { #intro [data-opening] { padding-bottom: max(0px, (1rem - 16px) * 7); } #intro h1 + p { font-size: min(var(--text-xl), max(20px, 4svh)); line-height: min(var(--text-xl--line-height), max(32px, 6svh)); } #intro [data-intro] > .rise:nth-child(3) { margin-top: min(var(--spacing-8), max(32px, 4svh)); } }
-#intro .steer-hint { overflow: hidden; max-height: max(0px, (20px - 1rem) * 100); }
+@media (min-width: 1024px) {
+  #intro [data-opening] {
+    padding-bottom: max(0px, (1rem - 16px) * 7);
+  }
+  #intro h1 + p {
+    font-size: min(var(--text-xl), max(20px, 4svh));
+    line-height: min(var(--text-xl--line-height), max(32px, 6svh));
+  }
+  #intro [data-intro] > .rise:nth-child(3) {
+    margin-top: min(var(--spacing-8), max(32px, 4svh));
+  }
+}
+#intro .steer-hint {
+  overflow: hidden;
+  max-height: max(0px, (20px - 1rem) * 100);
+}
 /* A phone turned sideways has no bar at the foot, so the small things move down there, out of the way of the words */
-@media (max-height: 499px) and (max-width: 1023px) and (orientation: landscape) { #intro .hl-box, #intro .steer-hint { bottom: var(--spacing-4); } #intro .steer-hint { line-height: var(--spacing-12); } #intro h1 { font-size: var(--text-4xl); line-height: var(--text-4xl--line-height); } #intro h1 + p { margin-top: var(--spacing-2); } #intro [data-intro] > .rise:nth-child(3) { margin-top: var(--spacing-4); } }
-#intro [data-stop] { opacity: var(--shown, 0); visibility: var(--seen, hidden); transform: var(--move, none); }
+@media (max-height: 499px) and (max-width: 1023px) and (orientation: landscape) {
+  #intro .hl-box,
+  #intro .steer-hint {
+    bottom: var(--spacing-4);
+  }
+  #intro .steer-hint {
+    line-height: var(--spacing-12);
+  }
+  #intro h1 {
+    font-size: var(--text-4xl);
+    line-height: var(--text-4xl--line-height);
+  }
+  #intro h1 + p {
+    margin-top: var(--spacing-2);
+  }
+  #intro [data-intro] > .rise:nth-child(3) {
+    margin-top: var(--spacing-4);
+  }
+}
+#intro [data-stop] {
+  opacity: var(--shown, 0);
+  visibility: var(--seen, hidden);
+  transform: var(--move, none);
+}

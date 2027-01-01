@@ -10,5 +10,9 @@ const FilmStory = dynamic(() => import("./FilmStory"));
 
 /** The scroll story of one project. It brings GSAP, so the other project pages do not load it. */
 export default function LazyFilmStory() {
-  return <Safe><FilmStory /></Safe>;
+  return (
+    <Safe>
+      <FilmStory />
+    </Safe>
+  );
 }

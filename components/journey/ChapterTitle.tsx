@@ -3,7 +3,13 @@ import "@/components/world/world.css";
 import "@/components/world/scene.css";
 
 /** A chapter's hour and the question it answers */
-export default function ChapterTitle({ id, children }: { id: (typeof CHAPTERS)[number]["id"]; children?: React.ReactNode }) {
+export default function ChapterTitle({
+  id,
+  children,
+}: {
+  id: (typeof CHAPTERS)[number]["id"];
+  children?: React.ReactNode;
+}) {
   const chapter = CHAPTERS.find((c) => c.id === id);
   if (!chapter) return null;
   return (

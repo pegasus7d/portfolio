@@ -40,7 +40,10 @@ test("words on night glass can always be read, also while the beam passes", asyn
       style.textContent = `.lit [data-part="gleam"], .lit [data-part="rim"] { opacity: 1 !important; transform: translateX(-25%) !important; } .lit [data-part="flash"] { opacity: .4 !important; }`;
       lit.ownerDocument.head.append(style);
     });
-    expect(await lowest(page, box), `The words in ${box} are too weak on the glass. Make --glass-deep-high and --glass-deep-low denser in app/globals.css, or the gleam weaker in components/world/boxes.css.`).toBeGreaterThanOrEqual(4.5);
+    expect(
+      await lowest(page, box),
+      `The words in ${box} are too weak on the glass. Make --glass-deep-high and --glass-deep-low denser in app/globals.css, or the gleam weaker in components/world/boxes.css.`,
+    ).toBeGreaterThanOrEqual(4.5);
     await page.evaluate(() => document.getElementById("worst")?.remove());
   }
 });
@@ -49,22 +52,48 @@ test("the real light moves over a box, and a box goes calm when the world gives 
   await page.goto("/");
   await jumpTo(page, `${BOXES.contact} a`);
   await worldIs(page, "afloat");
-  const light = (part: string) => lightOn(page, BOXES.contact, part).evaluate((el) => Number(getComputedStyle(el).opacity));
-  await expect.poll(() => light("dawn"), "It is morning in the world but not on the box. See lightBoxes() in components/world/boxes.ts.").toBeGreaterThan(0.95);
+  const light = (part: string) =>
+    lightOn(page, BOXES.contact, part).evaluate((el) => Number(getComputedStyle(el).opacity));
+  await expect
+    .poll(
+      () => light("dawn"),
+      "It is morning in the world but not on the box. See lightBoxes() in components/world/boxes.ts.",
+    )
+    .toBeGreaterThan(0.95);
   const places = new Set<string>();
-  await expect.poll(async () => { places.add(await lightOn(page, BOXES.contact, "rim").evaluate((el: HTMLElement) => el.style.transform)); return places.size; }, "The beam does not run along the edge of the box.").toBeGreaterThan(3);
-  const pane = () => glassOf(page, BOXES.contact).evaluate((el) => getComputedStyle(el).backgroundImage + getComputedStyle(el, "::before").content);
+  await expect
+    .poll(async () => {
+      places.add(await lightOn(page, BOXES.contact, "rim").evaluate((el: HTMLElement) => el.style.transform));
+      return places.size;
+    }, "The beam does not run along the edge of the box.")
+    .toBeGreaterThan(3);
+  const pane = () =>
+    glassOf(page, BOXES.contact).evaluate(
+      (el) => getComputedStyle(el).backgroundImage + getComputedStyle(el, "::before").content,
+    );
   expect(await pane(), "With the world behind it a box lets some of it through").toContain("rgba(");
   await page.emulateMedia({ contrast: "more" });
-  await expect.poll(pane, "Someone who asks for more contrast still gets see-through glass. A rule in components/world/boxes.css is stronger than the calm version.").toBe("nonenone");
+  await expect
+    .poll(
+      pane,
+      "Someone who asks for more contrast still gets see-through glass. A rule in components/world/boxes.css is stronger than the calm version.",
+    )
+    .toBe("nonenone");
   await page.emulateMedia({ contrast: "no-preference" });
   const transparency = await page.context().newCDPSession(page);
-  await transparency.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] });
+  await transparency.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+  });
   await expect.poll(pane, "Someone who asks for less transparency still gets see-through glass").not.toContain("rgba(");
   await transparency.send("Emulation.setEmulatedMedia", { features: [] });
   await loseTheChip(page);
   await worldIs(page, "flat");
-  await expect.poll(() => light("gleam"), "The world is gone and its beam still lies on the box. See stop() in components/world/boxes.ts.").toBe(0);
+  await expect
+    .poll(
+      () => light("gleam"),
+      "The world is gone and its beam still lies on the box. See stop() in components/world/boxes.ts.",
+    )
+    .toBe(0);
 });
 
 test("a reader keeps their place when the graphics chip gives out", async ({ page }) => {
@@ -76,7 +105,12 @@ test("a reader keeps their place when the graphics chip gives out", async ({ pag
   const before = await top();
   await loseTheChip(page);
   await worldIs(page, "flat");
-  await expect.poll(async () => Math.abs((await top()) - before), "The page got shorter and took the reader to another chapter. See keepPlace() in components/world/course.ts.").toBeLessThan(8);
+  await expect
+    .poll(
+      async () => Math.abs((await top()) - before),
+      "The page got shorter and took the reader to another chapter. See keepPlace() in components/world/course.ts.",
+    )
+    .toBeLessThan(8);
   await harbourIs(page, "list");
 });
 
@@ -86,7 +120,10 @@ test.describe("the chest with the resume", () => {
     // The rest of the night loads when a visitor comes near, and the chest is part of it
     await jumpTo(page, "#contact");
     await expect(chest(page)).toBeVisible({ timeout: 20_000 });
-    await expect(chest(page), "Nobody has opened it yet, so its lid should be shut").toHaveAttribute("data-chest", "new");
+    await expect(chest(page), "Nobody has opened it yet, so its lid should be shut").toHaveAttribute(
+      "data-chest",
+      "new",
+    );
   });
 
   for (const [name, open] of [
@@ -95,7 +132,8 @@ test.describe("the chest with the resume", () => {
     ["the space bar", (page: Page) => chest(page).press("Space")],
   ] as const) {
     test(`${name} opens it, and it stays ajar after closing`, async ({ page }) => {
-      const box = chest(page), sheet = page.getByRole("dialog", { name: "Resume" });
+      const box = chest(page),
+        sheet = page.getByRole("dialog", { name: "Resume" });
       await open(page);
       await expect(sheet, `${name} should open the resume from the chest`).toBeVisible();
       await expect(sheet).toContainText("Cimba.ai");
@@ -130,9 +168,20 @@ test("no light falls on a box before React has it", async ({ page }) => {
   });
   const rim = (box: string) => lightOn(page, box, "rim").evaluate((el: HTMLElement) => el.style.transform);
   const places = new Set<string>();
-  await expect.poll(async () => { places.add(await rim(BOXES.contact)); return places.size; }, "The beam does not move over the contact box, so this test saw no light").toBeGreaterThan(3);
-  const early = await lightOn(page, "#late", "rim").or(lightOn(page, "#late", "gleam")).or(lightOn(page, "#late", "left")).evaluateAll((parts) => parts.filter((part) => part.hasAttribute("style")).length);
-  expect(early, "Light was written on a box that React has not taken over, so React would report that the page does not match. Only a box that called readyToBeLit() may be lit, see components/world/boxes.ts.").toBe(0);
+  await expect
+    .poll(async () => {
+      places.add(await rim(BOXES.contact));
+      return places.size;
+    }, "The beam does not move over the contact box, so this test saw no light")
+    .toBeGreaterThan(3);
+  const early = await lightOn(page, "#late", "rim")
+    .or(lightOn(page, "#late", "gleam"))
+    .or(lightOn(page, "#late", "left"))
+    .evaluateAll((parts) => parts.filter((part) => part.hasAttribute("style")).length);
+  expect(
+    early,
+    "Light was written on a box that React has not taken over, so React would report that the page does not match. Only a box that called readyToBeLit() may be lit, see components/world/boxes.ts.",
+  ).toBe(0);
 });
 
 test("the world leaves without a false alarm, and is there again after Back", async ({ page }) => {
@@ -141,13 +190,19 @@ test("the world leaves without a false alarm, and is there again after Back", as
   await jumpTo(page, "#projects");
   await worldIs(page, "afloat");
   // Any message in the console fails this test: the page used to report that the island has nowhere to land
-  await page.locator("#projects").getByRole("link", { name: /^Try it/ }).first().click();
+  await page
+    .locator("#projects")
+    .getByRole("link", { name: /^Try it/ })
+    .first()
+    .click();
   await expect(page.locator("h1")).toHaveText("AI Workspace");
   await page.goBack();
   await worldIs(page, "afloat");
 });
 
-test("an open resume stays open when the graphics chip gives out, and the keyboard is not lost after it", async ({ page }) => {
+test("an open resume stays open when the graphics chip gives out, and the keyboard is not lost after it", async ({
+  page,
+}) => {
   await page.goto("/");
   await jumpTo(page, "#contact");
   await expect(chest(page)).toBeVisible({ timeout: 20_000 });
@@ -161,7 +216,10 @@ test("an open resume stays open when the graphics chip gives out, and the keyboa
   await expect(sheet).toContainText("Cimba.ai");
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
-  await expect(page.locator("header").getByRole("link", { name: "Resume", exact: true }), "The chest is gone, so the keyboard should be on the other way to the resume").toBeFocused();
+  await expect(
+    page.locator("header").getByRole("link", { name: "Resume", exact: true }),
+    "The chest is gone, so the keyboard should be on the other way to the resume",
+  ).toBeFocused();
 });
 
 test("two presses on two links open one resume", async ({ page }) => {
@@ -169,9 +227,16 @@ test("two presses on two links open one resume", async ({ page }) => {
   await jumpTo(page, "#contact");
   await expect(chest(page)).toBeVisible({ timeout: 20_000 });
   // Slow, so the second press comes before the resume is there
-  let asked = 0, go: () => void = () => undefined;
-  const slow = new Promise<void>((done) => { go = done; });
-  await page.route(/_next\/static\/.*\.js/, async (file) => { asked++; await slow; await file.continue(); });
+  let asked = 0,
+    go: () => void = () => undefined;
+  const slow = new Promise<void>((done) => {
+    go = done;
+  });
+  await page.route(/_next\/static\/.*\.js/, async (file) => {
+    asked++;
+    await slow;
+    await file.continue();
+  });
   await page.locator("header").getByRole("link", { name: "Resume", exact: true }).click();
   await chest(page).click();
   await expect.poll(() => asked, "The resume was already loaded, so this test proves nothing").toBeGreaterThan(0);
@@ -182,7 +247,12 @@ test("two presses on two links open one resume", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Resume" }), "A second resume lay under the first").toHaveCount(0);
 });
 
-for (const [width, height] of [[1112, 834], [1180, 820], [1194, 834], [1280, 800]] as const) {
+for (const [width, height] of [
+  [1112, 834],
+  [1180, 820],
+  [1194, 834],
+  [1280, 800],
+] as const) {
   test(`the sign on the chest leaves the links of the footer free, ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
@@ -190,7 +260,14 @@ for (const [width, height] of [[1112, 834], [1180, 820], [1194, 834], [1280, 800
     await scrollToY(page, 1e6);
     await expect(chest(page)).toBeVisible({ timeout: 20_000 });
     await partIsStill(chest(page), "The chest");
-    const sign = chest(page).getByText("Open my resume"), link = page.locator("footer").getByRole("link", { name: "LinkedIn" });
-    await expect.poll(async () => { const a = await sign.boundingBox(), b = await link.boundingBox(); return a && b ? Math.round(b.y - a.y - a.height) : "not there"; }, "The sign lies on the links of the footer. See [data-view] of #contact in components/world/scene.css.").toBeGreaterThanOrEqual(0);
+    const sign = chest(page).getByText("Open my resume"),
+      link = page.locator("footer").getByRole("link", { name: "LinkedIn" });
+    await expect
+      .poll(async () => {
+        const a = await sign.boundingBox(),
+          b = await link.boundingBox();
+        return a && b ? Math.round(b.y - a.y - a.height) : "not there";
+      }, "The sign lies on the links of the footer. See [data-view] of #contact in components/world/scene.css.")
+      .toBeGreaterThanOrEqual(0);
   });
 }

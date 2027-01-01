@@ -1,10 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
 import type { Visitor } from "@/tests/e2e/site";
 
-const PORT = Number(process.env.PORT ?? 3700), HOME = `http://localhost:${PORT}`;
+const PORT = Number(process.env.PORT ?? 3700),
+  HOME = `http://localhost:${PORT}`;
 const serve = `node_modules/.bin/next start -p ${PORT}`;
 /** The real graphics chip, also without a window. Drawn by the processor instead, six pages at once make the whole computer slow. */
-const CHIP = ["--enable-gpu", "--ignore-gpu-blocklist", ...(process.platform === "darwin" ? ["--use-angle=metal"] : [])];
+const CHIP = [
+  "--enable-gpu",
+  "--ignore-gpu-blocklist",
+  ...(process.platform === "darwin" ? ["--use-angle=metal"] : []),
+];
 /** These look at the 3D world itself */
 const WORLD = ["**/3d*.e2e.ts", "**/scroll.e2e.ts"];
 const desktop = { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, launchOptions: { args: CHIP } };

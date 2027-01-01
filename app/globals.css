@@ -27,7 +27,11 @@
   --glass-dawn-low: rgba(84, 44, 40, 0.88);
   --glass-line: rgba(160, 190, 230, 0.3); /* its edge, before any light falls on it */
   --glass-chip: rgba(22, 42, 70, 0.94); /* small things: tabs, folds, the names over the ships */
-  --pane: linear-gradient(180deg, #152743, #0b1729); /* the same glass, solid: other pages, weak devices, less transparency */
+  --pane: linear-gradient(
+    180deg,
+    #152743,
+    #0b1729
+  ); /* the same glass, solid: other pages, weak devices, less transparency */
 
   /* Words */
   --text-primary: #f5f5f7;
@@ -113,7 +117,6 @@
   --color-surface: var(--surface);
   --color-primary: var(--text-primary);
   --color-muted: var(--text-muted);
-  --color-border: var(--border);
   --color-line: var(--line);
   --color-fill: var(--fill);
   --color-fill-strong: var(--fill-strong);
@@ -125,7 +128,8 @@
   --color-violet: var(--violet);
   --color-white: var(--white);
   --color-black: var(--black);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-mono);
 }
 
@@ -204,7 +208,8 @@
   --shadow-shine: inset 0 1px 0 var(--fill-strong); /* light on the upper rim */
   --shadow-card: inset 0 1px 0 var(--fill), inset 0 0 0 1px var(--fill);
   --shadow-button: inset 0 1px 0 var(--fill-strong), inset 0 0 0 1px var(--fill);
-  --shadow-pane: inset 0 1px 0 color-mix(in srgb, var(--starlight) 32%, transparent), inset 0 0 0 1px var(--line); /* moonlight on the rim of a solid pane */
+  --shadow-pane:
+    inset 0 1px 0 color-mix(in srgb, var(--starlight) 32%, transparent), inset 0 0 0 1px var(--line); /* moonlight on the rim of a solid pane */
   --shadow-chip: inset 0 0 0 1px color-mix(in srgb, var(--starlight) 55%, transparent); /* small glass on open water: at least 3 to 1 against it */
   --shadow-float: 0 24px 64px -16px rgba(0, 0, 0, 0.7); /* lies above the page */
   --shadow-glow: 0 0 32px color-mix(in srgb, var(--gold) 45%, transparent); /* chosen, and lit */
@@ -261,7 +266,16 @@ html {
 body {
   background: var(--bg);
   color: var(--text-primary);
-  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), system-ui, sans-serif);
+  font-family: var(
+    --font-sans,
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    "SF Pro Display",
+    var(--font-inter),
+    system-ui,
+    sans-serif
+  );
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -281,7 +295,8 @@ body {
   background: var(--accent);
   color: var(--white);
   border-radius: 0 0 var(--radius-small) var(--radius-small);
-  font-size: var(--text-sm); line-height: var(--text-sm--line-height);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
   font-weight: var(--font-weight-semibold);
   transition: transform var(--time-fast);
 }
@@ -292,12 +307,21 @@ body {
 
 /* Someone who set the colours of their device: every button gets the same colours, so the chosen one keeps two of their own */
 @media (forced-colors: active) {
-  button[aria-pressed="true"], [aria-current]:not([aria-current="false"]) { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; }
-  button[aria-pressed="true"] *, [aria-current]:not([aria-current="false"]) * { color: inherit !important; }
+  button[aria-pressed="true"],
+  [aria-current]:not([aria-current="false"]) {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+  button[aria-pressed="true"] *,
+  [aria-current]:not([aria-current="false"]) * {
+    color: inherit !important;
+  }
 }
 
 @media (pointer: coarse) {
-  a, button {
+  a,
+  button {
     min-height: 48px;
     min-width: 48px;
   }
@@ -327,18 +351,73 @@ body {
 
 /* ── The sky behind every page ──────────────────────────────── */
 /* Night at the top. As you scroll, first light comes up, and the home page ends at sunrise. */
-.ambient-glow { position: fixed; inset: 0; z-index: var(--layer-sky); pointer-events: none; background: linear-gradient(180deg, var(--bg) 0%, var(--panel) 55%, var(--horizon) 100%); }
-.ambient-glow::before, .ambient-glow::after { content: ""; position: absolute; inset: 0; }
-.ambient-glow::before { opacity: .55; background-image: radial-gradient(1px 1px at 42px 68px, var(--white), transparent), radial-gradient(1px 1px at 188px 214px, var(--starlight), transparent), radial-gradient(1.5px 1.5px at 301px 96px, var(--white), transparent), radial-gradient(1px 1px at 402px 322px, var(--gold-bright), transparent), radial-gradient(1px 1px at 96px 388px, var(--starlight), transparent), radial-gradient(1px 1px at 268px 446px, var(--white), transparent), radial-gradient(1.5px 1.5px at 466px 184px, var(--starlight), transparent); background-size: 520px 480px; mask-image: linear-gradient(black 30%, transparent 92%); }
+.ambient-glow {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-sky);
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--panel) 55%, var(--horizon) 100%);
+}
+.ambient-glow::before,
+.ambient-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.ambient-glow::before {
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1px 1px at 42px 68px, var(--white), transparent),
+    radial-gradient(1px 1px at 188px 214px, var(--starlight), transparent),
+    radial-gradient(1.5px 1.5px at 301px 96px, var(--white), transparent),
+    radial-gradient(1px 1px at 402px 322px, var(--gold-bright), transparent),
+    radial-gradient(1px 1px at 96px 388px, var(--starlight), transparent),
+    radial-gradient(1px 1px at 268px 446px, var(--white), transparent),
+    radial-gradient(1.5px 1.5px at 466px 184px, var(--starlight), transparent);
+  background-size: 520px 480px;
+  mask-image: linear-gradient(black 30%, transparent 92%);
+}
 /* by hand: the colours of one sunrise */
-.ambient-glow::after { opacity: 0; background: radial-gradient(120% 60% at 50% 108%, rgba(255, 178, 110, .34), rgba(196, 110, 120, .18) 45%, transparent 75%), linear-gradient(180deg, transparent 30%, rgba(58, 70, 122, .32)); }
-@supports (animation-timeline: scroll()) { .ambient-glow::after { animation: first-light linear both; animation-timeline: scroll(root); } .ambient-glow::before { animation: stars-out linear both; animation-timeline: scroll(root); } }
-@keyframes first-light { 0%, 25% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes stars-out { 0%, 40% { opacity: .55; } 100% { opacity: .12; } }
+.ambient-glow::after {
+  opacity: 0;
+  background:
+    radial-gradient(120% 60% at 50% 108%, rgba(255, 178, 110, 0.34), rgba(196, 110, 120, 0.18) 45%, transparent 75%),
+    linear-gradient(180deg, transparent 30%, rgba(58, 70, 122, 0.32));
+}
+@supports (animation-timeline: scroll()) {
+  .ambient-glow::after {
+    animation: first-light linear both;
+    animation-timeline: scroll(root);
+  }
+  .ambient-glow::before {
+    animation: stars-out linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes first-light {
+  0%,
+  25% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes stars-out {
+  0%,
+  40% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0.12;
+  }
+}
 
 /* ── Glass that stands still: boxes on pages without the 3D world ── */
 @media (prefers-contrast: more) {
-  .card-glow { box-shadow: inset 0 0 0 1px var(--text-primary); }
+  .card-glow {
+    box-shadow: inset 0 0 0 1px var(--text-primary);
+  }
 }
 
 /* Content dissolves as it scrolls under the menu, instead of meeting a hard edge */
@@ -355,11 +434,15 @@ body {
 
 @keyframes rise {
   /* Never hidden: these are the first words, and a slow phone should show them at once */
-  from { transform: translateY(var(--rise-from, 8px)); }
+  from {
+    transform: translateY(var(--rise-from, 8px));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise { animation: none; }
+  .rise {
+    animation: none;
+  }
 }
 
 /* ── Touch and keyboard ─────────────────────────────────────── */
@@ -380,7 +463,11 @@ button,
   outline-offset: 2px;
 }
 
-h1, h2, h3 { text-wrap: balance; }
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
 
 /* ── Press feedback, buttons and links ──────────────────────── */
 .pressable,
@@ -421,14 +508,25 @@ h1, h2, h3 { text-wrap: balance; }
 .btn-secondary {
   color: var(--text-primary);
   background: var(--fill);
-  box-shadow:
-    var(--shadow-button);
+  box-shadow: var(--shadow-button);
 }
 
-.nav-link { transition: color var(--time-fast) ease; }
+.nav-link {
+  transition: color var(--time-fast) ease;
+}
 /* by hand: large text, set by the visitor. The menu grows until it is as wide as the screen, so Resume at its end can always be reached */
-header nav > a { font-size: min(var(--text-base), 5vw); }
-@media (min-width: 1024px) { header nav > a { font-size: min(var(--text-base), 1.6vw); } .nav-link { padding-inline: min(var(--spacing-4), 1.6vw); font-size: min(var(--text-sm), 1.6vw); } }
+header nav > a {
+  font-size: min(var(--text-base), 5vw);
+}
+@media (min-width: 1024px) {
+  header nav > a {
+    font-size: min(var(--text-base), 1.6vw);
+  }
+  .nav-link {
+    padding-inline: min(var(--spacing-4), 1.6vw);
+    font-size: min(var(--text-sm), 1.6vw);
+  }
+}
 
 /* ── Cards ──────────────────────────────────────────────────── */
 .card-glow {
@@ -437,7 +535,10 @@ header nav > a { font-size: min(var(--text-base), 5vw); }
   box-shadow: var(--shadow-pane);
 }
 /* On the home page a card is lit by the world, see components/world/boxes.css */
-.card-glow:has(> .lit) { background: none; box-shadow: none; }
+.card-glow:has(> .lit) {
+  background: none;
+  box-shadow: none;
+}
 
 .card-glow::after {
   content: "";
@@ -455,16 +556,32 @@ header nav > a { font-size: min(var(--text-base), 5vw); }
 }
 
 .card-lift,
-.card-arrow { transition: transform var(--time-fast) var(--ease-out-strong); }
+.card-arrow {
+  transition: transform var(--time-fast) var(--ease-out-strong);
+}
 
 @media (hover: hover) and (pointer: fine) {
-  .btn-primary:hover { background: var(--action-bright); }
-  .btn-secondary:hover { background: var(--fill); }
-  .nav-link:hover { color: var(--text-primary); }
-  .contact-link:hover { background: var(--fill); }
-  .card-glow:hover::after { opacity: 1; }
-  .card-lift:hover { transform: translateY(-4px); }
-  .group:hover .card-arrow { transform: translateX(4px); }
+  .btn-primary:hover {
+    background: var(--action-bright);
+  }
+  .btn-secondary:hover {
+    background: var(--fill);
+  }
+  .nav-link:hover {
+    color: var(--text-primary);
+  }
+  .contact-link:hover {
+    background: var(--fill);
+  }
+  .card-glow:hover::after {
+    opacity: 1;
+  }
+  .card-lift:hover {
+    transform: translateY(-4px);
+  }
+  .group:hover .card-arrow {
+    transform: translateX(4px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -472,11 +589,15 @@ header nav > a { font-size: min(var(--text-base), 5vw); }
   .btn-primary:active,
   .btn-secondary:active,
   .card-lift:hover,
-  .group:hover .card-arrow { transform: none; }
+  .group:hover .card-arrow {
+    transform: none;
+  }
 }
 
 /* ── Page transitions ───────────────────────────────────────── */
-::view-transition-old(.page-exit) { animation: page-fade var(--time-fast) ease both reverse; }
+::view-transition-old(.page-exit) {
+  animation: page-fade var(--time-fast) ease both reverse;
+}
 ::view-transition-new(.page-enter) {
   animation:
     page-fade var(--time-fast) ease 80ms both,
@@ -487,35 +608,71 @@ header nav > a { font-size: min(var(--text-base), 5vw); }
   animation-timing-function: var(--ease-in-out-strong);
 }
 
-@keyframes page-fade { from { opacity: 0; } }
-@keyframes page-rise { from { transform: translateY(16px); } }
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes page-rise {
+  from {
+    transform: translateY(16px);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-new(.page-enter) { animation: page-fade var(--time-fast) ease both; }
-  ::view-transition-group(.morph) { animation-duration: 0s; }
+  ::view-transition-new(.page-enter) {
+    animation: page-fade var(--time-fast) ease both;
+  }
+  ::view-transition-group(.morph) {
+    animation-duration: 0s;
+  }
 }
 
 /* The scene's own sky, on screen before the 3D has loaded */
-.night { background: linear-gradient(180deg, var(--bg) 0%, var(--sea) 62%, var(--panel) 63%, var(--bg) 100%); }
+.night {
+  background: linear-gradient(180deg, var(--bg) 0%, var(--sea) 62%, var(--panel) 63%, var(--bg) 100%);
+}
 
 /* The scenes have no edge: they dissolve into the page, whatever colour its sky has there */
-.world-end, #intro canvas { mask-image: linear-gradient(black 66%, transparent); }
-#intro canvas[data-scene] ~ .dusk { display: none; }
-#contact canvas { mask-image: linear-gradient(transparent, black 38%); }
+.world-end,
+#intro canvas {
+  mask-image: linear-gradient(black 66%, transparent);
+}
+#intro canvas[data-scene] ~ .dusk {
+  display: none;
+}
+#contact canvas {
+  mask-image: linear-gradient(transparent, black 38%);
+}
 
 /* There from the start, and gone as soon as someone has tried it */
-.steer-hint span { transition: opacity var(--time-long) ease; }
-[data-steered] .steer-hint span { opacity: 0; }
+.steer-hint span {
+  transition: opacity var(--time-long) ease;
+}
+[data-steered] .steer-hint span {
+  opacity: 0;
+}
 /* The flat picture cannot be steered */
-canvas:not([data-scene]) ~ .steer-hint { display: none; }
-@media (prefers-reduced-motion: reduce) { .steer-hint { display: none; } }
+canvas:not([data-scene]) ~ .steer-hint {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .steer-hint {
+    display: none;
+  }
+}
 
 /* The name is moonlit until the beam crosses it, then warm. --beam-x comes from the scene */
 .beam-text {
   /* by hand: moonlight on the letters, and the edge of the beam */
   color: transparent;
   background:
-    radial-gradient(circle 22rem at calc(var(--beam-x, 0.3) * 100vw - max(1rem, (100vw - 64rem) / 2)) 50%, var(--gold-bright) 0%, #ffe2ad 35%, transparent 100%),
+    radial-gradient(
+      circle 22rem at calc(var(--beam-x, 0.3) * 100vw - max(1rem, (100vw - 64rem) / 2)) 50%,
+      var(--gold-bright) 0%,
+      #ffe2ad 35%,
+      transparent 100%
+    ),
     linear-gradient(180deg, #e8eef8, #a9bad3);
   -webkit-background-clip: text;
   background-clip: text;
@@ -558,9 +715,15 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
   color: var(--text-muted);
 }
 
-.prose-custom ul { list-style: disc; }
-.prose-custom ol { list-style: decimal; }
-.prose-custom li::marker { color: var(--accent); }
+.prose-custom ul {
+  list-style: disc;
+}
+.prose-custom ol {
+  list-style: decimal;
+}
+.prose-custom li::marker {
+  color: var(--accent);
+}
 
 .prose-custom li {
   margin-bottom: var(--spacing-2);
@@ -613,26 +776,160 @@ canvas:not([data-scene]) ~ .steer-hint { display: none; }
 }
 
 /* The way back: a small bar that stays under the menu */
-.pb { display: flex; align-items: center; gap: var(--spacing-2); width: fit-content; max-width: 100%; padding: var(--spacing-1); border-radius: var(--radius-full); background: var(--pane); box-shadow: var(--shadow-pane), var(--shadow-float); }
-.pb { transition: transform var(--time-normal) var(--ease-out-strong), opacity var(--time-fast) ease; } .pb[data-hidden]:not(:focus-within) { transform: translateY(-64px); opacity: 0; pointer-events: none; }
-.pb a { display: flex; align-items: center; justify-content: center; gap: var(--spacing-2); min-width: 48px; height: 48px; border-radius: var(--radius-full); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); transition: background-color var(--time-fast) ease, transform var(--time-fast) var(--ease-out-strong); }
-.pb a:active { transform: scale(.96); }
-.pb-back { padding-right: var(--spacing-4); } .pb-back span { display: grid; place-items: center; width: 48px; height: 48px; margin-right: calc(var(--spacing-2) * -1); transition: transform var(--time-fast) var(--ease-out-strong); }
-@media (hover: hover) { .pb a:hover { background: var(--fill-strong); } .pb-back:hover span { transform: translateX(-3px); } }
-.pb > div { display: flex; border-left: 1px solid var(--fill-strong); padding-left: var(--spacing-2); }
-.pb b { line-height: var(--text-sm--line-height); max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-sm); font-weight: var(--font-weight-normal); color: var(--text-muted); opacity: 0; transition: max-width var(--time-slow) var(--ease-out-strong), opacity var(--time-fast) ease; } .pb[data-away] b { max-width: 40vw; opacity: 1; padding-right: var(--spacing-2); }
+.pb {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-full);
+  background: var(--pane);
+  box-shadow: var(--shadow-pane), var(--shadow-float);
+}
+.pb {
+  transition:
+    transform var(--time-normal) var(--ease-out-strong),
+    opacity var(--time-fast) ease;
+}
+.pb[data-hidden]:not(:focus-within) {
+  transform: translateY(-64px);
+  opacity: 0;
+  pointer-events: none;
+}
+.pb a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  min-width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: var(--font-weight-semibold);
+  transition:
+    background-color var(--time-fast) ease,
+    transform var(--time-fast) var(--ease-out-strong);
+}
+.pb a:active {
+  transform: scale(0.96);
+}
+.pb-back {
+  padding-right: var(--spacing-4);
+}
+.pb-back span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-right: calc(var(--spacing-2) * -1);
+  transition: transform var(--time-fast) var(--ease-out-strong);
+}
+@media (hover: hover) {
+  .pb a:hover {
+    background: var(--fill-strong);
+  }
+  .pb-back:hover span {
+    transform: translateX(-3px);
+  }
+}
+.pb > div {
+  display: flex;
+  border-left: 1px solid var(--fill-strong);
+  padding-left: var(--spacing-2);
+}
+.pb b {
+  line-height: var(--text-sm--line-height);
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--text-muted);
+  opacity: 0;
+  transition:
+    max-width var(--time-slow) var(--ease-out-strong),
+    opacity var(--time-fast) ease;
+}
+.pb[data-away] b {
+  max-width: 40vw;
+  opacity: 1;
+  padding-right: var(--spacing-2);
+}
 
 /* The point of a project, for someone who does not write code */
-.why { padding-left: var(--spacing-4); border-left: 2px solid var(--gold); } .why b { display: block; font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); color: var(--gold); }
+.why {
+  padding-left: var(--spacing-4);
+  border-left: 2px solid var(--gold);
+}
+.why b {
+  display: block;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: var(--font-weight-semibold);
+  color: var(--gold);
+}
 
 /* Pause button on a card's film */
-.film-pause { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-full); color: var(--text-soft); cursor: pointer; } .film-pause svg { box-sizing: content-box; padding: var(--spacing-2); border-radius: var(--radius-full); background: var(--raised); } .film-pause:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; } @media (hover: hover) { .film-pause:hover { color: var(--text-primary); } } @media (prefers-reduced-motion: reduce) { .film-pause { display: none; } }
+.film-pause {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  color: var(--text-soft);
+  cursor: pointer;
+}
+.film-pause svg {
+  box-sizing: content-box;
+  padding: var(--spacing-2);
+  border-radius: var(--radius-full);
+  background: var(--raised);
+}
+.film-pause:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .film-pause:hover {
+    color: var(--text-primary);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-pause {
+    display: none;
+  }
+}
 
 /* Buttons use the same line heights as the text around them */
-@layer base { button, .btn-primary, .btn-secondary { line-height: var(--text-base--line-height); } b, strong { font-weight: var(--font-weight-semibold); } input[type="range"] { accent-color: var(--gold); } }
+@layer base {
+  button,
+  .btn-primary,
+  .btn-secondary {
+    line-height: var(--text-base--line-height);
+  }
+  b,
+  strong {
+    font-weight: var(--font-weight-semibold);
+  }
+  input[type="range"] {
+    accent-color: var(--gold);
+  }
+}
 
 /* While a demo plays by itself, its caption takes the place of the back bar */
-body:has(.gd-bar[data-playing]) .pb { transform: translateY(-64px); opacity: 0; pointer-events: none; }
+body:has(.gd-bar[data-playing]) .pb {
+  transform: translateY(-64px);
+  opacity: 0;
+  pointer-events: none;
+}
 
 /* The page behind the open phone menu stays where it is */
-body:has(header[data-menu]) { overflow: hidden; }
+body:has(header[data-menu]) {
+  overflow: hidden;
+}

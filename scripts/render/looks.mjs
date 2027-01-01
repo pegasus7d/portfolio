@@ -11,8 +11,8 @@ import { MADE_OF } from "./gather.mjs";
 
 /** Rain that has not dried yet: pools in the low places, and a thin film around them */
 const WET = /* glsl */ `
-  float pool=fbm2(P.xz*1.25+7.)+.30*fbm2(P.xz*5.)-.06, film=smoothstep(.28,.46,pool); pool=smoothstep(.455,.50,pool);
-  wetness=max(film*.62,pool)*smoothstep(.35,.75,N.y);`;
+  float pool=fbm2(P.xz*1.25+7.)+.30*fbm2(P.xz*5.)-.06, film=smoothstep(.20,.40,pool); pool=smoothstep(.405,.455,pool);
+  wetness=max(film*.74,pool)*smoothstep(.35,.75,N.y);`;
 
 const WOOD = /* glsl */ `
   float s=own*97.; vec2 w=vec2(Q.x+s,Q.z+s*3.1); float side=step(.5,abs(Q.y)*40.)*Q.y;
@@ -25,6 +25,13 @@ const WOOD = /* glsl */ `
   bumpH=(grain*.0011+hair*.0003+ring*.0012-split*.0035+knot*.0012); rough=.58+.2*grain;`;
 
 const SALT = /* glsl */ `float salt=smoothstep(.56,.80,fbm2(P.xz*2.3+P.y+31.)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.8+vec3(.035),salt*.5);`;
+
+/** Wood that has been to sea and back: grey where rain and sun reach it, dark at its ends, stained by what stood on it, and rubbed bare at the edges */
+const OLD = /* glsl */ `
+  float grey=fbm3(P*3.1+own*23.), stain=fbm3(P*1.7+own*5.+11.), rub=fbm3(P*19.+own*3.);
+  float lum=dot(diffuseColor.rgb,vec3(.3,.5,.2)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.05,1.,.93)*lum,smoothstep(.34,.64,grey)*.75);
+  diffuseColor.rgb*=1.-.62*smoothstep(.46,.68,stain); diffuseColor.rgb*=.74+.5*rub;
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.066,.028),smoothstep(.62,.80,fbm2(vec2((P.x+P.z)*26.,P.y*1.6+own*7.))+.1*rub)*.55);`;
 
 /** Oil paint on boards: brush lines, chips down to the wood, rust or dirt running down */
 const PAINTED = /* glsl */ `
@@ -53,12 +60,20 @@ const NEW_LOOKS = {
   cloth: /* glsl */ `vec2 c=Q.xy*700.; float weave=.5+.5*sin(c.x)*sin(c.y), t=fbm3(Q*6.+own*3.); diffuseColor.rgb*=(.75+.3*weave)*(.6+.7*t); rough=.95; bumpH=weave*.0005;`,
   paper: /* glsl */ `float t=fbm2(Q.xz*9.+own), f=vn(Q.xz*300.); diffuseColor.rgb*=vec3(1.,.93,.78)*(.80+.3*t)*(.95+.07*f); rough=.9; bumpH=f*.0002;`,
   // A crate: boards of wood, and its mark pressed on with ink that has worn
-  crate: WOOD,
+  crate: `${WOOD}${OLD}${SALT}`,
   ink: "diffuseColor.rgb=vec3(.012,.014,.022); rough=.7;",
 };
-const LIVE_LOOKS = { plain: PLAIN, worn: `${WORN} rough=.55; metal=.05;`, rock: `${ROCK} rough=mix(.9,.28,wet); `, paint: `${PAINT} rough=.7;`, grass: `${GRASS} rough=1.;` };
+const LIVE_LOOKS = {
+  plain: PLAIN,
+  worn: `${WORN} rough=.55; metal=.05;`,
+  rock: `${ROCK} rough=mix(.9,.28,wet); `,
+  paint: `${PAINT} rough=.7;`,
+  grass: `${GRASS} rough=1.;`,
+};
 
-const cases = Object.entries({ ...LIVE_LOOKS, ...NEW_LOOKS }).map(([name, look]) => `case ${MADE_OF[name]}: { ${look} } break;`).join("\n");
+const cases = Object.entries({ ...LIVE_LOOKS, ...NEW_LOOKS })
+  .map(([name, look]) => `case ${MADE_OF[name]}: { ${look} } break;`)
+  .join("\n");
 
 export const LOOKS = /* glsl */ `
 vec4 diffuseColor; float bumpH, rough, metal, wetness;

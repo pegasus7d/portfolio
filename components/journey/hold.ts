@@ -10,17 +10,23 @@ import { onTrip } from "./trip";
  */
 export function holdPlace() {
   /** `share` is how far into the chapter the reader is, from where it rests: 0 is exactly at rest */
-  let place: { id: JourneyStepId; share: number } | undefined, own = -1, later: ReturnType<typeof setTimeout> | undefined;
+  let place: { id: JourneyStepId; share: number } | undefined,
+    own = -1,
+    later: ReturnType<typeof setTimeout> | undefined;
   const remember = () => {
     const y = window.scrollY;
     // The jump made below is not the reader's
     if (Math.abs(y - own) < 2) return;
     own = -1;
-    const here = chapterHere(), rest = here && restOf(here.id), el = here && document.getElementById(here.id);
-    if (here && el && typeof rest === "number") place = { id: here.id, share: Math.abs(y - rest) < 24 ? 0 : (y - rest) / el.offsetHeight };
+    const here = chapterHere(),
+      rest = here && restOf(here.id),
+      el = here && document.getElementById(here.id);
+    if (here && el && typeof rest === "number")
+      place = { id: here.id, share: Math.abs(y - rest) < 24 ? 0 : (y - rest) / el.offsetHeight };
   };
   const goBack = () => {
-    const rest = place && restOf(place.id), el = place && document.getElementById(place.id);
+    const rest = place && restOf(place.id),
+      el = place && document.getElementById(place.id);
     if (!place || !el || rest === null || rest === undefined || onTrip()) return;
     const y = Math.round(onPage(rest + place.share * el.offsetHeight));
     if (Math.abs(y - window.scrollY) < 2) return;
@@ -33,10 +39,16 @@ export function holdPlace() {
     const y = window.scrollY;
     clearTimeout(later);
     // Not if the reader has scrolled on in the meantime: that would pull them back
-    later = setTimeout(() => { if (Math.abs(window.scrollY - y) < 2) goBack(); }, 250);
+    later = setTimeout(() => {
+      if (Math.abs(window.scrollY - y) < 2) goBack();
+    }, 250);
   };
   remember();
   window.addEventListener("scroll", remember, { passive: true });
   window.addEventListener("resize", resized);
-  return () => { clearTimeout(later); window.removeEventListener("scroll", remember); window.removeEventListener("resize", resized); };
+  return () => {
+    clearTimeout(later);
+    window.removeEventListener("scroll", remember);
+    window.removeEventListener("resize", resized);
+  };
 }

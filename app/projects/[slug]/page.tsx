@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GithubIcon } from "@/components/icons";
 import PageBar from "@/components/layout/PageBar";
+import Aboard from "@/components/projects/Aboard";
 import SystemDiagram from "@/components/projects/SystemDiagram";
 import Demo, { SkillsDemo } from "@/components/demos";
 import { hasDemo } from "@/components/demos/slugs";
@@ -46,46 +47,42 @@ export default async function ProjectPage({ params }: Props) {
   const previous = all[(at - 1 + all.length) % all.length];
 
   return (
-    <article className="pb-20 pt-6 sm:pb-24 md:pb-32">
+    <article className="ab pb-20 pt-6 sm:pb-24 md:pb-32">
+      <Aboard slug={slug} />
       <div className="sticky top-20 z-bar mx-auto h-14 w-full max-w-5xl px-4 sm:px-6">
-      <PageBar
-        back={{ href: "/#projects", title: "Projects" }}
-        title={project.title}
-        previous={previous && { href: `/projects/${previous.slug}`, title: previous.title }}
-        next={next && { href: `/projects/${next.slug}`, title: next.title }}
-      />
+        <PageBar
+          back={{ href: "/#skills", title: "Harbour" }}
+          title={project.title}
+          previous={previous && { href: `/projects/${previous.slug}`, title: previous.title }}
+          next={next && { href: `/projects/${next.slug}`, title: next.title }}
+        />
       </div>
       <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
-
-      <header className="mt-10">
-        <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
-          <h1 className="w-fit text-4xl font-bold sm:text-5xl">{project.title}</h1>
-        </ViewTransition>
-        <p className="mt-4 max-w-2xl text-balance text-xl text-primary/80">{project.summary}</p>
-        {project.why && <p className="why mt-6 max-w-2xl text-balance text-base text-primary"><b>Why it matters</b>{project.why}</p>}
-        <div className="mt-6 flex flex-wrap gap-2">
-          {project.stack.map((tech) => (
-            <span
-              key={tech}
-              className="rounded-full border border-border bg-surface px-2 py-1 text-xs text-muted"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
-        {project.repo && (
-          <a
-            href={project.repo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-secondary mt-6"
-          >
-            <GithubIcon size={16} />
-            View on GitHub
-          </a>
-        )}
-      </header>
-
+        <header className="ab-words">
+          <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
+            <h1 className="w-fit text-4xl font-bold sm:text-5xl">{project.title}</h1>
+          </ViewTransition>
+          <p className="mt-4 text-balance text-xl">{project.summary}</p>
+          {project.why && (
+            <p className="why mt-6 text-balance text-base">
+              <b>Why it matters</b>
+              {project.why}
+            </p>
+          )}
+          <div className="mt-6 flex flex-wrap gap-2">
+            {project.stack.map((tech) => (
+              <span key={tech} className="ab-chip">
+                {tech}
+              </span>
+            ))}
+          </div>
+          {project.repo && (
+            <a href={project.repo} target="_blank" rel="noopener noreferrer" className="btn-secondary mt-6">
+              <GithubIcon size={16} />
+              View on GitHub
+            </a>
+          )}
+        </header>
       </div>
 
       {hasDemo(slug) && !project.video && (
@@ -95,95 +92,92 @@ export default async function ProjectPage({ params }: Props) {
       )}
 
       <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
+        {project.story && (
+          <section className="mt-10" aria-label="The story in short">
+            <Story lines={project.story} />
+          </section>
+        )}
 
-      {project.story && (
-        <section className="mt-10" aria-label="The story in short">
-          <Story lines={project.story} />
-        </section>
-      )}
+        {project.proof && (
+          <section className="mt-10">
+            <h2 className="mb-4 text-xl font-semibold">What changed</h2>
+            <Proof items={project.proof} />
+          </section>
+        )}
 
-      {project.proof && (
-        <section className="mt-10">
-          <h2 className="mb-4 text-xl font-semibold">What changed</h2>
-          <Proof items={project.proof} />
-        </section>
-      )}
+        {slug === "cimba" && (
+          <section className="mt-16">
+            <h2 className="mb-4 text-xl font-semibold">The story so far</h2>
+            <Chapters />
+          </section>
+        )}
 
-      {slug === "cimba" && (
-        <section className="mt-16">
-          <h2 className="mb-4 text-xl font-semibold">The story so far</h2>
-          <Chapters />
-        </section>
-      )}
+        {slug === "cimba" && (
+          <section id="skills" className="mt-16 scroll-mt-24">
+            <h2 className="mb-4 text-xl font-semibold">Skills I wrote for Claude Code</h2>
+            <SkillsDemo />
+          </section>
+        )}
 
-      {slug === "cimba" && (
-        <section id="skills" className="mt-16 scroll-mt-24">
-          <h2 className="mb-4 text-xl font-semibold">Skills I wrote for Claude Code</h2>
-          <SkillsDemo />
-        </section>
-      )}
-
-      {project.diagram && (
-        <section className="mt-10">
-          <h2 className="mb-4 text-xl font-semibold">How it works</h2>
-          <SystemDiagram steps={project.diagram} label={`How ${project.title} works`} />
-        </section>
-      )}
+        {project.diagram && (
+          <section className="mt-10">
+            <h2 className="mb-4 text-xl font-semibold">How it works</h2>
+            <SystemDiagram steps={project.diagram} label={`How ${project.title} works`} />
+          </section>
+        )}
       </div>
 
       {project.video && <FilmStory />}
 
       <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
-      {project.video && (
-        <figure id="film" className="mt-10 scroll-mt-24">
-          <video
-            controls
-            preload="none"
-            playsInline
-            poster={project.video.poster}
-            src={project.video.src}
-            className="aspect-video w-full rounded-card bg-black"
-          />
-          <figcaption className="mt-4 text-center text-xs text-muted">
-            {project.video.caption}
-          </figcaption>
-        </figure>
-      )}
+        {project.video && (
+          <figure id="film" className="mt-10 scroll-mt-24">
+            <video
+              controls
+              preload="none"
+              playsInline
+              poster={project.video.poster}
+              src={project.video.src}
+              className="aspect-video w-full rounded-card bg-black"
+            />
+            <figcaption className="mt-4 text-center text-xs text-muted">{project.video.caption}</figcaption>
+          </figure>
+        )}
       </div>
 
       {project.video && (
         <section aria-labelledby="try" className="mx-auto mt-16 w-full max-w-5xl px-4 sm:px-6">
-          <h2 id="try" className="mb-4 text-xl font-semibold">Now try to break it</h2>
+          <h2 id="try" className="mb-4 text-xl font-semibold">
+            Now try to break it
+          </h2>
           <Demo slug={slug} />
         </section>
       )}
 
       <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
+        <div className="prose-custom mt-10 max-w-3xl" dangerouslySetInnerHTML={{ __html: short }} />
+        {long && (
+          <details className="full-story mt-6">
+            <summary>Read the full story</summary>
+            <div className="prose-custom mt-4 max-w-3xl" dangerouslySetInnerHTML={{ __html: long }} />
+          </details>
+        )}
 
-      <div
-        className="prose-custom mt-10 max-w-3xl"
-        dangerouslySetInnerHTML={{ __html: short }}
-      />
-      {long && (
-        <details className="full-story mt-6">
-          <summary>Read the full story</summary>
-          <div className="prose-custom mt-4 max-w-3xl" dangerouslySetInnerHTML={{ __html: long }} />
-        </details>
-      )}
-
-      {next && <Link
-        href={`/projects/${next.slug}`}
-        className="pressable card-glow group mt-16 flex items-center justify-between gap-6 rounded-card p-6"
-      >
-        <span className="min-w-0">
-          <span className="block text-sm text-muted">Next project</span>
-          <span className="mt-1 block text-xl font-semibold">{next.title}</span>
-          <span className="mt-1 block text-sm text-primary/65">{next.summary}</span>
-        </span>
-        <span className="card-arrow text-link" aria-hidden="true">
-          &rarr;
-        </span>
-      </Link>}
+        {next && (
+          <Link
+            href={`/projects/${next.slug}`}
+            className="pressable card-glow group mt-16 flex items-center justify-between gap-6 rounded-card p-6"
+          >
+            <span className="min-w-0">
+              <span className="block text-sm text-muted">Next project</span>
+              <span className="mt-1 block text-xl font-semibold">{next.title}</span>
+              <span className="mt-1 block text-sm text-primary/65">{next.summary}</span>
+            </span>
+            <span className="card-arrow text-link" aria-hidden="true">
+              &rarr;
+            </span>
+          </Link>
+        )}
       </div>
     </article>
   );

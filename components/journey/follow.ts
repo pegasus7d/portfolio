@@ -10,7 +10,8 @@ function placeKept(): Place | undefined {
   if (typeof state !== "object" || !state || !("reader" in state)) return undefined;
   const { reader } = state;
   if (typeof reader !== "object" || !reader || !("id" in reader) || !("past" in reader)) return undefined;
-  const { id, past } = reader, chapter = CHAPTERS.find((c) => c.id === id);
+  const { id, past } = reader,
+    chapter = CHAPTERS.find((c) => c.id === id);
   return chapter && typeof past === "number" ? { id: chapter.id, past } : undefined;
 }
 /** Writes down where the reader stands, with this address. Back, Forward and loading again find it there. */
@@ -29,8 +30,7 @@ export function followReader() {
   // Look sections up on every update: some mount later than this effect runs
   function update() {
     const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    const progress =
-      scrollable <= 0 ? 1 : share(window.scrollY / scrollable);
+    const progress = scrollable <= 0 ? 1 : share(window.scrollY / scrollable);
 
     let activeId: JourneyStepId = CHAPTERS[0].id;
     if (progress > 0.995) {
@@ -52,7 +52,8 @@ export function followReader() {
       // Someone who presses a link right after scrolling is already on the next page, and its address is not ours to write
       if (isSettling() || window.location.pathname !== "/") return;
       keepPlace();
-      if (window.location.hash !== hash) window.history.replaceState(window.history.state, "", `/${window.location.search}${hash}`);
+      if (window.location.hash !== hash)
+        window.history.replaceState(window.history.state, "", `/${window.location.search}${hash}`);
     }, 300);
   }
   // A link to a section, clicked here or opened from somewhere else
