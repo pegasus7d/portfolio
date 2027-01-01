@@ -16,7 +16,6 @@ import type { Extra } from "./index";
 const OUTPUT = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n";
 /** Where the waves hit the island, in degrees around it, as the viewer in the storm sees it. And how hard. */
 const HITS = [
-  [152, 0.9],
   [176, 1.25],
   [199, 0.75],
   [222, 1.15],
@@ -47,12 +46,13 @@ function buildCloud(u: Shared, much: { value: number }, free: { value: Vector2 }
         float thick=min(half1-abs(q.x-.04)+(n-.55)*.75+(big-.5)*.30, (.95-q.y+(n-.5)*.16)*1.2);
         // Its foot hangs in strings of rain and is gone before it reaches the sea
         float rain=vn(vec2(q.x*26.+q.y*3.,q.y*2.5-uTime*.5)), foot=smoothstep(.05,.34,vQ.y+(rain-.5)*.14);
-        float a=smoothstep(.0,.13,thick)*smoothstep(.0,.14,vQ.x)*smoothstep(1.,.86,vQ.x)*smoothstep(1.,.95,vQ.y)*foot*foot;
+        float a=smoothstep(.0,.26,thick)*smoothstep(.0,.14,vQ.x)*smoothstep(1.,.86,vQ.x)*smoothstep(1.,.95,vQ.y)*foot*foot;
         vec2 to=q+vec2(-.045,.075); float up=puff(to*2.5+vn(to*3.3+move*.6+3.)*.42+move);
         float moon=clamp((n-up)*3.+.30,0.,1.)*(.35+.65*smoothstep(.05,.7,q.y));
-        vec3 c=mix(vec3(.016,.023,.032),vec3(.120,.150,.190),moon);
-        float core=length((q-vec2(.10,.50))*vec2(1.5,1.)), deep=exp(-core*core*7.)+.5*exp(-length((q-vec2(-.14,.24))*vec2(1.,1.6))*6.);
-        c+=vec3(.62,.72,.92)*uFlash*(min(deep,.8)*(.25+2.6*pow(n,3.))+.30*exp(-core*core*1.6)*(.5+n));
+        vec3 c=mix(vec3(.016,.023,.032),vec3(.078,.098,.128),moon);
+        float core=length((q-vec2(.10,.38))*vec2(1.5,1.)), deep=exp(-core*core*7.)+.5*exp(-length((q-vec2(-.14,.24))*vec2(1.,1.6))*6.);
+        // The light is in its heart. Towards the edges the cloud is too thick, and below it there is only rain
+        c+=vec3(.35,.44,.62)*uFlash*min(deep,1.)*(.30+1.05*n*n)*smoothstep(.02,.40,thick)*smoothstep(.10,.34,vQ.y);
         // It is bright only where no words stand: below and to the right of them
         vec2 at=vec2(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y);
         c*=mix(.30,1.,smoothstep(uFree.x-.10,uFree.x+.02,at.x)*smoothstep(uFree.y-.05,uFree.y+.07,at.y));

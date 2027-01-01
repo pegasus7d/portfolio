@@ -98,14 +98,13 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     }
   };
 
-  /** ROUGH BUILD: the extras come when the first picture has been there for a while. `?extras=0` leaves them out, `?extras=sky` shows one. */
+  /** More to look at. It comes when the first picture has been there for a while, so nobody waits for it. */
   const sendForExtras = async (world: World) => {
-    const [{ buildExtras }, { slices }] = await Promise.all([import("./world/extras"), import("./world/breathe")]);
-    const only = new URLSearchParams(window.location.search).get("extras"),
-      made = await buildExtras(world.kit.u, world.kit.glow, world.kit.shore, slices());
-    if (!left()) await world.join(made.filter((e) => only === null || only.split(",").includes(e.name)));
-    if (!left()) scene.offer(made.length);
-    host.dataset.extras = "there";
+    const [{ buildExtras }, { slices }] = await Promise.all([import("./world/extras"), import("./world/breathe")]),
+      extras = await buildExtras(world.kit.u, world.kit.glow, world.kit.shore, slices());
+    if (left()) return;
+    await world.join(extras);
+    if (!left()) scene.offer(extras.length);
   };
 
   const scene = runScene<World>({
@@ -213,7 +212,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
             return { wide: box?.offsetWidth ?? 0, high: box?.offsetHeight ?? 0 };
           }),
         };
-      world.extras = Number(host.dataset.show ?? extras);
+      world.extras = extras;
       // How much this device carries now, written down beside data-world, so it can be seen from outside
       if (host.dataset.carries !== `${world.extras}`) host.dataset.carries = `${world.extras}`;
       world.place = place;

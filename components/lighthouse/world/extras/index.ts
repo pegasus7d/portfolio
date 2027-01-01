@@ -33,7 +33,7 @@ export interface Extra {
   show(much: number): void;
 }
 
-/** ROUGH BUILD for the owner to choose from. The dearest comes first: it is the first to leave on a slow phone. */
+/** All of them. The dearest comes first: it is the first to leave on a slow phone. */
 export async function buildExtras(u: Shared, glow: Texture, shore: Float32Array, breathe: Breathe): Promise<Extra[]> {
   const soft = { ...u, uWarm: { value: u.uWarm.value.clone().multiplyScalar(0.16) } } as Shared;
   const storm = buildStorm(u, shore);

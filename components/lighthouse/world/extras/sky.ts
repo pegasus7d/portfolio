@@ -12,6 +12,7 @@ import {
   ShaderMaterial,
   Vector3,
 } from "three";
+import { smooth } from "@/lib/smooth";
 import { COMMON } from "@/components/lighthouse/world/glsl";
 import type { Shared } from "@/components/lighthouse/world/glsl";
 import { STARS } from "./catalogue";
@@ -73,7 +74,7 @@ function buildStars(u: Shared) {
 /** Half the width of the belt that is drawn, in radians. The band itself is narrower and fades out inside it. */
 const BELT = 0.3;
 /** The Milky Way: a long band with a dark lane along its middle. Only the points under the belt are worked out. */
-function buildMilkyWay(u: Shared) {
+function buildMilkyWay(u: Shared, much: { value: number }) {
   const pole = onSky(12.857, 27.13),
     middle = onSky(17.761, -28.94),
     side = new Vector3().crossVectors(pole, middle),
@@ -106,24 +107,26 @@ function buildMilkyWay(u: Shared) {
   return new Mesh(
     g,
     new ShaderMaterial({
-      uniforms: u,
+      uniforms: Object.assign({ uMuch: much }, u),
       transparent: true,
       depthWrite: false,
       side: DoubleSide,
       blending: AdditiveBlending,
-      vertexShader: /* glsl */ `${COMMON}${BEHIND} uniform mat3 uTurn; uniform float uStars; attribute vec2 aAt; varying vec2 vB; varying float vA;
+      vertexShader: /* glsl */ `${COMMON}${BEHIND} uniform mat3 uTurn; uniform float uStars; uniform float uMuch; attribute vec2 aAt; varying vec2 vB; varying float vA;
       void main(){ vec3 d=uTurn*position; vB=aAt;
-        vA=d.y<-.05?0.:uStars*starlight()*(1.-smoothstep(0.,.5,uStorm))*smoothstep(.0,.30,d.y)*clear(vec3(d.x,max(d.y,.0),d.z));
+        vA=d.y<-.05?0.:uStars*starlight()*(1.-smoothstep(0.,.5,uStorm))*uMuch*smoothstep(.0,mix(.60,.30,uMuch),d.y)*clear(vec3(d.x,max(d.y,.0),d.z));
         gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+d*1300.,1.); }`,
       fragmentShader: /* glsl */ `${COMMON} varying vec2 vB; varying float vA;
       void main(){ if(vA<.004) discard;
         // Along the band everything is long, across it short
         float l=vB.x, b=vB.y+.030*sin(l*2.3+1.)+.012*sin(l*7.1);
+        // Its edges are ragged: clouds of stars push out here and fall back there
+        b+=.08*(fbm2(vec2(l*6.5,vB.y*9.)+21.)-.47);
         float n=fbm2(vec2(l*9.,b*26.)+4.);
         float heart=pow(.5+.5*cos(l),2.), wide=mix(.060,.095,heart);
         float band=exp(-pow(b/wide,2.))*(.55+.75*heart)*(.45+1.1*n)+exp(-pow(b/.17,2.))*.16;
         // Dust in front of it: one dark lane that winds, splits and ends
-        float way=b-.014+.030*(vn(vec2(l*3.1,2.))-.5)+.018*(vn(vec2(l*11.,7.))-.5);
+        float way=b-.014+.045*(vn(vec2(l*4.3,vB.y*6.+2.))-.5)+.030*(vn(vec2(l*13.,vB.y*17.+7.))-.5);
         float lane=exp(-pow(way/(.006+.012*vn(vec2(l*5.,3.))),2.))*smoothstep(.34,.66,vn(vec2(l*4.6,9.))+.22*heart);
         band*=1.-.74*lane;
         // Stars too faint to stand alone: grain, not fog
@@ -140,7 +143,8 @@ function buildMilkyWay(u: Shared) {
 
 export function buildRealSky(u: Shared): Extra {
   const group = new Group(),
-    milk = buildMilkyWay(u),
+    much = { value: 1 },
+    milk = buildMilkyWay(u, much),
     stars = buildStars(u);
   for (const m of [milk, stars]) {
     m.frustumCulled = false;
@@ -154,9 +158,14 @@ export function buildRealSky(u: Shared): Extra {
     // Straight above the map only water is in the picture. In the storm the clouds are shut.
     here: ({ place, progress }) =>
       (place > 0.3 || progress < 0.92 ? 1 : 0) * (place > 2.9 && place < 3.3 ? 0 : 1) * (place > 3.95 ? 0 : 1),
-    show(much) {
-      group.visible = much > 0;
-      u.uStars.value = much;
+    // In the evening it stands upright behind the tower, as it truly does at that hour, and would look like a beam or a curtain.
+    // So it is only hinted at, and comes out as the night goes on
+    move({ place, progress }) {
+      much.value = place > 0 ? MathUtils.lerp(0.45, 1, smooth(0.2, 0.9, place)) : MathUtils.lerp(0.14, 0.45, progress);
+    },
+    show(now) {
+      group.visible = now > 0;
+      u.uStars.value = now;
     },
   };
 }
