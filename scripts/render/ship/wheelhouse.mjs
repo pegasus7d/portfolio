@@ -37,7 +37,8 @@ export function wheelhouse({ all, ship, lamps, floor, put, place, thing, some, v
   for (let k = 0; k < 9; k++) thing(slab(some(0.03, 0.06), some(0.2, 0.28), 0.18, 0.004), "cloth", [[0.25, 0.05, 0.035], [0.06, 0.1, 0.16], [0.2, 0.15, 0.06], [0.07, 0.12, 0.08]][k % 4], put(0.25 + k * 0.062, 2.31, -4.35, 0, 0, k === 8 ? 0.2 : 0));
   thing(spun([[0.02, 0.9], [0.07, 0.86], [0.17, 0.72], [0.2, 0.3], [0.24, 0], [0.22, 0]], 20), "cloth", [0.52, 0.33, 0.05], put(0.95, 1.95, -4.45));
   const cabin = V(...(ship.room?.lamp ?? [0.05, 2.98, -3.35])); thing(spun([[0.02, 0.1], [0.05, 0.09], [0.17, 0.0], [0.165, 0.0], [0.045, 0.08]], 32), "brass", [1, 1, 1], put(cabin.x, cabin.y + 0.02, cabin.z)); thing(drum(0.006, 0.006, 0.24, 8), "iron", COLOUR.iron, put(cabin.x, 3.2, cabin.z));
-  all.add(ball(0.045, 16), "bulb", { matrix: put(cabin.x, cabin.y, cabin.z), colour: WARM.map((c) => c * 30) }); lamps.push({ p: place(cabin), r: 0.05, light: WARM.map((c) => c * 5.2) });
+  // So strong that its amber edge is white too: this near, a round lamp with a clear edge looks like a plate
+  all.add(ball(0.045, 40), "bulb", { matrix: put(cabin.x, cabin.y, cabin.z), colour: WARM.map((c) => c * 250) }); lamps.push({ p: place(cabin), r: 0.05, light: WARM.map((c) => c * 5.2) });
 }
 
 /** The chart table below the windows: a chart held open, a compass, a mug and a pencil. Only when the eye is inside. */

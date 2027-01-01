@@ -11,8 +11,8 @@ import { MADE_OF } from "./gather.mjs";
 
 /** Rain that has not dried yet: pools in the low places, and a thin film around them */
 const WET = /* glsl */ `
-  float pool=fbm2(P.xz*1.25+7.)+.30*fbm2(P.xz*5.)-.13, film=smoothstep(.28,.46,pool); pool=smoothstep(.455,.50,pool);
-  wetness=max(film*.62,pool)*smoothstep(.80,.97,N.y);`;
+  float pool=fbm2(P.xz*1.25+7.)+.30*fbm2(P.xz*5.)-.06, film=smoothstep(.28,.46,pool); pool=smoothstep(.455,.50,pool);
+  wetness=max(film*.62,pool)*smoothstep(.35,.75,N.y);`;
 
 const WOOD = /* glsl */ `
   float s=own*97.; vec2 w=vec2(Q.x+s,Q.z+s*3.1); float side=step(.5,abs(Q.y)*40.)*Q.y;

@@ -18,11 +18,14 @@ export function lanterns({ all, ship, lamps, beam, edge, floor, put, thing }, { 
   for (const l of ship.lanterns) lantern(...l(floor, edge, beam, y0, S));
 }
 
+/** The outline of a bulb, from its socket down, as a smooth curve */
+const BULB = spun(curve([[0.013, 0, 0], [0.018, -0.014, 0], [0.028, -0.034, 0], [0.031, -0.05, 0], [0.025, -0.067, 0], [0.012, -0.077, 0], [0, -0.079, 0]], 26).map((p) => [Math.max(0, p.x), p.y]), 40);
+
 /** What this project is: many lights, all joined to one. Cables run from the mast to every side of the ship. */
 export function strings({ all, ship, lamps, beam, edge, put, place, thing }) {
   for (const [to, sag, n] of ship.strings(edge, beam)) {
     const points = hang(V(0, 6.32, -1.75), V(...to), sag, 60); thing(wire(points, 0.0055, 6), "rubber", COLOUR.black);
-    for (let k = 1; k < n; k++) { const p = points[Math.round((k / n) * 60)]; thing(drum(0.014, 0.017, 0.05, 14), "rubber", COLOUR.black, put(p.x, p.y - 0.024, p.z)); all.add(spun([[0.013, 0], [0.02, -0.014], [0.029, -0.036], [0.029, -0.05], [0.018, -0.068], [0, -0.074]], 36), "bulb", { matrix: put(p.x, p.y - 0.048, p.z), colour: WARM.map((c) => c * 26) }); lamps.push({ p: place(V(p.x, p.y - 0.09, p.z)), r: 0.03, light: WARM.map((c) => c * ship.string) }); }
+    for (let k = 1; k < n; k++) { const p = points[Math.round((k / n) * 60)]; thing(drum(0.014, 0.017, 0.05, 14), "rubber", COLOUR.black, put(p.x, p.y - 0.024, p.z)); all.add(BULB, "bulb", { matrix: put(p.x, p.y - 0.048, p.z), colour: WARM.map((c) => c * 26) }); lamps.push({ p: place(V(p.x, p.y - 0.09, p.z)), r: 0.03, light: WARM.map((c) => c * ship.string) }); }
   }
   all.add(ball(0.11, 24), "bulb", { matrix: put(0, 6.62, -1.75), colour: [60, 44, 26] }); lamps.push({ p: place(V(0, 6.62, -1.75)), r: 0.11, light: [5.5, 3.7, 1.9] });
 }

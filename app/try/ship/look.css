@@ -24,6 +24,9 @@
 .sh-choose a { display: flex; align-items: center; min-height: 2.5rem; padding: 0 var(--spacing-4); border-radius: var(--radius-full); color: var(--text-soft); font-size: var(--text-sm); line-height: var(--text-sm--line-height); white-space: nowrap; }
 .sh-choose a[aria-current] { background: var(--gold); color: var(--gold-ink); }
 
+/* Words on a picture: a soft shade behind them, so that no lit window shines through a letter */
+.sh-1 .sh-words::before, .sh-2 .sh-words::before { content: ""; position: absolute; z-index: -1; left: -4rem; top: -5rem; width: 39rem; height: 29rem; max-width: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 72%, transparent) 45%, transparent); pointer-events: none; }
+
 /* 1. On deck: the picture fills the first screen, and the words lie on the quiet water to the left. */
 .sh-1 .sh-scene { mask-image: linear-gradient(black 72%, transparent); }
 .sh-1 .sh-words { min-height: calc(min(100svh, 62.5vw) - 13rem); }
@@ -40,19 +43,20 @@
 @keyframes sh-turned-down { from { opacity: 0; } to { opacity: .9; } }
 
 /* 3. At the rail: a wide band of picture, and the words below it on the calm night. The quickest way to the text. */
-.sh-3 .sh-scene { height: min(66svh, 41.7vw); min-height: 27rem; mask-image: linear-gradient(black 78%, transparent); }
+.sh-3 .sh-scene { height: min(66svh, 41.7vw); min-height: 27rem; mask-image: linear-gradient(black 88%, transparent); }
 .sh-3 .sh-words { margin-top: calc(max(27rem, min(66svh, 41.7vw)) - 12rem); padding-bottom: var(--spacing-12); display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--spacing-12); }
 .sh-3 .sh-words > * { max-width: none; margin-top: var(--spacing-4); }
 .sh-3 .sh-words > h1 { grid-column: 1 / -1; margin-top: 0; }
 .sh-3 .sh-flame { left: 42%; top: 48%; width: 16%; aspect-ratio: 1; }
 .sh-3 .sh-lamp { left: 58%; top: 2%; width: 13%; aspect-ratio: 1; }
 
-/* On a phone every look starts with an upright picture, and the words come right after it. */
-@media (max-width: 767px) {
-  .sh .sh-scene { position: absolute; inset: -4rem 0 auto; height: 125vw; min-height: 0; mask-image: linear-gradient(black 66%, transparent); }
-  .sh .sh-words { display: block; min-height: 0; margin-top: calc(125vw - 13.5rem); padding-bottom: var(--spacing-10); }
+/* On a phone or an upright tablet every look starts with an upright picture, and the words come right after it. */
+@media (max-width: 1023px) {
+  .sh { --high: min(125vw, 62svh); }
+  .sh .sh-scene { position: absolute; inset: -4rem 0 auto; height: var(--high); min-height: 0; mask-image: linear-gradient(black 66%, transparent); }
+  .sh .sh-words { display: block; min-height: 0; margin-top: calc(var(--high) - 13.5rem); padding-bottom: var(--spacing-10); }
   .sh .sh-words > * + * { margin-top: var(--spacing-6); }
-  .sh-2 .sh-room { display: none; }
+  .sh .sh-words::before, .sh-2 .sh-room { display: none; }
   .sh .sh-flame, .sh .sh-lamp { display: none; }
   .sh-words, .sh-below { padding-right: var(--spacing-4); padding-left: var(--spacing-4); }
   .sh-choose a { padding: 0 var(--spacing-3); font-size: var(--text-xs); line-height: var(--text-xs--line-height); }

@@ -24,8 +24,8 @@ import { PLACES } from "./render/places.mjs";
 const words = process.argv.slice(2), jobs = [];
 for (let i = 0; i < words.length; i += 4) { const [name, size = "", rounds, picture] = words.slice(i, i + 4), [wide, high] = size.split("x").map(Number); jobs.push({ name, size, wide, high, most: Number(rounds), picture }); }
 if (!jobs.length || jobs.some((j) => !j.picture || !j.wide || !j.high || !j.most)) { console.error("Say what to make: node scripts/render.mjs deck 1440x900 64 picture.png"); process.exit(1); }
-/** A push runs every check on this Mac. The pictures can wait. */
-const pushing = () => spawnSync("pgrep", ["-f", "scripts/ci.mjs"]).status === 0;
+/** A push runs every check on this Mac. The pictures can wait. Only the check itself counts, not a shell that waits for it. */
+const pushing = () => spawnSync("pgrep", ["-f", "^([^ ]*/)?node [^ ]*scripts/ci[.]mjs"]).status === 0;
 if (pushing()) { console.error("Somebody is pushing, and that needs the whole Mac. No picture was written. Call it again later."); process.exit(1); }
 
 const CACHE = "node_modules/.cache/render", { look: tones, ...change } = JSON.parse(process.env.CHANGE ?? "{}"), seconds = Number(process.env.SECONDS ?? 45);

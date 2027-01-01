@@ -121,7 +121,8 @@ vec3 path(vec3 ro, vec3 rd){
     vec4 n0=at(uSkins,h.id*3), n1=at(uSkins,h.id*3+1), n2=at(uSkins,h.id*3+2); vec3 colour=vec3(n0.w,n1.w,n2.w), p=ro+rd*far;
     vec3 g=normalize(cross(b.xyz,c.xyz)), n=normalize(n0.xyz*(1.-h.uv.x-h.uv.y)+n1.xyz*h.uv.x+n2.xyz*h.uv.y); if(dot(g,rd)>0.) g=-g; if(dot(n,g)<0.) n=-n;
     if(kind==${MADE_OF.glow}){ sum+=left*(clear?colour:min(colour,vec3(3.))); break; }
-    if(kind==${MADE_OF.bulb}){ if(lamps) sum+=left*colour; break; }
+    // Frosted glass around something hot: white in the middle, amber where you look along the glass
+    if(kind==${MADE_OF.bulb}){ if(lamps) sum+=left*colour*mix(vec3(.060,.030,.010),vec3(1.),pow(smoothstep(.45,1.,abs(dot(n,rd))),2.)); break; }
     vec3 v=-rd;
     vec4 o0=at(uFrames,piece*4), o1=at(uFrames,piece*4+1), o2=at(uFrames,piece*4+2), o3=at(uFrames,piece*4+3); float own=o3.x; vec3 Q=vec3(dot(o0,vec4(p,1.)),dot(o1,vec4(p,1.)),dot(o2,vec4(p,1.)));
     if(kind==${MADE_OF.ink}){
@@ -140,7 +141,7 @@ vec3 path(vec3 ro, vec3 rd){
     if(kind==${MADE_OF.water}){
       float e=.012+far*.0011, calm=1./(1.+far*.012); vec2 q=p.xz*3.1; float w=ripple(q), wx=ripple(q+vec2(e*3.1,0.)), wz=ripple(q+vec2(0.,e*3.1));
       n=normalize(n+vec3((w-wx)/e,0.,(w-wz)/e)*.045*calm); if(dot(n,v)<.02) n=normalize(n+v*(.03-dot(n,v)));
-      float off=length(p.xz)-edgeAt(p.xz), br=fbm2(p.xz*.55), fi=fbm2(p.xz*2.1), foam=smoothstep(3.4,-.6,off+br*3.6-1.6)*smoothstep(.30,.62,fi+br*.3);
+      float off=length(p.xz)-edgeAt(p.xz), br=fbm2(p.xz*.55), fi=fbm2(p.xz*2.1), foam=smoothstep(5.2,.2,off+br*3.6-1.6)*smoothstep(.30,.62,fi+br*.3);
       r=.07+.0009*min(far,200.); f0=vec3(.022); skin=mix(vec3(.004,.012,.017),vec3(.55,.60,.64),foam); dull=1.;
       if(foam>.3) r=.8;
       if(first){ oSkin=vec4(.05,.06,.08,1.); oShape=vec4(n,far); first=false; }

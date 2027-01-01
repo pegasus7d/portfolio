@@ -37,15 +37,14 @@ const LOOKS: Filled<Look> = [
 /** One still picture. The light that moves lies on top of it, and is only CSS. */
 const View = ({ seen, wide, tall, old, high }: Look) => (
   <picture className="sh-view">
-    <source media="(max-width: 767px)" type="image/avif" srcSet={tall} sizes="100vw" />
+    <source media="(max-width: 1023px)" type="image/avif" srcSet={tall} sizes="100vw" />
     <source type="image/avif" srcSet={wide} sizes="100vw" />
     <img src={old} alt={seen} width={1440} height={high} fetchPriority="high" />
   </picture>
 );
 
 export default async function TryShip({ searchParams }: { searchParams: Promise<{ look?: string | string[] }> }) {
-  const { look } = await searchParams, project = await getProjectBySlug(SLUG);
-  if (!project) notFound();
+  const { look } = await searchParams, project = (await getProjectBySlug(SLUG)) ?? notFound();
   const at = Math.min(LOOKS.length, Math.max(1, Number(look) || 1)) - 1, chosen = itemAt(LOOKS, at);
   const short = project.html.slice(0, Math.max(0, project.html.search(/<h2[^>]*>Problem/)));
 
