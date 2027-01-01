@@ -167,6 +167,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | Email, LinkedIn and GitHub come from `lib/address.ts` | `one-address`, `one-home.test.ts` |
 | A number about my work that is told twice comes from `lib/facts.ts`, and the texts and the resume say the same | `one-fact`, `one-home.test.ts` |
 | A time that a scene uses twice has a name at its top, such as `--step`. A time that code and styles share: the code hands it over, as `Showcase.tsx` does | `one-rhythm`, `one-home.test.ts` |
+| A screen size is one of the list in `lib/screens.ts`, in styles and in `matchMedia` | `named-screen` |
 | Links to a section are `/#about`; no long dashes, no "Click", no old names in the words | `section-links`, `house-words`, `links.e2e.ts` |
 | One form for all files, and nothing kept out of it | `bun run format:check`, the commit hook, `bun run honest` |
 | Nothing unused, nothing twice, no name in a text that leads nowhere | `bun run dead`, `bun run twice` |

@@ -75,6 +75,7 @@
   min-height: 184px;
   align-content: start;
 }
+/* by hand: two in a row fit from here on */
 @media (min-width: 640px) {
   .ch ul {
     grid-template-columns: 1fr 1fr;

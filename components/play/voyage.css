@@ -483,7 +483,7 @@
     }
   }
 }
-/* Large phones and small tablets: full width, the tall chart was a whole screen high and its route crossed the last name */
+/* by hand: large phones and small tablets. At full width, the tall chart was a whole screen high and its route crossed the last name */
 @media (min-width: 640px) and (max-width: 767px) {
   .vy-chart {
     width: 480px;

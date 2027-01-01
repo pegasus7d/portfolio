@@ -65,6 +65,23 @@ export const factsIn = (text) =>
     ),
   );
 
+/** Every screen in lib/screens.ts, as condition and name */
+const SCREENS = new Map(
+  [...read("lib/screens.ts").matchAll(/^ {2}(\w+): "(.+)",$/gm)].map(([, name, condition]) => [condition, name]),
+);
+const SCREEN_SAYS = {
+  code: say(
+    "This screen size is typed by hand: {{got}}.",
+    "The code and the styles must change at the same width, or a phone gets the drawing of a desktop.",
+    "Write matchMedia(SCREENS.phone) with SCREENS from @/lib/screens. Is the case missing there? Add it with a name.",
+  ),
+  style: say(
+    "{{got}} is not one of the screens in lib/screens.ts.",
+    "There were more than twenty combinations, and a low window was written with 499, 500, 699 and 799. Parts of one page then change at different moments.",
+    "Use one of these: {{all}}. Is it really another case, needed only here? Say which one above it: /* by hand: an upright tablet */. Needed twice? Give it a name in lib/screens.ts.",
+  ),
+};
+
 export const oneHomeRules = {
   "one-address": rule(
     {
@@ -81,6 +98,16 @@ export const oneHomeRules = {
             for (const [name, found] of ADDRESSES)
               if (found.test(text)) context.report({ node, messageId: "typed", data: { name } });
           }),
+  ),
+
+  "named-screen": rule(SCREEN_SAYS, (context) =>
+    context.filename.endsWith("/lib/screens.ts")
+      ? {}
+      : texts((node, text) => {
+          const got = text.match(/\((?:min|max)-(?:width|height):[^)]*\)/)?.[0];
+          // The widths in sizes="" tell the browser which picture to load. They are no screen of ours.
+          if (got && node.parent.name?.name !== "sizes") context.report({ node, messageId: "code", data: { got } });
+        }),
   ),
 
   "one-fact": rule(
@@ -110,7 +137,31 @@ const timesIn = (text) =>
     .map(([got, n, unit]) => [got, Number(n) * (unit === "s" ? 1000 : 1)])
     .filter(([, ms]) => ms > 1);
 
+/** Is there a comment "by hand: <why>" that ends right above this? */
+const reasonAbove = ({ sourceCode }, node) =>
+  sourceCode.comments.some(
+    ({ value, loc }) => loc.end.line === node.loc.start.line - 1 && /by hand:\s*\S+\s+\S+/.test(value),
+  );
+
 export const oneHomeCss = {
+  "named-screen": rule(SCREEN_SAYS, (context) => ({
+    "Atrule[name='media']"(node) {
+      const got = context.sourceCode.getText(node.prelude).replace(/\s+/g, " ").trim();
+      if (!/width|height/.test(got)) return;
+      // A screen may be asked for together with something else, such as (hover: hover)
+      const size = got
+        .split(" and ")
+        .filter((part) => /width|height|orientation/.test(part))
+        .join(" and ");
+      if (!SCREENS.has(size) && !reasonAbove(context, node))
+        context.report({
+          node: node.prelude,
+          messageId: "style",
+          data: { got, all: [...SCREENS].map(([condition, name]) => `${condition} ${name}`).join("; ") },
+        });
+    },
+  })),
+
   "one-rhythm": rule(
     {
       again: say(

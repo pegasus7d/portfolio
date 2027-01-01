@@ -144,11 +144,27 @@ const CASES = [
   ["one-rhythm", "597d98d", "components/projects/diagram.css", "One step, typed three times", "added", "today"],
   ["one-rhythm", "597d98d", "components/play/voyage.css", "A sign that sways, twice", "added", "today"],
   ["one-rhythm", "597d98d", "components/graph/flow.css", "90, 180, 270 and 360, worked out by hand", "added", "today"],
+  ["named-screen", "7bdb496", "components/story/FilmStory.tsx", "Its own idea of a phone", "added", "today"],
+  ["named-screen", "7bdb496", "components/world/scene.css", "Nine screens that had no name", "added", "today"],
 ];
 
 /** [rule, file name, how many problems, wrong, right] */
 const SMALL = [
   // One home for each value: eslint-rules/one-home.mjs
+  [
+    "named-screen",
+    "check.css",
+    3,
+    "@media (min-width: 768px) and (max-height: 500px) { .a { color: red; } } .b { @media (max-height: 699px) { color: red; } } @media (hover: hover) and (min-width: 900px) { .c { color: red; } }",
+    "@media (min-width: 768px) and (max-height: 499px) { .a { color: red; } } @media (max-width: 767px), (min-height: 500px) { .b { color: red; } } @media (hover: hover) and (min-width: 1024px) { .c { color: red; } } @media print { .d { color: red; } }\n/* by hand: an upright tablet */\n@media (min-width: 768px) and (orientation: portrait) { .e { color: red; } }",
+  ],
+  [
+    "named-screen",
+    "check.tsx",
+    2,
+    "matchMedia('(max-width: 767px)'); const q = `(min-height: ${h}px) and (min-width: 768px)`;",
+    "matchMedia(SCREENS.phone); matchMedia('(pointer: coarse)'); const a = <Image sizes='(max-width: 767px) 100vw, 50vw' />;",
+  ],
   [
     "one-rhythm",
     "check.css",

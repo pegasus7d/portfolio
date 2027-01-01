@@ -5,6 +5,7 @@ import SmallPicture from "@/components/ui/SmallPicture";
 import type { Filled } from "@/lib/list";
 import { gsap, whenMotionAllowed } from "@/lib/gsap";
 import { isLight } from "@/lib/light";
+import { SCREENS } from "@/lib/screens";
 import "./story.css";
 
 /** From one real run of the studio: its topic, voice and pictures. The narration is shortened to three lines. */
@@ -40,7 +41,7 @@ export default function FilmStory() {
     if (!el) return;
     return whenMotionAllowed(el, () => {
       // Phones have no room for the shots and the voice together
-      const phone = window.matchMedia("(max-width: 767px)").matches;
+      const phone = window.matchMedia(SCREENS.phone).matches;
       const titles = gsap.utils.toArray<HTMLElement>(".fs-scene");
       gsap.set(titles.slice(1), { autoAlpha: 0, y: 24 });
       gsap.set(".fs-line", { autoAlpha: 0, y: 16 });
