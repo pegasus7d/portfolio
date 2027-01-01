@@ -152,6 +152,14 @@ measuring was not changed any more.
 | 3. Give the graphics chip back when the home page is left. The whole browser after ten walks | 579 MB (559 to 608) | 622 MB (578 to 636) | No: no clear difference |
 | 4. Draw the sky last, only where nothing covers it. One frame of the opening | 9.5 ms (9.4 to 9.5) | 9.5 ms (9.3 to 9.6) | No: no clear difference, and single points changed |
 | 5. Send each page only the styles it uses. First words on slow 3G | 1060 ms (1052 to 1068) | 1036 ms (1036 to 1040) | Yes. On 4G no clear difference |
+| 6. No GSAP in the first load: 43 KB less code on every page. When the home page answers a press on slow 3G | 7.56 s (7.56 to 7.57) | 7.02 s (7.02 to 7.03) | Yes |
+| The same on 4G | 1.83 s (1.82 to 1.85) | 1.79 s (1.77 to 1.80) | Yes. On a project page no clear difference |
+
+**Attempt 6, and the feel of the opening.** GSAP did two small things in the first load: it softened the scroll of the opening and brought the chapters in.
+`lib/soften.ts` does that now, on the same curves. With the clock stopped, 144 frames of the opening are equal to the third decimal on a computer and on a phone, and 60
+frames of an entrance differ by 0.001 at most. In two pictures of the climb on a phone, single points of the grass differ by up to 65 steps (253 points of 329,000
+by more than 3), without anything having moved. The film page still loads GSAP, when it is needed. "Answers" means that React has taken over the menu
+button; it was measured beside `bun run bench`, with the same brakes.
 
 **Not built, because it cannot bring much:** keeping the shadow of the standing island. Without drawing any shadow again, a frame of the opening takes
 8.4 ms instead of 9.5, one of the map 7.3 instead of 7.6, and Skills and the sunrise stay the same (3 runs each). The boat rocks in the opening, so the real saving would be
@@ -170,4 +178,4 @@ smaller still. Classes that Tailwind makes from words in documents are about 0.3
 | A press answered within 100 ms, 4 times slower | Reached in the middle, but the menu and the chest once took 104 ms |
 | Nothing drawn in a hidden tab, or between two moves | Hidden: reached. Between two moves: the owner decides |
 | The same memory after one walk and after ten | Not reached, see above |
-| The home page not heavier than 614 KB | Reached: 567 KB |
+| The home page not heavier than 614 KB | Reached: 523 KB |

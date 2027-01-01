@@ -161,7 +161,7 @@ test("every section is seen after a jump, also when the page got shorter on the 
     await jumpTo(page, `#${id}`);
     await expect(
       page.locator(`#${id} h2`).first(),
-      `#${id} stays invisible after a jump to it. See hooks/useEntrance.ts.`,
+      `#${id} stays invisible after a jump to it. See lib/entrance.ts.`,
     ).toBeVisible();
     await expect
       .poll(
@@ -174,7 +174,7 @@ test("every section is seen after a jump, also when the page got shorter on the 
               for (let e: Element | null = el; e; e = e.parentElement) seen *= Number(getComputedStyle(e).opacity);
               return seen;
             }),
-        `#${id} stays invisible after a jump to it. See hooks/useEntrance.ts.`,
+        `#${id} stays invisible after a jump to it. See lib/entrance.ts.`,
       )
       .toBe(1);
   }

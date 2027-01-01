@@ -186,6 +186,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 1 Jan 2027 | A direct link to a place on the page of the AI Video Studio, such as #film, always gets there. GSAP measures the page only when the scrolling is over | `tdd`, `gsap-scrolltrigger` | `lib/gsap.ts` |
 | 1 Jan 2027 | One formatter, Prettier, writes all our code in one form, 120 wide. The built pages are the same to the last letter. A commit formats its own files, and the check stops anything else. Comments that give a reason stand right above the line they are about, a comment between a selector and its block is refused, and every rule is also proven on formatted code | None | `.prettierrc.json`, `.prettierignore`, `.githooks/pre-commit`, `.git-blame-ignore-revs`, `eslint-rules/` |
 | 1 Jan 2027 | Speed, first block: old against final measured with 5 runs a side, the opening no longer stops on a slow computer, the menu and the guide move without React, each page gets only its own styles. Nothing looks different | `benchmark-checklist` | `docs/SPEED.md`, `components/lighthouse/world/night.ts`, `components/layout/Navbar.tsx`, `components/journey/Guide.tsx`, `components/play/*.css` |
+| 1 Jan 2027 | Speed, second block: GSAP is no longer in the first load of any page, 43 KB less code. The opening and the entrances move on the same curves as before, compared frame by frame | `gsap-scrolltrigger` | `lib/soften.ts`, `lib/entrance.ts`, `components/lighthouse/flight.ts` |
 
 ## The design rules
 
