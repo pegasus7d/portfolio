@@ -40,6 +40,25 @@ for (const path of PAGES) {
   });
 }
 
+test.describe("as it was built, before any code runs", () => {
+  test.use({ javaScriptEnabled: false });
+  test("every page tells the browser the order of the layers before its first style", async ({ page }) => {
+    for (const path of PAGES) {
+      await page.goto(path);
+      const first = await page.evaluate(() => {
+        const rules = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]),
+          one = rules.find((rule) => rule instanceof CSSLayerStatementRule || rule instanceof CSSLayerBlockRule);
+        return one instanceof CSSLayerStatementRule
+          ? one.nameList.join(", ")
+          : `the styles of ${one?.name ?? "nobody"}`;
+      });
+      expect(first, `${path} would lose its spaces, colours and sizes. See app/layers.css.`).toBe(
+        "base, stageshow, parts",
+      );
+    }
+  });
+});
+
 test("every link to a page or a section of this site leads somewhere", async ({ page, request }) => {
   const links = new Map<string, string>();
   for (const path of PAGES) {

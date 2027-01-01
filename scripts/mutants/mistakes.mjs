@@ -281,6 +281,13 @@ export const MISTAKES = [
     test: "a low window, 1024x600",
   },
   {
+    name: "the reset wins over every style of ours",
+    file: "app/layout.tsx",
+    from: 'import "./layers.css";\n',
+    to: "",
+    test: "every page tells the browser the order of the layers",
+  },
+  {
     name: "the chosen button looks like the others with the colours of the device",
     file: "app/calm.css",
     from: 'button[aria-pressed="true"],\n  [aria-current]:not([aria-current="false"]) {\n    forced-color-adjust: none;',
