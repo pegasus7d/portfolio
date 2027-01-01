@@ -37,7 +37,7 @@ export const SHIPS: Partial<Record<string, Ship>> = {
     wide: "/world/intentflow-wide-1440.avif 1440w, /world/intentflow-wide-2880.avif 2880w",
     tall: "/world/intentflow-tall-390.avif 390w, /world/intentflow-tall-780.avif 780w",
     old: "/world/intentflow-wide-1440.webp",
-    flame: [95, 78],
+    flame: [91, 75],
   },
   "ask-cimba-tests": {
     seen: "The deck of the Ask Cimba Tests ship at night. A brass balance holds weights on one side and a bag on the other, and it is level. The lighthouse shines behind the wheelhouse.",
@@ -51,7 +51,7 @@ export const SHIPS: Partial<Record<string, Ship>> = {
     wide: "/world/distributed-encode-wide-1440.avif 1440w, /world/distributed-encode-wide-2880.avif 2880w",
     tall: "/world/distributed-encode-tall-390.avif 390w, /world/distributed-encode-tall-780.avif 780w",
     old: "/world/distributed-encode-wide-1440.webp",
-    flame: [73, 40],
+    flame: [78, 71],
   },
   "ai-video-studio": {
     seen: "The deck of the AI Video Studio ship at night. A film projector with two reels stands on the cargo, beside seven film cans. The lighthouse shines behind the wheelhouse.",
