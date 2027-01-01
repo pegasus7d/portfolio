@@ -214,6 +214,8 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
           }),
         };
       world.extras = Number(host.dataset.show ?? extras);
+      // How much this device carries now, written down beside data-world, so it can be seen from outside
+      if (host.dataset.carries !== `${world.extras}`) host.dataset.carries = `${world.extras}`;
       world.place = place;
       world.project = orders.project;
       world.mood = orders.mood;
