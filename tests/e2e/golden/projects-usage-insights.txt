@@ -33,13 +33,16 @@
         - button "Now"
       - paragraph: Nobody could see what the AI cost, or why it was slow.
     - heading "What changed" [level=2]
-    - group "Compare before and after my change":
-      - button "Before" [pressed]
-      - button "After"
     - term: Finding a user, slowest 1%
-    - definition: "Before: 210 ms After: 55 ms"
+    - definition:
+      - paragraph: Now 55 ms
+    - definition:
+      - paragraph: Before 210 ms
     - term: Backend code covered by tests
-    - definition: "Before: 10% After: 80%"
+    - definition:
+      - paragraph: Now 80%
+    - definition:
+      - paragraph: Before 10%
     - heading "How it works" [level=2]
     - group "How Usage Insights works":
       - paragraph: Agent platform

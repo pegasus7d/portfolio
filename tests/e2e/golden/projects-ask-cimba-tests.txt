@@ -33,13 +33,16 @@
         - button "Now"
       - paragraph: Two right answers can look completely different.
     - heading "What changed" [level=2]
-    - group "Compare before and after my change":
-      - button "Before" [pressed]
-      - button "After"
     - term: Waiting for a pull request build
-    - definition: "Before: 31 min After: 10 min"
+    - definition:
+      - paragraph: Now 10 min
+    - definition:
+      - paragraph: Before 31 min
     - term: Question files to look after
-    - definition: "Before: 55 After: 11"
+    - definition:
+      - paragraph: Now 11
+    - definition:
+      - paragraph: Before 55
     - heading "How it works" [level=2]
     - group "How Ask Cimba Tests works":
       - paragraph: Test question

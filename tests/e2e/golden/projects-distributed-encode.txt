@@ -36,13 +36,16 @@
         - button "Now"
       - paragraph: Machines sat idle, then drowned in work.
     - heading "What changed" [level=2]
-    - group "Compare before and after my change":
-      - button "Before" [pressed]
-      - button "After"
     - term: Time workers spend idle
-    - definition: "Before: Fixed size After: 35% less"
+    - definition:
+      - paragraph: Now 35% less
+    - definition:
+      - paragraph: Before Fixed size
     - term: Time to set up a dev machine
-    - definition: "Before: By hand After: Half"
+    - definition:
+      - paragraph: Now Half
+    - definition:
+      - paragraph: Before By hand
     - heading "How it works" [level=2]
     - group "How Distributed Encode Pipeline works":
       - paragraph: Video chunks

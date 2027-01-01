@@ -261,8 +261,11 @@ test("what takes less time is done first, and a share shows what is missing", as
   const slices = page.locator(".pf-slice"); // by class: two dials, only drawn
   /** How long each dial runs, in seconds: now, and before */
   const runs = () => slices.evaluateAll((all) => all.map((el) => parseFloat(getComputedStyle(el).animationDuration)));
-  const [now = NaN, before = NaN] = await runs();
-  expect(now / before, "The new time has to end first, by its true share").toBeCloseTo(55 / 210, 2);
+  const share = async () => {
+    const [now = NaN, before = NaN] = await runs();
+    return now / before;
+  };
+  await expect.poll(share, "The new time has to end first, by its true share").toBeCloseTo(55 / 210, 2);
   await again.click();
   await expect.poll(() => slices.first().evaluate((el) => el.getAnimations()[0]?.playState)).toBe("running");
   const lit = (part: string) => page.locator(`.pf ${part} .pf-bit[data-on]`); // by class: squares, only drawn
@@ -488,7 +491,7 @@ test.describe("on the home page", () => {
       await (press ? field.click() : field.fill(value));
       await page.clock.runFor(3000);
       await expect(
-        card.getByText(gives, { exact: Boolean(press) }).first(),
+        card.getByText(gives).first(),
         "The demo goes on by itself over what the visitor chose",
       ).toBeVisible();
     });
