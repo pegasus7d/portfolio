@@ -78,6 +78,7 @@ Visitors never see that button.
 
 - [product-launch-motion](https://github.com/AbubakrChan/product-launch-motion): a short promo video from the website link.
 - [cinetic](https://github.com/Leonxlnx/cinetic): another option for a promo film.
+- Our own parts in one `@layer`, with `app/calm.css` outside it: then the last seven `!important` can go. Every style file is indented anew for that, so it waits until nobody else works in them.
 
 ## House rules for the site
 
@@ -86,6 +87,8 @@ Visitors never see that button.
 - Real facts only, from the resume and repos. No invented numbers.
 
 ## Change log
+| 1 Jan 2027 | Tailwind is gone. Only our own CSS is left, every shared name has its home in `app/names.css`, and two rules keep it so: a class has to stand in one of our style files, and nothing may bring Tailwind back. Every page is 7 to 8 KB lighter, the home page 76 KB in place of 83. The same browsers as before, from Chrome 111, Firefox 111 and Safari 16.4 on. Compared with the last version that had it, in 13 settings and with the 3D world: nothing looks different | None | `app/names.css`, `app/reset.css`, `eslint-rules/even.mjs`, `eslint-rules/index.mjs`, `package.json` |
+| 1 Jan 2027 | Fourth step without Tailwind, second half: the project pages, the project cards and the drawing of a system have their own styles. No class of Tailwind is left. Compared on all eight pages in 14 settings | None | `app/projects/[slug]/project.css`, `components/projects/project-card.css`, `components/projects/diagram.css` |
 | 1 Jan 2027 | One place for what the device of a visitor asks for, less motion and its own colours, in place of ten copies with !important, which stands nowhere else any more. The engine of the harbour hands its places over as variables now, and the chart reads whether it may turn, so nothing has to be beaten there. Nothing looks or moves differently | None | `app/calm.css`, `components/harbour/pier.ts`, `components/play/voyage.css` |
 | 1 Jan 2027 | Fourth step without Tailwind, first half: the first screen, the frame around every page and the change between pages have their own styles. Compared with the site before in 14 settings | None | `components/sections/hero.css`, `app/page.css`, `app/layout.tsx`, `app/template.tsx` |
 | 1 Jan 2027 | Third step without Tailwind: the menu and the contact panel have their own styles. Compared as before, and also with the phone menu open, under the mouse, with the keyboard and on a tablet: nothing is painted differently. The lines of the menu button move on the usual curve now, as quickly as before | None | `components/layout/menu.css`, `components/sections/contact.css` |
@@ -175,6 +178,7 @@ History only. To make a change you need the rules below, not this table.
 | 1 Jan 2027 | Vercel can build again: `bun run honest` no longer needs origin/main there, and still stops a push without it | none | `scripts/honest.mjs`, `tests/logic/honest.test.ts` |
 | 1 Jan 2027 | One part for our own small pictures, with nothing changed to look at: ten plain `<img>` tags in eight files are `<SmallPicture>` now, so one exception stands where ten stood, and a rule names it | none, only tidying | `components/ui/SmallPicture.tsx`, `eslint-rules/one-way.mjs` |
 | 1 Jan 2027 | Every value that is used more than once has one home: my name and addresses, the numbers about my work, the rhythm of a scene, the sizes of screens, the paints of the 3D world. The code reads them from there, and a rule or a quick test compares where nothing can be read. Every `!important` says why it is there. Nothing looks different | None: written from the project's own code | `lib/address.ts`, `lib/facts.ts`, `lib/screens.ts`, `components/lighthouse/world/paints.ts`, `eslint-rules/one-home.mjs`, `tests/logic/one-home.test.ts` |
+| 1 Jan 2027 | A new icon for tabs and home screens: a gold crown on black, chosen by the owner from six drawings seen in real tab size. The blue d was hard to see there | `design-taste-frontend` (brand-mark) | `scripts/icons.mjs` |
 
 ## Every point of the scroll
 
@@ -211,22 +215,39 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 1 Jan 2027 | Five additions to the night, and a camera that glides. The real stars of a late February night that turn with the hours, a Milky Way, swell that bends around the islands, a harbour wall with lamps, a thundercloud with surf, and birds at sunrise. The sun now comes up in the east, beside the tower. They leave first when a device is slow. Ideas only from Strada, Cinetic, Komorebi, Claude of Duty and Golden Temple, no code taken. The stars come from the Yale Bright Star Catalogue | `design-taste-frontend`, `agentation-self-driving` | `components/lighthouse/world/extras/`, `components/lighthouse/world/way.ts` |
 | 1 Jan 2027 | What is better now feels better: a race of one search, machines that are on for nothing or off, ten lamps that stay lit while a search moves, and results as dials, squares and sheets instead of bars. 80 percent no longer looked like all of it | `design-taste-frontend`, `agentation-self-driving` | `components/play/Race.tsx`, `Machines.tsx`, `Move.tsx`, `Proof.tsx` |
 | 1 Jan 2027 | Less grass from far away: 165,000 triangles fewer at the projects, the harbour and the storm, 57,000 fewer at sunrise, and the pictures stay the same. Tufts sink into the ground one after the other, so nothing jumps | none | `components/lighthouse/world/grass.ts` |
+<<<<<<< HEAD
 | 1 Jan 2027 | No rectangle in the 3D picture any more. The keyboard gets a round mark on the sign of the chest and on the names of the ports, white beside dark, so it can be seen on the night and on the sunrise. Who came with the mouse or a finger gets no mark | `agentation-self-driving` | `components/resume/sheet.ts`, `components/resume/chest.css`, `components/play/voyage.css` |
+||||||| merged common ancestors
+<<<<<<<<< Temporary merge branch 1
+=======
+>>>>>>> 4027308
 | 1 Jan 2027 | Every project page is on board that project's ship from the harbour: eight still pictures of the real 3D world, made on this Mac by a renderer of our own. Each ship carries one thing that stands for a fact on its page, such as 28 lamps for 28 apps. The way back leads to the harbour | `3d-website-builder`, `frontend-atlas`, `agentation-self-driving`. Way of working from Athenaion | `docs/WORLD.md`, `scripts/render.mjs`, `scripts/render/`, `components/projects/Aboard.tsx`, `public/world/` |
+<<<<<<< HEAD
 | 1 Jan 2027 | The blog is the keeper's room in the lighthouse: his desk at night, with the harbour behind the wet window. A post begins on an empty page of the logbook, and below it stays as calm as before | `3d-website-builder`, `frontend-atlas`, `agentation-self-driving` | `components/blog/`, `scripts/render/keeper/`, `scripts/render/indoors.mjs`, `docs/WORLD.md` |
 ||||||| ded30c0
 ||||||| d9e3139
 ||||||| 8add71c
 ||||||| 4971139
+||||||| merged common ancestors
+||||||| ded30c0
+||||||| d9e3139
+||||||| 8add71c
+||||||||| 4971139
+=========
+| 1 Jan 2027 | No rectangle in the 3D picture any more. The keyboard gets a round mark on the sign of the chest and on the names of the ports, white beside dark, so it can be seen on the night and on the sunrise. Who came with the mouse or a finger gets no mark | `agentation-self-driving` | `components/resume/sheet.ts`, `components/resume/chest.css`, `components/play/voyage.css` |
+>>>>>>>>> Temporary merge branch 2
+=======
+| 1 Jan 2027 | No rectangle in the 3D picture any more. The keyboard gets a round mark on the sign of the chest and on the names of the ports, white beside dark, so it can be seen on the night and on the sunrise. Who came with the mouse or a finger gets no mark | `agentation-self-driving` | `components/resume/sheet.ts`, `components/resume/chest.css`, `components/play/voyage.css` |
+>>>>>>> 4027308
 
 ## The design rules
 
 | What | Rule |
 | --- | --- |
-| Where | All names are defined once in `app/globals.css`. A style file writes `var(--radius-card)`, a component writes `rounded-card` |
-| Text sizes and line heights | 12/16 `text-xs`, 14/24 `text-sm`, 16/24 `text-base`, 20/32 `text-xl`, 24/32 `text-2xl`, 32/40 `text-3xl`, 40/48 `text-4xl`, 56/64 `text-5xl`, and 96/104 `text-6xl` for the name on the first screen. In a style file: `--text-sm` with `--text-sm--line-height`, always both |
+| Where | All names are defined once in `app/names.css`. Every style file writes that name, such as `var(--radius-card)` |
+| Text sizes and line heights | 12/16 `--text-xs`, 14/24 `--text-sm`, 16/24 `--text-base`, 20/32 `--text-xl`, 24/32 `--text-2xl`, 32/40 `--text-3xl`, 40/48 `--text-4xl`, 56/64 `--text-5xl`, and 96/104 `--text-6xl` for the name on the first screen. Always with its line height, and its letter spacing if it has one: `--text-xs--line-height`, `--text-xs--letter-spacing` |
 | Weight | 400 `--font-weight-normal` for reading, 600 `semibold` up to size 20, 700 `bold` from size 24 |
-| Spacing | Steps of 8, with 4 and 12 for small things. The number counts in fours: `--spacing-4` is 16, and so is `p-4` |
+| Spacing | Steps of 8, with 4 and 12 for small things. The number counts in fours: `--spacing-4` is 16 |
 | Corners | 8 `--radius-small`, 16 `--radius-box` inside a card, 24 `--radius-card`, 32 `--radius-stage`, fully round `--radius-full` for buttons |
 | Times | 200 `--time-fast` colours and presses, 300 `--time-normal` small things that arrive, 400 `--time-slow` boxes that move, 700 `--time-long` journeys. Loops, waits and anything over a second keep their own |
 | Easings | `--ease-out-strong` to arrive, `--ease-in-out-strong` to go from one place to another |

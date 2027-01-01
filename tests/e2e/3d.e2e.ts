@@ -42,13 +42,38 @@ test("words on night glass can always be read, also while the beam passes", asyn
     });
     expect(
       await lowest(page, box),
-      `The words in ${box} are too weak on the glass. Make --glass-deep-high and --glass-deep-low denser in app/globals.css, or the gleam weaker in components/world/boxes.css.`,
+      `The words in ${box} are too weak on the glass. Make --glass-deep-high and --glass-deep-low denser in app/names.css, or the gleam weaker in components/world/boxes.css.`,
     ).toBeGreaterThanOrEqual(4.5);
     await page.evaluate(() => document.getElementById("worst")?.remove());
   }
 });
 
+/**
+ * Waits until the beam runs along the edge of a box. The page notes every move by itself, so none is missed between two looks.
+ * The lamp sends its light past every 9 seconds, and the page's own clock brings it: half a turn, and not a moment longer.
+ * Call page.clock.install() before opening the page.
+ */
+async function beamRunsAlong(page: Page, box: string) {
+  const places = await lightOn(page, box, "rim").evaluateHandle((rim: HTMLElement) => {
+    const all = new Set<string>(),
+      watch = new MutationObserver(() => all.add(rim.style.transform));
+    watch.observe(rim, { attributeFilter: ["style"] });
+    return { all, watch };
+  });
+  const seen = () => places.evaluate(({ all }) => all.size);
+  for (let seconds = 0; seconds < 9 && (await seen()) <= 10; seconds += 0.5) await page.clock.runFor(500);
+  await places.evaluate(({ watch }) => {
+    watch.disconnect();
+  });
+  expect(
+    await seen(),
+    "The beam does not run along the edge of the box. See lightBoxes() in components/world/boxes.ts.",
+  ).toBeGreaterThan(10);
+}
+
 test("the real light moves over a box, and a box goes calm when the world gives up", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.clock.install();
   await page.goto("/");
   await jumpTo(page, `${BOXES.contact} a`);
   await worldIs(page, "afloat");
@@ -60,13 +85,7 @@ test("the real light moves over a box, and a box goes calm when the world gives 
       "It is morning in the world but not on the box. See lightBoxes() in components/world/boxes.ts.",
     )
     .toBeGreaterThan(0.95);
-  const places = new Set<string>();
-  await expect
-    .poll(async () => {
-      places.add(await lightOn(page, BOXES.contact, "rim").evaluate((el: HTMLElement) => el.style.transform));
-      return places.size;
-    }, "The beam does not run along the edge of the box.")
-    .toBeGreaterThan(3);
+  await beamRunsAlong(page, BOXES.contact);
   const pane = () =>
     glassOf(page, BOXES.contact).evaluate(
       (el) => getComputedStyle(el).backgroundImage + getComputedStyle(el, "::before").content,
@@ -213,6 +232,8 @@ test.describe("the chest with the resume", () => {
 });
 
 test("no light falls on a box before React has it", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.clock.install();
   await page.goto("/#contact");
   await worldIs(page, "drawn");
   await jumpTo(page, BOXES.contact);
@@ -226,14 +247,8 @@ test("no light falls on a box before React has it", async ({ page }) => {
     late.append(copy);
     document.body.append(late);
   });
-  const rim = (box: string) => lightOn(page, box, "rim").evaluate((el: HTMLElement) => el.style.transform);
-  const places = new Set<string>();
-  await expect
-    .poll(async () => {
-      places.add(await rim(BOXES.contact));
-      return places.size;
-    }, "The beam does not move over the contact box, so this test saw no light")
-    .toBeGreaterThan(3);
+  // Without light on the real box this test would prove nothing
+  await beamRunsAlong(page, BOXES.contact);
   const early = await lightOn(page, "#late", "rim")
     .or(lightOn(page, "#late", "gleam"))
     .or(lightOn(page, "#late", "left"))

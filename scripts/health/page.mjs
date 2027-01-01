@@ -11,8 +11,8 @@ const SIGN = { [GOOD]: ["good", "✓"], [LOOK]: ["look", "!"] },
 
 /** The colours, sizes and corners of the site itself, so this page changes with it */
 function names() {
-  const css = readFileSync("app/globals.css", "utf8");
-  return `${css.match(/:root \{[\s\S]*?\n\}/)[0]}\n${[...css.matchAll(/@theme static (\{[\s\S]*?\n\})/g)].map((m) => `:root ${m[1].replace(/\s--[\w-]+-\*: initial;/g, "")}`).join("\n")}`;
+  const css = readFileSync("app/names.css", "utf8");
+  return [...css.matchAll(/^:root \{[\s\S]*?\n\}/gm)].map(([block]) => block).join("\n");
 }
 
 const date = (at) =>

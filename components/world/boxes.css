@@ -1,6 +1,6 @@
 /*
   Night glass: what every box on the home page is made of. A thick pane in the colour of the hour, with an edge the real
-  light runs along. The colours have names in app/globals.css. boxes.ts moves the light, and this file says how each layer
+  light runs along. The colours have names in app/names.css. boxes.ts moves the light, and this file says how each layer
   looks. A big box gets <Lit />. Small things such as tabs and folds only take --glass-chip, and stand still.
 */
 :where(.box) {

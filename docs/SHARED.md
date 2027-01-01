@@ -28,7 +28,7 @@ words are the comment above each function. Something shared that is missing here
 | `useScroll` | Calls `onMove` once at the start, and then whenever the page scrolls or the window changes size, as long as `on` is true. | `hooks/useScroll.ts` |
 | `useSteps` | A picture that plays in steps, from 0 to `last`, one every `ms`. | `hooks/useSteps.ts` |
 | `useTimer` | One timer, for a press or for an effect: `start` repeats, `once` waits. | `hooks/useTimer.ts` |
-| `OUT` | As long as --time-out in app/globals.css, and a test compares them: the old words are gone, then the new ones come | `hooks/useTurn.ts` |
+| `OUT` | As long as --time-out in app/names.css, and a test compares them: the old words are gone, then the new ones come | `hooks/useTurn.ts` |
 | `useTurn` | For a box whose content is too heavy to keep twice: the old content stays until it has faded out, then the new one takes its place | `hooks/useTurn.ts` |
 | `useWidth` | The width of an element, also after it changes. | `hooks/useWidth.ts` |
 | `NAME` | Who I am, as it stands in every title | `lib/address.ts` |

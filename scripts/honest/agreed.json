@@ -119,6 +119,7 @@
    "house/one-paint": "",
    "house/one-picture-part": "",
    "house/one-scroller": "",
+   "house/own-css-only": "",
    "house/own-styles": "",
    "house/read-before-write": "",
    "house/real-variable": "",
@@ -186,6 +187,7 @@
    "house/named-screen": "",
    "house/one-name": "",
    "house/one-rhythm": "",
+   "house/own-css-only": "",
    "house/real-variable": "",
    "house/screen-widths": "",
    "house/shared-colour": "",
@@ -316,6 +318,7 @@
    "house/one-paint": "",
    "house/one-picture-part": "",
    "house/one-scroller": "",
+   "house/own-css-only": "",
    "house/own-styles": "",
    "house/read-before-write": "",
    "house/real-variable": "",
@@ -467,7 +470,7 @@
  },
  "mayNotFall": {
   "coverage, in percent": 100,
-  "mistakes on purpose": 94
+  "mistakes on purpose": 95
  },
  "mayNotRise": {
   "home page, in KB": 346,
@@ -476,7 +479,7 @@
   "files that may be longer than others": 7,
   "lines in code": 400,
   "lines in styles": 600,
-  "lines in app/globals.css": 948,
+  "lines in app/globals.css": 716,
   "lines in components/demos/Workspace.tsx": 410,
   "lines in components/demos/demos.css": 1316,
   "lines in components/demos/more.css": 600,

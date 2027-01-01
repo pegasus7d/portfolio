@@ -140,6 +140,7 @@
   }
   @supports (not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px) {
     ::placeholder {
+      color: currentcolor; /* for a browser that cannot mix colours */
       color: color-mix(in oklab, currentcolor 50%, transparent);
     }
   }

@@ -1,7 +1,6 @@
 import path from "node:path";
-import { homesOf, importsOf, reach, resolve, short } from "./imports.mjs";
+import { homesOf, importsOf, isStyled, reach, resolve, short } from "./imports.mjs";
 import {
-  classFor,
   closest,
   CORNERS,
   EASES,
@@ -151,11 +150,11 @@ const missing = (all, name) => {
     like: like ? ` Did you mean ${like}?` : "",
     fix: like
       ? `Write var(${like}).`
-      : "Use one of the names in app/globals.css, or define it where the component begins.",
+      : "Use one of the names in app/names.css, or define it where the component begins.",
   };
 };
 
-/** Media queries cannot read variables, so these numbers are written down here and in app/globals.css */
+/** Media queries cannot read variables, so these numbers are written down here and in app/names.css */
 const WIDTHS = [360, 640, 768, 1024, 1280];
 const WIDTH_SAYS = {
   width: say(
@@ -204,7 +203,7 @@ const lineOf = (step) => toPx(shared().get(`--text-${step}--line-height`));
 /** Parts of a list, split at the commas that are not inside brackets */
 const listOf = (text) => text.split(/,(?![^(]*\))/).map((t) => t.trim());
 const named = (got, to) => ({ id: "step", got, to });
-/** What is wrong with one value of one property, if anything. The same answer for a style file, style={{}} and a class. */
+/** What is wrong with one value of one property, if anything. The same answer for a style file and for style={{}}. */
 function stepProblem(property, got, inLoop = false) {
   if (SPACED.test(property)) {
     const size = toPx(got);
@@ -266,65 +265,6 @@ const SIZED = {
   "border-radius": sized(CORNERS, "--radius-", "corners"),
 };
 
-/** Tailwind's own steps that this site does not have, and values in square brackets */
-const PALETTE =
-  /-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe)-\d+(\/|$)/;
-const IN_CLASS = [
-  {
-    start: /^(rounded(?:-(?:[trbl]|[se]{1,2}|[tb][lr]))?)-/,
-    steps: CORNERS,
-    namespace: "--radius-",
-    stock: /^(xs|sm|md|lg|xl|[234]xl)$/,
-  },
-  { start: /^(text)-/, steps: TEXT, namespace: "--text-", stock: /^(xs|sm|base|lg|\d?xl)$/ },
-  {
-    start: /^(font)-/,
-    steps: WEIGHTS,
-    namespace: "--font-weight-",
-    stock: /^(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/,
-  },
-  {
-    start: /^(-?(?:[pm][trblxyse]?|gap(?:-[xy])?|space-[xy]|scroll-[pm][trblxy]?))-/,
-    steps: SPACE,
-    namespace: "--spacing-",
-    stock: /^(?!0$)[\d.]+$/,
-  },
-  { start: /^(shadow)-/, steps: SHADOWS, namespace: "--shadow-", stock: /^(\d?xs|sm|md|lg|\d?xl)$/ },
-  { start: /^(ease)-/, steps: EASES, namespace: "--ease-", stock: /^(in|out|in-out)$/ },
-  { start: /^(duration)-/, steps: TIMES, namespace: "--time-", stock: /^\d{1,3}$/ },
-  { start: /^(z)-/, steps: LAYERS, namespace: "--layer-", stock: /^\d{2,}$/, fine: (v) => Number(v) <= PLAIN_TOP },
-];
-function classProblem(whole) {
-  const at = whole.search(/[^:]*(\[.*)?$/),
-    before = whole.slice(0, at).endsWith(":") || !at ? whole.slice(0, at) : "",
-    name = whole.slice(before.length);
-  if (name === "rounded" || name === "shadow")
-    return {
-      fix: `Pick one: ${Object.keys(name === "rounded" ? CORNERS() : SHADOWS())
-        .map((k) => `${name}-${k}`)
-        .join(", ")}.`,
-    };
-  if (PALETTE.test(name)) return { fix: "Use one of the shared colours, such as text-link or bg-surface." };
-  if (/\/\[/.test(name))
-    return { fix: "Use bg-fill or bg-fill-strong for a light fill, or a whole number such as /60." };
-  const inside = name.match(/^(.*)-\[var\((--[\w-]+)\)\](\/\d+)?$/),
-    word = inside && classFor().get(inside[2]);
-  if (word) return { want: `${before}${inside[1]}-${word}${inside[3] ?? ""}` };
-  const kind = IN_CLASS.find((k) => k.start.test(name));
-  if (!kind) return undefined;
-  const start = name.match(kind.start)[1],
-    value = name.slice(start.length + 1),
-    typed = value.match(/^\[([^\]]+)\]$/)?.[1]?.replace(/_/g, " "),
-    steps = kind.steps();
-  const list = `Pick one: ${Object.keys(steps)
-    .map((k) => `${start}-${k}`)
-    .join(", ")}.`;
-  if (!typed) return kind.stock.test(value) && !(value in steps) && !kind.fine?.(value) ? { fix: list } : undefined;
-  const size = toPx(typed) ?? toMs(typed) ?? (/^\d+$/.test(typed) ? Number(typed) : tidy(filled(typed))),
-    step = stepFor(steps, size);
-  if (step) return { want: `${before}${start}-${step}` };
-  return typeof size === "number" && size > 1 && !kind.fine?.(size) ? { fix: list } : undefined;
-}
 /** Pictures made on the server know nothing about the page's variables */
 const forPicture = (context) =>
   context.sourceCode.ast.body.some((n) => n.type === "ImportDeclaration" && n.source.value === "next/og");
@@ -381,7 +321,7 @@ const COLOUR_SAYS = {
   loose: say(
     "{{got}} is a colour that only exists here.",
     "There were 192 different colours typed by hand, so a change of mood never reached the whole site.",
-    "Use a shared colour from app/globals.css, or a part of one: color-mix(in srgb, var(--gold) 30%, transparent). In a drawing, say why in a comment above it: by hand: <why>.",
+    "Use a shared colour from app/names.css, or a part of one: color-mix(in srgb, var(--gold) 30%, transparent). In a drawing, say why in a comment above it: by hand: <why>.",
   ),
 };
 /** Every colour in a piece of text. A colour that has a name must use it; any other needs a reason. */
@@ -981,11 +921,23 @@ export const rules = {
         "It only looks right when another part has loaded that file first. The phone jumped out of its place when the page was opened from the home page (5e215b6).",
         'Add import "{{path}}"; at the top. If the class belongs to another part, use that part as a component or give this one its own class.',
       ),
+      nowhere: say(
+        'No style file has a class "{{name}}".',
+        "It does nothing, and the next reader thinks it does. Until 1 Jan 2027 many looks were written in classes of Tailwind such as mt-6 flex; these are gone, and only our own CSS counts.",
+        "Look for a slip. Or give the part a class that says what it is, such as hero-words, in the style file beside it. Is it only a mark for a script or a test? Then it is a data- attribute.",
+      ),
     },
     (context) => {
       let along;
       const check = (node, words) => {
-        for (const name of words.split(/\s+/)) {
+        // on === "b" is a question, and card-${state} is only half a name
+        if (node.parent.type === "BinaryExpression") return;
+        const half = node.type === "TemplateElement" ? [/^\S+/, /\S+$/].map((end) => words.match(end)?.[0]) : [];
+        const { quasis = [] } = node.parent;
+        if (quasis[0] === node) half[0] = undefined;
+        if (quasis.at(-1) === node) half[1] = undefined;
+        for (const name of words.split(/\s+/).filter(Boolean)) {
+          if (!isStyled(name) && !half.includes(name)) context.report({ node, messageId: "nowhere", data: { name } });
           const homes = homesOf(name);
           if (!homes) continue;
           along ??= reach(importsOf(context.filename, context.sourceCode.text), context.filename);
@@ -1096,40 +1048,10 @@ export const rules = {
   ),
 
   "shared-step": rule(
-    {
-      ...STEP_SAYS,
-      bracket: say(
-        '"{{got}}" has a value typed by hand, but there is a class for it.',
-        "Twenty classes had their own numbers and colours in square brackets, so a change in app/globals.css passed them by.",
-        'Write "{{want}}".',
-      ),
-      gone: say(
-        '"{{got}}" is not one of the site\'s own classes.',
-        "Only the names in app/globals.css become classes. Any other step does nothing, or is a second scale beside ours.",
-        "{{fix}}",
-      ),
-    },
+    STEP_SAYS,
     (context) => {
       if (forPicture(context)) return {};
-      const checkClasses = (node, text) => {
-        const from = context.sourceCode.getRange(node)[0] + context.sourceCode.getText(node).indexOf(text);
-        for (const { 0: got, index } of text.matchAll(/[^\s"'`]+/g)) {
-          const found = classProblem(got);
-          if (!found) continue;
-          const fix =
-            found.want && ((fixer) => fixer.replaceTextRange([from + index, from + index + got.length], found.want));
-          context.report({
-            node,
-            messageId: found.want ? "bracket" : "gone",
-            data: { got, want: found.want, fix: found.fix },
-            fix,
-          });
-        }
-      };
       return {
-        "JSXAttribute[name.name='className']"(node) {
-          eachText(node, checkClasses);
-        },
         "JSXAttribute[name.name='style'] Property"(node) {
           const { value } = node,
             name = nameOf(node.key)?.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
@@ -1382,7 +1304,7 @@ export const cssRules = {
     (context) => ({
       Declaration(node) {
         // In a mask, black only means "show this"
-        if ((node.property.startsWith("--") && /globals\.css$/.test(context.filename)) || /mask/.test(node.property))
+        if ((node.property.startsWith("--") && /names\.css$/.test(context.filename)) || /mask/.test(node.property))
           return;
         // A component may give a colour its own name, with a comment that says what it is for
         checkColours(
@@ -1605,22 +1527,13 @@ export const cssRules = {
   ),
   "real-variable": rule(VARIABLE_SAYS, (context) => {
     const all = everyone(context.sourceCode.text, true);
-    let inline = false;
     return {
-      "Atrule[name='theme']"(node) {
-        inline = /inline/.test(context.sourceCode.getText(node.prelude));
-      },
-      "Atrule[name='theme']:exit"() {
-        inline = false;
-      },
       Declaration(node) {
         const text = context.sourceCode.getText(node.value),
           own = node.property.startsWith("--") ? node.property : undefined;
         for (const [, name] of text.matchAll(/var\(\s*(--[\w-]+)/g)) {
-          // Inside @theme inline, one name may hand on another with the same name
-          if (name === own) {
-            if (!inline) context.report({ node, messageId: "itself", data: { name } });
-          } else if (!all.exists(name)) context.report({ node, messageId: "missing", data: missing(all, name) });
+          if (name === own) context.report({ node, messageId: "itself", data: { name } });
+          else if (!all.exists(name)) context.report({ node, messageId: "missing", data: missing(all, name) });
         }
         if (own && text.trim() !== "initial" && !all.used(own))
           context.report({ node, messageId: "unused", data: { name: own } });

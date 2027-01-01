@@ -1,3 +1,5 @@
+> Old plan, kept for history; how it is today stands in AGENTS.md
+
 # Portfolio — Implementation Overview
 
 > This is the first plan, kept for the record. Parts of it no longer exist. How the site works today is in `AGENTS.md` and `docs/UI-SKILLS.md`.

@@ -29,6 +29,18 @@
     transform var(--time-slow) var(--ease-out-strong);
   transition-delay: calc(var(--i) * var(--step));
 }
+.sd-node p {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: var(--font-weight-semibold);
+}
+.sd-node p + p {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  font-weight: var(--font-weight-normal);
+  color: color-mix(in srgb, var(--text-primary) 65%, transparent);
+}
 .sd-link {
   position: relative;
   align-self: center;

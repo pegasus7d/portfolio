@@ -3,7 +3,7 @@ import path from "node:path";
 import { ROOT } from "./imports.mjs";
 
 /**
- * Knows every shared name, and who uses it. The names and their values are read from app/globals.css,
+ * Knows every shared name, and who uses it. The names and their values are read from app/names.css,
  * so a rule never has its own list that can go out of date. Each file is read once per run.
  */
 const plain = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -12,10 +12,10 @@ const once = (make) => {
   return () => (made ??= make());
 };
 
-/** Everything in :root and @theme, as name and value. The value may be another variable. */
+/** Everything in the blocks of :root, as name and value. The value may be another variable. */
 export const shared = once(() => {
-  const css = plain(readFileSync(path.join(ROOT, "app/globals.css"), "utf8"));
-  const blocks = [...css.matchAll(/(?::root|@theme[\w ]*)\s*\{([^{}]*)\}/g)].map((m) => m[1]);
+  const css = plain(readFileSync(path.join(ROOT, "app/names.css"), "utf8"));
+  const blocks = [...css.matchAll(/^:root\s*\{([^{}]*)\}/gm)].map((m) => m[1]);
   return new Map(
     blocks.flatMap((b) => [...b.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()])),
   );
@@ -75,35 +75,19 @@ export function tidy(text) {
     .replace(/\b0px\b/g, "0");
 }
 
-/** Which class says the same as a variable: --panel is "panel", as in bg-panel */
-export const classFor = once(
-  () =>
-    new Map(
-      [...shared()].flatMap(([name, value]) => {
-        const to = value.match(/^var\((--[\w-]+)\)$/)?.[1],
-          word = name.match(/^--(?:color|transition-duration|z-index)-([\w-]+)$/)?.[1];
-        if (to && word) return [[to, word]];
-        const own = name.match(/^--(?:radius|text|spacing|shadow|ease|font-weight)-([\w]+(?:-\w+)*)$/)?.[1];
-        return own && value !== "initial" && !/^--text-(primary|soft|quiet|muted)$/.test(name) ? [[name, own]] : [];
-      }),
-    ),
-);
-
 /** Who makes a variable, and who reads one. A name put together by a script counts by its beginning. */
 const look = (text, css) => {
   const made = new Set(),
     read = new Set(),
-    starts = new Set(),
-    words = new Set();
+    starts = new Set();
   if (css) for (const m of plain(text).matchAll(/(--[\w-]+)\s*:/g)) made.add(m[1]);
   else {
     for (const m of text.matchAll(/["'`](--[\w-]+)["'`]/g)) made.add(m[1]);
     for (const m of text.matchAll(/(--[\w-]+-)\$\{/g)) starts.add(m[1]);
-    for (const m of text.matchAll(/["'`\s](?:[\w-]+:)*-?([a-z][\w-]*-[\w-]+)/g)) words.add(m[1]);
     for (const m of text.matchAll(/getPropertyValue\(["'`](--[\w-]+)/g)) read.add(m[1]);
   }
   for (const m of plain(text).matchAll(/var\(\s*(--[\w-]+)/g)) read.add(m[1]);
-  return { made, read, starts, words };
+  return { made, read, starts };
 };
 const disk = once(() =>
   ["app", "components", "lib", "hooks"].flatMap((dir) =>
@@ -113,7 +97,7 @@ const disk = once(() =>
   ),
 );
 const joined = once(() =>
-  Object.fromEntries(["made", "read", "starts", "words"].map((k) => [k, new Set(disk().flatMap((d) => [...d[k]]))])),
+  Object.fromEntries(["made", "read", "starts"].map((k) => [k, new Set(disk().flatMap((d) => [...d[k]]))])),
 );
 /** All of the project, and the text being checked, which may be newer than the file on disk */
 export function everyone(text, css) {
@@ -121,28 +105,9 @@ export function everyone(text, css) {
     all = joined();
   const has = (k, name) => here[k].has(name) || all[k].has(name),
     begins = (name) => [...here.starts, ...all.starts].some((s) => name.startsWith(s));
-  const NAMESPACE = {
-    text: /^text-/,
-    "font-weight": /^font-/,
-    radius: /^rounded-/,
-    shadow: /^shadow-/,
-    ease: /^ease-/,
-    "transition-duration": /^duration-/,
-    "z-index": /^z-/,
-    spacing: /./,
-    color: /./,
-  };
-  const asClass = (name) => {
-    const [, space, word] =
-      name.match(/^--(font-weight|transition-duration|z-index|[a-z]+)-([\w]+(?:-\w+)*?)(?:--[\w-]+)?$/) ?? [];
-    return (
-      Boolean(NAMESPACE[space]) &&
-      [...here.words, ...all.words].some((w) => NAMESPACE[space].test(w) && w.endsWith(`-${word}`))
-    );
-  };
   return {
-    exists: (name) => has("made", name) || begins(name) || name === "--spacing" || name.startsWith("--tw-"),
-    used: (name) => has("read", name) || begins(name) || /^--(default|font)-(?!weight)/.test(name) || asClass(name),
+    exists: (name) => has("made", name) || begins(name),
+    used: (name) => has("read", name) || begins(name),
     /** What was probably meant */
     like: (name) =>
       [...new Set([...shared().keys(), ...here.made])]
