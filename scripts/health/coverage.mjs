@@ -24,9 +24,13 @@ function quickTests(file) {
 }
 
 function coverage(raw, lcov) {
-  const names = ourFiles(), { places: browser, reached } = readRan(raw, names, insideFunctions()), quick = quickTests(lcov), files = [];
+  const names = ourFiles(),
+    { places: browser, reached } = readRan(raw, names, insideFunctions()),
+    quick = quickTests(lcov),
+    files = [];
   for (const file of names) {
-    const { steps, lineStarts } = stepsOf(file), places = browser.get(file);
+    const { steps, lineStarts } = stepsOf(file),
+      places = browser.get(file);
     for (const p of places ?? []) {
       const at = lineStarts[p.line] + p.column;
       // The smallest step around this place
@@ -35,21 +39,39 @@ function coverage(raw, lcov) {
     }
     const lines = new Map();
     // The build leaves some steps out, like checks for development. A line counts only when all its steps ran.
-    for (const { line, ran } of steps) if (ran !== undefined || !places) lines.set(line, (lines.get(line) ?? true) && ran === true);
+    for (const { line, ran } of steps)
+      if (ran !== undefined || !places) lines.set(line, (lines.get(line) ?? true) && ran === true);
     for (const line of quick.get(file) ?? []) if (lines.has(line)) lines.set(line, true);
     const missed = [...lines].filter(([, ran]) => !ran).map(([line]) => line);
     if (lines.size) files.push({ file, lines: lines.size, ran: lines.size - missed.length, missed });
   }
-  const lines = files.reduce((n, f) => n + f.lines, 0), ran = files.reduce((n, f) => n + f.ran, 0);
-  return { /* cut off, not rounded: with one line missing it is not 100 */ percent: Math.floor(ran / lines * 1000) / 10, lines, ran, files, reached };
+  const lines = files.reduce((n, f) => n + f.lines, 0),
+    ran = files.reduce((n, f) => n + f.ran, 0);
+  return {
+    /* cut off, not rounded: with one line missing it is not 100 */ percent: Math.floor((ran / lines) * 1000) / 10,
+    lines,
+    ran,
+    files,
+    reached,
+  };
 }
 
-if (!existsSync(`${RAW}/lcov.info`)) { console.error("Nothing was collected, so coverage is not known.\n    Fix: run `bun run ci`, which collects it."); process.exit(1); }
-const found = coverage(RAW, `${RAW}/lcov.info`), { coverage: floor } = JSON.parse(readFileSync(new URL("limits.json", import.meta.url), "utf8"));
+if (!existsSync(`${RAW}/lcov.info`)) {
+  console.error("Nothing was collected, so coverage is not known.\n    Fix: run `bun run ci`, which collects it.");
+  process.exit(1);
+}
+const found = coverage(RAW, `${RAW}/lcov.info`),
+  { coverage: floor } = JSON.parse(readFileSync(new URL("limits.json", import.meta.url), "utf8"));
 const result = covered(found, floor);
 save("coverage", { ...result, files: found.files });
 // For `bun run test:near`: which browser tests come past each file
 save("reach", { numbers: {}, reached: found.reached });
 console.log(`Coverage: ${result.says}.`);
-if (result.word === BROKEN) { console.error(`    Why: a part without a test can break without anyone noticing.\n    Fix: ${result.fix}`); process.exit(1); }
-if (found.percent > floor) console.log(`    Better than the ${floor}% in scripts/health/limits.json. Raise that number, so it cannot slip back.`);
+if (result.word === BROKEN) {
+  console.error(`    Why: a part without a test can break without anyone noticing.\n    Fix: ${result.fix}`);
+  process.exit(1);
+}
+if (found.percent > floor)
+  console.log(
+    `    Better than the ${floor}% in scripts/health/limits.json. Raise that number, so it cannot slip back.`,
+  );

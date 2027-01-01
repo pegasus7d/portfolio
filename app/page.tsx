@@ -16,17 +16,26 @@ export default function Home() {
   return (
     <>
       <HomeScrollBridge />
-      <Safe><OneWorld /></Safe>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <Safe>
+        <OneWorld />
+      </Safe>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero />
-      <Safe id="about" say="The chart of my career did not load"><About /></Safe>
-      <Safe id="projects" say="My projects did not load"><Projects projects={projects} /></Safe>
-      <Safe id="skills" say="The harbour of skills did not load"><Skills /></Safe>
-      <Safe id="graph" say="The systems did not load"><GraphSection /></Safe>
-      <Safe id="contact" say="You can still write to me at debayan.iitkgp@gmail.com"><Contact /></Safe>
+      <Safe id="about" say="The chart of my career did not load">
+        <About />
+      </Safe>
+      <Safe id="projects" say="My projects did not load">
+        <Projects projects={projects} />
+      </Safe>
+      <Safe id="skills" say="The harbour of skills did not load">
+        <Skills />
+      </Safe>
+      <Safe id="graph" say="The systems did not load">
+        <GraphSection />
+      </Safe>
+      <Safe id="contact" say="You can still write to me at debayan.iitkgp@gmail.com">
+        <Contact />
+      </Safe>
     </>
   );
 }

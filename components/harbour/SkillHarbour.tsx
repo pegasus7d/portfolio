@@ -18,7 +18,10 @@ import "@/components/world/world.css";
 import "@/components/world/scene.css";
 import "./harbour.css";
 
-interface Project { slug: string; title: string }
+interface Project {
+  slug: string;
+  title: string;
+}
 interface Props {
   groups: { label: string; items: readonly string[] }[];
   projects: Project[];
@@ -39,31 +42,59 @@ const told = (p: { slug: string; crates: string[] }) => p.crates.filter((s) => h
 export default function SkillHarbour({ groups, projects, used, children }: Props) {
   const [picks, setPicks] = useState<string[]>(ROLES[0].needs);
   const [asked, setAsked] = useState<string | null>(null);
-  const world = useWorldMode(), mode = world === "afloat" ? "sea" : world === "flat" ? "list" : "wait";
+  const world = useWorldMode(),
+    mode = world === "afloat" ? "sea" : world === "flat" ? "list" : "wait";
   const stage = useRef<HTMLDivElement>(null);
 
-  const fleet = useMemo(() => projects
-    .map((p) => ({ ...p, crates: picks.filter((s) => used[s]?.includes(p.slug)) }))
-    .sort((a, b) => b.crates.length - a.crates.length || told(b) - told(a))
-    .map((p, rank) => ({ ...p, rank })), [picks, projects, used]);
+  const fleet = useMemo(
+    () =>
+      projects
+        .map((p) => ({ ...p, crates: picks.filter((s) => used[s]?.includes(p.slug)) }))
+        .sort((a, b) => b.crates.length - a.crates.length || told(b) - told(a))
+        .map((p, rank) => ({ ...p, rank })),
+    [picks, projects, used],
+  );
   const matches = useMemo(() => fleet.filter((s) => s.crates.length), [fleet]);
   const ship = useMemo(() => matches.find((s) => s.slug === asked) ?? matches[0], [matches, asked]);
   // The card below keeps its last answer until those words have faded out
-  const answer = useMemo(() => ({ fleet, picks, ship }), [fleet, picks, ship]), { shown, leaving } = useTurn(answer);
-  const best = shown.ship, missing = best ? shown.picks.filter((s) => !best.crates.includes(s)) : [];
+  const answer = useMemo(() => ({ fleet, picks, ship }), [fleet, picks, ship]),
+    { shown, leaving } = useTurn(answer);
+  const best = shown.ship,
+    missing = best ? shown.picks.filter((s) => !best.crates.includes(s)) : [];
 
   useEffect(() => (stage.current ? openPier(stage.current) : undefined), []);
   // The ships themselves are in the world behind the page
-  useEffect(() => { tell({ ships: fleet, chosen: ship?.slug ?? "" }); }, [fleet, ship]);
+  useEffect(() => {
+    tell({ ships: fleet, chosen: ship?.slug ?? "" });
+  }, [fleet, ship]);
 
-  const toggle = (skill: string) => { setAsked(null); setPicks((all) => (all.includes(skill) ? all.filter((s) => s !== skill) : [...all, skill].slice(-6))); };
+  const toggle = (skill: string) => {
+    setAsked(null);
+    setPicks((all) => (all.includes(skill) ? all.filter((s) => s !== skill) : [...all, skill].slice(-6)));
+  };
   // Always in the same order in the page, so the browser never has to move them about
   const card = (s: (typeof fleet)[number]) => {
     const place = s.crates.length ? matches.indexOf(s) + 1 : 0;
     return (
       // own look: the name over a ship at sea
-      <button key={s.slug} type="button" data-ship={s.slug} data-place={place || undefined} data-low={place > 3 || undefined} aria-pressed={ship?.slug === s.slug} disabled={!place} style={{ order: s.rank }} onClick={() => setAsked(s.slug)}>
-        {place > 0 && <i aria-hidden="true">{place}</i>}<b>{s.title}</b>{place > 0 && <span>{s.crates.length} of {picks.length}</span>}
+      <button
+        key={s.slug}
+        type="button"
+        data-ship={s.slug}
+        data-place={place || undefined}
+        data-low={place > 3 || undefined}
+        aria-pressed={ship?.slug === s.slug}
+        disabled={!place}
+        style={{ order: s.rank }}
+        onClick={() => setAsked(s.slug)}
+      >
+        {place > 0 && <i aria-hidden="true">{place}</i>}
+        <b>{s.title}</b>
+        {place > 0 && (
+          <span>
+            {s.crates.length} of {picks.length}
+          </span>
+        )}
       </button>
     );
   };
@@ -71,38 +102,78 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
   return (
     <div className="hb" data-trip>
       <div className="scene">
-      {children}
-      <Choices
-        className="choices-press hb-roles" label="What are you hiring for?" names={ROLES.map((r) => r.name)} before={<span className="on-sea">I need someone for</span>}
-        at={ROLES.findIndex((r) => r.needs.length === picks.length && r.needs.every((n) => picks.includes(n)))}
-        onPick={(i) => { setAsked(null); setPicks(itemAt(ROLES, i).needs); }}
-      />
+        {children}
+        <Choices
+          className="choices-press hb-roles"
+          label="What are you hiring for?"
+          names={ROLES.map((r) => r.name)}
+          before={<span className="on-sea">I need someone for</span>}
+          at={ROLES.findIndex((r) => r.needs.length === picks.length && r.needs.every((n) => picks.includes(n)))}
+          onPick={(i) => {
+            setAsked(null);
+            setPicks(itemAt(ROLES, i).needs);
+          }}
+        />
 
-      <div className="hb-stage" ref={stage} data-mode={mode} data-stage="" data-view="">
-        <div className="hb-names" role="group" aria-label="Projects, best match first">{projects.flatMap((p) => fleet.filter((s) => s.slug === p.slug)).map(card)}</div>
-      </div>
+        <div className="hb-stage" ref={stage} data-mode={mode} data-stage="" data-view="">
+          <div className="hb-names" role="group" aria-label="Projects, best match first">
+            {projects.flatMap((p) => fleet.filter((s) => s.slug === p.slug)).map(card)}
+          </div>
+        </div>
       </div>
 
       <div className="hb-card box" data-rest="">
         <Lit fit={0} />
-        <div className="hb-answer box-one" data-on="" data-leaving={leaving || undefined}>{best ? <>
-          <header>
-            <p aria-live="polite"><b>{best.title}</b> used {best.crates.length} of the {shown.picks.length} skills you need</p>
-            <Link href={`/projects/${best.slug}`}>See the project <span aria-hidden="true">&rarr;</span></Link>
-          </header>
-          <ul>
-            {best.crates.map((skill) => (
-              <li key={skill}>
-                <i aria-hidden="true">{FACES[skill] ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- small local logo
-                  <img src={`/icons/${FACES[skill]}.svg`} alt="" width={24} height={24} loading="lazy" />
-                ) : (SHORT[skill] ?? skill.slice(0, 3))}</i>
-                <p><b>{skill}</b>{why(best.slug, skill)}</p>
-              </li>
-            ))}
-          </ul>
-          {missing.length > 0 && <p className="hb-miss">{"Not in this one: "}{missing.map((s) => { const other = shown.fleet.find((m) => m.slug !== best.slug && m.crates.includes(s)); return other ? `${s} (see ${other.title})` : s; }).join(", ")}.</p>}
-        </> : <p className="hb-none">{shown.picks.length ? "No project on this site used those yet." : "Pick a skill below to bring a ship in."}</p>}</div>
+        <div className="hb-answer box-one" data-on="" data-leaving={leaving || undefined}>
+          {best ? (
+            <>
+              <header>
+                <p aria-live="polite">
+                  <b>{best.title}</b> used {best.crates.length} of the {shown.picks.length} skills you need
+                </p>
+                <Link href={`/projects/${best.slug}`}>
+                  See the project <span aria-hidden="true">&rarr;</span>
+                </Link>
+              </header>
+              <ul>
+                {best.crates.map((skill) => (
+                  <li key={skill}>
+                    <i aria-hidden="true">
+                      {FACES[skill] ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- small local logo
+                        <img src={`/icons/${FACES[skill]}.svg`} alt="" width={24} height={24} loading="lazy" />
+                      ) : (
+                        (SHORT[skill] ?? skill.slice(0, 3))
+                      )}
+                    </i>
+                    <p>
+                      <b>{skill}</b>
+                      {why(best.slug, skill)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              {missing.length > 0 && (
+                <p className="hb-miss">
+                  {"Not in this one: "}
+                  {missing
+                    .map((s) => {
+                      const other = shown.fleet.find((m) => m.slug !== best.slug && m.crates.includes(s));
+                      return other ? `${s} (see ${other.title})` : s;
+                    })
+                    .join(", ")}
+                  .
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="hb-none">
+              {shown.picks.length
+                ? "No project on this site used those yet."
+                : "Pick a skill below to bring a ship in."}
+            </p>
+          )}
+        </div>
       </div>
 
       <details className="fold hb-more">
@@ -111,7 +182,19 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
           {groups.map((g) => (
             <div key={g.label} role="group" aria-label={g.label}>
               <h3>{g.label}</h3>
-              <div>{g.items.map((skill) => <button key={skill} type="button" className="sk" aria-pressed={picks.includes(skill)} onClick={() => toggle(skill)}>{skill}</button>)}</div>
+              <div>
+                {g.items.map((skill) => (
+                  <button
+                    key={skill}
+                    type="button"
+                    className="sk"
+                    aria-pressed={picks.includes(skill)}
+                    onClick={() => toggle(skill)}
+                  >
+                    {skill}
+                  </button>
+                ))}
+              </div>
             </div>
           ))}
         </div>

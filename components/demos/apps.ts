@@ -1,8 +1,16 @@
 type Kind = "data" | "crm" | "finance" | "commerce" | "ads" | "files" | "support" | "dev";
-export interface App { id: string; name: string; kind: Kind; logo: string }
+export interface App {
+  id: string;
+  name: string;
+  kind: Kind;
+  logo: string;
+}
 
 const app = (name: string, kind: Kind, logo: string): App => ({
-  id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, kind, logo,
+  id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+  name,
+  kind,
+  logo,
 });
 
 /** Every built-in integration */

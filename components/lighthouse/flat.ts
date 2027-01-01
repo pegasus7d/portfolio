@@ -37,8 +37,15 @@ export function startFlat(canvas: HTMLCanvasElement, host: HTMLElement, dawn: nu
   gl.vertexAttribPointer(gl.getAttribLocation(program, "p"), 2, gl.FLOAT, false, 0, 0);
   const at = (name: string) => gl.getUniformLocation(program, name);
   const u = {
-    res: at("uRes"), time: at("uTime"), angle: at("uAngle"), dawn: at("uDawn"), scroll: at("uScroll"),
-    lamp: at("uLamp"), horizon: at("uHorizon"), size: at("uSize"), mouse: at("uMouse"),
+    res: at("uRes"),
+    time: at("uTime"),
+    angle: at("uAngle"),
+    dawn: at("uDawn"),
+    scroll: at("uScroll"),
+    lamp: at("uLamp"),
+    horizon: at("uHorizon"),
+    size: at("uSize"),
+    mouse: at("uMouse"),
   };
 
   const reduced = wantsCalm();

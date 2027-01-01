@@ -1,5 +1,11 @@
 /** One measured result: numbers for the bars, words for the reader */
-export interface ProofItem { label: string; before: number; after: number; from: string; to: string }
+export interface ProofItem {
+  label: string;
+  before: number;
+  after: number;
+  from: string;
+  to: string;
+}
 
 /** One sentence of a project's three-part story */
 export type StoryLine = string;

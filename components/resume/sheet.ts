@@ -10,18 +10,37 @@ export function openSheet(dialog: HTMLDialogElement, onClosed: () => void) {
   let pressed: EventTarget | null = null;
   // Only a press that starts and ends beside the paper closes it, so selecting text never does
   const beside = (t: EventTarget | null) => t instanceof Element && !t.closest("[data-paper], [data-bar]");
-  const down = (e: PointerEvent) => { pressed = e.target; };
-  const click = (e: MouseEvent) => { if (beside(pressed) && beside(e.target)) dialog.close(); };
+  const down = (e: PointerEvent) => {
+    pressed = e.target;
+  };
+  const click = (e: MouseEvent) => {
+    if (beside(pressed) && beside(e.target)) dialog.close();
+  };
   // Escape closes the resume only, not the phone menu under it
   const key = (e: KeyboardEvent) => {
     if (e.key === "Escape") e.stopPropagation();
     if (e.key !== "Tab") return;
     // The browser would step out to its own buttons between the last link and the first
-    const stops = [...dialog.querySelectorAll<HTMLElement>("a[href], button")], first = stops.at(0), last = stops.at(-1), at = document.activeElement;
-    const next = e.shiftKey ? (at === first || at === dialog ? last : undefined) : at === last || at === dialog ? first : undefined;
-    if (next) { e.preventDefault(); next.focus(); }
+    const stops = [...dialog.querySelectorAll<HTMLElement>("a[href], button")],
+      first = stops.at(0),
+      last = stops.at(-1),
+      at = document.activeElement;
+    const next = e.shiftKey
+      ? at === first || at === dialog
+        ? last
+        : undefined
+      : at === last || at === dialog
+        ? first
+        : undefined;
+    if (next) {
+      e.preventDefault();
+      next.focus();
+    }
   };
-  const onOwnStep = () => { const state: unknown = window.history.state; return typeof state === "object" && state !== null && "resume" in state; };
+  const onOwnStep = () => {
+    const state: unknown = window.history.state;
+    return typeof state === "object" && state !== null && "resume" in state;
+  };
   /** The link may be gone, like the chest when the 3D world gave up. Then the menu has the same resume, or the button that opens the menu. */
   const giveBack = () => {
     const inMenu = (what: string) => document.querySelector<HTMLElement>(`header nav ${what}`);
@@ -30,7 +49,13 @@ export function openSheet(dialog: HTMLDialogElement, onClosed: () => void) {
   };
   let frame = 0;
   // After a step back to an address like /#contact the browser takes the keyboard to that section, so it is given back a moment later
-  const over = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { giveBack(); onClosed(); }); };
+  const over = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      giveBack();
+      onClosed();
+    });
+  };
   const closed = () => {
     // The message comes late. If it was opened again in between, as React does in development, it is not about this opening.
     if (dialog.open) return;
@@ -38,7 +63,11 @@ export function openSheet(dialog: HTMLDialogElement, onClosed: () => void) {
     if (onOwnStep()) window.history.back();
     else over();
   };
-  const stepped = () => { if (onOwnStep()) return; if (dialog.open) dialog.close(); else over(); };
+  const stepped = () => {
+    if (onOwnStep()) return;
+    if (dialog.open) dialog.close();
+    else over();
+  };
 
   dialog.addEventListener("pointerdown", down);
   dialog.addEventListener("click", click);

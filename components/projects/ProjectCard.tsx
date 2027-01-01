@@ -28,7 +28,7 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
   const { ref: picture, inView: near } = useInView<HTMLDivElement>({ threshold: 0, rootMargin: "600px 0px" });
   const leaning = useRef<ReturnType<typeof tilt>>(undefined);
   const hang = useCallback((card: HTMLDivElement) => {
-    const { stop } = leaning.current = tilt(card);
+    const { stop } = (leaning.current = tilt(card));
     return stop;
   }, []);
 
@@ -67,41 +67,47 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
           style={project.video ? { backgroundImage: "url(/videos/lighthouse-loop.webp)" } : undefined}
           aria-hidden="true"
         >
-          {near && <Safe><ProjectScene slug={project.slug} /></Safe>}
+          {near && (
+            <Safe>
+              <ProjectScene slug={project.slug} />
+            </Safe>
+          )}
         </div>
 
         <div className="flex flex-1 flex-col p-6">
-        {project.featured && (
-          <span className="mb-4 self-start rounded-full bg-accent/15 px-2 py-1 text-xs font-semibold text-link-soft">
-            Featured
-          </span>
-        )}
-
-        <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
-          <h4 className="w-fit text-xl font-semibold">{project.title}</h4>
-        </ViewTransition>
-
-        <p className="mt-2 text-sm text-primary/60">{project.summary}</p>
-
-        {project.why && <p className="why mt-4 text-base text-primary"><b>Why it matters</b>{project.why}</p>}
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          {project.stack.slice(0, 5).map((tech) => (
-            <span
-              key={tech}
-              className="rounded-full bg-fill px-2 py-1 text-xs text-primary/70"
-            >
-              {tech}
+          {project.featured && (
+            <span className="mb-4 self-start rounded-full bg-accent/15 px-2 py-1 text-xs font-semibold text-link-soft">
+              Featured
             </span>
-          ))}
-        </div>
+          )}
 
-        <div className="mt-auto flex items-center gap-1 pt-6 text-sm text-link">
-          <span>{hasDemo(project.slug) ? "Try the demo" : "Read case study"}</span>
-          <span aria-hidden="true" className="card-arrow">
-            &rarr;
-          </span>
-        </div>
+          <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
+            <h4 className="w-fit text-xl font-semibold">{project.title}</h4>
+          </ViewTransition>
+
+          <p className="mt-2 text-sm text-primary/60">{project.summary}</p>
+
+          {project.why && (
+            <p className="why mt-4 text-base text-primary">
+              <b>Why it matters</b>
+              {project.why}
+            </p>
+          )}
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {project.stack.slice(0, 5).map((tech) => (
+              <span key={tech} className="rounded-full bg-fill px-2 py-1 text-xs text-primary/70">
+                {tech}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-auto flex items-center gap-1 pt-6 text-sm text-link">
+            <span>{hasDemo(project.slug) ? "Try the demo" : "Read case study"}</span>
+            <span aria-hidden="true" className="card-arrow">
+              &rarr;
+            </span>
+          </div>
         </div>
       </div>
     </Link>

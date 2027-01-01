@@ -17,7 +17,8 @@ import "./more.css";
  * explains each step, and the last line says what it means in real life.
  */
 export default function Guided({ tour, children }: { tour: TourName; children: ReactNode }) {
-  const plan = TOURS[tour], { moments, meaning } = plan;
+  const plan = TOURS[tour],
+    { moments, meaning } = plan;
   const root = useRef<HTMLDivElement>(null);
   const hand = useRef<HTMLSpanElement>(null);
   const going = useRef<AbortController>(undefined);
@@ -38,25 +39,66 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
     going.current = mine;
     setRun((n) => n + 1);
     setAt(0);
-    const done = root.current && hand.current && await playTour({ root: root.current, hand: hand.current, tour: plan, onMoment: setAt, signal: mine.signal });
+    const done =
+      root.current &&
+      hand.current &&
+      (await playTour({ root: root.current, hand: hand.current, tour: plan, onMoment: setAt, signal: mine.signal }));
     if (!mine.signal.aborted) setAt(done ? "end" : null);
   };
 
   return (
-    <div className="gd" ref={root} onPointerDownCapture={(e) => { if (playing && !(e.target instanceof Element && e.target.closest(".gd-bar"))) stop(); }}>
+    <div
+      className="gd"
+      ref={root}
+      onPointerDownCapture={(e) => {
+        if (playing && !(e.target instanceof Element && e.target.closest(".gd-bar"))) stop();
+      }}
+    >
       <div className="gd-bar" data-on={at !== null || undefined} data-playing={playing || undefined}>
         <p aria-live="polite" data-end={at === "end" || undefined}>
-          <span key={String(at)}>{at === null ? "Try it yourself, or just watch." : at === "end" ? <><b>What this means</b>{meaning}</> : moments[at]?.say}</span>
+          <span key={String(at)}>
+            {at === null ? (
+              "Try it yourself, or just watch."
+            ) : at === "end" ? (
+              <>
+                <b>What this means</b>
+                {meaning}
+              </>
+            ) : (
+              moments[at]?.say
+            )}
+          </span>
         </p>
-        <button type="button" className="gd-play" onClick={playing ? stop : () => void play()} aria-label={playing ? "Stop" : undefined}>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{playing ? <path d="M3.5 3.5h9v9h-9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}</svg>
+        <button
+          type="button"
+          className="gd-play"
+          onClick={playing ? stop : () => void play()}
+          aria-label={playing ? "Stop" : undefined}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            {playing ? <path d="M3.5 3.5h9v9h-9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}
+          </svg>
           {playing ? "Stop" : at === "end" ? "Play again" : "Play it for me"}
         </button>
-        {playing && <i className="gd-steps" aria-hidden="true" style={{ transform: `scaleX(${(at + 1) / moments.length})` }} />}
+        {playing && (
+          <i className="gd-steps" aria-hidden="true" style={{ transform: `scaleX(${(at + 1) / moments.length})` }} />
+        )}
       </div>
-      <span ref={hand} className="ws-hand" data-on={playing || undefined} aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 2l14 11-6.4 1L9.4 20z" fill="var(--paper-ink)" stroke="var(--white)" strokeWidth="1.6" strokeLinejoin="round" /></svg></span>
+      <span ref={hand} className="ws-hand" data-on={playing || undefined} aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24">
+          <path
+            d="M5 2l14 11-6.4 1L9.4 20z"
+            fill="var(--paper-ink)"
+            stroke="var(--white)"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
       {/* A new key puts the demo back to its beginning before each run */}
-      <Safe key={run} say="This demo stopped working">{children}</Safe>
+      <Safe key={run} say="This demo stopped working">
+        {children}
+      </Safe>
     </div>
   );
 }
@@ -64,5 +106,9 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
 /** The demo that belongs to a page, with its "Play it for me". Nothing when the page has none. */
 export function GuidedFor({ slug, demos }: { slug: string; demos: Partial<Record<string, ComponentType>> }) {
   const Play = demos[slug];
-  return Play && isTour(slug) ? <Guided tour={slug}><Play /></Guided> : null;
+  return Play && isTour(slug) ? (
+    <Guided tour={slug}>
+      <Play />
+    </Guided>
+  ) : null;
 }

@@ -21,7 +21,11 @@ export default function Choices({ label, className, names, at, onPick, draw, bef
   return (
     <div className={`choices ${className}`} role="group" aria-label={label}>
       {before}
-      {names.map((name, i) => <button key={name} type="button" aria-pressed={i === at} onClick={() => onPick(i)}>{draw ? draw(name) : name}</button>)}
+      {names.map((name, i) => (
+        <button key={name} type="button" aria-pressed={i === at} onClick={() => onPick(i)}>
+          {draw ? draw(name) : name}
+        </button>
+      ))}
       {after}
     </div>
   );

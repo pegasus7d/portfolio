@@ -6,7 +6,10 @@ function createTimer() {
   let id: ReturnType<typeof setInterval> | undefined;
   const stop = () => clearInterval(id);
   /** Calls `tick` every `ms` until someone calls stop. Starting again replaces the timer before it. */
-  const start = (ms: number, tick: () => void) => { stop(); id = setInterval(tick, ms); };
+  const start = (ms: number, tick: () => void) => {
+    stop();
+    id = setInterval(tick, ms);
+  };
   return { start, stop };
 }
 

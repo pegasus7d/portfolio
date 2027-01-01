@@ -6,12 +6,16 @@ export type Cables = Record<string, string>;
  */
 export function followCables(board: HTMLElement, hub: HTMLElement, apps: string[], onMove: (cables: Cables) => void) {
   const measure = () => {
-    const base = board.getBoundingClientRect(), end = hub.getBoundingClientRect();
+    const base = board.getBoundingClientRect(),
+      end = hub.getBoundingClientRect();
     const paths: Cables = {};
     for (const el of board.querySelectorAll<HTMLElement>("[data-app]")) {
-      const app = el.dataset.app ?? "", i = apps.indexOf(app), from = el.getBoundingClientRect();
+      const app = el.dataset.app ?? "",
+        i = apps.indexOf(app),
+        from = el.getBoundingClientRect();
       if (i < 0) continue;
-      const x1 = from.left + from.width / 2 - base.left, y1 = from.bottom - base.top;
+      const x1 = from.left + from.width / 2 - base.left,
+        y1 = from.bottom - base.top;
       const spread = Math.min(48, end.width / 10);
       const x2 = end.left + end.width / 2 - base.left + (i - (apps.length - 1) / 2) * spread;
       const y2 = end.top - base.top;
@@ -25,7 +29,16 @@ export function followCables(board: HTMLElement, hub: HTMLElement, apps: string[
   sizes.observe(board);
   // The result box stays in view while the page scrolls, and the cables stay attached to it
   let frame = 0;
-  const follow = () => { frame ||= requestAnimationFrame(() => { frame = 0; measure(); }); };
+  const follow = () => {
+    frame ||= requestAnimationFrame(() => {
+      frame = 0;
+      measure();
+    });
+  };
   if (apps.length) window.addEventListener("scroll", follow, { passive: true });
-  return () => { sizes.disconnect(); cancelAnimationFrame(frame); window.removeEventListener("scroll", follow); };
+  return () => {
+    sizes.disconnect();
+    cancelAnimationFrame(frame);
+    window.removeEventListener("scroll", follow);
+  };
 }

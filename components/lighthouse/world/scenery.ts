@@ -1,6 +1,22 @@
 import {
-  AdditiveBlending, BackSide, BufferGeometry, ConeGeometry, DataTexture, Float32BufferAttribute, FloatType, Group, Mesh, NearestFilter,
-   RedFormat, RepeatWrapping, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, CanvasTexture, Vector3,
+  AdditiveBlending,
+  BackSide,
+  BufferGeometry,
+  ConeGeometry,
+  DataTexture,
+  Float32BufferAttribute,
+  FloatType,
+  Group,
+  Mesh,
+  NearestFilter,
+  RedFormat,
+  RepeatWrapping,
+  ShaderMaterial,
+  SphereGeometry,
+  Sprite,
+  SpriteMaterial,
+  CanvasTexture,
+  Vector3,
 } from "three";
 import type { Quaternion } from "three";
 import { penFor } from "@/lib/pen";
@@ -27,8 +43,11 @@ export function buildSky(u: Shared) {
   const sky = new Mesh(
     new SphereGeometry(1400, 48, 32),
     new ShaderMaterial({
-      uniforms: u, side: BackSide, depthWrite: false,
-      vertexShader: "varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+      uniforms: u,
+      side: BackSide,
+      depthWrite: false,
+      vertexShader:
+        "varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
       fragmentShader: /* glsl */ `${COMMON}${CLOUDS} varying vec3 vD;
       void main(){
         vec3 d=normalize(vD); vec3 c=skyFull(d);
@@ -53,16 +72,23 @@ export function buildSky(u: Shared) {
 
 /** The water as rings around the viewer: fine close by, where storm waves have a shape, and coarse at the horizon */
 function rings() {
-  const around = 120, out = 64, at: number[] = [0, 0, 0], index: number[] = [];
+  const around = 120,
+    out = 64,
+    at: number[] = [0, 0, 0],
+    index: number[] = [];
   for (let r = 1; r <= out; r++) {
     const far = r <= 48 ? r * 5 : 240 * 1.13 ** (r - 48);
-    for (let s = 0; s < around; s++) { const a = (s / around) * Math.PI * 2; at.push(Math.sin(a) * far, 0, Math.cos(a) * far); }
+    for (let s = 0; s < around; s++) {
+      const a = (s / around) * Math.PI * 2;
+      at.push(Math.sin(a) * far, 0, Math.cos(a) * far);
+    }
   }
   const id = (r: number, s: number) => (r ? 1 + (r - 1) * around + (s % around) : 0);
-  for (let r = 0; r < out; r++) for (let s = 0; s < around; s++) {
-    if (r) index.push(id(r, s), id(r + 1, s), id(r, s + 1));
-    index.push(id(r, s + 1), id(r + 1, s), id(r + 1, s + 1));
-  }
+  for (let r = 0; r < out; r++)
+    for (let s = 0; s < around; s++) {
+      if (r) index.push(id(r, s), id(r + 1, s), id(r, s + 1));
+      index.push(id(r, s + 1), id(r + 1, s), id(r + 1, s + 1));
+    }
   const g = new BufferGeometry();
   g.setAttribute("position", new Float32BufferAttribute(at, 3));
   g.setIndex(index);
@@ -134,14 +160,20 @@ const LENGTH = 170;
 
 /** Two shafts of light. The brightness along each line of sight is worked out exactly, so there are no slices or edges. */
 export function buildBeams(u: Shared) {
-  const group = new Group(), beams: { beam: Mesh; way: Vector3 }[] = [];
+  const group = new Group(),
+    beams: { beam: Mesh; way: Vector3 }[] = [];
   const shape = new ConeGeometry(LENGTH * 0.13, LENGTH, 40, 1, false).rotateX(-Math.PI / 2).translate(0, 0, LENGTH / 2);
   for (const which of ["uBeamA", "uBeamB"] as const) {
     const beam = new Mesh(
       shape,
       new ShaderMaterial({
-        uniforms: u, side: BackSide, transparent: true, depthWrite: false, blending: AdditiveBlending,
-        vertexShader: "varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }",
+        uniforms: u,
+        side: BackSide,
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+        vertexShader:
+          "varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }",
         fragmentShader: /* glsl */ `${COMMON} varying vec3 vP;
         void main(){
           vec3 b=${which}, rd=normalize(vP-cameraPosition), w=cameraPosition-uLamp;
@@ -177,7 +209,9 @@ export function buildGlare() {
   g.fillStyle = fade;
   g.fillRect(0, 0, 256, 256);
   const map = new CanvasTexture(canvas);
-  const glare = new Sprite(new SpriteMaterial({ map, blending: AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }));
+  const glare = new Sprite(
+    new SpriteMaterial({ map, blending: AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }),
+  );
   glare.renderOrder = 6;
   return { glare, map };
 }

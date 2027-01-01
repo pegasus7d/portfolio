@@ -6,12 +6,20 @@ import { report } from "@/lib/report";
 const VERY_SLOW = 10_000;
 
 // Without an error inside, it is a notice from the browser or a script that is not ours
-window.addEventListener("error", (e) => { if (e.error) report(e.error); });
-window.addEventListener("unhandledrejection", (e) => { report(e.reason); });
+window.addEventListener("error", (e) => {
+  if (e.error) report(e.error);
+});
+window.addEventListener("unhandledrejection", (e) => {
+  report(e.reason);
+});
 
 // A tab opened in the background loads slowly on purpose
 const hidden = document.hidden;
-window.addEventListener("load", () => {
-  const ms = performance.now();
-  if (ms > VERY_SLOW && !hidden && !document.hidden) report(`Very slow page: ${Math.round(ms / 1000)} s to load`);
-}, { once: true });
+window.addEventListener(
+  "load",
+  () => {
+    const ms = performance.now();
+    if (ms > VERY_SLOW && !hidden && !document.hidden) report(`Very slow page: ${Math.round(ms / 1000)} s to load`);
+  },
+  { once: true },
+);

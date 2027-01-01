@@ -17,12 +17,22 @@ export function useEntrance<T extends HTMLElement>() {
     if (!el) return;
     return whenMotionAllowed(el, () => {
       gsap.set(el.children, { y: 24, opacity: 0 });
-      const near = new IntersectionObserver(([entry]) => {
-        if (!entry?.isIntersecting) return;
-        near.disconnect();
-        // A leftover transform would keep every section on its own layer
-        gsap.to(el.children, { y: 0, opacity: 1, duration: DEFAULTS.duration, ease: DEFAULTS.ease, stagger: DEFAULTS.stagger, clearProps: "transform" });
-      }, { rootMargin: "0px 0px -10% 0px" });
+      const near = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry?.isIntersecting) return;
+          near.disconnect();
+          // A leftover transform would keep every section on its own layer
+          gsap.to(el.children, {
+            y: 0,
+            opacity: 1,
+            duration: DEFAULTS.duration,
+            ease: DEFAULTS.ease,
+            stagger: DEFAULTS.stagger,
+            clearProps: "transform",
+          });
+        },
+        { rootMargin: "0px 0px -10% 0px" },
+      );
       near.observe(el);
       return () => near.disconnect();
     });

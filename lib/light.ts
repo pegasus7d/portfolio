@@ -11,5 +11,10 @@ let answer: boolean | undefined;
 /** Sent to the browser as text as well, see OneWorld.tsx. So it may use nothing from outside itself. */
 export function ask() {
   const { connection, deviceMemory = 8, hardwareConcurrency } = navigator;
-  return Boolean(connection?.saveData) || /2g|3g/.test(connection?.effectiveType ?? "") || deviceMemory <= 2 || hardwareConcurrency <= 2;
+  return (
+    Boolean(connection?.saveData) ||
+    /2g|3g/.test(connection?.effectiveType ?? "") ||
+    deviceMemory <= 2 ||
+    hardwareConcurrency <= 2
+  );
 }

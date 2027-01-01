@@ -2,10 +2,12 @@
 import { readFileSync } from "node:fs";
 import { GOOD, LOOK } from "./read.mjs";
 
-const safe = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const safe = (text) =>
+  String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 /** `like this` in a sentence is a command to type */
 const words = (text) => safe(text).replace(/`([^`]+)`/g, "<code>$1</code>");
-const SIGN = { [GOOD]: ["good", "✓"], [LOOK]: ["look", "!"] }, sign = (word) => SIGN[word] ?? ["broken", "✕"];
+const SIGN = { [GOOD]: ["good", "✓"], [LOOK]: ["look", "!"] },
+  sign = (word) => SIGN[word] ?? ["broken", "✕"];
 
 /** The colours, sizes and corners of the site itself, so this page changes with it */
 function names() {
@@ -13,15 +15,26 @@ function names() {
   return `${css.match(/:root \{[\s\S]*?\n\}/)[0]}\n${[...css.matchAll(/@theme static (\{[\s\S]*?\n\})/g)].map((m) => `:root ${m[1].replace(/\s--[\w-]+-\*: initial;/g, "")}`).join("\n")}`;
 }
 
-const date = (at) => new Date(at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const date = (at) =>
+  new Date(at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 /** The last runs of one number as a thin line. The scale follows the numbers, so a slow slide shows. */
 function line(name, runs) {
-  const points = runs.filter((r) => typeof r.numbers?.[name] === "number"), all = points.map((r) => r.numbers[name]), last = all.at(-1);
+  const points = runs.filter((r) => typeof r.numbers?.[name] === "number"),
+    all = points.map((r) => r.numbers[name]),
+    last = all.at(-1);
   if (all.length < 2) return "";
-  const low = Math.min(...all), high = Math.max(...all), room = high - low || 1;
-  const x = (i) => 4 + i / (all.length - 1) * 112, y = (v) => high === low ? 16 : 28 - (v - low) / room * 24;
-  const dots = points.map((r, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(all[i]).toFixed(1)}" r="${i === all.length - 1 ? 4 : 2}"><title>${safe(`${all[i]} ${name}, ${date(r.at)}`)}</title></circle>`).join("");
+  const low = Math.min(...all),
+    high = Math.max(...all),
+    room = high - low || 1;
+  const x = (i) => 4 + (i / (all.length - 1)) * 112,
+    y = (v) => (high === low ? 16 : 28 - ((v - low) / room) * 24);
+  const dots = points
+    .map(
+      (r, i) =>
+        `<circle cx="${x(i).toFixed(1)}" cy="${y(all[i]).toFixed(1)}" r="${i === all.length - 1 ? 4 : 2}"><title>${safe(`${all[i]} ${name}, ${date(r.at)}`)}</title></circle>`,
+    )
+    .join("");
   return `<figure class="line"><svg viewBox="0 0 120 32" width="120" height="32" role="img" aria-label="${safe(`${name}, last ${all.length} runs: from ${all[0]} to ${last}`)}"><polyline points="${all.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/>${dots}</svg><figcaption>${safe(name)}: ${all[0]} → ${last} in ${all.length} runs</figcaption></figure>`;
 }
 
@@ -29,22 +42,49 @@ const card = (c) => {
   const [kind, mark] = sign(c.word);
   return `<li class="card ${kind}"><div class="top"><h2>${safe(c.title)}</h2><span class="word"><i aria-hidden="true">${mark}</i>${c.word}</span></div>
 <p class="says">${safe(c.says)}</p>${c.word === GOOD ? "" : `<p class="fix"><b>What to do:</b> ${words(c.fix)}</p>`}
-<p class="quiet">${safe(c.catches)}</p>${Object.keys(c.numbers ?? {}).map((n) => line(n, c.runs)).join("")}<p class="age${c.old ? " old" : ""}">${safe(c.age || "never")}</p></li>`;
+<p class="quiet">${safe(c.catches)}</p>${Object.keys(c.numbers ?? {})
+    .map((n) => line(n, c.runs))
+    .join("")}<p class="age${c.old ? " old" : ""}">${safe(c.age || "never")}</p></li>`;
 };
 
 /** What each folder is, in words a visitor of the site would use */
-const PLACES = { "components/demos": "The demos", "components/graph": "Architecture", "components/harbour": "The harbour of skills", "components/journey": "The guided trip", "components/layout": "Menu and footer", "components/lighthouse": "The lighthouse", "components/world": "The 3D world", "components/play": "Things to play with", "components/projects": "Project cards", "components/resume": "The resume", "components/sections": "Parts of the home page", "components/stageshow": "Films on the cards", "components/story": "The film story", "components/ui": "Shared parts", components: "Small things", app: "The pages", hooks: "Helpers for parts", lib: "The logic behind it" };
-const placeOf = (file) => Object.keys(PLACES).find((p) => file.startsWith(`${p}/`)) ?? file.split("/").slice(0, -1).join("/");
+const PLACES = {
+  "components/demos": "The demos",
+  "components/graph": "Architecture",
+  "components/harbour": "The harbour of skills",
+  "components/journey": "The guided trip",
+  "components/layout": "Menu and footer",
+  "components/lighthouse": "The lighthouse",
+  "components/world": "The 3D world",
+  "components/play": "Things to play with",
+  "components/projects": "Project cards",
+  "components/resume": "The resume",
+  "components/sections": "Parts of the home page",
+  "components/stageshow": "Films on the cards",
+  "components/story": "The film story",
+  "components/ui": "Shared parts",
+  components: "Small things",
+  app: "The pages",
+  hooks: "Helpers for parts",
+  lib: "The logic behind it",
+};
+const placeOf = (file) =>
+  Object.keys(PLACES).find((p) => file.startsWith(`${p}/`)) ?? file.split("/").slice(0, -1).join("/");
 
 /** 7, 9 to 12, 20 */
 const spans = (lines) => {
   const out = [];
-  for (const n of lines) { const last = out.at(-1); if (last && n === last[1] + 1) last[1] = n; else out.push([n, n]); }
+  for (const n of lines) {
+    const last = out.at(-1);
+    if (last && n === last[1] + 1) last[1] = n;
+    else out.push([n, n]);
+  }
   return out.map(([a, b]) => (a === b ? a : `${a} to ${b}`)).join(", ");
 };
 
 function tile(f, place) {
-  const percent = Math.floor(f.ran / f.lines * 100), kind = !f.ran ? "none" : percent < 60 ? "some" : "most";
+  const percent = Math.floor((f.ran / f.lines) * 100),
+    kind = !f.ran ? "none" : percent < 60 ? "some" : "most";
   const says = !f.ran ? "no test" : `${percent}%`;
   // Big files get big tiles, but a small one must stay readable
   return `<details class="tile ${kind}" style="--share:${percent}%;flex-grow:${f.lines}" name="tile"><summary title="${safe(f.file)}: ${f.ran} of ${f.lines} lines ran"><b>${safe(f.file.slice(place.length + 1))}</b><span>${says}</span></summary><p>${f.missed.length ? `Not run: line ${spans(f.missed)}` : "Every line ran."}</p></details>`;
@@ -56,7 +96,16 @@ function map({ files, says, old, age }) {
   const share = (list) => list.reduce((n, f) => n + f.ran, 0) / list.reduce((n, f) => n + f.lines, 0);
   // The parts with the most lines that never ran come first
   const lost = (list) => list.reduce((n, f) => n + f.missed.length, 0);
-  const rows = [...places].sort((a, b) => lost(b[1]) - lost(a[1])).map(([place, list]) => `<section class="place"><h3>${safe(PLACES[place] ?? place)} <small>${safe(place)}, ${Math.floor(share(list) * 100)}%, ${lost(list)} lines never ran</small></h3><div class="tiles">${list.sort((a, b) => b.lines - a.lines).map((f) => tile(f, place)).join("")}</div></section>`).join("");
+  const rows = [...places]
+    .sort((a, b) => lost(b[1]) - lost(a[1]))
+    .map(
+      ([place, list]) =>
+        `<section class="place"><h3>${safe(PLACES[place] ?? place)} <small>${safe(place)}, ${Math.floor(share(list) * 100)}%, ${lost(list)} lines never ran</small></h3><div class="tiles">${list
+          .sort((a, b) => b.lines - a.lines)
+          .map((f) => tile(f, place))
+          .join("")}</div></section>`,
+    )
+    .join("");
   return `<section class="map"><h2>What the tests reach</h2>
 <p>Each box is one file, and a bigger box has more code. Blue shows how much of it ran in the tests or while the pages were made. Select a box to see which lines never ran.</p>
 <p class="key"><span class="none">no test touches it</span><span class="some">less than 60% ran</span><span class="most">most of it ran</span></p>
@@ -100,7 +149,8 @@ h1 i, .word i { font-style: normal; color: var(--tone); margin-right: var(--spac
 `;
 
 export function page({ first, checks }) {
-  const [kind, mark] = sign(first.word), measured = checks.find((c) => c.name === "coverage");
+  const [kind, mark] = sign(first.word),
+    measured = checks.find((c) => c.name === "coverage");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>${safe(first.word)}: health of the portfolio</title><style>${names()}${STYLE}</style></head><body><main>
 <h1 class="${kind}"><i aria-hidden="true">${mark}</i>${safe(first.says)}</h1><p class="made">Health of the portfolio, ${date(Date.now())}. Quick checks run each time. Slow ones show their last result. For everything: <code>bun run health --full</code></p>
 <ul class="cards">${checks.map(card).join("")}</ul>${measured?.files ? map(measured) : ""}</main></body></html>`;

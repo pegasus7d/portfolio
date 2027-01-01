@@ -15,19 +15,29 @@ const MOST_RUNS = 30;
 export function print() {
   // A long run belongs to the code it started with, also when someone goes on writing meanwhile
   if (process.env.HEALTH_PRINT) return process.env.HEALTH_PRINT;
-  const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], { encoding: "utf8", maxBuffer: 1e8 }).split("\0");
+  const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], {
+    encoding: "utf8",
+    maxBuffer: 1e8,
+  }).split("\0");
   const all = createHash("sha256");
-  for (const file of files.sort()) if (file && !/^(docs\/|[^/]*\.md$)/.test(file) && existsSync(file)) all.update(file).update(readFileSync(file));
+  for (const file of files.sort())
+    if (file && !/^(docs\/|[^/]*\.md$)/.test(file) && existsSync(file)) all.update(file).update(readFileSync(file));
   return all.digest("hex").slice(0, 16);
 }
 
 export function load(name) {
-  try { return JSON.parse(readFileSync(path.join(DIR, `${name}.json`), "utf8")); } catch { return undefined; /* never run here: the health page says so */ }
+  try {
+    return JSON.parse(readFileSync(path.join(DIR, `${name}.json`), "utf8"));
+  } catch {
+    return undefined; /* never run here: the health page says so */
+  }
 }
 
 /** `numbers` are the ones worth following over time, like { "% of lines": 88.8 } */
 export function save(name, result, now = print()) {
-  const runs = load(name)?.runs ?? [], last = runs.at(-1), run = { at: Date.now(), print: now, numbers: result.numbers };
+  const runs = load(name)?.runs ?? [],
+    last = runs.at(-1),
+    run = { at: Date.now(), print: now, numbers: result.numbers };
   // Asking twice about the same code is one point in the line, not two
   if (last?.print === now) runs.pop();
   const saved = { ...result, at: run.at, print: now, runs: [...runs, run].slice(-MOST_RUNS) };

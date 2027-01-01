@@ -7,7 +7,9 @@ import { JOBS } from "@/lib/jobs";
 export default function About() {
   return (
     <SectionWrapper id="about" className="relative motion-safe:-mt-[100svh]">
-      <Voyage jobs={JOBS}><ChapterTitle id="about">The boat sails by itself. Drag it, or pick a port, to steer.</ChapterTitle></Voyage>
+      <Voyage jobs={JOBS}>
+        <ChapterTitle id="about">The boat sails by itself. Drag it, or pick a port, to steer.</ChapterTitle>
+      </Voyage>
     </SectionWrapper>
   );
 }

@@ -5,7 +5,10 @@ import { isGroup } from "@/lib/contract";
  * Writes problems from visitors' browsers to the server log, one line each. Look for "[problem]" in the Vercel logs.
  * The sender is lib/report.ts. Anyone can call an address on the internet, so nothing that arrives here is trusted.
  */
-const MOST_BYTES = 1000, MINUTE = 60_000, PER_VISITOR = 5, PER_MINUTE = 60;
+const MOST_BYTES = 1000,
+  MINUTE = 60_000,
+  PER_VISITOR = 5,
+  PER_MINUTE = 60;
 
 /**
  * Who sent how many this minute. An address is needed to count, but it is never kept or logged: only a scrambled
@@ -14,8 +17,11 @@ const MOST_BYTES = 1000, MINUTE = 60_000, PER_VISITOR = 5, PER_MINUTE = 60;
 let minute = { began: 0, secret: "", total: 0, visitors: new Map<string, number>() };
 
 function tooMany(request: Request) {
-  if (Date.now() - minute.began > MINUTE) minute = { began: Date.now(), secret: randomUUID(), total: 0, visitors: new Map() };
-  const visitor = createHash("sha256").update(minute.secret + (request.headers.get("x-forwarded-for") ?? "")).digest("base64");
+  if (Date.now() - minute.began > MINUTE)
+    minute = { began: Date.now(), secret: randomUUID(), total: 0, visitors: new Map() };
+  const visitor = createHash("sha256")
+    .update(minute.secret + (request.headers.get("x-forwarded-for") ?? ""))
+    .digest("base64");
   const sent = (minute.visitors.get(visitor) ?? 0) + 1;
   if (sent > PER_VISITOR || minute.total >= PER_MINUTE) return true;
   minute.visitors.set(visitor, sent);
@@ -31,11 +37,15 @@ function fromOurSite(request: Request) {
 
 /** The text of the request, or null as soon as it is too long */
 async function shortText(request: Request) {
-  const reader = request.body?.getReader(), parts: Uint8Array[] = [];
+  const reader = request.body?.getReader(),
+    parts: Uint8Array[] = [];
   let size = 0;
   for (let next = await reader?.read(); next?.value; next = await reader?.read()) {
     size += next.value.length;
-    if (size > MOST_BYTES) { await reader?.cancel(); return null; }
+    if (size > MOST_BYTES) {
+      await reader?.cancel();
+      return null;
+    }
     parts.push(next.value);
   }
   return Buffer.concat(parts).toString("utf8");
@@ -44,12 +54,26 @@ async function shortText(request: Request) {
 /** Only the four things we know, each short, without what follows a "?" and without e-mail addresses */
 function tidy(text: string) {
   let sent: unknown;
-  try { sent = JSON.parse(text); } catch { return null; }
+  try {
+    sent = JSON.parse(text);
+  } catch {
+    return null;
+  }
   if (!isGroup(sent)) return null;
   const { what, where, page, phone } = sent;
-  if (typeof what !== "string" || !what || typeof where !== "string" || typeof page !== "string" || !/^\/[\w/.%-]*$/.test(page)) return null;
+  if (
+    typeof what !== "string" ||
+    !what ||
+    typeof where !== "string" ||
+    typeof page !== "string" ||
+    !/^\/[\w/.%-]*$/.test(page)
+  )
+    return null;
   return {
-    what: what.replace(/\?\S*/g, "").replace(/\S+@\S+/g, "[e-mail]").slice(0, 200),
+    what: what
+      .replace(/\?\S*/g, "")
+      .replace(/\S+@\S+/g, "[e-mail]")
+      .slice(0, 200),
     where: /^[\w./~-]+\.js:\d+:\d+$/.test(where) ? where.slice(-100) : "",
     page: page.slice(0, 100),
     phone: phone === true,

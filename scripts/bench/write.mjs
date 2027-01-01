@@ -3,15 +3,23 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { counts, runs } from "./plan.mjs";
 import { byChapter, byPage, forVisitors } from "./sum.mjs";
 
-const FILE = "docs/SPEED.md", BEGIN = "<!-- numbers: written by bun run bench -->", END = "<!-- end of the numbers -->";
+const FILE = "docs/SPEED.md",
+  BEGIN = "<!-- numbers: written by bun run bench -->",
+  END = "<!-- end of the numbers -->";
 
 /** `old` and `now` are commits. Only their runs are used, and only the ones that were not disturbed. */
 export function write(old, now) {
-  const all = runs().filter((r) => r.commit === now || (old && r.commit === old)), good = all.filter(counts).map((r) => ({ ...r, side: r.commit === now ? "new" : "old" }));
-  const thrown = all.filter((r) => r.result && !counts(r)).length, failed = all.filter((r) => r.failed).length, wrong = good.filter((r) => r.result.wrong.length);
+  const all = runs().filter((r) => r.commit === now || (old && r.commit === old)),
+    good = all.filter(counts).map((r) => ({ ...r, side: r.commit === now ? "new" : "old" }));
+  const thrown = all.filter((r) => r.result && !counts(r)).length,
+    failed = all.filter((r) => r.failed).length,
+    wrong = good.filter((r) => r.result.wrong.length);
   const date = new Date(Math.max(...good.map((r) => r.at))).toLocaleDateString("en-CA");
-  const text = readFileSync(FILE, "utf8"), [before, rest] = text.split(BEGIN), after = rest?.split(END)[1];
-  if (after === undefined) throw new Error(`${FILE} has lost its marks "${BEGIN}" and "${END}". Put them back around the tables.`);
+  const text = readFileSync(FILE, "utf8"),
+    [before, rest] = text.split(BEGIN),
+    after = rest?.split(END)[1];
+  if (after === undefined)
+    throw new Error(`${FILE} has lost its marks "${BEGIN}" and "${END}". Put them back around the tables.`);
   const numbers = [
     `Measured on ${date} at commit ${now}${old ? `, against ${old}` : ""}. ${good.length} runs count, ${thrown} were disturbed and thrown away, ${failed} did not finish, ${wrong.length} saw an error on the page.`,
     "Each cell is the middle, then the lowest and the highest, then the number of runs.",

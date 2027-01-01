@@ -38,17 +38,47 @@ const LOWEST = 0.65;
  * lowers its own sharpness to stay smooth, and gives up politely. Weak devices and people who
  * want less motion never come here, see components/world/OneWorld.tsx. Every scene on the site goes through here, so they all behave the same.
  */
-export function runScene<P extends Picture>({ host, canvas, near, from = 0, load, draw, onMode, ...options }: Options<P>) {
-  let picture: P | undefined, ratio = options.ratio, gone = false, seen = false, frame = 0, last = 0, seconds = from, slow = 0, frames = 0, broken = false;
+export function runScene<P extends Picture>({
+  host,
+  canvas,
+  near,
+  from = 0,
+  load,
+  draw,
+  onMode,
+  ...options
+}: Options<P>) {
+  let picture: P | undefined,
+    ratio = options.ratio,
+    gone = false,
+    seen = false,
+    frame = 0,
+    last = 0,
+    seconds = from,
+    slow = 0,
+    frames = 0,
+    broken = false;
 
   /** Our own mistake, not a weak device: say so, and show the plain version */
-  const fail = (error: unknown) => { broken = true; console.error(error); report(error); if (!gone) onMode("flat"); };
+  const fail = (error: unknown) => {
+    broken = true;
+    console.error(error);
+    report(error);
+    if (!gone) onMode("flat");
+  };
   const show = () => {
     // While the next page glides in, this one is gone already, and nothing on it can be found any more
     if (!picture || broken || !host.isConnected) return;
-    try { draw(picture, seconds); } catch (error) { fail(error); }
+    try {
+      draw(picture, seconds);
+    } catch (error) {
+      fail(error);
+    }
   };
-  const resize = () => { picture?.resize(host.clientWidth, host.clientHeight, ratio); show(); };
+  const resize = () => {
+    picture?.resize(host.clientWidth, host.clientHeight, ratio);
+    show();
+  };
   const tick = (now: number) => {
     const ms = Math.min(now - last, 100);
     last = now;
@@ -57,7 +87,10 @@ export function runScene<P extends Picture>({ host, canvas, near, from = 0, load
     if (++frames > 36) slow = ms > 25 ? slow + 1 : Math.max(0, slow - 0.5);
     if (slow > 26) {
       slow = 0;
-      if (ratio <= LOWEST) { onMode("flat"); return; }
+      if (ratio <= LOWEST) {
+        onMode("flat");
+        return;
+      }
       ratio = Math.max(LOWEST, ratio * 0.8);
       resize();
     }
@@ -72,26 +105,45 @@ export function runScene<P extends Picture>({ host, canvas, near, from = 0, load
   };
   const start = async () => {
     try {
-      if (!canDraw3D()) { onMode("flat"); return; }
+      if (!canDraw3D()) {
+        onMode("flat");
+        return;
+      }
       const made = await load();
-      if (gone) { made.dispose(); return; }
+      if (gone) {
+        made.dispose();
+        return;
+      }
       picture = made;
       resize();
       if (broken) return;
       onMode("ready");
       play();
-    } catch (error) { fail(error); }
+    } catch (error) {
+      fail(error);
+    }
   };
   let callOff: (() => void) | undefined;
-  const lost = (e: Event) => { e.preventDefault(); onMode("flat"); };
-  const close = new IntersectionObserver(([entry]) => {
-    if (!entry?.isIntersecting) return;
-    close.disconnect();
-    callOff = whenIdle(() => void start());
-  }, { rootMargin: near });
-  const sight = new IntersectionObserver(([entry]) => { seen = entry?.isIntersecting ?? false; play(); });
+  const lost = (e: Event) => {
+    e.preventDefault();
+    onMode("flat");
+  };
+  const close = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry?.isIntersecting) return;
+      close.disconnect();
+      callOff = whenIdle(() => void start());
+    },
+    { rootMargin: near },
+  );
+  const sight = new IntersectionObserver(([entry]) => {
+    seen = entry?.isIntersecting ?? false;
+    play();
+  });
   const sizes = new ResizeObserver(resize);
-  close.observe(host); sight.observe(host); sizes.observe(host);
+  close.observe(host);
+  sight.observe(host);
+  sizes.observe(host);
   canvas.addEventListener("webglcontextlost", lost);
   document.addEventListener("visibilitychange", play);
 
@@ -102,7 +154,9 @@ export function runScene<P extends Picture>({ host, canvas, near, from = 0, load
       gone = true;
       callOff?.();
       cancelAnimationFrame(frame);
-      close.disconnect(); sight.disconnect(); sizes.disconnect();
+      close.disconnect();
+      sight.disconnect();
+      sizes.disconnect();
       canvas.removeEventListener("webglcontextlost", lost);
       document.removeEventListener("visibilitychange", play);
       picture?.dispose();

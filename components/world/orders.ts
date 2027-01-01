@@ -30,10 +30,24 @@ interface Orders {
   /** Puts the names over the ships. Set while the harbour is on the page. */
   names?: ((harbour: Harbour) => void) | undefined;
 }
-export const orders: Orders = { flight: { current: 0 }, port: 0, project: 0, reading: false, chest: { open: false, found: false }, resume: { state: "shut", loaded: false }, ships: [], chosen: "" };
+export const orders: Orders = {
+  flight: { current: 0 },
+  port: 0,
+  project: 0,
+  reading: false,
+  chest: { open: false, found: false },
+  resume: { state: "shut", loaded: false },
+  ships: [],
+  chosen: "",
+};
 let count = 0;
 const watchers = new Set<() => void>();
-export function tell(part: Partial<Orders>) { const { reading, resume } = orders; Object.assign(orders, part); count++; if (reading !== orders.reading || resume !== orders.resume) watchers.forEach((w) => w()); }
+export function tell(part: Partial<Orders>) {
+  const { reading, resume } = orders;
+  Object.assign(orders, part);
+  count++;
+  if (reading !== orders.reading || resume !== orders.resume) watchers.forEach((w) => w());
+}
 /** Goes up each time the page says something new, so a resting world knows when to wake */
 export const told = () => count;
 
@@ -41,6 +55,15 @@ export const told = () => count;
 export type WorldMode = "waiting" | "ready" | "afloat" | "flat";
 let mode: WorldMode = "waiting";
 export const worldMode = () => mode;
-export function setWorldMode(next: WorldMode) { if (next === mode) return; mode = next; watchers.forEach((w) => w()); }
+export function setWorldMode(next: WorldMode) {
+  if (next === mode) return;
+  mode = next;
+  watchers.forEach((w) => w());
+}
 /** Told when the mode changes, and when the resume comes, opens or closes */
-export function watchWorld(then: () => void) { watchers.add(then); return () => { watchers.delete(then); }; }
+export function watchWorld(then: () => void) {
+  watchers.add(then);
+  return () => {
+    watchers.delete(then);
+  };
+}
