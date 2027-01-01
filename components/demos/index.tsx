@@ -3,20 +3,21 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
+import { again } from "@/components/ui/again";
 import Guided, { GuidedFor } from "./Guided";
 
 /** Each demo is its own download, so a project page only brings the one it shows. Their styles come with Guided. */
 const DEMOS: Partial<Record<string, ComponentType>> = {
-  cimba: dynamic(() => import("./Workspace")),
-  integrations: dynamic(() => import("./Switchboard")),
-  "ask-cimba-tests": dynamic(() => import("./Judge")),
-  "usage-insights": dynamic(() => import("./Week")),
-  intentflow: dynamic(() => import("./Compile")),
-  "command-center": dynamic(() => import("./Cockpit")),
-  "distributed-encode": dynamic(() => import("./Encode")),
-  "ai-video-studio": dynamic(() => import("./Rerun")),
+  cimba: dynamic(() => again(() => import("./Workspace"))),
+  integrations: dynamic(() => again(() => import("./Switchboard"))),
+  "ask-cimba-tests": dynamic(() => again(() => import("./Judge"))),
+  "usage-insights": dynamic(() => again(() => import("./Week"))),
+  intentflow: dynamic(() => again(() => import("./Compile"))),
+  "command-center": dynamic(() => again(() => import("./Cockpit"))),
+  "distributed-encode": dynamic(() => again(() => import("./Encode"))),
+  "ai-video-studio": dynamic(() => again(() => import("./Rerun"))),
 };
-const ClaudeSkills = dynamic(() => import("./ClaudeSkills"));
+const ClaudeSkills = dynamic(() => again(() => import("./ClaudeSkills")));
 
 /** Something the visitor can use, for the projects that have one */
 export default function Demo({ slug }: { slug: string }) {

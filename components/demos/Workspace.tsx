@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import SmallPicture from "@/components/ui/SmallPicture";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
+import Safe from "@/components/ui/Safe";
 import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
@@ -346,12 +347,15 @@ export default function Workspace() {
                     );
                   })}
                 </ol>
-                <CustomerPhone
-                  name={batch[0] ?? ""}
-                  text={draft.replaceAll("{name}", batch[0] ?? "")}
-                  arrived={sentBy.length > 0}
-                  replied={batch.length > 0 && !sending}
-                />
+                {/* A drawing. Without it the day in the shop still goes on. */}
+                <Safe>
+                  <CustomerPhone
+                    name={batch[0] ?? ""}
+                    text={draft.replaceAll("{name}", batch[0] ?? "")}
+                    arrived={sentBy.length > 0}
+                    replied={batch.length > 0 && !sending}
+                  />
+                </Safe>
               </div>
               <div className="ws-end">
                 {sending ? (

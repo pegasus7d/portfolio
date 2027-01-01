@@ -96,7 +96,7 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
         </svg>
       </span>
       {/* A new key puts the demo back to its beginning before each run */}
-      <Safe key={run} say="This demo stopped working">
+      <Safe key={run} room={`demo-${tour}`} say="This demo stopped working">
         {children}
       </Safe>
     </div>
