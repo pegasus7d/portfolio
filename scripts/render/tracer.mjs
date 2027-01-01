@@ -85,7 +85,7 @@ vec3 glowing(vec3 ro, vec3 rd, float far){
   // The two beams: one random place on the way through each, most often where the eye passes closest to its middle
   for(int k=0;k<2;k++){ vec3 way=k==0?uBeamA:uBeamB; float c=dot(rd,way), d1=dot(rd,w), d2=dot(way,w), den=max(1.-c*c,1e-4), s=clamp((c*d1-d2)/den,0.,420.), t=clamp(dot(uLamp+way*s-ro,rd),0.,1200.);
     float width=(.22+s*.022)*(1.+uFog*14.), near=width/sqrt(den)*.9, a=atan(-t/near), b=atan((far-t)/near); if(b<=a) continue;
-    float x=near*tan(mix(a,b,rnd())), pdf=near/((b-a)*(x*x+near*near)); vec3 p=ro+rd*(x+t), d=p-uLamp; float r=dot(d,way); if(r<.4) continue; float off=length(d-way*r), wide=(.20+r*.020)*(1.+uFog*14.);
+    float x=near*tan(mix(a,b,rnd())), pdf=near/((b-a)*(x*x+near*near)); vec3 p=ro+rd*(x+t), d=p-uLamp; float r=dot(d,way); if(r<(uFog>0.?0.:.4)) continue; float off=length(d-way*r), wide=(.20+r*.020)*(1.+uFog*14.);
     float dust=.35+1.25*fbm3(p*vec3(.06,.10,.06)+3.); sum+=uWarm*uBeam*(exp(-off*off/(wide*wide))+.05*exp(-off/(wide*3.)))*exp(-r/110.)/(wide*wide+r*.35+1.)*.0042*dust/pdf; }
   return sum;
 }
