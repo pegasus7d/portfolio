@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { cheatsIn, sayCheat } from "@/scripts/honest/cheats.mjs";
 import { compare, stricter, withoutYes } from "@/scripts/honest/compare.mjs";
 
@@ -201,3 +204,23 @@ test("honest is part of the checks that stop a push", () => {
   expect(readFileSync("package.json", "utf8")).toMatch(/"check": ".*bun run honest/);
   expect(readFileSync("scripts/ci.mjs", "utf8")).toContain('"run check"');
 });
+
+test("a copy without origin/main, as on Vercel, can be built but not pushed", () => {
+  const box = mkdtempSync(join(tmpdir(), "honest-"));
+  try {
+    execFileSync("git", ["init", "--quiet", box]);
+    const honest = (...args: string[]) =>
+      spawnSync("node", ["scripts/honest.mjs", ...args], {
+        encoding: "utf8",
+        env: { ...process.env, GIT_DIR: join(box, ".git"), GIT_WORK_TREE: process.cwd() },
+      });
+    const build = honest(),
+      push = honest("--push");
+    expect(build.stdout).toContain("does not know origin/main");
+    expect(build.status, build.stderr).toBe(0);
+    expect(push.stderr).toContain("The published site is not known here");
+    expect(push.status).toBe(1);
+  } finally {
+    rmSync(box, { recursive: true, force: true });
+  }
+}, 30_000);

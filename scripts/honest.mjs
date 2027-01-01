@@ -35,10 +35,12 @@ if (process.argv.includes("--less")) {
   process.exit(next ? 0 : 1);
 }
 
-/** What is looser than on the published site. null when that site does not have this check yet. */
+/** Vercel builds from a copy that knows nothing of origin/main. There the push has already been checked. */
+const knowsPublished = git("for-each-ref", "refs/remotes/origin/main") !== "";
+
+/** What is looser than on the published site. null when that site is not known here, or does not have this check yet. */
 function sincePublished() {
-  git("rev-parse", "--verify", "origin/main");
-  if (!git("ls-tree", "--name-only", "origin/main", AGREED)) return null;
+  if (!knowsPublished || !git("ls-tree", "--name-only", "origin/main", AGREED)) return null;
   const old = JSON.parse(git("show", `origin/main:${AGREED}`));
   return [
     ...agreed.exceptions.filter((one) => !old.exceptions.includes(one)).map((one) => `New exception: ${one}`),
@@ -64,7 +66,13 @@ if (best && JSON.stringify(best) !== JSON.stringify(agreed))
   );
 const news = sincePublished() ?? [];
 for (const one of news) console.log(`Looser than the published site, for the owner to see: ${one}`);
-if (process.argv.includes("--push"))
+if (!knowsPublished) {
+  console.log("Not compared with the published site: this copy does not know origin/main.");
+  if (process.argv.includes("--push"))
+    said.push(
+      "The published site is not known here, so nobody can tell whether this push is looser.\n    Why: a push to main is on the real site at once.\n    Fix: run `git fetch origin`, then push again.",
+    );
+} else if (process.argv.includes("--push"))
   for (const one of withoutYes(news, git("log", "--format=%B", "origin/main..HEAD")))
     said.push(
       `The owner has not agreed to this yet: ${one}\n    Why: a push to main is on the real site at once, and nobody would look at this again.\n    Fix: Repair the cause and put it back. If it truly cannot be, show the owner this line and wait for their yes.`,
