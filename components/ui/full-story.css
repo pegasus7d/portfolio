@@ -1,9 +1,0 @@
-/* The fold with the long version, on a project and on a post */
-.full-story > summary {
-  width: fit-content;
-  padding: var(--spacing-2) 0;
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--link);
-  cursor: pointer;
-}

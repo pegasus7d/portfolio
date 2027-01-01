@@ -16,7 +16,6 @@ import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { nearer, smooth } from "@/lib/smooth";
 import { HARBOUR, MAP, MIDNIGHT, STORM, SUNRISE, rooms } from "@/components/world/course";
-import type { Room } from "@/components/world/course";
 import { ISLAND, TURN } from "@/components/lighthouse/tower";
 import { shared } from "./glsl";
 import type { Shared } from "./glsl";
@@ -26,6 +25,7 @@ import { buildBirds, buildBoat, buildMist, halo } from "./life";
 import { slices } from "./breathe";
 import { clear } from "./clear";
 import { buildLightning, swell } from "./weather";
+import { MIDDLE, down, fit, up } from "./framing";
 import { LOOKOUT, STATIONS, inHarbour, seenFrom, spot } from "./places";
 import type { Night } from "./night";
 
@@ -100,9 +100,6 @@ const mixed = (a: Pose, b: Pose, f: number): Pose => {
     y: mix("y"),
   };
 };
-const down = MathUtils.radToDeg,
-  up = MathUtils.degToRad;
-
 /** What a box in this place would be lit by. Everything runs from 0 to 1 unless it says otherwise. */
 export interface Light {
   dawn: number;
@@ -118,29 +115,6 @@ export interface Light {
   lamp: { x: number; y: number };
   hands: { x: number; y: number }[];
 }
-
-/** What has to be seen at a rest, in degrees from the middle of the camera's view: left, right, top and bottom */
-type Subject = [number, number, number, number];
-/** The lens and the place in the frame that put a subject exactly in the free part of the picture, as large as fits */
-function fit([l, r, t, b]: Subject, room: Room, width: number, height: number, widest = 64) {
-  const from = (a: number) => Math.tan(up(a)),
-    x1 = from(l),
-    x2 = from(r),
-    y1 = from(b),
-    y2 = from(t);
-  const lens = MathUtils.clamp(
-    2 * down(Math.atan(height / 2 / Math.min((room.wide * width) / (x2 - x1), (room.high * height) / (y2 - y1)))),
-    22,
-    widest,
-  );
-  const size = height / 2 / Math.tan(up(lens / 2));
-  return {
-    lens,
-    x: room.x - 0.5 - ((x1 + x2) / 2) * (size / width),
-    y: 0.5 - room.y - ((y1 + y2) / 2) * (size / height),
-  };
-}
-const MIDDLE: Room = { x: 0.5, y: 0.5, wide: 0.9, high: 0.5 };
 
 export interface World {
   /** 0 to 1 through the shots and the climb */

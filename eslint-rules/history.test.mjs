@@ -13,18 +13,21 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import { format, resolveConfig } from "prettier";
 import ts from "typescript";
 import tseslint from "typescript-eslint";
-import { cssRules, plainText, pluginRules, rules } from "./index.mjs";
+import { cssRules as houseCssRules, plainText, pluginRules, rules } from "./index.mjs";
+import { evenCssRules, evenRules } from "./even.mjs";
 import { oneHomeCss, oneHomeRules } from "./one-home.mjs";
 import { oneWayRules } from "./one-way.mjs";
 import { partRules } from "./parts.mjs";
 import { testRules } from "./tests.mjs";
 
+const cssRules = { ...houseCssRules, ...evenCssRules, ...oneHomeCss };
 const code = {
   ...rules,
   ...pluginRules(nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"]),
   ...partRules,
   ...oneWayRules,
   ...oneHomeRules,
+  ...evenRules,
   ...testRules,
 };
 
@@ -55,6 +58,15 @@ const CASES = [
   ["shared-effect", "c450df9", "components/layout/PageBar.tsx", "Its own scroll listener"],
   ["scene-cleanup", "d83a3b9", "components/harbour/harbour.ts", "Textures and shadows never given back"],
   ["shared-colour", "d83a3b9", "components/journey/ChapterTitle.tsx", "Gold typed by hand"],
+  ["shared-effect", "ded30c0", "components/graph/SystemFlow.tsx", "A timer kept and stopped by hand", "added", "today"],
+  ["shared-effect", "ded30c0", "components/play/Voyage.tsx", "Another one", "added", "today"],
+  ["shared-effect", "ded30c0", "hooks/useTurn.ts", "And one in a hook", "added", "today"],
+  // even.mjs
+  ["busy-button", "ded30c0", "components/demos/ClaudeSkills.tsx", "The keyboard fell off the button", "added", "today"],
+  ["busy-button", "ded30c0", "components/demos/Compile.tsx", "So it did here", "added", "today"],
+  ["busy-button", "ded30c0", "components/demos/Judge.tsx", "And here", "added", "today"],
+  ["one-fold", "ded30c0", "components/play/Voyage.tsx", "A bare fold with a look of its own", "added", "today"],
+  ["one-fold", "ded30c0", "components/harbour/SkillHarbour.tsx", "The golden fold, built by hand", "added", "today"],
   [
     "scene-keeps-up",
     "283af3d",
@@ -353,6 +365,20 @@ const SMALL = [
   ],
   [
     "effect-cleanup",
+    "shared.tsx",
+    2,
+    "function A() { const timer = useTimer(); useEffect(() => { if (on) timer.start(9, f); }, [on, timer]); useWhileInView(box, () => { const next = () => timer.once(9, next); next(); }); }",
+    "function A() { const timer = useTimer(); useEffect(() => { timer.start(9, f); return timer.stop; }, [timer]); useWhileInView(box, () => { const next = () => timer.once(9, next); next(); return () => { timer.stop(); g(); }; }); const go = () => timer.once(9, f); useEffect(() => { engine.start(9); }, [engine]); }",
+  ],
+  [
+    "shared-effect",
+    "hooks/useThing.ts",
+    2,
+    "export function useThing() { useEffect(() => { const t = setTimeout(f, 9), u = setInterval(f, 9); return () => { clearTimeout(t); clearInterval(u); }; }, []); }",
+    "export function useThing() { useEffect(() => { const seen = new IntersectionObserver(f); addEventListener('scroll', f); return () => { seen.disconnect(); removeEventListener('scroll', f); }; }, []); }",
+  ],
+  [
+    "effect-cleanup",
     "inline.tsx",
     1,
     "function A() { useEffect(() => { window.addEventListener('resize', () => f()); return () => window.removeEventListener('resize', () => f()); }, []); }",
@@ -382,9 +408,9 @@ const SMALL = [
   [
     "shared-effect",
     "components/x/copy.tsx",
-    6,
-    "function A() { useEffect(() => { const a = new IntersectionObserver(f), b = new window.ResizeObserver(f); const t = window.setInterval(f, 9); addEventListener('scroll', f); window.addEventListener('resize', f, { passive: true }); return stop; }, []); const go = () => { setInterval(f, 9); }; }",
-    "function A() { const timer = useTimer(); useScroll(f); useEffect(() => { const t = setTimeout(f, 9); addEventListener('keydown', f); return () => { clearTimeout(t); removeEventListener('keydown', f); removeEventListener('scroll', f); }; }, []); }",
+    7,
+    "function A() { useEffect(() => { const a = new IntersectionObserver(f), b = new window.ResizeObserver(f); const t = window.setInterval(f, 9); addEventListener('scroll', f); window.addEventListener('resize', f, { passive: true }); return stop; }, []); const go = () => { setInterval(f, 9); setTimeout(f, 9); }; }",
+    "function A() { const timer = useTimer(); useScroll(f); useEffect(() => { timer.once(9, f); addEventListener('keydown', f); return () => { timer.stop(); removeEventListener('keydown', f); removeEventListener('scroll', f); }; }, []); }",
   ],
   [
     "shared-effect",
@@ -628,6 +654,25 @@ const SMALL = [
     "const a = list.map((x, i) => <button key={x} type='button' aria-pressed={i === at} />); const b = <p><button aria-pressed={!on} /><button aria-pressed={on} /></p>; const c = all.map((x) => <button key={x.id} aria-pressed={x.on && ready} />); const d = <i role='tab' />; const e = <button aria-pressed={at === 'now'} />;",
     "const a = <Choices className='a' label='Pick one' names={NAMES} at={at} onPick={setAt} />; const b = <button aria-pressed={on} />; const c = all.map((x) => <button key={x} aria-pressed={!off.includes(x)} />); const d = <button role='switch' aria-checked={on} />;\n// own look: a ship on the water\nconst e = <button aria-pressed={ship === 'a'} />;",
   ],
+  // even.mjs
+  ["file-size", "components/x/long.ts", 1, "a();\n".repeat(401), "a();\n".repeat(400)],
+  ["file-size", "components/x/long.css", 1, ".a{top:0}\n".repeat(601), "/* long */"],
+  ["file-size", "components/lighthouse/world/world.ts", 1, "a();\n".repeat(900), "a();\n".repeat(500)],
+  ["file-size", "tests/e2e/long.ts", 0, "", "a();\n".repeat(900)],
+  [
+    "one-fold",
+    "fold.tsx",
+    2,
+    "const a = <details><summary>More</summary></details>; const b = <details className='fold' open />;",
+    "const a = <Fold look='gold' title='More'>{words}</Fold>; const b = <summary />;",
+  ],
+  [
+    "busy-button",
+    "busy.tsx",
+    3,
+    "const a = <button type='button' disabled={load > 0} onClick={go} />; const b = <button type='button' aria-disabled={on} onClick={go} />;\n// off for now: yes\nconst c = <button type='button' disabled />;",
+    "const a = <BusyButton busy={load > 0} onClick={go} />; const b = <button type='button' onClick={go} />; const d = <input disabled />;\nconst c = (\n  <button\n    type='button'\n    // off for now: a ship without a match is not at sea\n    disabled={!place}\n    onClick={go}\n  />\n);",
+  ],
 ];
 
 const show = (ref, file) => execFileSync("git", ["show", `${ref}:${file}`], { encoding: "utf8", maxBuffer: 1e8 });
@@ -650,7 +695,7 @@ const count = (name, file, text) => {
         files: ["**/*.css"],
         language: "css/css",
         languageOptions: { tolerant: true },
-        plugins: { css, house: { rules: { ...cssRules, ...oneHomeCss } } },
+        plugins: { css, house: { rules: cssRules } },
         ...only,
       }
     : file.endsWith(".md")
@@ -705,7 +750,7 @@ for (const [name, file, wanted, wrong, right, from = "copy"] of SMALL) {
   tell(shapedOld === wanted && shapedNow === 0, name, "shaped", shapedOld, shapedNow, file);
 }
 const proven = new Set([...CASES, ...SMALL].map(([name]) => name));
-for (const name of new Set([...Object.keys(code), ...Object.keys(cssRules), ...Object.keys(oneHomeCss)]))
+for (const name of new Set([...Object.keys(code), ...Object.keys(cssRules)]))
   if (!proven.has(name)) {
     bad++;
     console.log(`NO CASE ${name}`);

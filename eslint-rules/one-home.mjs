@@ -147,7 +147,7 @@ export const oneHomeRules = {
       ),
     },
     (context) => {
-      if (/\/(lib\/site|world\/paints)\.ts$|\/tests\//.test(context.filename)) return {};
+      if (/\/(lib\/site|paints)\.ts$|\/tests\//.test(context.filename)) return {};
       const first = new Map();
       return {
         Literal(node) {

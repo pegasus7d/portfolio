@@ -120,6 +120,9 @@ export async function settings(files, cheats) {
         .split("\n")
         .filter((line) => /^[^#\s]/.test(line)).length,
       "all checks before a push, in seconds": limits.gateSeconds,
+      // Two of these are for every file. A file that may be longer than that is one more line here
+      "files that may be longer than others": Object.keys(limits.lines).length - 2,
+      ...Object.fromEntries(Object.entries(limits.lines).map(([name, n]) => [`lines in ${name}`, n])),
       ...Object.fromEntries(
         Object.entries({ LEAST, LEAST_SHARED }).flatMap(([name, sizes]) =>
           Object.entries(sizes).map(([k, n]) => [`bun run twice, ${name}.${k}`, n]),

@@ -9,7 +9,9 @@ words are the comment above each function. Something shared that is missing here
 | --- | --- | --- |
 | `GithubIcon` | The GitHub logo, in the colour of the words around it | `components/icons.tsx` |
 | `LinkedinIcon` | The LinkedIn logo, in the colour of the words around it | `components/icons.tsx` |
+| `BusyButton` | A button that can be busy. | `components/ui/BusyButton.tsx` |
 | `Choices` | A row of buttons where one is chosen. | `components/ui/Choices.tsx` |
+| `Fold` | Something that is folded away until somebody asks for it. `title` is the line to press. | `components/ui/Fold.tsx` |
 | `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |
 | `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |
 | `SmallPicture` | A logo or a small picture from our own public folder. | `components/ui/SmallPicture.tsx` |
@@ -21,7 +23,7 @@ words are the comment above each function. Something shared that is missing here
 | `useInView` | Is it in view? | `hooks/useInView.ts` |
 | `useReducedMotion` | Follows the system setting live. | `hooks/useReducedMotion.ts` |
 | `useScroll` | Calls `onMove` once at the start, and then whenever the page scrolls or the window changes size, as long as `on` is true. | `hooks/useScroll.ts` |
-| `useTimer` | One repeating timer, for a press or for an effect. | `hooks/useTimer.ts` |
+| `useTimer` | One timer, for a press or for an effect: `start` repeats, `once` waits. | `hooks/useTimer.ts` |
 | `OUT` | As long as --time-out in app/globals.css, and a test compares them: the old words are gone, then the new ones come | `hooks/useTurn.ts` |
 | `useTurn` | For a box whose content is too heavy to keep twice: the old content stays until it has faded out, then the new one takes its place | `hooks/useTurn.ts` |
 | `useWidth` | The width of an element, also after it changes. | `hooks/useWidth.ts` |

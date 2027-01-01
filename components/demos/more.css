@@ -354,6 +354,7 @@
   color: var(--text-quiet);
 }
 .mf p {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(11, 1fr);
   gap: var(--spacing-1);
@@ -372,9 +373,6 @@
 }
 .mf[data-merged] > div:not(:first-child) i {
   opacity: 0;
-}
-.mf p {
-  position: relative;
 }
 .mf p::after {
   content: "reads the shared set above";

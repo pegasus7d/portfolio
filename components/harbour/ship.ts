@@ -21,13 +21,13 @@ import type { Texture } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { itemAt, pairs } from "@/lib/list";
-import type { Filled } from "@/lib/list";
 import { COMMON } from "@/components/lighthouse/world/glsl";
 import type { Shared } from "@/components/lighthouse/world/glsl";
 import { surface } from "@/components/lighthouse/world/materials";
 import { halo } from "@/components/lighthouse/world/life";
 import type { Breathe } from "@/components/lighthouse/world/breathe";
 import { COAT } from "@/components/lighthouse/world/paints";
+import { BUFF, CREAM, DARK, MAST, PAINTS, RAIL, STEEL } from "./paints";
 
 const { lerp, clamp, smoothstep } = MathUtils;
 const STERN = -5.6,
@@ -173,13 +173,6 @@ function rod(a: [number, number, number], b: [number, number, number], r: number
 const block = (w: number, h: number, d: number, x: number, y: number, z: number, hex: number, r = 0.05) =>
   tint(new RoundedBoxGeometry(w, h, d, 2, r).translate(x, y, z), hex);
 
-const STEEL = 0x3a3f48,
-  DARK = 0x1c1f25,
-  CREAM = 0xe6dfcf,
-  BUFF = 0xb8854a,
-  RAIL = 0xc9ccd2,
-  MAST = 0x8d6a42;
-
 /** Everything bolted to the deck. Shared by the whole fleet. */
 async function fittings(breathe: Breathe) {
   const parts: BufferGeometry[] = [];
@@ -318,8 +311,6 @@ export const PLANKS = /* glsl */ `
   diffuseColor.rgb*=.62+.62*grain; diffuseColor.rgb*=1.-.62*max(gap,butt);
   diffuseColor.rgb=mix(diffuseColor.rgb, diffuseColor.rgb*.5, smoothstep(.52,.75,fbm2(Q.xz*.8+3.)));
   bumpH=grain*.02-max(gap,butt)*.03;`;
-
-const PAINTS: Filled<number> = [0x24405e, 0x2f5a49, 0x7b2f29, 0x3a3f4a, 0x2a5f73, 0x5b4636, 0x44527e, 0x6d6a3c];
 
 export async function shipyard(u: Shared, glow: Texture, breathe: Breathe) {
   const worn = surface(u, "worn", { vertexColors: true, roughness: 0.62, metalness: 0.08 }, WORN);

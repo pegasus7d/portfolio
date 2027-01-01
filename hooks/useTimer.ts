@@ -3,17 +3,24 @@
 import { useEffect, useState } from "react";
 
 function createTimer() {
-  let id: ReturnType<typeof setInterval> | undefined;
-  const stop = () => clearInterval(id);
+  let halt = () => {};
+  const stop = () => halt();
   /** Calls `tick` every `ms` until someone calls stop. Starting again replaces the timer before it. */
   const start = (ms: number, tick: () => void) => {
     stop();
-    id = setInterval(tick, ms);
+    const id = setInterval(tick, ms);
+    halt = () => clearInterval(id);
   };
-  return { start, stop };
+  /** Calls `then` once, after `ms`. It replaces the timer before it as well. */
+  const once = (ms: number, then: () => void) => {
+    stop();
+    const id = setTimeout(then, ms);
+    halt = () => clearTimeout(id);
+  };
+  return { start, once, stop };
 }
 
-/** One repeating timer, for a press or for an effect. It stops by itself when the part leaves the page. */
+/** One timer, for a press or for an effect: `start` repeats, `once` waits. It stops by itself when the part leaves the page. */
 export function useTimer() {
   const [timer] = useState(createTimer);
   useEffect(() => timer.stop, [timer]);

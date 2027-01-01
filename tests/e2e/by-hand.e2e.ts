@@ -8,6 +8,15 @@ const press = (page: Page, name: string | RegExp) =>
     .getByRole("button", { name, exact: typeof name === "string" })
     .click();
 
+/** The keyboard is still somewhere in the demo */
+const keyboardIsIn = (page: Page, when: string) =>
+  expect
+    .poll(
+      () => demoOn(page).evaluate((el) => el.contains(document.activeElement)),
+      `The demo lost the keyboard ${when}`,
+    )
+    .toBe(true);
+
 test.describe("the shop", () => {
   test("a message goes only to the people who were picked, in the visitor's own words", async ({ page }) => {
     await page.clock.install();
@@ -105,6 +114,100 @@ test("a plan only runs after a yes, also from the keyboard", async ({ page }) =>
   await page.keyboard.press("y");
   await page.clock.runFor(3500);
   await said("Done. Steps that didn't depend on each other ran at the same time.");
+});
+
+/** Buttons that turn busy under the finger: what is pressed on the way there, the button itself, and what it says then */
+const BUSY = [
+  { what: "a plan is written", path: "/projects/intentflow", first: [], press: "Compile", then: "Compiling…" },
+  { what: "a skill runs", path: "/projects/cimba", which: 1, first: [], press: "Run it", then: "Run again" },
+  {
+    what: "the failed tests ran again",
+    path: "/projects/ask-cimba-tests",
+    first: ["Right", "Next answer", "Wrong", "Next answer", "Wrong", "Run the full suite"],
+    press: "Run only the failed ones",
+    then: "Both passed this time",
+  },
+];
+for (const { what, path, which = 0, first, press: name, then } of BUSY)
+  test(`the keyboard stays on its button while ${what}, and a second press does nothing`, async ({ page }) => {
+    await page.clock.install({ time: 0 });
+    await page.goto(path);
+    const demo = demoOn(page, which),
+      button = (says: string) => demo.getByRole("button", { name: says, exact: true });
+    await bringUp(demo);
+    await page.clock.pauseAt(60_000);
+    for (const step of first) await button(step).click();
+    await page.clock.runFor(3000);
+    await button(name).press("Enter");
+    await page.clock.runFor(700);
+    await expect(button(then)).toBeDisabled();
+    await expect(button(then), "Use <BusyButton>: the browser takes the keyboard from a disabled one").toBeFocused();
+    const before = await demo.innerHTML();
+    await page.keyboard.press("Enter");
+    expect(await demo.innerHTML(), "A press on a busy button should change nothing").toBe(before);
+  });
+
+test("the keyboard stays in the shop from the first button to the last", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/projects/cimba");
+  const demo = demoOn(page),
+    button = (name: string | RegExp) => demo.getByRole("button", { name });
+  await button("Connect all three").press("Enter");
+  await expect(button("Connecting…")).toBeFocused();
+  await page.clock.runFor(2000);
+  await expect(button("Ask a question")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await button("What sold best this week?").press("Enter");
+  await expect(button("What sold best this week?")).toBeFocused();
+  await page.clock.runFor(1500);
+  await expect(button("Write to them for me")).toBeVisible();
+  await keyboardIsIn(page, "when the answer came");
+  await button("Write to them for me").press("Enter");
+  await button("Approve and send 6").press("Enter");
+  await button("Switch off server A").press("Enter");
+  await expect(button("Server A is off")).toBeFocused();
+  await page.clock.runFor(10_000);
+  await expect(button("See the results")).toBeVisible();
+  await keyboardIsIn(page, "when all was sent");
+});
+
+test("after an answer is judged the keyboard goes on to what comes next", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/projects/ask-cimba-tests");
+  const button = (name: string) => demoOn(page).getByRole("button", { name, exact: true });
+  /** The pressed button goes away. The keyboard stays in the demo, and Tab leads to the first button there. */
+  const leadsOn = async (pressed: string, next: string) => {
+    await button(pressed).press("Enter");
+    await keyboardIsIn(page, `after "${pressed}"`);
+    await page.keyboard.press("Tab");
+    await expect(button(next)).toBeFocused();
+  };
+  await button("Right").press("Enter");
+  await leadsOn("Next answer", "Right");
+  await page.keyboard.press("Enter");
+  await leadsOn("Next answer", "Right");
+  await page.keyboard.press("Enter");
+  await leadsOn("Run the full suite", "Run only the failed ones");
+  await page.clock.runFor(4000);
+  await leadsOn("Start again", "Right");
+});
+
+test("the yes to a plan keeps the keyboard, and so does the no", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/projects/intentflow");
+  const demo = demoOn(page),
+    button = (says: string | RegExp) => demo.getByRole("button", { name: says });
+  await button("Compile").press("Enter");
+  await page.clock.runFor(2500);
+  await button("Run it").press("Enter");
+  await expect(button("Running…")).toBeFocused();
+  await page.clock.runFor(3500);
+  await expect(button("Compile again")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.clock.runFor(2500);
+  await button("Stop").press("Enter");
+  // The button for no is gone now, so the demo itself has the keyboard
+  await expect(demo.getByRole("group", { name: "Turn a sentence into a plan" })).toBeFocused();
 });
 
 test("nothing is sent before the visitor says so, and a cleared board is empty", async ({ page }) => {
