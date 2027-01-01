@@ -183,6 +183,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 1 Jan 2027 | Repairs after two reviews. The keyboard is never lost: a box with the keyboard inside does not turn, and a busy button stays a button. There is one resume for the whole site: Back closes it, and it stays open when the 3D world gives up. A low, wide window like 1024x600 shows every chapter whole above the bar. Large text, the colours of the device and a browser without scripts all work. The sign on the chest leaves the footer links free | `tdd`, `agentation-self-driving` | `components/resume/`, `components/world/scene.css`, `components/sections/hero.css`, `app/page.tsx` |
 | 1 Jan 2027 | After a jump to a section the page no longer pulls back a reader who scrolls on without a wheel, a touch or a key, as a screen reader does. Next in the guide does not glide for someone who wants less motion | `tdd`, `accessible-animation` | `lib/journey.ts` |
 | 1 Jan 2027 | The home page no longer changes its height while someone reads it: a weak phone, a slow connection or someone who saves data has the plain page from the first paint, and the demo of my years keeps the room of its longest sentence | `tdd`, `fix-layout-shift` | `components/world/OneWorld.tsx`, `components/harbour/harbour.css`, `components/play/JobDemos.tsx` |
+| 1 Jan 2027 | A direct link to a place on the page of the AI Video Studio, such as #film, always gets there. GSAP measures the page only when the scrolling is over | `tdd`, `gsap-scrolltrigger` | `lib/gsap.ts` |
 
 ## The design rules
 

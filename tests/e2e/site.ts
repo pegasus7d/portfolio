@@ -57,8 +57,8 @@ export async function needsChip(page: Page) {
 }
 
 /** Waits until a section has been at the top of the screen, below the menu, for half a second. A late correction comes after 160 ms */
-export async function landsOn(page: Page, id: string) {
-  await expect(page, `The address should name the section, so a copied link opens at #${id}`).toHaveURL(new RegExp(`/#${id}$`));
+export async function landsOn(page: Page, id: string, path = "/") {
+  await expect(page, `The address should name the section, so a copied link opens at #${id}`).toHaveURL(new RegExp(`${path}#${id}$`));
   await expect.poll(() => page.evaluate(async (name) => {
     const began = performance.now();
     do {
@@ -71,7 +71,7 @@ export async function landsOn(page: Page, id: string) {
       await new Promise(requestAnimationFrame);
     } while (performance.now() - began < 500);
     return "in place";
-  }, id), { message: `The link to #${id} does not stay on its section. Parts above it load late and push it away; see settleOn() in lib/journey.ts.`, intervals: [100] }).toBe("in place");
+  }, id), { message: `The link to #${id} does not stay on its section. Parts above it load late and push it away; see settleOn() in lib/journey.ts. On a project page GSAP may have ended the glide, see lib/gsap.ts.`, intervals: [100] }).toBe("in place");
 }
 
 /** The most pixels a part is away from this height of the screen during half a second */

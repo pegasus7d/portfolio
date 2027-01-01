@@ -42,6 +42,36 @@ test("the buttons in the opening land on their sections", async ({ page }) => {
   }
 });
 
+/** Every place on the other pages that a link can name */
+for (const [path, id] of [["/projects/ai-video-studio", "film"], ["/projects/ai-video-studio", "try"], ["/projects/cimba", "skills"]] as const) {
+  test(`a direct link lands on #${id} of ${path}`, async ({ page }) => {
+    await page.goto(`${path}#${id}`);
+    await landsOn(page, id, path);
+  });
+}
+
+test("a page that is ready during the way to a place does not stop it", async ({ page }) => {
+  let arrive = () => {};
+  const late = new Promise<void>((done) => { arrive = done; });
+  // The browser says "load" when the last picture is there. This one comes when we want it
+  await page.route("**/last-picture", async (route) => { await late; await route.fulfill({ contentType: "image/svg+xml", body: "<svg xmlns='http://www.w3.org/2000/svg'/>" }); });
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => { const last = new Image(); last.src = "/last-picture"; last.hidden = true; document.body.append(last); }, { once: true });
+  });
+  await page.goto("/projects/ai-video-studio", { waitUntil: "domcontentloaded" });
+  // by class: GSAP has hidden the film of the story, so it is there and listening
+  await expect(page.locator(".fs-film")).toHaveCSS("visibility", "hidden");
+  // Next writes the address once when it starts, and would take away the #place that is set here
+  await expect.poll(() => page.evaluate(() => window.history.state !== null)).toBe(true);
+  const ready = page.evaluate(() => new Promise<number>((say) => { window.addEventListener("load", () => { say(window.scrollY); }, { once: true }); }));
+  await page.evaluate(async () => { window.location.hash = "film"; while (window.scrollY < 20) await new Promise(requestAnimationFrame); });
+  arrive();
+  const at = await ready, end = await page.locator("#film").evaluate((el) => window.scrollY + el.getBoundingClientRect().top);
+  expect(at, "The page was ready before or after the way, so this test saw nothing").toBeGreaterThan(0);
+  expect(at, "The page was ready before or after the way, so this test saw nothing").toBeLessThan(end - 200);
+  await landsOn(page, "film", "/projects/ai-video-studio");
+});
+
 test("the back link of a project lands on Projects", async ({ page }) => {
   await page.goto("/projects/cimba");
   await page.getByRole("navigation", { name: "Page" }).getByRole("link", { name: "Projects", exact: true }).click();
