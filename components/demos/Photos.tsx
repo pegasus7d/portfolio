@@ -105,9 +105,7 @@ function Picture({ of, sky }: { of: string; sky: string }) {
 }
 
 /** Where a photo lies now */
-function place(i: number, photos: Scene["photos"]) {
-  const photo = PHOTOS[i];
-  if (!photo) return {};
+function place(photo: (typeof PHOTOS)[number], i: number, photos: Scene["photos"]) {
   const twin = TWINS.indexOf(i);
   if (photos === "twins" && twin >= 0) return { "--x": 19 + twin * 45, "--y": 32, "--turn": "0deg", "--big": 2.2 };
   if (photos !== "tidy") return { "--x": photo.x, "--y": photo.y * 1.25, "--turn": `${photo.turn}deg` };
@@ -131,15 +129,15 @@ export default function Photos() {
       story={story}
       picture={
         <div className="ph-desk" data-photos={photos}>
-          {PHOTOS.map(({ name, of, sky }, i) => (
+          {PHOTOS.map((photo, i) => (
             <div
-              key={name}
+              key={photo.name}
               className="ph-photo"
               data-twin={(photos === "twins" && TWINS.includes(i)) || undefined}
-              style={place(i, photos)}
+              style={place(photo, i, photos)}
             >
-              <Picture of={of} sky={sky} />
-              <span>{name}</span>
+              <Picture of={photo.of} sky={photo.sky} />
+              <span>{photo.name}</span>
             </div>
           ))}
           {FOLDERS.map((name, i) => (
