@@ -52,15 +52,14 @@ export const TOURS = {
     meaning: "Mistakes are found before customers see them, without a person reading every answer.",
   },
   "usage-insights": {
-    shows: ".wk-chart",
+    shows: ".tale-stage",
     moments: [
-      { slide: 0.12, say: "This is a week of a company using its AI.", look: 1400 },
-      { slide: 0.36, say: "Monday and Tuesday look normal.", look: 1400 },
-      { slide: -1, say: "Thursday afternoon: answers got slow and tasks failed.", look: 3000 },
-      { press: "Failed tasks", say: "The same moment shows up in the failures.", look: 2600 },
-      { press: "Alert me", shows: ".al", say: "Next time, a message arrives before anyone has to look.", look: 2400 },
+      { press: "Look at Thursday", say: "One day cost four times as much as the others.", look: 2600 },
+      { press: "Then who", say: "The dashboard shows people, failures and cost side by side.", look: 4600 },
+      { press: "Alert me", say: "Nobody wants to look at charts all day.", look: 2200 },
+      { press: "One week later", say: "The same thing happens again.", look: 3600 },
     ],
-    meaning: "A company can see what its AI costs and when it goes wrong, instead of guessing.",
+    meaning: "A company can see what its AI costs and when it goes wrong, and hears about it before the bill comes.",
   },
   intentflow: {
     shows: ".cp-plan",

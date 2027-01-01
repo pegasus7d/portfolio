@@ -31,8 +31,8 @@ const DEMOS: Filled<{ slug: TourName; name: string; Play: ComponentType; hash?: 
   },
   {
     slug: "usage-insights",
-    name: "Find the bad day",
-    Play: dynamic(() => again(() => import("@/components/demos/Week")), { ssr: false }),
+    name: "Explain the bill",
+    Play: dynamic(() => again(() => import("@/components/demos/Bills")), { ssr: false }),
   },
   {
     slug: "intentflow",

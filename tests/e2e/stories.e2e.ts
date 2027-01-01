@@ -42,6 +42,19 @@ const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
       ],
     ],
   },
+  {
+    name: "Usage Insights",
+    path: "/projects/usage-insights",
+    begins: "Seven days, seven bills.",
+    ways: [
+      [
+        ["Look at Thursday", "So it was not the new ones."],
+        ["Then who was it?", "asked 312 times"],
+        ["Alert me next time", "The alert is on."],
+        ["One week later", "Stock asked 20 times and got no answer."],
+      ],
+    ],
+  },
 ];
 
 for (const { name, path, begins, ways } of STORIES)

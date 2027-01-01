@@ -1,0 +1,245 @@
+/* Usage Insights: a bill for every day on a line, then the five helpers as brass dials */
+.bl-message b {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.bl-alert {
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  color: var(--text-quiet);
+  transition: color var(--time-normal) ease;
+}
+.bl-alert[data-on] {
+  color: var(--good);
+}
+.bl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-variant-numeric: tabular-nums;
+}
+.bl-table :is(th, td) {
+  height: var(--spacing-12);
+  border-bottom: 1px solid var(--line);
+  text-align: end;
+  font-weight: var(--font-weight-normal);
+}
+.bl-table th:first-child {
+  text-align: start;
+  color: var(--text-quiet);
+}
+.bl-table thead th {
+  height: var(--spacing-8);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--text-quiet);
+}
+.bl-table tbody tr > * {
+  opacity: 0.45;
+  transition: opacity var(--time-normal) ease;
+}
+.bl-table tr[data-on] > * {
+  opacity: 1;
+}
+.bl-table td {
+  font-weight: var(--font-weight-semibold);
+}
+.bl-table [data-bad] {
+  color: var(--bad-soft);
+}
+.bl-message {
+  min-height: 72px;
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-box);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+.bl-message[data-on] {
+  background: var(--gold-wash);
+  box-shadow: var(--shadow-edge-gold);
+  animation: bl-drop var(--time-slow) var(--ease-out-strong);
+}
+@keyframes bl-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+.bl-message b {
+  display: block;
+}
+/* by hand: the wall of a small office in the evening */
+.tale-picture:has(.bl-wall) {
+  background:
+    radial-gradient(70% 70% at 74% 0%, color-mix(in srgb, var(--gold) 36%, transparent), transparent 80%),
+    linear-gradient(#57402c, #241810);
+}
+.bl-wall {
+  position: relative;
+  height: 100%;
+}
+.bl-line {
+  position: absolute;
+  inset: var(--spacing-8) var(--spacing-8) auto var(--spacing-4);
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--spacing-3);
+  border-top: 4px solid var(--copper);
+  transition:
+    opacity var(--time-slow) ease,
+    transform var(--time-slow) ease;
+}
+/* by hand: thin paper, torn off at the end. Its length is what it cost */
+.bl-bill {
+  height: calc(56px + var(--cost) * 10.4px);
+  padding-top: var(--spacing-3);
+  text-align: center;
+  background: linear-gradient(#fbf6ea, #ece2cd);
+  color: var(--paper-ink);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.5));
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 7px),
+    87% 100%,
+    75% calc(100% - 7px),
+    62% 100%,
+    50% calc(100% - 7px),
+    37% 100%,
+    25% calc(100% - 7px),
+    12% 100%,
+    0 calc(100% - 7px)
+  );
+  transition: opacity var(--time-slow) ease;
+}
+.bl-bill b {
+  display: block;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+.bl-bill[data-high] b {
+  color: var(--bad-strong);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  letter-spacing: var(--text-xl--letter-spacing);
+}
+.bl-wall[data-shown="people"] .bl-bill:not([data-high]) {
+  opacity: 0.3;
+}
+.bl-wall[data-shown="helpers"] .bl-line {
+  opacity: 0;
+  transform: translateY(-24px);
+}
+/* by hand: brass dials on a board */
+.bl-board {
+  position: absolute;
+  inset: var(--spacing-8) var(--spacing-8) var(--spacing-12) var(--spacing-4);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: var(--spacing-6) var(--spacing-4);
+  border-radius: var(--radius-box);
+  background: linear-gradient(#7a5030, #4a2f1b);
+  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.7);
+  text-align: center;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--time-slow) ease;
+}
+.bl-wall[data-shown="helpers"] .bl-board {
+  visibility: visible;
+  opacity: 1;
+}
+.bl-board li {
+  width: 29%;
+}
+.bl-board svg {
+  display: block;
+  width: min(104px, 92%);
+  margin: 0 auto var(--spacing-2);
+}
+.bl-board :is(b, span, em) {
+  display: block;
+  font-style: normal;
+}
+.bl-board span {
+  color: var(--text-soft);
+}
+.bl-board em {
+  font-weight: var(--font-weight-semibold);
+  color: var(--gold);
+}
+/* by hand: an old dial, its rim and its marks */
+.bl-face {
+  fill: #f3ead2;
+  stroke: #c9a05a;
+  stroke-width: 6;
+}
+/* by hand: ink on the dial */
+.bl-mark {
+  stroke: #4a3a22;
+  stroke-width: 2.5;
+}
+.bl-hand {
+  stroke: var(--paper-ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transform-origin: 50px 50px;
+}
+[data-stuck] .bl-hand {
+  stroke: var(--bad-strong);
+  animation: bl-turn 1.1s linear infinite;
+}
+[data-stuck] :is(em, span) {
+  color: var(--bad-soft);
+}
+@keyframes bl-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 767px) {
+  .bl-wall {
+    height: 296px;
+  }
+  .bl-line {
+    inset: var(--spacing-3) var(--spacing-3) auto;
+    gap: var(--spacing-1);
+  }
+  .bl-bill {
+    height: calc(52px + var(--cost) * 4.6px);
+  }
+  .bl-bill[data-high] b {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    letter-spacing: normal;
+  }
+  .bl-board {
+    inset: var(--spacing-3) var(--spacing-3) var(--spacing-12);
+    gap: var(--spacing-2);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    letter-spacing: var(--text-xs--letter-spacing);
+  }
+  .bl-board svg {
+    width: 56px;
+    margin-bottom: var(--spacing-1);
+  }
+  .bl-table :is(th, td) {
+    height: var(--spacing-8);
+  }
+  .bl-message {
+    min-height: 64px;
+    padding-block: var(--spacing-2);
+  }
+}

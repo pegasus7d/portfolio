@@ -11,7 +11,7 @@ const DEMOS: Partial<Record<string, ComponentType>> = {
   cimba: dynamic(() => again(() => import("./Mugs"))),
   integrations: dynamic(() => again(() => import("./Hats"))),
   "ask-cimba-tests": dynamic(() => again(() => import("./Judge"))),
-  "usage-insights": dynamic(() => again(() => import("./Week"))),
+  "usage-insights": dynamic(() => again(() => import("./Bills"))),
   intentflow: dynamic(() => again(() => import("./Compile"))),
   "command-center": dynamic(() => again(() => import("./Cockpit"))),
   "distributed-encode": dynamic(() => again(() => import("./Encode"))),
