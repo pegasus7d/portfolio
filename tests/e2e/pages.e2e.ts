@@ -147,7 +147,7 @@ test.describe("on a device with its own colours", () => {
         other = await look(buttons.locator("button[aria-pressed=false]").first(), "color");
       expect(
         chosen,
-        `In "${group}" the chosen button looks like the others. See forced-colors in app/globals.css.`,
+        `In "${group}" the chosen button looks like the others. See forced-colors in app/calm.css.`,
       ).not.toBe(other);
     }
     const port = page

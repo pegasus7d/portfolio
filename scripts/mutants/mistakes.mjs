@@ -275,7 +275,7 @@ export const MISTAKES = [
   },
   {
     name: "the chosen button looks like the others with the colours of the device",
-    file: "app/globals.css",
+    file: "app/calm.css",
     from: 'button[aria-pressed="true"],\n  [aria-current]:not([aria-current="false"]) {\n    forced-color-adjust: none;',
     to: '[aria-current]:not([aria-current="false"]) { forced-color-adjust: none;',
     test: "the chosen button looks different",
