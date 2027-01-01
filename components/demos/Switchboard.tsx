@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import SmallPicture from "@/components/ui/SmallPicture";
 import { useTimer } from "@/hooks/useTimer";
 import { APPS, question } from "./apps";
 import type { App } from "./apps";
@@ -71,8 +72,7 @@ export default function Switchboard() {
             onClick={() => toggle(app)}
           >
             <span className="sb-logo">
-              {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
-              <img src={`/icons/apps/${app.logo}`} alt="" width={32} height={32} loading="lazy" />
+              <SmallPicture src={`/icons/apps/${app.logo}`} alt="" width={32} height={32} />
             </span>
             <span className="sb-name">{app.name}</span>
           </button>

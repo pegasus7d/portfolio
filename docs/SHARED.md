@@ -12,6 +12,7 @@ words are the comment above each function. Something shared that is missing here
 | `Choices` | A row of buttons where one is chosen. | `components/ui/Choices.tsx` |
 | `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |
 | `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |
+| `SmallPicture` | A logo or a small picture from our own public folder. | `components/ui/SmallPicture.tsx` |
 | `Track` | How far something is: a thin line that fills up. `at` goes from 0 to 1. | `components/ui/Track.tsx` |
 | `useEntrance` | Brings the parts of a section in once, when the section comes on screen. | `hooks/useEntrance.ts` |
 | `useWhileInView` | Starts something when an element comes into view. `start` may give back the way to stop it: that runs when the element leaves the screen, or the page. | `hooks/useInView.ts` |
