@@ -1,4 +1,7 @@
-@import "tailwindcss";
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "./reset.css";
+@import "tailwindcss/utilities.css" layer(utilities);
 
 :root {
   /* ── Colours, named by use ──
@@ -123,14 +126,9 @@
   --color-border: var(--border);
   --color-line: var(--line);
   --color-fill: var(--fill);
-  --color-fill-strong: var(--fill-strong);
-  --color-gold: var(--gold);
   --color-accent: var(--accent);
-  --color-focus: var(--focus);
   --color-link: var(--link);
   --color-link-soft: var(--link-soft);
-  --color-violet: var(--violet);
-  --color-white: var(--white);
   --color-black: var(--black);
   --font-sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), system-ui, sans-serif;
@@ -233,9 +231,6 @@
 /* Class names for the shared names above: --time-fast is duration-fast. In a style file write var(--time-fast). */
 @theme inline {
   --z-index-bar: var(--layer-bar);
-  --z-index-menu: var(--layer-menu);
-  --transition-duration-fast: var(--time-fast);
-  --transition-duration-normal: var(--time-normal);
   --default-transition-duration: var(--time-fast);
 }
 

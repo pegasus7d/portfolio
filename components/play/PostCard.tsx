@@ -6,6 +6,7 @@ import { useState } from "react";
 import Safe from "@/components/ui/Safe";
 import { useInView } from "@/hooks/useInView";
 import type { PostMeta } from "@/lib/types";
+import "./post-card.css";
 
 const PostScene = dynamic(() => import("@/components/stageshow/PostScene"), { ssr: false });
 
@@ -14,24 +15,21 @@ export default function PostCard({ post }: { post: PostMeta }) {
   const { ref: box, inView: near } = useInView<HTMLDivElement>({ rootMargin: "400px 0px" });
   const [paused, setPaused] = useState(false);
   return (
-    <div ref={box} className="relative h-full">
-      <Link
-        href={`/blog/${post.slug}`}
-        className="card-glow card-lift pressable group flex h-full flex-col overflow-hidden rounded-card"
-      >
-        <div className="h-[288px] shrink-0 overflow-hidden bg-panel" aria-hidden="true">
+    <div ref={box} className="post-card">
+      <Link href={`/blog/${post.slug}`} className="card-glow card-lift pressable group">
+        <div className="post-card-film" aria-hidden="true">
           {near && (
             <Safe key={String(paused)}>
               <PostScene slug={post.slug} still={paused} />
             </Safe>
           )}
         </div>
-        <div className="flex flex-1 flex-col p-6">
-          <h3 className="text-balance text-xl font-semibold">{post.title}</h3>
-          <p className="mt-2 text-base text-primary/80">{post.summary}</p>
-          <span className="mt-auto pt-6 text-sm text-link">
+        <div className="post-card-words">
+          <h3>{post.title}</h3>
+          <p>{post.summary}</p>
+          <span className="post-card-more">
             {"Read and try it "}
-            <span aria-hidden="true" className="card-arrow inline-block">
+            <span aria-hidden="true" className="card-arrow">
               &rarr;
             </span>
           </span>

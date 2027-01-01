@@ -1,0 +1,13 @@
+/* The flat lighthouse fills the part it stands in, and comes in slowly once it is drawn */
+.flat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+.flat[data-ready] {
+  opacity: 1;
+}

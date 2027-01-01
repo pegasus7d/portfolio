@@ -6,6 +6,7 @@ import { report } from "@/lib/report";
 import { useTimer } from "@/hooks/useTimer";
 import { wayBack } from "./again";
 import BusyButton from "./BusyButton";
+import "./broken.css";
 
 interface Note {
   /** What did not work, in one sentence. Leave it out for a picture that nobody will miss. */
@@ -80,13 +81,9 @@ function Broken({
   if (say && load && onBack) return <Missing load={load} onBack={onBack} room={room} />;
   return (
     say && (
-      <section
-        id={id}
-        role="alert"
-        className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-4 py-24 text-center"
-      >
-        <h2 className="text-xl font-semibold">{say}</h2>
-        <p className="text-muted">Something on my side broke. Trying again often helps.</p>
+      <section id={id} role="alert" className="broken">
+        <h2>{say}</h2>
+        <p>Something on my side broke. Trying again often helps.</p>
         <button type="button" className="btn-primary" onClick={() => location.reload()}>
           Try again
         </button>
@@ -134,8 +131,7 @@ export default class Safe extends Component<
       { children, ...note } = this.props,
       shown = broke ? <Broken {...broke} {...note} onBack={() => this.setState({ broke: undefined })} /> : children;
     return note.room ? (
-      // flow-root: the space above a part belongs to its height
-      <div ref={this.place} id={note.room} className="flow-root">
+      <div ref={this.place} id={note.room} className="room">
         {shown}
       </div>
     ) : (

@@ -266,7 +266,7 @@ test("the film page tidies up its story when the reader leaves, and tells it aga
 const howFar = (page: Page) =>
   page.evaluate(() => {
     // by class: both are only drawn, and the same is said in words beside them
-    const line = document.querySelector("header .origin-left"),
+    const line = document.querySelector(".menu-progress > div"),
       boat = document.querySelector(".gu-boat"),
       way = boat?.parentElement?.getBoundingClientRect();
     if (!line?.parentElement || !boat || !way) return null;

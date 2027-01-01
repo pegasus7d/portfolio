@@ -1,0 +1,31 @@
+/* Lies over the last screen of the flight, where the picture moves */
+.about {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .about {
+    margin-top: -100svh;
+  }
+}
+
+/* Every project, folded away under the three best */
+.all-projects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-6);
+  min-width: 0;
+  margin-top: var(--spacing-6);
+}
+@media (max-width: 767px) {
+  .all-projects {
+    grid-template-columns: none;
+  }
+}
+.all-projects + p {
+  margin-top: var(--spacing-6);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  color: var(--text-muted);
+  text-align: center;
+}
