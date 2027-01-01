@@ -1,5 +1,16 @@
 import type { Page } from "@playwright/test";
-import { bringUp, expect, jumpTo, landsOn, loseTheCode, needsChip, scrollToY, slowFrames, test } from "./site";
+import {
+  bringUp,
+  expect,
+  jumpTo,
+  landsOn,
+  loseTheCode,
+  needsChip,
+  playUntil,
+  scrollToY,
+  slowFrames,
+  test,
+} from "./site";
 import { harbourIs, loseTheChip, worldIs } from "./world";
 
 /** The 3D world on devices that cannot keep up with it, and when it breaks. The page has to be whole without it. */
@@ -53,6 +64,53 @@ for (const { what, name, lacks } of CHIPS) {
     await harbourIs(page, "list");
   });
 }
+
+test("the extras of the night come one by one, and leave before the picture gets softer", async ({ page }) => {
+  // The fast clock draws every picture, and that takes longer while others use the graphics chip
+  test.setTimeout(90_000);
+  await page.clock.install();
+  // From the mark on, every picture comes 40 ms after the one before it, as on a phone that is suddenly busy
+  await page.addInitScript(() => {
+    const ask = window.requestAnimationFrame.bind(window);
+    let late = 0,
+      last = 0;
+    Object.assign(window, {
+      requestAnimationFrame: (then: FrameRequestCallback) =>
+        ask((now) => {
+          if (now > last && document.documentElement.dataset.late) late += 24;
+          last = now;
+          then(now + late);
+        }),
+    });
+  });
+  await page.goto("/");
+  await worldIs(page, "drawn");
+  // by class: the picture has no words
+  const world = page.locator(".world"),
+    canvas = world.locator("canvas"),
+    carried = async () => Number(await world.getAttribute("data-carries")),
+    wide = () => canvas.evaluate((el: HTMLCanvasElement) => el.width);
+  const seen = new Set([await carried()]);
+  await playUntil(
+    page,
+    60,
+    async () => {
+      seen.add(await carried());
+      return seen.has(5);
+    },
+    "The extras never came. See offer() in lib/sharpness.ts.",
+  );
+  expect([...seen], "They should come one after the other, and the first picture should have none").toEqual([
+    0, 1, 2, 3, 4, 5,
+  ]);
+  const sharp = await wide();
+  await page.evaluate(() => {
+    document.documentElement.dataset.late = "yes";
+  });
+  await playUntil(page, 20, async () => (await carried()) === 0, "A busy phone keeps its extras.");
+  expect(await wide(), "The picture got softer although there were extras to leave out").toBe(sharp);
+  await expect.poll(wide, "Without extras the picture itself has to give way").toBeLessThan(sharp);
+});
 
 test("a slow device first gets a softer picture, and then the plain page", async ({ page }) => {
   await slowFrames(page);

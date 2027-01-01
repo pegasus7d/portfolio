@@ -64,7 +64,7 @@ vec3 skyAir(vec3 d){
   vec3 c = mix(night, dawn*.62, uDawn);
   c = mix(c, mix(vec3(.017,.025,.034), vec3(.0030,.0050,.0085), pow(h,.35)), uStorm*.94*(1.-uDawn));
   // Behind the clouds, low over the water, and never the whole sky
-  c += vec3(.060,.073,.100)*uFlash*exp(-h*6.5)*smoothstep(.45,1.,dot(normalize(d.xz+1e-4),vec2(.985,.17)));
+  c += vec3(.048,.058,.080)*uFlash*exp(-h*6.5)*smoothstep(.45,1.,dot(normalize(d.xz+1e-4),vec2(.985,.17)));
   return c;
 }
 vec3 skyBase(vec3 d){ return skyAir(d)+glowAt(d); }

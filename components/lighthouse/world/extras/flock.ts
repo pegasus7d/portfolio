@@ -103,9 +103,10 @@ export function buildFlock(u: Shared): Extra {
     group: birds,
     here: ({ place }) => (place > 3.55 ? 1 : 0),
     // It sets off when somebody arrives, so nobody waits for it
-    move({ place, seconds }) {
+    move({ place, seconds, tall }) {
       if (place > 3.55) since.value += Math.min(0.1, Math.max(0, seconds - before));
-      else since.value = 0;
+      // An upright picture is narrow, so there they are already close when somebody comes
+      else since.value = tall ? 4 : 0;
       before = seconds;
     },
     show(now) {

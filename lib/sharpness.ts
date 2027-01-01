@@ -58,6 +58,8 @@ export function keepSharp({ start, usual, least, most }: Limits) {
         if (trying) {
           failed++;
           patience *= 4;
+          // The try is over. What comes now is judged with the usual patience, or one failed try would cost two steps
+          since = Infinity;
         }
       } else if ((now < most || shown < extras) && calm > patience && failed < TRIES) {
         if (now < most) now = Math.min(most, now / STEP);

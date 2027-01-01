@@ -13,7 +13,7 @@ export function evenly(t: number) {
   return (x - SOFT / 2) / (1 - SOFT);
 }
 /** The boat sets off first, and the camera follows it. Both are there at the end. */
-export const BOAT_LEADS = 0.12;
+const BOAT_LEADS = 0.12;
 export const cameraAt = (t: number) => evenly((t - BOAT_LEADS) / (1 - BOAT_LEADS));
 export const boatAt = (t: number) => evenly(t / (1 - BOAT_LEADS));
 

@@ -138,11 +138,10 @@ test("the swell runs straight over deep water, and comes later and lower behind 
   expect(land.high, "No waves on land").toBe(0);
 });
 
-test("on an upright screen the end of the harbour wall comes into the picture", () => {
-  const quay = extras.find((e) => e.name === "quay");
-  quay?.move?.(at(2, { tall: true }));
-  const upright = quay?.group.position.x ?? 0;
-  quay?.move?.(at(2, { tall: false }));
-  // The harbour is seen from the north, so right in the picture is less here
-  expect(upright).toBeGreaterThan(quay?.group.position.x ?? NaN);
+test("an upright screen does without the harbour wall, and its birds are close from the beginning", () => {
+  const [quay, flock] = ["quay", "flock"].map((name) => extras.find((e) => e.name === name));
+  expect(quay?.here(at(2, { tall: true })), "The dearest of all, for one lamp at the edge").toBe(0);
+  expect(quay?.here(at(2, { tall: false }))).toBe(1);
+  flock?.move?.(at(1, { tall: true }));
+  expect(told(flock, "uSince")).toBeGreaterThan(2);
 });

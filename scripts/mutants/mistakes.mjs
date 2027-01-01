@@ -640,7 +640,7 @@ export const MISTAKES = [
   {
     name: "the birds have flown past before anybody is there",
     file: "components/lighthouse/world/extras/flock.ts",
-    from: "else since.value = 0;",
+    from: "else since.value = tall ? 4 : 0;",
     to: "else since.value += 1;",
     test: "logic",
   },

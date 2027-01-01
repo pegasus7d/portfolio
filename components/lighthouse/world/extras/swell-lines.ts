@@ -98,28 +98,35 @@ export async function buildSwellLines(u: Shared, breathe: Breathe): Promise<Extr
       depthWrite: false,
       blending: AdditiveBlending,
       vertexShader: /* glsl */ `varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-      fragmentShader: /* glsl */ `${COMMON} varying vec3 vP; uniform sampler2D uLate; uniform float uMuch;
+      fragmentShader: /* glsl */ `${COMMON} varying vec3 vP; uniform sampler2D uLate; uniform float uMuch; uniform vec2 uRes;
       void main(){ vec2 m=(vP.xz-vec2(${WEST}.,${NORTH}.))/vec2(${wide}.,${high}.);
         vec2 s=texture2D(uLate,m).rg; float t=s.r+dot(vP.xz,vec2(${WAY.x.toFixed(4)},${WAY.y.toFixed(4)}));
         // Two swells of nearly the same length, so they come in groups, as real ones do
         float a=sin(t*.46-uTime*.72), b=sin(t*.39-uTime*.66+vn(vP.xz*.012)*2.);
         float crest=pow(max(.5+.5*(a*.62+b*.38),0.),7.);
         float edge=smoothstep(0.,.09,m.x)*smoothstep(1.,.9,m.x)*smoothstep(0.,.1,m.y)*smoothstep(1.,.92,m.y);
+        // The title and the words under it are at the top of the screen. Behind them the water is nearly still
+        float words=mix(.12,1.,smoothstep(.20,.36,1.-gl_FragCoord.y/uRes.y));
         float broken=.45+.75*vn(vP.xz*vec2(.05,.09)+uTime*.05);
-        gl_FragColor=vec4((vec3(.039,.062,.089)*crest*broken*s.g+uWarm*beamOn(vP)*crest*.03)*edge*uMuch*(1.-uDawn),1.);
+        gl_FragColor=vec4((vec3(.039,.062,.089)*crest*broken*s.g+uWarm*beamOn(vP)*crest*.03)*edge*words*uMuch*(1.-uDawn),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
     }),
   );
   lines.renderOrder = 2;
+  let strength = 1;
   return {
     name: "swell",
     group: lines,
     here: ({ place, progress }) => (place > 0 ? 1 - smooth(0.1, 0.4, place) : smooth(0.84, 0.98, progress)),
+    // On an upright screen the map is smaller, and the same lines would be louder
+    move: ({ tall }) => {
+      strength = tall ? 0.75 : 1;
+    },
     show(now) {
       lines.visible = now > 0;
-      much.value = now;
+      much.value = now * strength;
     },
   };
 }
