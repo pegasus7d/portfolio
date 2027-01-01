@@ -2,12 +2,13 @@
  * Are the checks themselves still honest? Run: bun run honest
  * It looks at every file for ways to switch a check off, and compares what the checks leave out, which rules are on and how
  * far each number may go with what the owner agreed to (scripts/honest/agreed.json). It stops when anything got weaker.
+ * With --push, as before every push, it also stops at anything looser than on the published site that the owner has not agreed to.
  * `bun run honest --less` makes the agreement stricter when an exception is gone. It never makes it looser.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { cheatsIn, mayBeAgreed, sayCheat } from "./honest/cheats.mjs";
-import { compare, stricter } from "./honest/compare.mjs";
+import { compare, stricter, withoutYes } from "./honest/compare.mjs";
 import { settings } from "./honest/settings.mjs";
 
 const AGREED = "scripts/honest/agreed.json";
@@ -23,12 +24,12 @@ if (process.argv.includes("--less")) {
   process.exit(next ? 0 : 1);
 }
 
-/** What was let in since main, so that the owner sees it before it is published. Empty when git does not know main here. */
-function sinceMain() {
-  try {
-    const old = JSON.parse(git("show", `main:${AGREED}`));
-    return [...agreed.exceptions.filter((one) => !old.exceptions.includes(one)), ...compare({ ...now, exceptions: [] }, old).weaker.map(({ what }) => what)];
-  } catch { return []; }
+/** What is looser than on the published site. null when that site does not have this check yet. */
+function sincePublished() {
+  git("rev-parse", "--verify", "origin/main");
+  if (!git("ls-tree", "--name-only", "origin/main", AGREED)) return null;
+  const old = JSON.parse(git("show", `origin/main:${AGREED}`));
+  return [...agreed.exceptions.filter((one) => !old.exceptions.includes(one)).map((one) => `New exception: ${one}`), ...compare({ ...now, exceptions: [] }, old).weaker.map(({ what }) => what)];
 }
 
 const { weaker, spare } = compare(now, agreed), best = stricter(now, agreed);
@@ -38,6 +39,8 @@ const said = [...cheats.filter((c) => !mayBeAgreed(c)).map(sayCheat), ...weaker.
   return cheat ? sayCheat(cheat) : `${what}\n    Why: ${why}\n    Fix: Repair the cause and put this back. If it truly cannot be, show the owner this line and wait for their yes.`;
 })];
 if (best && JSON.stringify(best) !== JSON.stringify(agreed)) said.push(`The project is stricter now than what was agreed.${spare.map((s) => `\n    No longer needed: ${s}`).join("")}\n    Why: the room in between would let a mistake back in without a word.\n    Fix: run \`bun run honest --less\` and commit the file.`);
-for (const one of sinceMain()) console.log(`New since main, for the owner to see: ${one}`);
+const news = sincePublished() ?? [];
+for (const one of news) console.log(`Looser than the published site, for the owner to see: ${one}`);
+if (process.argv.includes("--push")) for (const one of withoutYes(news, git("log", "--format=%B", "origin/main..HEAD"))) said.push(`The owner has not agreed to this yet: ${one}\n    Why: a push to main is on the real site at once, and nobody would look at this again.\n    Fix: Repair the cause and put it back. If it truly cannot be, show the owner this line and wait for their yes.`);
 if (said.length) { console.error(`${said.join("\n\n")}\n\nNot honest: ${said.length} to repair. A check is never switched off to make a number look good.`); process.exit(1); }
 console.log(`Honest: no check was switched off. ${agreed.exceptions.length} agreed exceptions, ${Object.values(agreed.rules).reduce((n, r) => n + Object.keys(r).length, 0)} rules in ${Object.keys(agreed.rules).length} sorts of files.`);

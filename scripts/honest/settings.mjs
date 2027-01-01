@@ -60,6 +60,6 @@ export async function settings(files, cheats) {
     gates: gates(),
     // Named by what may not happen to them
     mayNotFall: { "coverage, in percent": limits.coverage, "mistakes on purpose": MISTAKES.length },
-    mayNotRise: { "home page, in KB": limits.homeKB, ...Object.fromEntries(Object.entries({ LEAST, LEAST_SHARED }).flatMap(([name, sizes]) => Object.entries(sizes).map(([k, n]) => [`bun run twice, ${name}.${k}`, n]))) },
+    mayNotRise: { "home page, in KB": limits.homeKB, "all checks before a push, in seconds": limits.gateSeconds, ...Object.fromEntries(Object.entries({ LEAST, LEAST_SHARED }).flatMap(([name, sizes]) => Object.entries(sizes).map(([k, n]) => [`bun run twice, ${name}.${k}`, n]))) },
   };
 }

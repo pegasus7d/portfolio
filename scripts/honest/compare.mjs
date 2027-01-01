@@ -25,6 +25,17 @@ export function compare(now, agreed) {
 }
 
 /**
+ * What is looser than on the published site, and has no yes from the owner in the messages of the commits in between.
+ * Each new line needs its own yes, word for word, so an old one never covers something new.
+ * @param {string[]} news
+ * @param {string} messages
+ */
+export function withoutYes(news, messages) {
+  const yes = new Set([...messages.matchAll(/^Agreed-by-owner:[ \t]*(.+?)[ \t]*$/gm)].map(([, line]) => line));
+  return news.filter((one) => !yes.has(one));
+}
+
+/**
  * The agreement made stricter where the project is stricter by now. It never lets anything new in.
  * @returns {object | null}
  */
