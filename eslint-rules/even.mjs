@@ -62,11 +62,9 @@ export const evenRules = {
         'Use <Fold look="gold" title="…"> from @/components/ui/Fold, or look="words" for a longer version of what stands above it. Does a box around it give it a look? Then look="own", with a class in the style file of that box.',
       ),
     },
-    (context) => ({
-      JSXOpeningElement(node) {
-        if (node.name.name === "details" && !isFile(context, "components/ui/Fold.tsx"))
-          context.report({ node, messageId: "own" });
-      },
-    }),
+    (context) =>
+      isFile(context, "components/ui/Fold.tsx")
+        ? {}
+        : { "JSXOpeningElement[name.name='details']": (node) => context.report({ node, messageId: "own" }) },
   ),
 };
