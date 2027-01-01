@@ -82,6 +82,7 @@ Visitors never see that button.
 - Real facts only, from the resume and repos. No invented numbers.
 
 ## Change log
+| 1 Jan 2027 | First step without Tailwind: what it took away from the browsers, such as space around headings, is our own small file now. The built styles are the same to the letter, apart from the names of the two fonts | None | `app/reset.css`, `app/globals.css` |
 | 1 Jan 2027 | No file grows without an end: 400 lines of code or 600 of styles, and a ceiling of its own for the seven that were longer already. Nothing was split | None | `scripts/health/limits.json`, `eslint-rules/even.mjs`, `scripts/honest/settings.mjs` |
 | 1 Jan 2027 | One part for everything that is folded away, in the two looks there were: the golden button, and a blue line of words. Nothing looks different | None | `components/ui/Fold.tsx`, `components/ui/fold.css`, `eslint-rules/even.mjs` |
 | 1 Jan 2027 | One timer for every part that waits or repeats: `useTimer` can wait once too, and six parts that kept a timer by hand use it. Two checks are wider: a timer by hand in a component or a hook, and an effect that starts the shared timer and never stops it | None | `hooks/useTimer.ts`, `hooks/useTurn.ts`, `components/play/`, `components/graph/SystemFlow.tsx`, `eslint-rules/index.mjs` |
