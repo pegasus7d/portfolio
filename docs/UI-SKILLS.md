@@ -193,6 +193,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 1 Jan 2027 | The lighthouse is sharp on a phone: 2 points for each point of the page instead of 1.25. The world measures what the phone can carry before anyone sees it, gets softer when pictures come late and sharp again when there is room, with three tries at most | `agentation-self-driving` | `lib/sharpness.ts`, `lib/scene.ts`, `components/lighthouse/lantern.ts` |
 | 1 Jan 2027 | A suggestion for upright screens only, the owner decides: the first words leave before the lamp is there, results stay until the camera moves on, more light on rock and grass, and the third shot looks down from the other side, so the cottage is not under the words | `agentation-self-driving` | `components/lighthouse/results.ts`, `components/lighthouse/world/world.ts` |
 | 1 Jan 2027 | The words of a star in the sky stay whole on a phone. They find a place inside the screen, above the guide bar, and off the tower where there is room | `agentation-self-driving` | `components/lighthouse/starwords.ts`, `components/play/highlights.css` |
+| 1 Jan 2027 | The browser tests wait less and check the same. The sign of the chest no longer touches the links of the footer in a window about 800 high | | `tests/e2e/3d.e2e.ts`, `tests/e2e/site.ts`, `components/world/scene.css` |
 
 ## The design rules
 

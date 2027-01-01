@@ -255,7 +255,7 @@ export const MISTAKES = [
   {
     name: "the sign of the chest lies on the footer",
     file: "components/world/scene.css",
-    from: "bottom: 176px;",
+    from: "bottom: 184px;",
     to: "bottom: 128px;",
     test: "the sign on the chest leaves the links",
   },
