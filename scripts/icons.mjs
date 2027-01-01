@@ -1,5 +1,5 @@
 /**
- * Draws the site's icon, a blue d on black, and writes every size of it.
+ * Draws the site's icon, a gold crown on black, and writes every size of it.
  * Run `bun run icons` after changing the drawing here. With --check it only looks if every file is this drawing.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -8,20 +8,21 @@ import sharp from "sharp";
 
 const at = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
-/** The letter d of the Geist font, as a shape, so the icon looks the same on every computer */
-const letter =
-  "M268 -12Q199 -12 148 22Q98 56 71 118Q44 180 44 265Q44 350 71 412Q98 474 148 508Q199 542 268 542Q321 542 365 520Q409 497 431 456V710H515V0H439L436 80Q414 37 369 12Q324 -12 268 -12ZM285 68Q356 68 394 121Q431 174 431 265Q431 357 394 410Q356 462 285 462Q215 462 174 410Q132 357 132 265Q132 174 174 121Q215 68 285 68Z";
+/** Three points and a band below them, in one shape. Few and large parts, because a tab shows it 16 points wide. */
+const crown = "M6 10l5 5.2L16 7l5 8.2L26 10l-1.8 11H7.8zM7.8 22.6h16.4v2.8H7.8z";
 const black = "#0a0a0a",
-  blue = "#3b82f6";
-const svg = (ground, scale = 1) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${ground}<path fill="${blue}" transform="translate(16 16) scale(${scale}) translate(-5.18 6.75) scale(.019 -.019)" d="${letter}"/></svg>`;
+  blue = "#3b82f6",
+  /** --gold in app/globals.css, the colour of every lamp */
+  gold = "#ffd79a";
+const svg = (ground) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${ground}<path fill="${gold}" d="${crown}"/></svg>`;
 
 /** For tabs and most home screens: round corners and a thin blue edge */
 const framed = svg(
   `<rect width="32" height="32" rx="7" fill="${black}"/><rect x=".75" y=".75" width="30.5" height="30.5" rx="6.25" fill="none" stroke="${blue}" stroke-opacity=".45" stroke-width="1.5"/>`,
 );
 /** For phones that cut the corners themselves: black to the edge, no frame that could be cut */
-const full = svg(`<path fill="${black}" d="M0 0h32v32H0z"/>`, 1.1);
+const full = svg(`<path fill="${black}" d="M0 0h32v32H0z"/>`);
 
 const png = (drawing, size) =>
   sharp(Buffer.from(drawing), { density: (72 * size) / 32 })
