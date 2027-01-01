@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 import { expect, test as plain } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { noteTroubles } from "@/scripts/troubles.mjs";
 import { noteWhatRan } from "./ran";
 
 const slugs = (kind: string) => readdirSync(`content/${kind}`).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();
@@ -29,9 +30,7 @@ export const test = plain.extend<Visitor & { troubles: string[] }>({
   offerTrip: [false, { option: true }],
   troubles: [async ({ page, device, offerTrip }, run, { testId }) => {
     const troubles: string[] = [];
-    page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") troubles.push(`The console says: ${m.text()}`); });
-    page.on("pageerror", (e) => troubles.push(`Uncaught error: ${e.message}`));
-    page.on("response", (r) => { if (r.status() >= 400) troubles.push(`Missing file (${r.status()}): ${r.url()}`); });
+    noteTroubles(page, troubles);
     await page.addInitScript(({ memory, quiet }) => {
       Object.defineProperty(navigator, "hardwareConcurrency", { value: 8 });
       Object.defineProperty(navigator, "deviceMemory", { value: memory });

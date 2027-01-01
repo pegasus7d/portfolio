@@ -3,11 +3,11 @@
  * It runs the quick checks now, and reads the last saved result of the slow ones. To run everything: bun run health --full
  */
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { page } from "./health/page.mjs";
-import { BROKEN, dead, GOOD, LOOK, packages, rules, tests, twice, types, verdict } from "./health/read.mjs";
+import { BROKEN, dead, GOOD, LOOK, measured, packages, rules, tests, twice, types, verdict } from "./health/read.mjs";
 import { DIR, load, print, save } from "./health/saved.mjs";
 
 /** `catches` is one sentence for someone who sees this for the first time */
@@ -22,6 +22,7 @@ const CHECKS = [
   { name: "twice", title: "Written twice", catches: "The same function, or the same block of code or style, in two places instead of one that is shared." },
   { name: "packages", title: "Packages", catches: "Code from others with a known security problem." },
   { name: "home", title: "Home page speed", catches: "A page that got heavy or slow, measured like a slow phone.", slow: true },
+  { name: "bench", title: "Speed in numbers", catches: "Speed numbers that are too old to believe. They are in docs/SPEED.md: loading, frames, presses, memory." },
 ];
 
 const run = (command, ...args) => new Promise((done) => {
@@ -56,7 +57,13 @@ await Promise.all([
 ]);
 
 const notYet = (slow) => ({ word: LOOK, says: "no result yet", fix: slow ? "Run `bun run health --full`. It takes about five minutes." : "It needs the internet. Try again later.", runs: [] });
-const checks = CHECKS.map((c) => { const last = load(c.name); return { ...c, ...(last ?? notYet(c.slow)), old: Boolean(last && last.print !== now) }; });
+/** Not a check that runs here: the numbers are in git, so everyone sees the same age */
+function speedNumbers() {
+  const text = readFileSync("docs/SPEED.md", "utf8"), commit = text.match(/at commit (\w+)/)?.[1] ?? "HEAD";
+  const since = spawnSync("git", ["rev-list", "--count", `${commit}..HEAD`, "--", "app", "components", "content", "hooks", "lib", "public"], { encoding: "utf8" });
+  return measured(text, since.stdout.trim() || "unknown");
+}
+const checks = CHECKS.map((c) => { const last = c.name === "bench" ? speedNumbers() : load(c.name); return { ...c, ...(last ?? notYet(c.slow)), old: Boolean(last?.print && last.print !== now) }; });
 const first = verdict(checks);
 
 function age({ at, old }) {
