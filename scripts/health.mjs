@@ -16,6 +16,7 @@ const CHECKS = [
   { name: "rules", title: "Rules", catches: "Mistakes that happened here before. Every rule is tried on the broken code it comes from." },
   { name: "tests", title: "Quick tests", catches: "Wrong results in the logic: ships, dates, content files and problem reports." },
   { name: "browser", title: "Browser tests", catches: "Something a visitor would notice. A real browser opens every page and uses it.", slow: true },
+  { name: "gate", title: "Time before a push", catches: "Checks that take so long that somebody skips them one day.", slow: true },
   { name: "coverage", title: "Coverage", catches: "Parts of the site that no test ever runs.", slow: true },
   { name: "mistakes", title: "Mistakes on purpose", catches: "Tests that run but would not notice. It breaks the code and waits for a test to complain.", slow: true },
   { name: "dead", title: "Dead code", catches: "Code, styles and pictures that nobody uses any more." },
@@ -39,8 +40,8 @@ if (process.argv.includes("--full")) {
   const busy = spawnSync("which", ["busy"]).status === 0, env = { ...process.env, HEALTH_PRINT: print() };
   const turn = (kinds, command) => { const all = [...(busy ? kinds.flatMap((k) => ["busy", "run", k, "--"]) : []), ...command]; return spawnSync(all[0], all.slice(1), { stdio: "inherit", env }).status === 0; };
   console.log("Running every check. This takes about five minutes.\n");
-  const fine = turn(["build", "browser:2"], ["bun", "run", "--silent", "ci"]);
-  if (fine) { turn(["browser"], ["bun", "run", "--silent", "speed"]); turn(["build", "browser:2"], ["bun", "run", "--silent", "test:mutants"]); }
+  const fine = turn(["build", "browser:3"], ["bun", "run", "--silent", "ci"]);
+  if (fine) { turn(["browser"], ["bun", "run", "--silent", "speed"]); turn(["build", "browser:3"], ["bun", "run", "--silent", "test:mutants"]); }
   else console.log("\nThe mistakes on purpose and the speed did not run, because a check before them failed.");
   console.log("");
 }
@@ -80,6 +81,9 @@ for (const c of checks) {
   console.log(`  ${paint(c.word, c.word.padEnd(12))}  ${c.title.padEnd(19)}  ${c.says}${c.age && `  (${c.age})`}`);
   if (c.word !== GOOD) console.log(`${" ".repeat(16)}What to do: ${c.fix}`);
 }
+
+const slow = load("browser")?.slowest ?? [];
+if (slow.length) console.log(`\nThe ten slowest tests:\n${slow.map(({ name, seconds }) => `  ${seconds.toFixed(1).padStart(5)} s  ${name}`).join("\n")}`);
 
 const file = path.join(DIR, "index.html");
 mkdirSync(DIR, { recursive: true });

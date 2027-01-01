@@ -15,6 +15,7 @@
     "test": "bun test tests/logic",
     "test:e2e": "playwright test",
     "test:dev": "playwright test -c tests/dev/playwright.config.ts",
+    "test:near": "node scripts/near.mjs",
     "test:mutants": "node scripts/mutants.mjs",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && eslint --max-warnings 0 && bun run honest && node scripts/resume.mjs --check && node scripts/icons.mjs --check && bun run dead && bun run twice",

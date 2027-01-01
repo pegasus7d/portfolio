@@ -13,6 +13,20 @@ export const ourFiles = () => globSync("{app,components,hooks,lib}/**/*.{ts,tsx}
 const NOTHING_RUNS = new Set([ts.SyntaxKind.ImportDeclaration, ts.SyntaxKind.ExportDeclaration, ts.SyntaxKind.InterfaceDeclaration, ts.SyntaxKind.TypeAliasDeclaration, ts.SyntaxKind.FunctionDeclaration, ts.SyntaxKind.ClassDeclaration, ts.SyntaxKind.Block, ts.SyntaxKind.EmptyStatement]);
 const isStep = (n) => (ts.isStatement(n) && !NOTHING_RUNS.has(n.kind) && !(ts.isExpressionStatement(n) && ts.isStringLiteral(n.expression))) || (n.parent && ts.isArrowFunction(n.parent) && n.parent.body === n && !ts.isBlock(n));
 
+/** Tells if a place in a file lies inside a function */
+export function insideFunctions() {
+  const known = new Map();
+  return ({ file, line, column }) => {
+    if (!known.has(file)) {
+      const tree = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true), bodies = [], look = (n) => { if (ts.isFunctionLike(n) && n.body) bodies.push([n.body.getStart(), n.body.end]); else ts.forEachChild(n, look); };
+      look(tree);
+      known.set(file, { starts: tree.getLineStarts(), bodies });
+    }
+    const { starts, bodies } = known.get(file), at = starts[line] + column;
+    return bodies.some(([from, to]) => from <= at && at < to);
+  };
+}
+
 /** Every step of a file: a statement, or the short body of an arrow function. Smaller ones come after the one they are in. */
 export function stepsOf(file) {
   const tree = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true), steps = [];

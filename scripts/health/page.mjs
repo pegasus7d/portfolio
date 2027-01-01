@@ -60,7 +60,7 @@ function map({ files, says, old, age }) {
   return `<section class="map"><h2>What the tests reach</h2>
 <p>Each box is one file, and a bigger box has more code. Blue shows how much of it ran in the tests or while the pages were made. Select a box to see which lines never ran.</p>
 <p class="key"><span class="none">no test touches it</span><span class="some">less than 60% ran</span><span class="most">most of it ran</span></p>
-<p class="quiet"><b>${safe(says)}${old ? `, measured ${safe(age)}` : ""}.</b> A line that ran is not a line that was checked: this shows where tests never go, not where they look closely. The check “Mistakes on purpose” is its honest partner, because it breaks the code and sees if a test complains.</p>${rows}</section>`;
+<p class="quiet"><b>${safe(says)}${old ? `, measured ${safe(age)}` : ""}.</b> It counts lines, not every way through a line. And a line that ran is not a line that was checked: this shows where tests never go, not where they look closely. The check “Mistakes on purpose” is its honest partner, because it breaks the code and sees if a test complains.</p>${rows}</section>`;
 }
 
 const STYLE = `

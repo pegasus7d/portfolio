@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { whenIdle } from "@/lib/idle";
 import { startFlat } from "./flat";
 
 interface FlatSceneProps {
@@ -19,21 +20,11 @@ export default function FlatScene({ dawn = 0, className = "" }: FlatSceneProps) 
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const canvas = ref.current;
-    const host = canvas?.parentElement;
-    if (!canvas || !host) return;
+    const canvas = ref.current, host = canvas?.parentElement;
     // The words come first: start the scene once the page has settled
     let stop: (() => void) | undefined;
-    const begin = () => {
-      stop = startFlat(canvas, host, dawn, () => setReady(true));
-    };
-    const idle = "requestIdleCallback" in window;
-    const id = idle ? window.requestIdleCallback(begin, { timeout: 1500 }) : window.setTimeout(begin, 300);
-    return () => {
-      if (idle) window.cancelIdleCallback(id);
-      else window.clearTimeout(id);
-      stop?.();
-    };
+    const callOff = whenIdle(() => { stop = canvas && host ? startFlat(canvas, host, dawn, () => setReady(true)) : undefined; });
+    return () => { callOff(); stop?.(); };
   }, [dawn]);
 
   return (

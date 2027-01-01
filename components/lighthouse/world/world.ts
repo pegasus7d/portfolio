@@ -300,9 +300,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   const lightning = buildLightning();
   /** The one boat: on the map, past the three lights, into harbour, through the storm and home */
   const berth = new Vector3(), next = new Vector3();
-  const voyage = (place: number, seconds: number, step: number) => {
-    if (!night) return;
-    const ship = night.boat, i = Math.min(SUNRISE - 1, Math.floor(place)), f = smooth(0, 1, place - i);
+  const voyage = ({ boat: ship }: Night, place: number, seconds: number, step: number) => {
+    const i = Math.min(SUNRISE - 1, Math.floor(place)), f = smooth(0, 1, place - i);
     const home = { x: world.route.x, z: world.route.z };
     // From above the angle of a boat close to the island means little, so the first leg starts from the chart's last port
     const here = bearing();
@@ -470,7 +469,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       boat.visible = !asea;
       if (night) {
         night.boat.group.visible = asea;
-        if (asea) voyage(place, seconds, step);
+        if (asea) voyage(night, place, seconds, step);
         night.lights.forEach((l) => { l.visible = place > 0.25 && place < 1.9; });
         night.film.show(place > 0.4 && place < 1.6 && station > 1.1);
         night.rain.visible = storm > 0.02;

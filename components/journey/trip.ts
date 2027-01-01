@@ -47,7 +47,7 @@ function pace(at: number) {
  * Returns the way to stop it; `onEnd` is called however it ends.
  */
 export function startTrip(onEnd: () => void) {
-  const lost = CHAPTERS.filter((c) => !document.getElementById(c.id)).map((c) => c.id);
+  const lost = CHAPTERS.map((c) => c.id).filter((id) => !document.getElementById(id));
   holds(!lost.length, `The trip stops half way: no section has the id ${lost} from lib/journey.ts`);
   const found = Math.floor(whereabouts()), end = CHAPTERS.length - 1, rest = restOf(itemAt(CHAPTERS, found).id) ?? 0;
   // Someone who has already arrived at a chapter wants to go on, not to wait there. At the end the trip begins again.
@@ -87,7 +87,7 @@ export function startTrip(onEnd: () => void) {
       const flight = document.getElementById(chapter.id), way = flight ? flight.offsetHeight - window.innerHeight : 0, at = way > 0 ? own / way : 1;
       speed += (pace(at) - speed) * (1 - Math.exp(-step * 9));
       own += way * speed * step;
-      if (at >= 1 && !next()) return;
+      if (at >= 1) next();
     } else {
       // The parts of a chapter play by themselves while we are there
       const goal = to + toCard(chapter.id) * ease(Math.min(1, Math.max(0, (t - chapter.stay * 0.4) / 1.4)));

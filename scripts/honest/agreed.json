@@ -438,15 +438,17 @@
    "eslint --max-warnings 0"
   ],
   ".githooks/pre-push": [
-   "bun run --silent ci"
+   "bun run --silent ci",
+   "node scripts/honest.mjs --push"
   ]
  },
  "mayNotFall": {
-  "coverage, in percent": 91.8,
-  "mistakes on purpose": 44
+  "coverage, in percent": 100,
+  "mistakes on purpose": 69
  },
  "mayNotRise": {
   "home page, in KB": 424,
+  "all checks before a push, in seconds": 240,
   "bun run twice, LEAST.shape": 28,
   "bun run twice, LEAST.code": 60,
   "bun run twice, LEAST.style": 7,

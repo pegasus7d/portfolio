@@ -90,9 +90,8 @@ free part of the picture, and the camera puts the tower and the boat there (`roo
 the card where the trip stops a second time on a phone. Two parts that change each other, like the map and its card, are seen together.
 After a change of place or size run `bun run scroll <address> <folder> 390x844t 1440x900` and look at the pictures, not only at the list.
 
-**What a page shows.** An engine is given its elements by the component that is ready, like `readyToBeLit()`; it may look up where something
-is, but not change what it found. On every frame it first reads all sizes and places, and then writes. `bun run test:dev` opens every page on
-the development server, because only there React says that the server and the browser made different pages.
+**Engines and the page.** The component gives the engine its elements when they are ready, like `readyToBeLit()`. The engine first reads all
+sizes, then writes. `bun run test:dev` finds a server and a browser that made different pages.
 
 **When something breaks.** Put `<Safe>` from `components/ui/Safe.tsx` around anything that loads later or draws in 3D,
 so it fails alone. With `say` the reader gets a sentence in its place; without it a picture just stays away.
@@ -101,15 +100,32 @@ server log, marked `[problem]`. For something that must always be true, use `hol
 from `lib/invariant.ts`: it stops in development and in tests, and only reports for a visitor. Use it where a mistake
 would pass in silence, not everywhere. Never put what a visitor typed into a message.
 
-**Types that cannot lie.** `as` only for `as const`. Data from outside is `unknown` until one check says what it is: `agreed()` and
-`isGroup()` in `lib/contract.ts`. `list[2]` may be missing, and TypeScript says so. A list that is never empty is `Filled<T>` from
-`lib/list.ts`, and `itemAt(list, place)` then always gives an item; walk with `for (const [i, item] of list.entries())` and not by number.
-A CSS variable in `style`, our own events and what only some browsers know stand in `lib/dom.d.ts`, so nobody has to claim them. An option
-that may be given nothing says it: `next?: Stop | undefined`. In three.js ask for `getAttribute("position")`. After an `await`, ask again
-through a small function, like `stopped()`: TypeScript thinks a value cannot have changed in the meantime.
+**Can something be missing?** Ask this first. Then there is one way to write it.
 
-**Every rule, and what holds it.** After a mistake that happened twice, choose the strongest cure: build it so that it cannot happen, then
-a type, then a lint rule whose message names what to use, then a test, and a sentence here only for matters of taste. Then add it to this table.
+| Situation | Write this | Not this |
+| --- | --- | --- |
+| It is normal that it is missing | `card?.offsetHeight ?? 0` | `card!.offsetHeight` |
+| It must be there. Without it a visitor would see an empty place | `if (!holds(card, "Voyage.tsx needs a card")) return;` | `card?.focus()`, which hides the fault |
+| It can never be missing | `card.focus()` | `card?.focus()` |
+| One item of a list that may be too short | `const first = list[0]; if (!first) return;` | `list[0]!` |
+| One item of a list that is never empty | `const TABS: Filled<string> = ["A", "B"]; itemAt(TABS, at)` | `TABS[at] as string` |
+| Every item of a list | `for (const [i, item] of list.entries())` | `for (let i = 0; …) list[i]` |
+| An option that may be given nothing | `next?: Stop \| undefined` | `next?: Stop`, then `next={undefined}` |
+
+**What is it really?** Never claim a type. Let the code find out.
+
+| Situation | Write this | Not this |
+| --- | --- | --- |
+| Data from outside: a file, a request | `const sent: unknown = JSON.parse(text); if (!isGroup(sent)) return;` | `JSON.parse(text) as Report` |
+| What was pressed | `if (e.target instanceof Element)` | `e.target as Element` |
+| A variable for the styles, or an event of our own | `style={{ "--i": i }}`. New ones go into `lib/dom.d.ts` | `{ … } as CSSProperties` |
+| The points of a 3D shape | `shape.getAttribute("position")` | `shape.attributes.position` |
+| It can change while you wait | `const stopped = () => signal.aborted;` and ask it again after `await` | asking `signal.aborted` once |
+
+`Filled` and `itemAt` are in `lib/list.ts`, `holds` in `lib/invariant.ts`, `isGroup` in `lib/contract.ts`.
+
+**Every rule, and what holds it.** A mistake happened twice? Take the first cure that works: 1. build it so that it cannot happen, 2. a type,
+3. a lint rule that names what to use, 4. a test, 5. a sentence here, only for taste. Then add it to this table.
 
 | Rule | Held by |
 | --- | --- |
@@ -129,6 +145,9 @@ a type, then a lint rule whose message names what to use, then a test, and a sen
 | Links to a section are `/#about`; no long dashes, no "Click", no old names in the words | `section-links`, `house-words`, `links.e2e.ts` |
 | Nothing unused, nothing twice, no name in a text that leads nowhere | `bun run dead`, `bun run twice` |
 | The resume says what the PDF says, and every icon is the same drawing | `bun run check` |
+| The resume prints whole, on two sheets | `resume.e2e.ts` |
+| The page is whole without 3D, and when something breaks | `3d-trouble.e2e.ts`, `flat.e2e.ts`, `trouble.e2e.ts` |
+| Every line of our code runs in a test | `bun run coverage`, in the push |
 | Every field in `content/` is right | `lib/contract.ts`, in the build |
 | Fonts come from the project | `no-restricted-imports` |
 | Words can be read, nothing lies on top of them, one content at a time in a box | `3d.e2e.ts`, `scroll.e2e.ts`, `boxes.e2e.ts`, `bun run scroll` |
@@ -136,12 +155,18 @@ a type, then a lint rule whose message names what to use, then a test, and a sen
 | Tests look at a result, wait for the thing itself and all run | `eslint-rules/tests.mjs` |
 | Tests notice a break | `bun run test:mutants`, before a release; that each mistake still fits the code, a quick test |
 
+**The owner's yes.** You want a new exception or a weaker limit? Usually you can repair the cause instead. If not:
+
+1. Show the owner the exact line that `bun run honest` prints, and wait.
+2. Only after their yes, put it into `scripts/honest/agreed.json`, and `Agreed-by-owner:` with that line into the commit message.
+
+An agent never writes that line by itself, not for another agent either. A yes to one line is no yes to another.
+
 **Held by nobody.** You have to think of these yourself, and look:
 
 - `<Safe>` around what loads later or draws in 3D.
 - A picture with new content gets a new file name, because browsers keep the old one for a day.
-- Printing with the resume open gives the whole resume on two pages.
-- Every chapter stays smooth on a slow phone. `bun run health` shows the speed of loading only.
+- Every chapter stays smooth on a slow phone. `bun run bench` measures it on a quiet computer, and `bun run health` says how old the numbers are.
 - What is cut off or lies badly in the 3D picture itself, such as a boat cut in half by the edge.
 - Every box on the home page is night glass, buttons are 48 high and small choices 40.
 - Real facts only, in short plain words.
@@ -190,7 +215,7 @@ so do not put `busy run` in front of it.
 | Rules | Mistakes that happened here before | Builds that failed whenever Google Fonts was slow |
 | Quick tests | Wrong results in the logic | Ships that sail through each other |
 | Browser tests | What a visitor would notice | The first words stayed on top of the career map |
-| Coverage | Parts that no test ever runs | Nobody tests what a visitor sees when a page breaks |
+| Coverage | Parts that no test ever runs | A drawn film on the project cards that nobody had ever tested |
 | Mistakes on purpose | Tests that run, but would not notice | It lets a menu link work only on the home page, and a test must complain |
 | Dead code | What nobody uses | The old career graph, six old logos and two packages |
 | Written twice | A second version of what is already there | Reading a project and reading a post were the same 25 lines, twice |
@@ -212,11 +237,11 @@ sizes: what Agentation found and you repaired gets a test there, so it cannot co
 Something is wrong? Start with the first line that says Broken, from the top: a wrong type often breaks the tests below it.
 Something looks wrong on the site, but all is Good? Then a test is missing: find the part on the map, and write one.
 
-*Coverage* counts the lines of our own code that ran in the quick tests, in the browser tests, or while the pages were
-built. A line that ran is not a line that was checked. That is what `bun run test:mutants` is for. `bun run ci` stops when
-coverage is more than 1 below the number in `scripts/health/limits.json`. Write a test for what is new, and raise the number
-when it has grown. Do not write tests that only repeat the code. Collecting is a switch, `COVERAGE=1`; without it, tests and
-builds are as always. Results are in `.health/`, outside git and the site.
+*Coverage* counts the lines of our own code that ran in the quick tests, in the browser tests, or while the pages were built. It counts lines,
+not every way through a line, and a line that ran is not a line that was checked: that is what `bun run test:mutants` is for. The limit in
+`scripts/health/limits.json` has no room: one line without a test stops the push, and the message names it. Can a line never run? Then delete
+it. Do not write tests that only repeat the code. Collecting is a switch, `COVERAGE=1`; without it, tests and builds are as always. Results are
+in `.health/`, outside git and the site.
 
 **Before you write something new.** Look in `docs/SHARED.md`: the list of what is already shared, made from the code. A date,
 a check for less motion, "is it on screen yet": it is probably there. `bun run twice` takes about two seconds, is part of
@@ -252,14 +277,28 @@ against good code that must stay quiet. A rule without a case fails.
 | `bun run test` | The logic: ships, dates, content files, problem reports, the search for dead code | 3 s |
 | `bun run test:e2e` | Builds the site and uses it like a visitor. `BUILT=1` skips the build, only if you just made it | 50 s |
 | `bun run test:dev` | Opens every page on the development server, and fails when React complains | 15 s |
+| `bun run test:near` | The quick tests, and only the browser tests that your change can reach | 5 s and more |
 | `bun run test:mutants` | Makes deliberate mistakes in a copy, and shows that a test notices each | 9 min |
 
 Run one part with `bun run test:e2e hero`. After changing words on purpose, run `bun run test:e2e calm --update-snapshots`
 and read the difference in `tests/e2e/golden/`: it holds every word and number of every page. A new browser test imports
 `test` from `tests/e2e/site.ts`, which also fails on any console error or missing file. Wait for something to be true, never
-for a fixed time. For parts that play for long, let the page's clock run fast with `playUntil`. Do not raise the two
+for a fixed time. For parts that play for long, let the page's clock run fast with `playUntil`. Do not raise the three
 workers: more pages at once make the whole computer slow. After a new Playwright version, run
 `node_modules/.bin/playwright install --only-shell chromium` once.
+
+**When there are many tests.** They stay quick and easy to read when everybody keeps to this:
+
+| Question | Answer |
+| --- | --- |
+| Which kind? | The lowest that proves it. Logic: `tests/logic`, in milliseconds. Needs a page: `tests/e2e`. Needs the graphics chip: `3d*.e2e.ts` |
+| Which file? | One for each subject: `by-hand` what a visitor presses, `demos` the guided runs, `films`, `trip`, `links`, `resume`, `flat`, `trouble` what breaks |
+| Same steps, other data? | One test over a list, as in `films.e2e.ts`. Same steps in two files: a helper in `site.ts` or `world.ts` |
+| What do I run now? | After a change `bun run test:near`: the quick tests, and only the browser tests that your change can reach. Before a push everything runs by itself |
+| How long may it take? | All checks before a push: 4 minutes on a quiet computer, or the push stops. `bun run health` names the ten slowest tests |
+| It failed once and passed the second time? | Repair it the same day, or take it out and say what is unguarded now. There is no second try |
+| The code of a part must not arrive, or a device must be weak? | `loseTheCode`, `slowFrames`, `loseTheChip`: break what a visitor could really meet, not our own functions |
+| Too many? | A test that never notices a mistake which no other one notices can go |
 
 **How to write a test.** Every test follows one pattern, and ESLint holds it (`eslint-rules/tests.mjs`):
 

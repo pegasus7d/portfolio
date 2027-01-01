@@ -90,6 +90,27 @@ test.describe("on a phone, without the glide", () => {
   });
 });
 
+test("a link to a section that is gone opens the page at its beginning", async ({ page }) => {
+  await page.goto("/#particles");
+  await expect(page.getByRole("heading", { level: 1, name: "Debayan Biswas" })).toBeInViewport();
+});
+
+test.describe("the menu on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test("closes with a tap beside it, and after a link was picked", async ({ page }) => {
+    await page.goto("/blog");
+    const menu = page.locator("#mobile-menu"), open = page.getByRole("button", { name: "Open menu" });
+    await open.click();
+    await expect(menu).toBeVisible();
+    await page.mouse.click(200, 800);
+    await expect(menu).toBeHidden();
+    await open.click();
+    await menu.getByRole("link", { name: "Skills" }).click();
+    await landsOn(page, "skills");
+    await expect(menu).toBeHidden();
+  });
+});
+
 for (const [device, width, height] of [["a computer", 1280, 800], ["a phone", 390, 844]] as const) {
   test.describe(`Back on ${device}`, () => {
     test.use({ viewport: { width, height }, hasTouch: width < 500, isMobile: width < 500 });
@@ -154,6 +175,8 @@ test("a box with the keyboard inside does not turn", async ({ page }) => {
   for (const [id, before] of [["projects", "Stop turning"], ["about", "Sail through my career"]] as const) {
     await jumpTo(page, `#${id}`);
     const part = page.locator(`#${id}`);
+    // on purpose: the boat begins its tour when the chart comes into view. While one card takes the place of another, neither can have the keyboard
+    if (id === "about") { await expect(part.getByLabel(before)).toHaveValue("0"); await expect(part.getByRole("heading", { name: "IIT Kharagpur" })).toBeVisible(); }
     await part.getByLabel(before).focus();
     await page.keyboard.press("Tab");
     // The box shows another job or project after 5 to 9 seconds
@@ -179,4 +202,14 @@ test("the keyboard stays on a button that is busy", async ({ page }) => {
   await page.keyboard.press("Enter");
   // Each step takes 1.9 seconds. Beginning again would need two more of them.
   await expect(words, "A press while it plays should not begin again").toHaveText(third?.say ?? "a third step", { timeout: 3000 });
+});
+
+test("a reader keeps their place when a changed window makes a part above them grow late", async ({ page }) => {
+  await page.goto("/#skills");
+  await landsOn(page, "skills");
+  await page.mouse.wheel(0, 1);
+  await page.setViewportSize({ width: 1000, height: 700 });
+  // Chrome keeps the page still by itself when something above grows. Safari does not, so this does without.
+  await page.locator("#projects").evaluate((above) => { document.documentElement.style.overflowAnchor = "none"; above.style.paddingBottom = "500px"; });
+  await landsOn(page, "skills");
 });

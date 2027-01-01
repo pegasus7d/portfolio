@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { cheatsIn, sayCheat } from "@/scripts/honest/cheats.mjs";
-import { compare, stricter } from "@/scripts/honest/compare.mjs";
+import { compare, stricter, withoutYes } from "@/scripts/honest/compare.mjs";
 
 /** Each way to switch a check off, next to honest code that looks a little like it. Without this, honest itself could be blind. */
 const CHEATS = [
@@ -53,6 +53,13 @@ for (const { way, change, says } of WEAKER) {
     expect(stricter({ ...now, ...change }, agreed)).toBeNull();
   });
 }
+
+test("only the owner's yes to exactly this line lets something looser out", () => {
+  const news = ["New exception: a.ts", "A limit got weaker: coverage, from 92 to 80"];
+  expect(withoutYes(news, "A repair\n\nThe owner has agreed.")).toEqual(news);
+  expect(withoutYes(news, "A repair\n\nAgreed-by-owner: yes, all of it")).toEqual(news);
+  expect(withoutYes(news, "A repair\n\nAgreed-by-owner: New exception: a.ts")).toEqual([news[1] ?? ""]);
+});
 
 test("the agreement can only become stricter", () => {
   expect(compare(now, agreed)).toEqual({ weaker: [], spare: [] });

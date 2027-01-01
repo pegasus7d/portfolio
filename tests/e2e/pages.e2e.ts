@@ -42,6 +42,15 @@ test("every link to a page or a section of this site leads somewhere", async ({ 
 });
 
 test.describe("a page that does not exist", () => {
+  for (const path of ["/projects/no-such-project", "/blog/no-such-post"]) {
+    test(`${path} is answered with a 404, not with an empty page`, async ({ request }) => {
+      // The server remembers its answer, so each time it is asked for something new
+      const answer = await request.get(`${path}-${Date.now()}`);
+      expect(answer.status()).toBe(404);
+      expect(await answer.text()).toContain("Back to home");
+    });
+  }
+
   test("says so, and shows the way back", async ({ page, troubles }) => {
     const answer = await page.goto("/no-such-page");
     expect(answer?.status()).toBe(404);

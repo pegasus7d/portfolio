@@ -114,14 +114,12 @@ export default function Compile() {
       <div className="cp-plan">
         <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
           {plan.steps.flatMap((s, i) =>
-            s.after.flatMap((id) => {
-              const from = plan.steps.find((p) => p.id === id);
-              if (!from) return [];
+            plan.steps.filter((from) => s.after.includes(from.id)).map((from) => {
               const x = (c: number) => ((c + 0.5) / (last + 1)) * 300, y = (r: number) => 50 + r * 27;
               const mid = (x(from.col) + x(s.col)) / 2;
               return (
                 <path
-                  key={id + s.id} pathLength={1}
+                  key={from.id + s.id} pathLength={1}
                   d={`M${x(from.col)} ${y(from.row)}C${mid} ${y(from.row)} ${mid} ${y(s.row)} ${x(s.col)} ${y(s.row)}`}
                   data-on={i < shown || undefined} data-live={wave > from.col || undefined}
                 />

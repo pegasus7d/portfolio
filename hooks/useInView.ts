@@ -24,7 +24,6 @@ export function useWhileInView(
   const begin = useEffectEvent(start);
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
     let stop: void | (() => void);
     const leave = () => { stop?.(); stop = undefined; };
     const seen = new IntersectionObserver((entries) => {
@@ -36,7 +35,7 @@ export function useWhileInView(
         if (once) { seen.disconnect(); return; }
       }
     }, { threshold, rootMargin });
-    seen.observe(el);
+    if (el) seen.observe(el);
     return () => { seen.disconnect(); leave(); };
   }, [ref, threshold, rootMargin, once]);
 }

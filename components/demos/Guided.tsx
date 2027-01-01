@@ -38,8 +38,7 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
     going.current = mine;
     setRun((n) => n + 1);
     setAt(0);
-    if (!root.current || !hand.current) return;
-    const done = await playTour({ root: root.current, hand: hand.current, tour: plan, onMoment: setAt, signal: mine.signal });
+    const done = root.current && hand.current && await playTour({ root: root.current, hand: hand.current, tour: plan, onMoment: setAt, signal: mine.signal });
     if (!mine.signal.aborted) setAt(done ? "end" : null);
   };
 

@@ -100,12 +100,12 @@ function buildFilm(sail: Mesh<BufferGeometry, MeshBasicMaterial>) {
       showing = on;
       if (!on) { video?.pause(); return; }
       if (!video) {
-        video = document.createElement("video");
-        Object.assign(video, { src: "/videos/lighthouse-loop.mp4", muted: true, loop: true, playsInline: true, preload: "auto" });
+        const film = document.createElement("video");
+        video = film;
+        Object.assign(film, { src: "/videos/lighthouse-loop.mp4", muted: true, loop: true, playsInline: true, preload: "auto" });
         // The plain lit sail stays until there is a first picture
-        video.addEventListener("loadeddata", () => {
-          if (!video) return;
-          const map = new VideoTexture(video);
+        film.addEventListener("loadeddata", () => {
+          const map = new VideoTexture(film);
           map.colorSpace = SRGBColorSpace;
           paint.map = map;
           paint.color.setScalar(1.25);

@@ -48,6 +48,17 @@ test("the download is the real PDF", async ({ page, request }) => {
   expect((await file.body()).subarray(0, 5).toString()).toBe("%PDF-");
 });
 
+test("printing with the resume open gives the whole resume on two sheets, and nothing else", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("header").getByRole("link", { name: "Resume", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Resume" })).toBeVisible();
+  const sheets = (await page.pdf({ format: "A4" })).toString("latin1").match(/\/Type\s*\/Page\b/g) ?? [];
+  expect(sheets, "It once printed the first screen of the resume again and again. See @media print in components/resume/resume.css.").toHaveLength(2);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("heading", { name: "Debayan Biswas" }), "The page behind the resume is printed as well").toHaveCount(1);
+  await expect(page.getByText("Kharagpur, West Bengal"), "The end of the resume is missing").toBeVisible();
+});
+
 test("Back closes the resume, and only the next Back leaves the page", async ({ page }) => {
   await page.goto("/blog");
   await page.locator("header").getByRole("link", { name: "About", exact: true }).click();

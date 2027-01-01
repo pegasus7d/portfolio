@@ -4,10 +4,9 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { useTimer } from "@/hooks/useTimer";
-import { wantsCalm } from "@/lib/motion";
 import "./play.css";
 
-/** `auto` is true while this job is the one on show: the demo then plays by itself */
+/** `auto` is true while this job is the one on show: the demo then plays by itself. Never for someone who wants less motion, see Voyage.tsx. */
 interface DemoProps { auto: boolean }
 
 /** Starts something a moment after the demo comes on show */
@@ -28,7 +27,6 @@ function Lookup({ auto }: DemoProps) {
   const [searches, setSearches] = useState(1);
   const timer = useTimer();
   useAuto(auto, () => {
-    if (wantsCalm()) { setSearches(MOST); return; }
     let n = 1;
     timer.start(60, () => {
       n = Math.min(MOST, n + 2);

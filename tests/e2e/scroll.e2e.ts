@@ -25,7 +25,8 @@ for (const [i, [width, height, name]] of SIZES.entries()) {
         // The world sails there first, and the lamp turns. A word under the bar or over another one never becomes right.
         // Words fade in when they arrive. A screen without words would have nothing wrong either, so first they have to be there.
         await expect.poll(() => readable(page), `Nothing can be read at #${id}`).toBeGreaterThan(4);
-        await expect.poll(async () => (await look(page, { rest: true })).wrong.map((w) => w.filter(Boolean).join(" | ")), { message: `At #${id} these words cannot be read well on ${name}. See components/world/scene.css for places and rest() in components/lighthouse/world/world.ts for the camera.`, intervals: [300, 700, 1000] }).toEqual([]);
+        // Parts above may still grow on a busy computer, so each look begins with the jump. That a link holds its place is tested in links.e2e.ts.
+        await expect.poll(async () => { await jumpTo(page, `#${id}`); return (await look(page, { rest: true })).wrong.map((w) => w.filter(Boolean).join(" | ")); }, { message: `At #${id} these words cannot be read well on ${name}. See components/world/scene.css for places and rest() in components/lighthouse/world/world.ts for the camera.`, intervals: [300, 700, 1000] }).toEqual([]);
         await expect.poll(() => lookAtParts(page, pairs, id, { rest: true }), { message: `At #${id} a logo, a picture or a button is covered on ${name}.`, intervals: [300, 700, 1000] }).toEqual([]);
         // The second stop of the trip: the card, where it does not fit on the first screen
         const card = await page.locator(`#${id}`).evaluate((el) => { const card = el.querySelector("[data-rest]"), r = card?.getBoundingClientRect(), before = card?.previousElementSibling; return window.scrollY + (r && r.bottom > window.innerHeight - 80 ? r.top - (before?.role === "group" ? before.clientHeight + 16 : 0) - 80 : 0); });
