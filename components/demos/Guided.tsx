@@ -58,6 +58,10 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
     <div
       className="gd"
       ref={root}
+      onClickCapture={(e) => {
+        // Whoever goes on by hand, with a finger or a key, needs the picture and not the last caption
+        if (at === "end" && !(e.target instanceof Element && e.target.closest(".gd-bar"))) setAt(null);
+      }}
       onPointerDownCapture={(e) => {
         if (playing && !(e.target instanceof Element && e.target.closest(".gd-bar"))) stop();
       }}

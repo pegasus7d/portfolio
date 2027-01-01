@@ -57,6 +57,8 @@ test("on a phone the end of a guided run can be read, and the next button is the
         "It lies behind the menu or below the screen. See .gd-bar in demos.css and reveal() in player.ts.",
       )
       .toBe(true);
+  await demo.getByRole("button", { name: "Start again" }).press("Enter");
+  await expect(meaning, "Who goes on by hand needs the picture, and the caption lies over it").toHaveCount(0);
 });
 
 test("a press on the demo stops the hand", async ({ page }) => {

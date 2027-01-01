@@ -59,7 +59,7 @@ const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
   {
     name: "IntentFlow",
     path: "/projects/intentflow",
-    begins: "sort my holiday photos into folders and clear out the doubles",
+    begins: "sort my holiday photos into folders by file name and clear out the doubles",
     ways: [
       [
         ["Make a plan", "3 Put doubles in the bin"],
@@ -132,8 +132,8 @@ async function openStory(page: Page, path: string) {
   return { story, keys };
 }
 
-/** The smallest phones, one in the middle, an upright tablet, and the narrowest wide window */
-const WIDTHS = [344, 375, 768, 1024];
+/** The smallest phone, a small one, an upright tablet, and the narrowest wide window */
+const WIDTHS = [320, 360, 768, 1024];
 /** How high a story is at each width, and how many pixels of it stick out of its card */
 async function sizes(page: Page, story: Locator) {
   const all: string[] = [];
@@ -144,7 +144,9 @@ async function sizes(page: Page, story: Locator) {
       const { left, right, height } = card.getBoundingClientRect(),
         parts = [...card.querySelectorAll(".tale-app, .tale-app :not(svg, svg *), .tale-picture :is(li, p)")];
       const out = parts.map((part) => part.getBoundingClientRect()).filter((part) => part.width);
-      return `${Math.round(height)} high, ${Math.max(0, ...out.map((part) => Math.round(Math.max(part.right - right, left - part.left))))} out`;
+      const wide = Math.max(0, ...out.map((part) => Math.round(Math.max(part.right - right, left - part.left)))),
+        keys = [...card.querySelectorAll("button")].map((key) => Math.round(key.getBoundingClientRect().height));
+      return `${Math.round(height)} high, ${wide} out, buttons ${[...new Set(keys)].join(" and ")}`;
     });
     all.push(`${width} wide: ${size}`);
   }
@@ -198,7 +200,10 @@ for (const { name, path } of STORIES) {
     const { story, keys } = await openStory(page, path),
       next = keys.first();
     const begin = await sizes(page, story);
-    for (const size of begin) expect(size, "Something is wider than the card. See tale.css.").toContain(" 0 out");
+    for (const size of begin)
+      expect(size, "Something is wider than the card, or a button needs two lines. See tale.css.").toMatch(
+        / 0 out, buttons 48$/,
+      );
     while ((await next.innerText()) !== "Start again") {
       await next.click();
       for (const ms of [0, 1500, 2500, 9000]) {

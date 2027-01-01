@@ -6,20 +6,20 @@ import { useStory } from "./useStory";
 import type { Telling } from "./useStory";
 import "./photos.css";
 
-/** What is on each photo, and where it lies before anybody has tidied up: from the left and the top in percent, and how askew */
+/** The file name of each photo, which says where it belongs, then what is on it and where it lies before anybody has tidied up: from the left and the top in percent, and how askew */
 const PHOTOS = [
-  { of: "sea", sky: "var(--ph-peach)", x: 2, y: 4, turn: -9 },
-  { of: "sea", sky: "var(--ph-rose)", x: 62, y: 1, turn: 11 },
-  { of: "sea", sky: "var(--ph-blue)", x: 34, y: 50, turn: 6 },
-  { of: "sea", sky: "var(--ph-sand)", x: 80, y: 54, turn: -7 },
-  { of: "hill", sky: "var(--ph-blue)", x: 22, y: 16, turn: 13 },
-  { of: "hill", sky: "var(--ph-peach)", x: 46, y: 27, turn: -11 },
-  { of: "hill", sky: "var(--ph-pale)", x: 0, y: 55, turn: 8 },
-  { of: "hill", sky: "var(--ph-blue)", x: 71, y: 28, turn: 5 },
-  { of: "asleep", sky: "var(--ph-grass)", x: 40, y: 2, turn: -5 },
-  { of: "awake", sky: "var(--ph-grass)", x: 84, y: 12, turn: 9 },
-  { of: "awake", sky: "var(--ph-sand)", x: 17, y: 62, turn: -13 },
-  { of: "asleep", sky: "var(--ph-blue)", x: 58, y: 60, turn: 9 },
+  { name: "sea-1", of: "sea", sky: "var(--ph-peach)", x: 2, y: 4, turn: -9 },
+  { name: "sea-2", of: "sea", sky: "var(--ph-rose)", x: 62, y: 1, turn: 11 },
+  { name: "sea-3", of: "sea", sky: "var(--ph-blue)", x: 34, y: 50, turn: 6 },
+  { name: "sea-4", of: "sea", sky: "var(--ph-sand)", x: 80, y: 54, turn: -7 },
+  { name: "alps-1", of: "hill", sky: "var(--ph-blue)", x: 22, y: 16, turn: 13 },
+  { name: "alps-2", of: "hill", sky: "var(--ph-peach)", x: 46, y: 27, turn: -11 },
+  { name: "alps-3", of: "hill", sky: "var(--ph-pale)", x: 0, y: 55, turn: 8 },
+  { name: "alps-4", of: "hill", sky: "var(--ph-blue)", x: 71, y: 28, turn: 5 },
+  { name: "rufus-1", of: "asleep", sky: "var(--ph-grass)", x: 40, y: 2, turn: -5 },
+  { name: "rufus-2", of: "awake", sky: "var(--ph-grass)", x: 84, y: 12, turn: 9 },
+  { name: "rufus-3", of: "awake", sky: "var(--ph-sand)", x: 17, y: 62, turn: -13 },
+  { name: "rufus-4", of: "asleep", sky: "var(--ph-blue)", x: 58, y: 60, turn: 9 },
 ];
 const FOLDERS = ["Sea", "Mountains", "Rufus"];
 /** The two that look the same to a computer, side by side */
@@ -33,8 +33,8 @@ interface Scene {
   lines: Line[];
   photos: "mess" | "twins" | "tidy";
 }
-const FIRST = "sort my holiday photos into folders and clear out the doubles";
-const SECOND = "sort my holiday photos into folders and keep every photo";
+const FIRST = "sort my holiday photos into folders by file name and clear out the doubles";
+const SECOND = "sort my holiday photos into folders by file name and keep every photo";
 const BEGIN: Scene = { lines: [{ as: "typed", words: FIRST }], photos: "mess" };
 
 async function tell({ show, wait, ask }: Telling<Scene>) {
@@ -58,7 +58,9 @@ async function tell({ show, wait, ask }: Telling<Scene>) {
   await print("asks", "Run this? y/n");
   await ask("Yes, do it");
   await print("done", "✓  Found 12 photos");
-  await print("done", "✓  Sorted them into 3 folders", { photos: "tidy" });
+  await print("done", "✓  sea-1 to sea-4      Sea", { photos: "tidy" });
+  await print("done", "✓  alps-1 to alps-4    Mountains");
+  await print("done", "✓  rufus-1 to rufus-4  Rufus");
   await print("says", "Done. No photo was lost.");
 }
 
@@ -123,21 +125,21 @@ export default function Photos() {
   return (
     <Tale
       who="Twelve holiday photos lie all over the place. You want them tidy."
-      foot="Made-up photos. Nothing on your computer is touched."
+      foot="Made-up photos. Nothing real is moved."
       title="intentflow"
       terminal
       story={story}
       picture={
         <div className="ph-desk" data-photos={photos}>
-          {PHOTOS.map(({ of, sky }, i) => (
-            // never changes: twelve photos, only their places do
+          {PHOTOS.map(({ name, of, sky }, i) => (
             <div
-              key={i}
+              key={name}
               className="ph-photo"
               data-twin={(photos === "twins" && TWINS.includes(i)) || undefined}
               style={place(i, photos)}
             >
               <Picture of={of} sky={sky} />
+              <span>{name}</span>
             </div>
           ))}
           {FOLDERS.map((name, i) => (

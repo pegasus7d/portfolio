@@ -90,6 +90,13 @@
   padding-inline: var(--spacing-4);
 }
 
+/* Two or three choices stand in one row, each on one line, also on the smallest phone */
+.tale-keys .btn-secondary {
+  padding-inline: var(--spacing-1);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  white-space: nowrap;
+}
 /* The power is gone: what says so, and the button, stay lit */
 .tale :is(.tale-who, .tale-picture, .ss-window__bar, .ss-window__body > :not(.tale-keys, [aria-live])) {
   transition: filter var(--time-long) ease;
@@ -122,12 +129,6 @@
   }
   .tale-foot {
     bottom: var(--spacing-6);
-  }
-  /* Two or three choices stand in one row, also on the smallest phone */
-  .tale-keys .btn-secondary {
-    padding-inline: var(--spacing-2);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
   }
 }
 @media (min-width: 768px) {

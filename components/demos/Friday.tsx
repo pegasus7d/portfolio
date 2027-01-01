@@ -35,7 +35,7 @@ const BEGIN: Scene = {
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
 async function tell({ show, wait, read, ask }: Telling<Scene>) {
-  let repair: Helper = { at: "Looking for the fault", works: true, cents: 0 },
+  let repair: Helper = { at: "Looking for it", works: true, cents: 0 },
     note: Helper = { at: "Writing", works: true, cents: 0 };
   show({
     repair,
@@ -49,8 +49,8 @@ async function tell({ show, wait, read, ask }: Telling<Scene>) {
     note = { ...note, cents: note.cents + 1 };
     show({ repair, note });
   }
-  repair = { ...repair, at: "“Found it. Repaired!”", works: false };
-  note = { ...note, at: "Ready. Waiting for you.", works: false };
+  repair = { ...repair, at: "“Repaired!”", works: false };
+  note = { ...note, at: "Ready for you", works: false };
   show({ repair, note, says: "That was quick. Shall we believe it?" });
   await ask("Check it first");
   const checks: Scene["checks"] = CHECKS.map(() => "");
@@ -64,7 +64,7 @@ async function tell({ show, wait, read, ask }: Telling<Scene>) {
     repair,
     says: (
       <>
-        <b>“Repaired” was not true.</b> It still breaks on a phone, so the work is refused and goes back.
+        <b>“Repaired” was not true.</b> It still breaks on a phone, so the work is refused.
       </>
     ),
   });
@@ -79,7 +79,7 @@ async function tell({ show, wait, read, ask }: Telling<Scene>) {
     show({ checks: [...checks] });
     await wait(240);
   }
-  repair = { ...repair, at: "Ready. Waiting for you.", works: false };
+  repair = { ...repair, at: "Ready for you", works: false };
   show({
     repair,
     says: (
