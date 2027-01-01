@@ -588,4 +588,11 @@ export const MISTAKES = [
     to: "if (quick) timer = setTimeout(next, 2300);",
     test: "the boat sails from port to port by itself",
   },
+  {
+    name: "the grass of the island vanishes all at once on the way out to sea",
+    file: "components/lighthouse/world/grass.ts",
+    from: "smooth(NEAR, FAR, metres)",
+    to: "(metres > NEAR ? 1 : 0)",
+    test: "logic",
+  },
 ];
