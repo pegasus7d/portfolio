@@ -99,6 +99,19 @@ It is the browser of [Cockpit](https://github.com/quaresc/cockpit/blob/main/docs
 5. The owner runs `cockpit options set sideBrowser chromium`. Cockpit takes this only from a person, so an agent asks and never works around it.
 6. End the hub once (`pkill -f '(^|/)cockpit hub$'`), then `cockpit browse http://localhost:3000`.
 
+The shortcuts, on a Mac:
+
+| Keys | What they do |
+| --- | --- |
+| `⌘⌥B` | Opens and closes the browser. Our own key, for the layout `main-browser`, in Herdr's `keys.json` |
+| `⌘⇧L` | The next layout: the view without the browser, or Cockpit's own |
+| `⌘T`, `⌘W` | In the browser: a new tab, close the tab |
+| `⌘L`, `⌘R` | In the browser: to the address, load again |
+| `⌘[`, `⌘]` | In the browser: back, forward |
+| `⌥⌘I` | In the browser: developer tools |
+
+The button with the two screens shows the page as a phone, a tablet or a laptop. A browser belongs to one agent's chat and hides while another one is in front.
+
 What does not fit, tried on 2 January 2027:
 
 - **Deck Browser** sends pictures of a page: about 19 a second while scrolling, half as sharp on a Retina screen. Good for a remote machine, not for judging this site.
