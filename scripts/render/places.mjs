@@ -182,15 +182,31 @@ const CLEAR = {
 
 /** The keeper's room, halfway up the lighthouse. `lamp` is how strong the oil lamp burns. */
 const ROOM = {
-  lamp: 1.5,
-  eye: [-0.12, 1.5, 1.05],
-  look: [-0.38, 1.13, -1.7],
+  lamp: 4,
+  eye: [-0.1, 1.74, 1.0],
+  look: [-0.3, 0.97, -1.7],
   lens: 46,
-  focus: 2.5,
+  focus: 2.6,
   open: 0.004,
   beam: [-0.5, 0.05, -0.86],
+  dials: { uMist: 0.45 },
 };
-const KEEPER = { logbook: ROOM, "logbook-tall": { ...ROOM, look: [0.02, 1.2, -1.7], lens: 62 } };
+/** Bent over the empty page, for a post. Its words stand there, so the page lies in the middle and its lower end leaves the picture. */
+const PAGE = {
+  ...ROOM,
+  lamp: 1.3,
+  eye: [0.24, 1.3, -1.19],
+  look: [0.24, 0.81, -1.435],
+  lens: 25,
+  focus: 0.55,
+  open: 0.0015,
+};
+const KEEPER = {
+  logbook: ROOM,
+  "logbook-tall": { ...ROOM, look: [0.1, 1.2, -1.7], lens: 60 },
+  page: PAGE,
+  "page-tall": { ...PAGE, eye: [0.245, 1.3, -1.08], look: [0.245, 0.8, -1.37], lens: 39 },
+};
 
 /** Each ship twice: wide, and the same place framed upright for phones */
 export const DECKS = Object.fromEntries(

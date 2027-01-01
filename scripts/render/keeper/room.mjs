@@ -8,7 +8,7 @@ import { COLOUR, V } from "../ship/tools.mjs";
 const ROUND = 2,
   HIGH = 2.5;
 /** The opening in the wall, and how thick the tower is there */
-export const WINDOW = { half: 0.5, sill: 0.98, head: 2.14, deep: 0.62 };
+const WINDOW = { half: 0.5, sill: 0.9, head: 2.12, deep: 0.62 };
 
 export function room({ all, put, thing, varied }) {
   const dark = (a = 0.42, b = 0.66) => varied(COLOUR.oak, a, b),
@@ -30,7 +30,7 @@ export function room({ all, put, thing, varied }) {
     }
   }
   // A rail halfway up the wall
-  for (const y of [0.1, 0.88])
+  for (const y of [0.1, 0.84])
     thing(
       pull(
         sawn(0.1, 0.03, 0.006),
@@ -47,6 +47,8 @@ export function room({ all, put, thing, varied }) {
     thing(slab(0.136, 0.03, 4.4, 0.005), "desk", dark(0.5, 0.8), put(k * 0.14, -0.015, 0));
   for (let k = -15; k <= 15; k++)
     thing(slab(0.138, 0.03, 4.4, 0.005), "desk", dark(0.3, 0.45), put(k * 0.14, HIGH + 0.02, 0));
+  // Below the floor and above the ceiling it is dark as well
+  for (const y of [-0.06, HIGH + 0.07]) thing(slab(4.6, 0.02, 4.6), "tar", COLOUR.black, put(0, y, 0));
   for (const x of [-1.15, 0, 1.15]) thing(slab(0.14, 0.17, 4.4, 0.015), "desk", dark(0.5, 0.6), put(x, HIGH - 0.08, 0));
   opening({ all, put, thing });
 }

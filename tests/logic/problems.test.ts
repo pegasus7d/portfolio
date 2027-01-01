@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import type { Mock } from "bun:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { POST } from "@/app/api/problem/route";
+import Aboard from "@/components/projects/Aboard";
 
 /**
  * Both ends of a problem report. The sender may never tell what a visitor typed, and the receiver is open to the
@@ -80,6 +83,8 @@ test("a page reports a problem once, three at most, without the end of an addres
     expect(report(at("theirs", "at chrome-extension://abc/x.js:1:1"))).toBe(false);
     expect([report(at("second")), report(at("third")), report(at("fourth"))]).toEqual([true, true, false]);
     expect(sent).toHaveLength(3);
+    // A project without a ship is a problem of ours. The visitor gets the page, only without the picture
+    expect(renderToStaticMarkup(createElement(Aboard, { slug: "new" }))).toBe("");
   } finally {
     env.NODE_ENV = mode;
     if (before) Object.defineProperty(globalThis, "navigator", before);

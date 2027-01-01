@@ -28,20 +28,21 @@ export function desk({ put, thing, varied }) {
 export function oilLamp(on, { all, thing, lamp }, strength) {
   thing(
     spun(
-      "0 0, 0.075 0, 0.078 0.008, 0.07 0.016, 0.045 0.024, 0.022 0.05, 0.018 0.075, 0.03 0.09, 0.06 0.105, 0.072 0.13, 0.07 0.155, 0.05 0.178, 0.03 0.186, 0.032 0.196, 0.046 0.2, 0.046 0.212, 0.02 0.216, 0 0.216",
+      "0 0, 0.075 0, 0.078 0.008, 0.07 0.016, 0.045 0.024, 0.022 0.05, 0.018 0.075, 0.03 0.09, 0.06 0.105, 0.072 0.13, 0.07 0.155, 0.05 0.178, 0.03 0.186, 0.032 0.196, 0.042 0.2, 0.042 0.208, 0.016 0.212, 0 0.222",
       64,
     ),
     "brass",
     BRASS,
     on(0, 0, 0),
   );
+  // The crown that holds the glass is low and narrow. A higher one throws a shadow over everything close to the lamp.
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * Math.PI * 2;
     thing(
-      slab(0.004, 0.022, 0.0016, 0.0005),
+      slab(0.004, 0.011, 0.0016, 0.0005),
       "brass",
       BRASS,
-      on(Math.cos(a) * 0.045, 0.222, Math.sin(a) * 0.045, -a + Math.PI / 2),
+      on(Math.cos(a) * 0.041, 0.216, Math.sin(a) * 0.041, -a + Math.PI / 2),
     );
   }
   thing(wire(curve("0.03 0.2 0, 0.06 0.2 0, 0.075 0.2 0", 8), 0.0022, 8, V(0, 0, 1)), "brass", BRASS, on(0, 0, 0));
@@ -51,8 +52,8 @@ export function oilLamp(on, { all, thing, lamp }, strength) {
     matrix: on(0, 0, 0),
     mark: 1,
   });
-  lamp(spun("0 0.226, 0.009 0.234, 0.0125 0.25, 0.01 0.272, 0.004 0.294, 0 0.304", 28), on(0, 0, 0), 0, 0.018);
-  lamp(ball(0.004, 10), on(0, 0.262, 0), strength, 0.016);
+  lamp(spun("0 0.226, 0.009 0.236, 0.0125 0.254, 0.0105 0.28, 0.005 0.308, 0 0.322", 28), on(0, 0, 0), 0, 0.018);
+  lamp(ball(0.004, 10), on(0, 0.285, 0), strength, 0.016);
 }
 
 /** An inkwell with a pen in it */

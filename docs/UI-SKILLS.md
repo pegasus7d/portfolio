@@ -178,6 +178,7 @@ History only. To make a change you need the rules below, not this table.
 | 1 Jan 2027 | Vercel can build again: `bun run honest` no longer needs origin/main there, and still stops a push without it | none | `scripts/honest.mjs`, `tests/logic/honest.test.ts` |
 | 1 Jan 2027 | One part for our own small pictures, with nothing changed to look at: ten plain `<img>` tags in eight files are `<SmallPicture>` now, so one exception stands where ten stood, and a rule names it | none, only tidying | `components/ui/SmallPicture.tsx`, `eslint-rules/one-way.mjs` |
 | 1 Jan 2027 | Every value that is used more than once has one home: my name and addresses, the numbers about my work, the rhythm of a scene, the sizes of screens, the paints of the 3D world. The code reads them from there, and a rule or a quick test compares where nothing can be read. Every `!important` says why it is there. Nothing looks different | None: written from the project's own code | `lib/address.ts`, `lib/facts.ts`, `lib/screens.ts`, `components/lighthouse/world/paints.ts`, `eslint-rules/one-home.mjs`, `tests/logic/one-home.test.ts` |
+| 1 Jan 2027 | A new icon for tabs and home screens: a gold crown on black, chosen by the owner from six drawings seen in real tab size. The blue d was hard to see there | `design-taste-frontend` (brand-mark) | `scripts/icons.mjs` |
 
 ## Every point of the scroll
 
