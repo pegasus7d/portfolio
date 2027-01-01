@@ -4,6 +4,7 @@
  * the menu where the page stops by itself, parts that belong together but are never whole on the screen at the same time,
  * and how long the longest stretch without any words is.
  *
+ * bun run scroll <address> <folder>                            the usual sizes
  * bun run scroll <address> <folder> 390x844t 1300x860 ...     t is a touch screen. Two sizes at a time.
  *
  * ONLY=land   only the places where links, the Next button and the trip stop
@@ -14,8 +15,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import { apart, look, lookAtParts, prepare, steady } from "./scroll/look.mjs";
 
-const [base, out, ...sizes] = process.argv.slice(2), only = process.env.ONLY;
-if (!sizes.length) { console.error("Give an address, a folder for the pictures, and sizes like 390x844t"); process.exit(1); }
+const USUAL = ["390x844t", "320x640t", "844x390t", "768x1024t", "1024x768t", "1024x600", "1300x860", "1920x1080"];
+const [base, out, ...asked] = process.argv.slice(2), sizes = asked.length ? asked : USUAL, only = process.env.ONLY;
+if (!base || !out) { console.error("Give an address, a folder for the pictures, and if you like sizes such as 390x844t"); process.exit(1); }
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ["--enable-gpu", "--ignore-gpu-blocklist", ...(process.platform === "darwin" ? ["--use-angle=metal"] : [])] });
 

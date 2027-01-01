@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { lowest } from "./contrast";
-import { bringUp, expect, jumpTo, landsOn, needsChip, test } from "./site";
+import { bringUp, expect, jumpTo, landsOn, needsChip, scrollToY, test } from "./site";
 import { BOXES, chest, glassOf, harbourIs, lightOn, loseTheChip, partIsStill, worldIs } from "./world";
 
 /** The same promises as in the flat picture, on a real graphics chip. Machines without one, like GitHub's, skip these. */
@@ -134,3 +134,63 @@ test("no light falls on a box before React has it", async ({ page }) => {
   const early = await lightOn(page, "#late", "rim").or(lightOn(page, "#late", "gleam")).or(lightOn(page, "#late", "left")).evaluateAll((parts) => parts.filter((part) => part.hasAttribute("style")).length);
   expect(early, "Light was written on a box that React has not taken over, so React would report that the page does not match. Only a box that called readyToBeLit() may be lit, see components/world/boxes.ts.").toBe(0);
 });
+
+test("the world leaves without a false alarm, and is there again after Back", async ({ page }) => {
+  await page.goto("/");
+  await worldIs(page, "drawn");
+  await jumpTo(page, "#projects");
+  await worldIs(page, "afloat");
+  // Any message in the console fails this test: the page used to report that the island has nowhere to land
+  await page.locator("#projects").getByRole("link", { name: /^Try it/ }).first().click();
+  await expect(page.locator("h1")).toHaveText("AI Workspace");
+  await page.goBack();
+  await worldIs(page, "afloat");
+});
+
+test("an open resume stays open when the graphics chip gives out, and the keyboard is not lost after it", async ({ page }) => {
+  await page.goto("/");
+  await jumpTo(page, "#contact");
+  await expect(chest(page)).toBeVisible({ timeout: 20_000 });
+  await chest(page).press("Enter");
+  const sheet = page.getByRole("dialog", { name: "Resume" });
+  await expect(sheet).toBeVisible();
+  await loseTheChip(page);
+  await worldIs(page, "flat");
+  await expect(chest(page), "Without the world there is no chest").toHaveCount(0);
+  await expect(sheet, "The reader was in the middle of the resume").toBeVisible();
+  await expect(sheet).toContainText("Cimba.ai");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(page.locator("header").getByRole("link", { name: "Resume", exact: true }), "The chest is gone, so the keyboard should be on the other way to the resume").toBeFocused();
+});
+
+test("two presses on two links open one resume", async ({ page }) => {
+  await page.goto("/");
+  await jumpTo(page, "#contact");
+  await expect(chest(page)).toBeVisible({ timeout: 20_000 });
+  // Slow, so the second press comes before the resume is there
+  let asked = 0, go: () => void = () => undefined;
+  const slow = new Promise<void>((done) => { go = done; });
+  await page.route(/_next\/static\/.*\.js/, async (file) => { asked++; await slow; await file.continue(); });
+  await page.locator("header").getByRole("link", { name: "Resume", exact: true }).click();
+  await chest(page).click();
+  await expect.poll(() => asked, "The resume was already loaded, so this test proves nothing").toBeGreaterThan(0);
+  go();
+  await expect(page.getByRole("dialog", { name: "Resume" })).toHaveCount(1);
+  await expect(page.getByRole("dialog", { name: "Resume" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Resume" }), "A second resume lay under the first").toHaveCount(0);
+});
+
+for (const [width, height] of [[1112, 834], [1180, 820], [1194, 834], [1280, 800]] as const) {
+  test(`the sign on the chest leaves the links of the footer free, ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await jumpTo(page, "#contact");
+    await scrollToY(page, 1e6);
+    await expect(chest(page)).toBeVisible({ timeout: 20_000 });
+    await partIsStill(chest(page), "The chest");
+    const sign = chest(page).getByText("Open my resume"), link = page.locator("footer").getByRole("link", { name: "LinkedIn" });
+    await expect.poll(async () => { const a = await sign.boundingBox(), b = await link.boundingBox(); return a && b ? Math.round(b.y - a.y - a.height) : "not there"; }, "The sign lies on the links of the footer. See [data-view] of #contact in components/world/scene.css.").toBeGreaterThanOrEqual(0);
+  });
+}

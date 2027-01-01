@@ -1,6 +1,6 @@
 import { devices } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { expect, test } from "./site";
+import { expect, landsOn, scrollToY, staysAt, test } from "./site";
 
 /** Opens the resume by keyboard, tries to leave it by keyboard, closes it, and looks for the way back */
 async function keyboardStaysInside(page: Page, link: ReturnType<Page["locator"]>) {
@@ -46,6 +46,31 @@ test("the download is the real PDF", async ({ page, request }) => {
   const save = page.getByRole("link", { name: "Download PDF" }).first();
   const file = await request.get((await save.getAttribute("href")) ?? "");
   expect((await file.body()).subarray(0, 5).toString()).toBe("%PDF-");
+});
+
+test("Back closes the resume, and only the next Back leaves the page", async ({ page }) => {
+  await page.goto("/blog");
+  await page.locator("header").getByRole("link", { name: "About", exact: true }).click();
+  await landsOn(page, "about");
+  await scrollToY(page, await page.evaluate(() => window.scrollY + 200));
+  const title = page.locator("#about h2");
+  const resume = page.locator("header").getByRole("link", { name: "Resume", exact: true }), sheet = page.getByRole("dialog", { name: "Resume" });
+  await resume.click();
+  await expect(sheet).toBeVisible();
+  const was = await title.evaluate((e) => e.getBoundingClientRect().top);
+  await page.goBack();
+  await expect(sheet).toBeHidden();
+  await expect(page).toHaveURL(/\/#about$/);
+  await staysAt(title, was, 2);
+  await expect(resume).toBeFocused();
+  // Closed in another way it leaves nothing behind that would need an extra Back
+  await resume.click();
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect.poll(() => page.evaluate(() => JSON.stringify(window.history.state).includes("resume"))).toBe(false);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/blog$/);
 });
 
 test.describe("on a phone", () => {

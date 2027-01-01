@@ -4,6 +4,7 @@ import { nightBlue, siteUrl, siteUrlObject } from "@/lib/site";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Guide from "@/components/journey/Guide";
+import Resume from "@/components/resume/Resume";
 import Safe from "@/components/ui/Safe";
 import MotionProvider from "@/components/ui/MotionProvider";
 import { DevAnnotations } from "@/components/DevAnnotations";
@@ -65,6 +66,7 @@ export default function RootLayout({
         </main>
         <Safe><Guide /></Safe>
         <Footer />
+        <Safe><Resume /></Safe>
         </MotionProvider>
         <DevAnnotations />
       </body>

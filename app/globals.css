@@ -290,6 +290,12 @@ body {
   transform: none;
 }
 
+/* Someone who set the colours of their device: every button gets the same colours, so the chosen one keeps two of their own */
+@media (forced-colors: active) {
+  button[aria-pressed="true"], [aria-current]:not([aria-current="false"]) { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; }
+  button[aria-pressed="true"] *, [aria-current]:not([aria-current="false"]) * { color: inherit !important; }
+}
+
 @media (pointer: coarse) {
   a, button {
     min-height: 48px;
@@ -420,6 +426,9 @@ h1, h2, h3 { text-wrap: balance; }
 }
 
 .nav-link { transition: color var(--time-fast) ease; }
+/* by hand: large text, set by the visitor. The menu grows until it is as wide as the screen, so Resume at its end can always be reached */
+header nav > a { font-size: min(var(--text-base), 5vw); }
+@media (min-width: 1024px) { header nav > a { font-size: min(var(--text-base), 1.6vw); } .nav-link { padding-inline: min(var(--spacing-4), 1.6vw); font-size: min(var(--text-sm), 1.6vw); } }
 
 /* ── Cards ──────────────────────────────────────────────────── */
 .card-glow {

@@ -164,6 +164,14 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
     if (e.currentTarget.hasPointerCapture(e.pointerId)) sail(Math.round(now.current), 500);
   };
 
+  /** Someone who reaches into the card with the keyboard is reading: the boat goes to that port and stays there. Never past another one: their card would come first. */
+  const stay = () => {
+    if (!touring) return;
+    setTouring(false);
+    halt.current?.();
+    if (Math.round(now.current) === at) sail(at, 400); else set(at);
+  };
+
   return (
     <div className="vy" ref={root} data-away={!close || undefined} data-trip>
       <div className="scene">
@@ -191,7 +199,7 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
       </div>
       </div>
 
-      <div className="vy-jobs box" data-rest="" role="group" aria-label="What I did at each port" onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)}>
+      <div className="vy-jobs box" data-rest="" role="group" aria-label="What I did at each port" onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)} onFocus={stay}>
         <Lit fit={at} />
         {jobs.map((job, i) => (
           <article key={job.id} className="box-each" data-on={i === at || undefined} inert={i !== at}>
