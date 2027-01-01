@@ -124,7 +124,6 @@
   --color-line: var(--line);
   --color-fill: var(--fill);
   --color-fill-strong: var(--fill-strong);
-  --color-gold: var(--gold);
   --color-accent: var(--accent);
   --color-focus: var(--focus);
   --color-link: var(--link);
@@ -235,7 +234,6 @@
   --z-index-bar: var(--layer-bar);
   --z-index-menu: var(--layer-menu);
   --transition-duration-fast: var(--time-fast);
-  --transition-duration-normal: var(--time-normal);
   --default-transition-duration: var(--time-fast);
 }
 

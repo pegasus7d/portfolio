@@ -10,6 +10,7 @@ import Resume from "@/components/resume/Resume";
 import Safe from "@/components/ui/Safe";
 import { DevAnnotations } from "@/components/DevAnnotations";
 import "./globals.css";
+import "./page.css";
 
 const TITLE = `${NAME}, Software Engineer`;
 

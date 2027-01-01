@@ -1,0 +1,44 @@
+.lost {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100svh - 8rem);
+  padding-inline: var(--spacing-6);
+  text-align: center;
+}
+.lost-number {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  /* by hand: capitals stand further apart */
+  letter-spacing: 0.1em;
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.lost h1 {
+  margin-top: var(--spacing-2);
+  font-size: var(--text-4xl);
+  line-height: var(--text-4xl--line-height);
+  letter-spacing: var(--text-4xl--letter-spacing);
+  font-weight: var(--font-weight-bold);
+}
+.lost-words {
+  max-width: 28rem;
+  margin-top: var(--spacing-4);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  color: var(--text-muted);
+}
+.lost .btn-primary {
+  margin-top: var(--spacing-8);
+}
+@media (max-width: 639px) {
+  .lost {
+    padding-inline: var(--spacing-4);
+  }
+  .lost h1 {
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+  }
+}

@@ -1,0 +1,68 @@
+.footer {
+  position: relative;
+}
+.footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-6);
+  padding-block: var(--spacing-10);
+}
+@media (max-width: 639px) {
+  .footer-row {
+    flex-direction: column;
+    justify-content: normal;
+  }
+}
+.footer-name {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  color: var(--text-soft);
+}
+.footer-name a {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  letter-spacing: normal;
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+.footer-name span {
+  color: var(--fill-strong);
+}
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.footer-links a {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-4);
+  border-radius: var(--radius-small);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  color: var(--text-soft);
+  transition:
+    color var(--time-fast) ease,
+    background-color var(--time-fast) ease;
+}
+.footer-links svg {
+  flex-shrink: 0;
+}
+@media (max-width: 639px) {
+  .footer-links span {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .footer-links a:hover {
+    color: var(--text-primary);
+    background: var(--fill);
+  }
+}
