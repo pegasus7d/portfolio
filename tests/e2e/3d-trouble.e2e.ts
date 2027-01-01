@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { steady } from "@/scripts/scroll/look.mjs";
 import { bringUp, expect, jumpTo, landsOn, loseTheCode, needsChip, scrollToY, slowFrames, test } from "./site";
 import { harbourIs, loseTheChip, worldIs } from "./world";
 
@@ -71,6 +72,9 @@ test("a slow device first gets a softer picture, and then the plain page", async
 test.describe("a phone with three points for each point of the page", () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   test("the lighthouse is sharp, with its railing and its mast", async ({ page }) => {
+    // Under load the world is right to get softer. The question here is what a phone gets that keeps up, so every picture comes in time
+    test.setTimeout(90_000);
+    await steady(page);
     await page.goto("/");
     await worldIs(page, "drawn");
     // by class: the picture has no words
@@ -79,7 +83,7 @@ test.describe("a phone with three points for each point of the page", () => {
       .poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.width / el.clientWidth), {
         message:
           "The world is drawn with too few points and then stretched, so everything thin is a blur. See `sharp` in components/lighthouse/lantern.ts and lib/sharpness.ts.",
-        timeout: 20_000,
+        timeout: 60_000,
       })
       .toBeGreaterThan(1.9);
   });

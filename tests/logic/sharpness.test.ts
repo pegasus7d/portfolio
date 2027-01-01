@@ -59,3 +59,11 @@ test("a phone begins as sharp as it can carry, and a weak one as before", () => 
   expect(between).toBeLessThan(2);
   expect(firstSharpness(PHONE, 11, 11)).toBe(1.25);
 });
+
+test("a failed try costs only what was tried, and the picture keeps the sharpness it had", () => {
+  const sharpness = keepSharp({ ...PHONE, start: 1.25 });
+  while (sharpness.now() === 1.25) sharpness.frame(SCREEN);
+  // Right after the try the phone is busy for a moment: 20 late pictures
+  for (let i = 0; i < 20; i++) sharpness.frame(40);
+  expect(sharpness.now()).toBe(1.25);
+});
