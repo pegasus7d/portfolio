@@ -36,6 +36,13 @@ export const MISTAKES = [
     test: "words on night glass can always be read",
   },
   {
+    name: "the light stands still on a box",
+    file: "components/world/boxes.ts",
+    from: 'if (much > 0.005) say(box, part, "transform"',
+    to: 'if (much > 9) say(box, part, "transform"',
+    test: "the real light moves over a box",
+  },
+  {
     name: "the beam stays on a box when the world is gone",
     file: "components/lighthouse/lantern.ts",
     from: "    boxes.stop();\n",
