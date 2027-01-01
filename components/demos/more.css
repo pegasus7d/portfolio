@@ -362,9 +362,10 @@
   height: 32px;
   border-radius: var(--radius-small);
   background: hsl(var(--h) 62% 62%);
+  --step: 18ms; /* from one square to the next */
   transition:
-    transform var(--time-long) var(--ease-in-out-strong) calc(var(--i) * 18ms),
-    opacity var(--time-normal) ease calc(300ms + var(--i) * 18ms);
+    transform var(--time-long) var(--ease-in-out-strong) calc(var(--i) * var(--step)),
+    opacity var(--time-normal) ease calc(var(--time-normal) + var(--i) * var(--step));
 }
 .mf[data-merged] i {
   transform: translateY(calc(var(--r) * -40px));
@@ -387,7 +388,7 @@
 }
 .mf[data-merged] > div:not(:first-child) p::after {
   opacity: 1;
-  transition-delay: 700ms;
+  transition-delay: var(--time-long); /* when the rows above have arrived */
 }
 
 /* The customer's phone, running off the bottom of the window */

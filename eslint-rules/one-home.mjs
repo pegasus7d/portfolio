@@ -101,3 +101,51 @@ export const oneHomeRules = {
         : {},
   ),
 };
+
+/** A scene is everything whose class begins alike: .vy-mark and .vy-port are both "vy" */
+const sceneOf = (selector) => selector.match(/\.([a-z][a-z0-9]*)/i)?.[1];
+/** A time typed by hand. As good as nothing, as for less motion, is none. */
+const timesIn = (text) =>
+  [...text.matchAll(/(?<![\w.#-])(\d*\.?\d+)(m?s)\b/g)]
+    .map(([got, n, unit]) => [got, Number(n) * (unit === "s" ? 1000 : 1)])
+    .filter(([, ms]) => ms > 1);
+
+export const oneHomeCss = {
+  "one-rhythm": rule(
+    {
+      again: say(
+        "{{got}} is typed a second time in this scene (first in line {{line}}).",
+        "Movements that belong together drift apart when someone changes only one of them. The system drawing had the same step in three places until 1 Jan 2027.",
+        "Give it a name at the top of the scene, such as --step: {{got}}, with a comment that says what it is, and write var(--step) or calc(var(--step) / 2) in each place.",
+      ),
+      counted: say(
+        "{{got}} is counted out by hand for one item of a row.",
+        "Each item waits one step longer than the one before. Typed one by one, a new speed has to be worked out for every line.",
+        "Name the step on the row, such as --step: 90ms, and write calc(var(--step) * 2).",
+      ),
+    },
+    (context) => {
+      const first = new Map(),
+        { sourceCode } = context;
+      return {
+        Declaration(node) {
+          if (!/^(transition|animation)/.test(node.property)) return;
+          const selectors = [];
+          for (let n = sourceCode.getParent(node); n; n = sourceCode.getParent(n))
+            if (n.type === "Rule") selectors.unshift(sourceCode.getText(n.prelude));
+          const selector = selectors.join(" "),
+            scene = sceneOf(selector);
+          // The same time twice in one declaration counts once: the list is read as a whole
+          for (const [got, ms] of new Map(timesIn(sourceCode.getText(node.value)).map((t) => [t[1], t])).values()) {
+            const at = `${scene} ${ms}`,
+              line = first.get(at);
+            if (/-delay$/.test(node.property) && /:nth-child\(\d/.test(selector))
+              context.report({ node, messageId: "counted", data: { got } });
+            else if (scene && line) context.report({ node, messageId: "again", data: { got, line: String(line) } });
+            else first.set(at, node.loc.start.line);
+          }
+        },
+      };
+    },
+  ),
+};

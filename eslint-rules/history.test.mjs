@@ -14,7 +14,7 @@ import { format, resolveConfig } from "prettier";
 import ts from "typescript";
 import tseslint from "typescript-eslint";
 import { cssRules, plainText, pluginRules, rules } from "./index.mjs";
-import { oneHomeRules } from "./one-home.mjs";
+import { oneHomeCss, oneHomeRules } from "./one-home.mjs";
 import { oneWayRules } from "./one-way.mjs";
 import { partRules } from "./parts.mjs";
 import { testRules } from "./tests.mjs";
@@ -141,11 +141,21 @@ const CASES = [
   ["one-address", "ded30c0", "components/sections/Contact.tsx", "And a third time", "added", "today"],
   ["one-address", "ded30c0", "lib/jsonld.ts", "And for search engines", "added", "today"],
   ["one-fact", "9f006ad", "content/projects/integrations.md", "15 apps here, 28 on the home page", "added", "today"],
+  ["one-rhythm", "597d98d", "components/projects/diagram.css", "One step, typed three times", "added", "today"],
+  ["one-rhythm", "597d98d", "components/play/voyage.css", "A sign that sways, twice", "added", "today"],
+  ["one-rhythm", "597d98d", "components/graph/flow.css", "90, 180, 270 and 360, worked out by hand", "added", "today"],
 ];
 
 /** [rule, file name, how many problems, wrong, right] */
 const SMALL = [
   // One home for each value: eslint-rules/one-home.mjs
+  [
+    "one-rhythm",
+    "check.css",
+    4,
+    ".a-b { transition-delay: 260ms; } .a-c { transition-delay: calc(var(--i) * .26s); } .a-d { animation: x 2s infinite; } .a-e > i { animation: y 2000ms; } .r i:nth-child(2) { transition-delay: 90ms; } .r i:nth-child(3) { animation-delay: 180ms; }",
+    ".a-b { --step: 260ms; transition-delay: var(--step); } .a-c { transition-delay: calc(var(--i) * var(--step)); } .b-d { animation: x 2s infinite; } .c-e > i { animation: y 2s, z 2s; } .d { transition-duration: .01ms; } .d i { transition-duration: .01ms; } .r i:nth-child(2) { transition-delay: calc(var(--step) * 2); }",
+  ],
   [
     "one-fact",
     "check.md",
@@ -586,7 +596,7 @@ const count = (name, file, text) => {
         files: ["**/*.css"],
         language: "css/css",
         languageOptions: { tolerant: true },
-        plugins: { css, house: { rules: cssRules } },
+        plugins: { css, house: { rules: { ...cssRules, ...oneHomeCss } } },
         ...only,
       }
     : file.endsWith(".md")
@@ -641,7 +651,7 @@ for (const [name, file, wanted, wrong, right, from = "copy"] of SMALL) {
   tell(shapedOld === wanted && shapedNow === 0, name, "shaped", shapedOld, shapedNow, file);
 }
 const proven = new Set([...CASES, ...SMALL].map(([name]) => name));
-for (const name of new Set([...Object.keys(code), ...Object.keys(cssRules)]))
+for (const name of new Set([...Object.keys(code), ...Object.keys(cssRules), ...Object.keys(oneHomeCss)]))
   if (!proven.has(name)) {
     bad++;
     console.log(`NO CASE ${name}`);

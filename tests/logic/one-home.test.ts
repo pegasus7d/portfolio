@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import resume from "@/components/resume/resume.json";
 import { factsIn } from "@/eslint-rules/one-home.mjs";
+import { OUT } from "@/hooks/useTurn";
 import { EMAIL, GITHUB, LINKEDIN, plainAddress } from "@/lib/address";
 import { FACTS } from "@/lib/facts";
 
@@ -35,4 +36,7 @@ test("the resume tells the same facts as the page, and every fact is found in th
   const found = new Set([...inResume, ...factsIn(texts.join("\n"))].map((f) => f.name));
   // A fact that nobody finds any more is compared with nothing: teach TOLD in eslint-rules/one-home.mjs the new words
   expect([...found].sort()).toEqual(Object.keys(FACTS).sort());
+});
+test("new content waits in the code exactly as long as the styles need to fade out the old", () => {
+  expect(readFileSync("app/globals.css", "utf8")).toContain(`--time-out: ${OUT}ms;`);
 });
