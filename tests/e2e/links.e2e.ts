@@ -1,7 +1,7 @@
 import type { Locator } from "@playwright/test";
 import { SYSTEMS } from "@/components/graph/systems";
 import { itemAt } from "@/lib/list";
-import { backToTop, bringUp, expect, jumpTo, landsOn, MENU, playUntil, scrollToY, staysAt, test } from "./site";
+import { backToTop, bringUp, expect, jumpTo, landsOn, MENU, playUntil, scrollToY, standsStill, staysAt, test } from "./site";
 
 for (const [name, id] of MENU) {
   test.describe(`the link to ${name}`, () => {
@@ -179,6 +179,8 @@ for (const [device, width, height] of [["a computer", 1280, 800], ["a phone", 39
         await expect(page).toHaveURL(new RegExp(`/#${id}$`));
         const link = page.locator(`#${id}`).locator("a[href^='/projects/']:visible").first();
         await bringUp(link);
+        // Pressed on its way up it would be measured too low, and the page would seem to come back to another place
+        await standsStill(link);
         // Measured in the moment of the press: Playwright may still move the page until the link can be pressed
         const pressed = link.evaluate((e) => new Promise<number>((say) => { e.addEventListener("click", () => { say(Math.round(e.getBoundingClientRect().top)); }, { once: true }); }));
         await link.click();
@@ -223,6 +225,32 @@ test("Back between two sections returns to where the reader was in the first one
   await landsOn(page, "skills");
   await page.goBack();
   await staysAt(title, was, 2);
+});
+
+/** After a jump the page holds its section for a few seconds, because parts above it load late. It may not hold the reader. */
+test("a reader who scrolls on right after a jump is not pulled back", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("header").getByRole("link", { name: "About", exact: true }).click();
+  await landsOn(page, "about");
+  const title = page.locator("#about h2");
+  // No wheel, touch or key: this is how a screen reader or the search of the browser moves the page
+  await scrollToY(page, await page.evaluate(() => window.scrollY + 200));
+  const was = await title.evaluate((e) => e.getBoundingClientRect().top);
+  // settleOn() would put the page "right" 160 ms after the last scroll, and staysAt() watches for longer than that
+  await staysAt(title, was, 2);
+});
+
+test.describe("for someone who wants less motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+  test("Next in the guide is there at once, without a glide", async ({ page }) => {
+    await page.goto("/");
+    await jumpTo(page, "#about");
+    const next = page.getByRole("complementary", { name: "Your guide through this page" }).getByRole("button", { name: /^Next/ });
+    await expect(next).toContainText("What have I built?");
+    // Read in the same moment as the press: a glide has not moved the page yet
+    const top = await next.evaluate((button: HTMLElement) => { button.click(); return document.getElementById("projects")?.getBoundingClientRect().top; });
+    expect(Math.abs((top ?? 9999) - 80), "The page glides, although the visitor asked for less motion. See scrollToSectionId() in lib/journey.ts.").toBeLessThanOrEqual(4);
+  });
 });
 
 test("a box with the keyboard inside does not turn", async ({ page }) => {
