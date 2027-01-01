@@ -48,7 +48,8 @@ export function followReader() {
     clearTimeout(naming);
     naming = setTimeout(() => {
       const hash = activeId === CHAPTERS[0].id ? "" : `#${activeId}`;
-      if (isSettling()) return;
+      // Someone who presses a link right after scrolling is already on the next page, and its address is not ours to write
+      if (isSettling() || window.location.pathname !== "/") return;
       keepPlace();
       if (window.location.hash !== hash) window.history.replaceState(window.history.state, "", `/${window.location.search}${hash}`);
     }, 300);
@@ -61,13 +62,19 @@ export function followReader() {
     if (link?.pathname === "/" && link.hash) setTimeout(() => settleOn(link.hash.slice(1)));
   };
   const letGo = holdPlace();
-  const kept = placeKept();
-  if (kept) settleOn(kept.id, kept.past);
-  else if (window.location.hash) settleOn(window.location.hash.slice(1));
+  /** Back to where the reader was with this address. False if they have never been here. */
+  const goBack = () => {
+    const kept = window.location.pathname === "/" ? placeKept() : undefined;
+    if (kept) settleOn(kept.id, kept.past);
+    return Boolean(kept);
+  };
+  if (!goBack() && window.location.hash) settleOn(window.location.hash.slice(1));
 
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update, { passive: true });
   document.addEventListener("click", onClick);
+  // Back on this page itself. The browser would go to the beginning of the section in the address.
+  window.addEventListener("popstate", goBack);
   // Wait a frame so the menu and side dots are listening before the first update
   const frame = requestAnimationFrame(update);
 
@@ -76,6 +83,7 @@ export function followReader() {
     clearTimeout(naming);
     letGo();
     document.removeEventListener("click", onClick);
+    window.removeEventListener("popstate", goBack);
     window.removeEventListener("scroll", update);
     window.removeEventListener("resize", update);
   };

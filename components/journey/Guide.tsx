@@ -34,6 +34,8 @@ export default function Guide() {
   useScroll(() => setAlong(Math.round(whereabouts() * 500) / 500), home);
   useEffect(() => (home && !calm ? offerTrip(setArming, go) : undefined), [home, calm, go]);
   useEffect(() => stop, [stop, pathname]);
+  // Less motion can also be asked for on the way
+  useEffect(() => { if (calm) stop(); }, [calm, stop]);
 
   if (!home) return null;
   return (

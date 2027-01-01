@@ -73,6 +73,11 @@ one lap around the lighthouse; places are in `components/lighthouse/world/places
 the visitor chose with `tell({ … })` from `components/world/orders.ts`. `useWorldMode()` says whether the world is there; on "flat" the
 page has to be complete without it. Everything after the map loads later, in `world/night.ts`: keep it out of `world/world.ts`.
 
+**For everyone.** The words of a page come with the page: no `loading.tsx` and no `next/dynamic` around words, or someone without scripts sees
+nothing. A button that is busy gets `aria-disabled`, not `disabled`, because the browser takes the keyboard away from a disabled one. What turns by
+itself stops when the keyboard goes inside. There is one resume, `components/resume/Resume.tsx`; a link only asks for it with `tell()`.
+The place of the reader is kept with the address in `components/journey/follow.ts`, so Back returns to it.
+
 **Boxes are night glass.** A new box on the home page gets the class `box` and `<Lit />` from `components/world/Lit.tsx` as its first child, and no
 background, line or shadow of its own. `over` is for a box that lies on other words, `fit` for one whose content changes height. Small things, such as tabs, take
 `var(--glass-chip)` with `var(--shadow-chip)`; pages without the world take `var(--pane)` with `var(--shadow-pane)`. No `backdrop-filter` over the

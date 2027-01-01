@@ -2,7 +2,8 @@ import { orders } from "@/components/world/orders";
 
 /**
  * Opens the resume over the page. The browser's own dialog keeps the keyboard inside, closes on
- * Escape and holds the page behind still. Gives back the way to clean up.
+ * Escape and holds the page behind still. Back closes it too, as people expect on a phone: opening it adds a step to
+ * the history of the browser, and closing it takes that step away again. Gives back the way to clean up.
  */
 export function openSheet(dialog: HTMLDialogElement, onClosed: () => void) {
   const from = document.activeElement;
@@ -20,17 +21,32 @@ export function openSheet(dialog: HTMLDialogElement, onClosed: () => void) {
     const next = e.shiftKey ? (at === first || at === dialog ? last : undefined) : at === last || at === dialog ? first : undefined;
     if (next) { e.preventDefault(); next.focus(); }
   };
+  const onOwnStep = () => { const state: unknown = window.history.state; return typeof state === "object" && state !== null && "resume" in state; };
+  /** The link may be gone, like the chest when the 3D world gave up. Then the menu has the same resume, or the button that opens the menu. */
+  const giveBack = () => {
+    const inMenu = (what: string) => document.querySelector<HTMLElement>(`header nav ${what}`);
+    const ways = [from instanceof HTMLElement ? from : null, inMenu("a[aria-haspopup=dialog]"), inMenu("button")];
+    ways.find((way) => way?.checkVisibility({ visibilityProperty: true }))?.focus({ preventScroll: true });
+  };
+  let frame = 0;
+  // After a step back to an address like /#contact the browser takes the keyboard to that section, so it is given back a moment later
+  const over = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { giveBack(); onClosed(); }); };
   const closed = () => {
     // The message comes late. If it was opened again in between, as React does in development, it is not about this opening.
     if (dialog.open) return;
-    if (from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: true });
-    onClosed();
+    giveBack();
+    if (onOwnStep()) window.history.back();
+    else over();
   };
+  const stepped = () => { if (onOwnStep()) return; if (dialog.open) dialog.close(); else over(); };
 
   dialog.addEventListener("pointerdown", down);
   dialog.addEventListener("click", click);
   dialog.addEventListener("keydown", key);
   dialog.addEventListener("close", closed);
+  window.addEventListener("popstate", stepped);
+  // Still there after loading the page again, or when React starts this twice in development
+  if (!onOwnStep()) window.history.pushState({ ...window.history.state, resume: true }, "");
   // The paper comes out of the chest in the world, or from below the screen when the chest is somewhere else
   const { x, y } = orders.chestAt ?? { x: window.innerWidth / 2, y: window.innerHeight * 1.04 };
   dialog.style.setProperty("--from-x", `${Math.round(x - window.innerWidth / 2)}px`);
@@ -45,6 +61,8 @@ export function openSheet(dialog: HTMLDialogElement, onClosed: () => void) {
     dialog.removeEventListener("click", click);
     dialog.removeEventListener("keydown", key);
     dialog.removeEventListener("close", closed);
+    window.removeEventListener("popstate", stepped);
+    cancelAnimationFrame(frame);
     if (dialog.open) dialog.close();
   };
 }

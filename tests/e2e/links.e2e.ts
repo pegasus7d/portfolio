@@ -1,4 +1,6 @@
-import { backToTop, bringUp, expect, jumpTo, landsOn, MENU, staysAt, test } from "./site";
+import { SYSTEMS } from "@/components/graph/systems";
+import { itemAt } from "@/lib/list";
+import { backToTop, bringUp, expect, jumpTo, landsOn, MENU, playUntil, scrollToY, staysAt, test } from "./site";
 
 for (const [name, id] of MENU) {
   test.describe(`the link to ${name}`, () => {
@@ -132,13 +134,49 @@ test("loading the page again keeps the reader where they were", async ({ page })
   await staysAt(title, was, 8);
 });
 
-test("Back between two sections returns to the first one, also right after the jump", async ({ page }) => {
+test("Back between two sections returns to where the reader was in the first one, also right after the jump", async ({ page }) => {
   await page.goto("/");
   const menu = page.locator("header");
   await menu.getByRole("link", { name: "About", exact: true }).click();
   await landsOn(page, "about");
+  const title = page.locator("#about h2");
+  await scrollToY(page, await page.evaluate(() => window.scrollY + 200));
+  const was = await title.evaluate((e) => e.getBoundingClientRect().top);
   await menu.getByRole("link", { name: "Skills", exact: true }).click();
   await landsOn(page, "skills");
   await page.goBack();
-  await landsOn(page, "about");
+  await staysAt(title, was, 2);
+});
+
+test("a box with the keyboard inside does not turn", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  for (const [id, before] of [["projects", "Stop turning"], ["about", "Sail through my career"]] as const) {
+    await jumpTo(page, `#${id}`);
+    const part = page.locator(`#${id}`);
+    await part.getByLabel(before).focus();
+    await page.keyboard.press("Tab");
+    // The box shows another job or project after 5 to 9 seconds
+    await page.clock.runFor(12_000);
+    const now = () => part.evaluate((el) => (el.contains(document.activeElement) && !document.activeElement?.closest("[inert]") ? "in the box" : "lost"));
+    expect(await now(), `#${id} turned by itself and the keyboard is lost`).toBe("in the box");
+  }
+});
+
+test("the keyboard stays on a button that is busy", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  await jumpTo(page, "#graph");
+  const what = page.getByRole("button", { name: /^What if/ }), words = page.locator("#graph [aria-live]");
+  // The first system starts by itself when it comes into view. A press before that would be overtaken by it
+  await expect(words).not.toHaveText("Send something through, and follow the light.");
+  await what.press("Enter");
+  await expect(what, "It plays, so it cannot be pressed again for now").toBeDisabled();
+  const [, second, third] = itemAt(SYSTEMS, 0).twist.run;
+  await playUntil(page, 5, async () => (await words.innerText()) === second?.say, "The system never got to its second step.");
+  // Only now: the browser takes the keyboard away a moment after the press
+  await expect(what, "The keyboard fell off the button. Use aria-disabled, because the browser takes the keyboard away from a disabled button.").toBeFocused();
+  await page.keyboard.press("Enter");
+  // Each step takes 1.9 seconds. Beginning again would need two more of them.
+  await expect(words, "A press while it plays should not begin again").toHaveText(third?.say ?? "a third step", { timeout: 3000 });
 });

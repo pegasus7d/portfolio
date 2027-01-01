@@ -6,7 +6,7 @@ import { worldIs } from "./world";
 
 /** Where things stand on the 3D page. For pictures of every stop: bun run scroll */
 const STOPS = CHAPTERS.slice(1).map((c) => c.id);
-const SIZES = [[390, 844, "a phone"], [320, 640, "a small phone"], [844, 390, "a phone turned sideways"], [768, 1024, "an upright tablet"], [1024, 768, "a tablet"], [1300, 860, "a laptop"], [1920, 1080, "a large screen"]] as const;
+const SIZES = [[390, 844, "a phone"], [320, 640, "a small phone"], [844, 390, "a phone turned sideways"], [768, 1024, "an upright tablet"], [1024, 768, "a tablet"], [1300, 860, "a laptop"], [1024, 600, "a low window"], [1920, 1080, "a large screen"]] as const;
 
 const open = async (page: Page) => { await needsChip(page); await steady(page); await page.goto("/"); await worldIs(page, "drawn"); await prepare(page); };
 

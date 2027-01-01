@@ -51,6 +51,8 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
     const later = (i: number) => { if (orders.reading) timer.current = setTimeout(() => later(i), 300); else next(i); };
     next(0);
   };
+  /** A button that plays does nothing until it is done. It is not really switched off: the browser would take the keyboard away from it. */
+  const press = (kind: "run" | "twist") => { if (playing !== kind) play(which, kind); };
   const pick = (n: number) => { setWhich(n); play(n, "run"); };
 
   // The first one plays by itself when it comes into view
@@ -105,8 +107,8 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
 
       <p className="fl-say on-sea" data-mood={beat?.mood} aria-live="polite"><span key={beat?.say}>{beat?.say ?? "Send something through, and follow the light."}</span></p>
       <div className="fl-do">
-        <button type="button" className="btn-primary" disabled={playing === "run"} onClick={() => play(which, "run")}>{system.send}</button>
-        <button type="button" className="fl-twist" data-next={(!playing && beat !== null && system.run.includes(beat)) || undefined} disabled={playing === "twist"} onClick={() => play(which, "twist")}>{system.twist.ask}</button>
+        <button type="button" className="btn-primary" aria-disabled={playing === "run"} onClick={() => press("run")}>{system.send}</button>
+        <button type="button" className="fl-twist" data-next={(!playing && beat !== null && system.run.includes(beat)) || undefined} aria-disabled={playing === "twist"} onClick={() => press("twist")}>{system.twist.ask}</button>
         <Link className="on-sea" href={`/projects/${system.slug}`}>How I built it <span aria-hidden="true">&rarr;</span></Link>
       </div>
       </div>

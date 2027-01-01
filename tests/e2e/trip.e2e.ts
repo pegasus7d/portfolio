@@ -49,6 +49,13 @@ for (const [name, act] of [
   });
 }
 
+test("asking the device for less motion stops the trip", async ({ page }) => {
+  await start(page);
+  await moving(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(sailing(page), "The page goes on moving, and the button to stop it is gone. See Guide.tsx.").toHaveCount(0);
+});
+
 test("the trip joins where the reader is", async ({ page }) => {
   await page.goto("/");
   await jumpTo(page, "#graph");

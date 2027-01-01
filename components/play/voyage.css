@@ -81,3 +81,5 @@ body:has([data-world="afloat"]) .vy-boat { visibility: hidden; }
   /* by hand: the same logos, a third larger */
   .vy-mark { width: 96px; height: 45px; margin-left: -48px; } .vy-mark[data-round] { width: 72px; height: 72px; margin-left: -36px; } .vy-mark img[src*="ittiam"] { padding: 9px var(--spacing-3); }
 }
+/* Two logos are white, so they keep the colour behind them when a device sets its own colours */
+@media (forced-colors: active) { .vy-mark img, .vy-jobs img { forced-color-adjust: none; } }

@@ -60,7 +60,8 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{playing ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}</svg>
         </button>
       </div>
-      <article className="box" data-rest="">
+      {/* Someone who reaches in with the keyboard is reading: the box must not change under them */}
+      <article className="box" data-rest="" onFocus={() => setPlaying(false)}>
         <Lit fit={at} />
         <div className="sw-film box-one" aria-hidden="true" data-on="" data-leaving={turn.leaving || undefined}>{near && film && (film.slug === "ai-video-studio"
           // The film itself says more than its steps

@@ -55,7 +55,7 @@ The main Taste Skill was used as a checklist only. It is not installed, because 
 
 1. **Look:** Agentation with `agent-browser`, without a window, on computer and phone sizes. Write a note on the page for
    everything that looks wrong, and repair each one.
-2. **Positions:** `bun run scroll` looks at every stop on seven screen sizes, also for covered logos and buttons.
+2. **Positions:** `bun run scroll` looks at every stop on eight screen sizes, also for covered logos and buttons.
 3. **Code:** `bun run check`: types, the rules, dead code, and the same thing written twice.
 4. **Everything:** `bun run ci` adds the build, all tests and the coverage. A push runs it too.
 5. **Speed:** Lighthouse, when the computer is quiet. Aim for 100. Stageshow's filming tool for the product demos.
@@ -178,6 +178,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 1 Jan 2027 | Types that cannot lie: a missing item of a list, a claimed type and an option that was given nothing now stop the build, in the Stageshow kit too. For that our copy of the kit differs from the published one in about fifteen small places. The ships, the 3D shapes and the chart are the same to the last number | `typescript-best-practices` | `lib/list.ts`, `lib/dom.d.ts`, `tsconfig.json`, `eslint.config.mjs` |
 | 1 Jan 2027 | No mistake twice. `bun run honest` stops when a check is switched off, a rule or limit gets weaker, or an exception is new. Three more checks for mistakes that had none: every icon is the same drawing, engines read sizes before they write styles, and no text names a file or command that is gone. The second one found two places in the 3D world that made the browser lay out the page on every frame. One table in `AGENTS.md` says what holds each rule, and what nobody holds | `correct` | `scripts/honest.mjs`, `scripts/honest/`, `scripts/icons.mjs`, `scripts/dead/names.mjs`, `eslint-rules/parts.mjs`, `AGENTS.md` |
 | 1 Jan 2027 | After Back, Forward or loading again the page stands where the reader left it. The blog, both posts and all projects are shared under their own title, words and address. The search demo shows the true 210 and 55 ms, and every step adds up. The footer says 2027 | `tdd` | `components/journey/follow.ts`, `lib/journey.ts`, `lib/site.ts`, `components/play/JobDemos.tsx` |
+| 1 Jan 2027 | Repairs after two reviews. The keyboard is never lost: a box with the keyboard inside does not turn, and a busy button stays a button. There is one resume for the whole site: Back closes it, and it stays open when the 3D world gives up. A low, wide window like 1024x600 shows every chapter whole above the bar. Large text, the colours of the device and a browser without scripts all work. The sign on the chest leaves the footer links free | `tdd`, `agentation-self-driving` | `components/resume/`, `components/world/scene.css`, `components/sections/hero.css`, `app/page.tsx` |
 
 ## The design rules
 

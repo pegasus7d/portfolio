@@ -99,7 +99,7 @@ export function settleOn(id: string, past?: number) {
   const later = () => { if (back) { fix(); return; } clearTimeout(quiet); quiet = setTimeout(fix, 160); };
   if (back) root.style.scrollBehavior = "auto";
   const grown = new ResizeObserver(later);
-  // popstate: Back, on the same page. The browser puts the reader back by itself then
+  // popstate: Back, on the same page. Then this jump is over
   const taken = ["wheel", "touchstart", "pointerdown", "keydown", "popstate"] as const;
   const stop = () => {
     clearTimeout(quiet); clearTimeout(end); grown.disconnect();

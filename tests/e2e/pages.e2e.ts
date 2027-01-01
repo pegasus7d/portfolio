@@ -1,5 +1,5 @@
-import type { Page, Request } from "@playwright/test";
-import { expect, PAGES, readDown, test } from "./site";
+import type { Locator, Page, Request } from "@playwright/test";
+import { bringUp, expect, PAGES, POSTS, readDown, test } from "./site";
 
 /** What a page has asked for and not got yet, by name. A film is left out: it goes on arriving while it plays. */
 function stillComing(page: Page) {
@@ -69,3 +69,54 @@ test("every page is shared under its own title, words and address", async ({ pag
   }
   expect(titles.size, "Two pages have the same title").toBe(PAGES.length);
 });
+
+test.describe("without scripts", () => {
+  test.use({ javaScriptEnabled: false });
+  for (const path of ["/", ...POSTS]) {
+    test(`${path} can be read from beginning to end`, async ({ request, page }) => {
+      await page.goto(path);
+      const words = path === "/" ? ["Where have I worked?", "What have I built?", "What if things go wrong?", "Shall we talk?", "debayan.iitkgp@gmail.com"] : ["Read the technical version"];
+      for (const text of words) await expect(page.locator("main").getByText(text).first(), `"${text}" is on the page but waits for a script. Something above it loads late: a loading.tsx, or next/dynamic in a page.`).toBeVisible();
+      // What the server hides until a script shows it
+      expect(await (await request.get(path)).text()).not.toMatch(/<div hidden="" id="S:/);
+    });
+  }
+});
+
+test.describe("on a device with its own colours", () => {
+  test.use({ contextOptions: { forcedColors: "active", reducedMotion: "reduce" } });
+  test("the chosen button looks different, and the white logo has something behind it", async ({ page }) => {
+    await page.goto("/");
+    const look = (part: Locator, what: "color" | "backgroundColor") => part.evaluate((e, name) => getComputedStyle(e)[name], what);
+    for (const group of ["What are you hiring for?", "My three best projects", "Pick a system"]) {
+      const buttons = page.getByRole("group", { name: group });
+      await bringUp(buttons);
+      // The words, not the background: behind words the device paints a colour of its own, so a background alone cannot be seen
+      const chosen = await look(buttons.locator("button[aria-pressed=true]"), "color"), other = await look(buttons.locator("button[aria-pressed=false]").first(), "color");
+      expect(chosen, `In "${group}" the chosen button looks like the others. See forced-colors in app/globals.css.`).not.toBe(other);
+    }
+    const port = page.getByRole("button", { name: /^Ittiam/ }).locator("img").first(); // by class: the logo is a drawing without words
+    expect(await look(port, "backgroundColor"), "The white logo of Ittiam stands on white. See forced-colors in components/play/voyage.css.").toBe("rgb(245, 160, 74)");
+  });
+});
+
+for (const [name, width, height] of [["a phone", 390, 844], ["a computer", 1366, 768]] as const) for (const percent of [150, 200]) {
+  test(`with text at ${percent}% on ${name} the name is whole and the way on can be pressed`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.addStyleTag({ content: `html { font-size: ${percent}% !important; }` });
+    const title = page.locator("#intro h1");
+    const cut = () => title.evaluate((e) => { const words = document.createRange(); words.selectNodeContents(e); const { left, right, top } = words.getBoundingClientRect(), menu = document.querySelector("header nav")?.getBoundingClientRect().bottom ?? 0; return left < 0 || right > window.innerWidth || top < menu - 8; });
+    await expect.poll(cut, "The name is cut off, or lies under the menu. See #intro h1 in components/sections/hero.css.").toBe(false);
+    // A trial press fails when something lies over the middle of the link, or when it is off the screen
+    await page.locator("#intro").getByRole("link", { name: "View projects" }).click({ trial: true });
+    const guide = page.getByRole("complementary", { name: "Your guide through this page" }).getByRole("button");
+    const [trip, next] = [await guide.first().boundingBox(), await guide.last().locator("b").boundingBox()];
+    expect((next?.x ?? 0) - (trip?.x ?? 0) - (trip?.width ?? 0), "The two halves of the guide bar lie on each other. See components/journey/guide.css.").toBeGreaterThan(0);
+    if (width < 1024) await page.getByRole("button", { name: "Open menu" }).click();
+    const resume = page.locator(width < 1024 ? "#mobile-menu" : "header").getByRole("link", { name: "Resume", exact: true });
+    await resume.click({ trial: true });
+    const box = await resume.boundingBox();
+    expect((box?.x ?? 0) + (box?.width ?? width + 1), "Resume goes past the edge of the screen").toBeLessThanOrEqual(width);
+  });
+}
