@@ -1,10 +1,10 @@
 /* What the device of a visitor asks for. It wins over every part, whatever state that part is in, so this is the one place for it */
 
-/* Less motion. Nothing in these parts moves: demos, guide, chapters, systems, before and after, sentences, career.
+/* Less motion. Nothing in these parts moves: demos, guide, chapters, systems, sentences, career.
    A part that fades softly keeps its fade: harbour and ideas lose only what follows a press, and the projects only what moves by itself */
 /* important: over every state of these parts */
 @media (prefers-reduced-motion: reduce) {
-  :is(.gd, .gu, .ch, .fl, .pf, .st, .vy) *,
+  :is(.gd, .gu, .ch, .fl, .st, .vy) *,
   .demo *::before {
     animation: none !important;
     transition: none !important;

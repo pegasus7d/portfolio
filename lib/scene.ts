@@ -17,7 +17,8 @@ interface Options<P extends Picture> {
   /** Seconds already on the clock, so the first frame is not a beginning */
   from?: number;
   load(): Promise<P>;
-  draw(picture: P, seconds: number): void;
+  /** `extras` is how many things beyond the picture itself this device can carry now */
+  draw(picture: P, seconds: number, extras: number): void;
   /** "ready" once it can be shown; "flat" when this device should get the plain version instead */
   onMode(mode: "ready" | "flat"): void;
 }
@@ -64,7 +65,7 @@ export function runScene<P extends Picture>({ host, canvas, near, from = 0, shar
     // While the next page glides in, this one is gone already, and nothing on it can be found any more
     if (!picture || broken || !host.isConnected) return;
     try {
-      draw(picture, seconds);
+      draw(picture, seconds, sharpness.shown());
     } catch (error) {
       fail(error);
     }
@@ -83,7 +84,7 @@ export function runScene<P extends Picture>({ host, canvas, near, from = 0, shar
       onMode("flat");
       return;
     }
-    if (then === "change") {
+    if (then === "change" && ratio !== sharpness.now()) {
       ratio = sharpness.now();
       resize();
     }
@@ -173,6 +174,8 @@ export function runScene<P extends Picture>({ host, canvas, near, from = 0, shar
 
   return {
     picture: () => picture,
+    /** So many extras are ready. They come in one by one, when the picture is sharp and there is room. */
+    offer: (extras: number) => sharpness.offer(extras),
     visible: () => seen,
     stop() {
       gone = true;

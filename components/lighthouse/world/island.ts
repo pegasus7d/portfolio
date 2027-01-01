@@ -217,7 +217,12 @@ export function buildCottage(u: Shared) {
   );
   const body = new Mesh(mergeGeometries(parts), surface(u, "plain", { vertexColors: true, roughness: 0.9 }, PLAIN));
   const panes = [-2.7, 1.5, 3.0].map((x) => new BoxGeometry(0.85, 1.0, 0.1).translate(x, 1.75, 2.33));
-  panes.push(new BoxGeometry(0.1, 1.0, 0.85).translate(4.03, 1.75, 0.5));
+  panes.push(
+    new BoxGeometry(0.1, 1.0, 0.85).translate(4.03, 1.75, 0.5),
+    // The two that are seen at sunrise, from the west
+    new BoxGeometry(0.1, 0.85, 0.8).translate(-6.62, 1.35, -0.2),
+    new BoxGeometry(0.1, 0.7, 0.6).translate(-4.03, 4.1, 0),
+  );
   const glass = new Mesh(mergeGeometries(panes), new MeshBasicMaterial({ color: new Color(2.6, 1.3, 0.42) }));
   body.castShadow = body.receiveShadow = true;
   const group = new Group();

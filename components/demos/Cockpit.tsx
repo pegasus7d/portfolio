@@ -40,7 +40,9 @@ export default function Cockpit() {
             ? "Nothing leaves this page until you say so."
             : "One AI worker is busy. Give another one something to do."}
         </p>
-        <p className="demo-count">${total.toFixed(2)} spent</p>
+        <p className="demo-count">
+          ${total.toFixed(2)} {busy ? "so far" : "in all"}
+        </p>
       </div>
       <div className="ck-ideas">
         {left.map((name) => (

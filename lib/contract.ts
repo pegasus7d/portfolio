@@ -83,7 +83,18 @@ export const PROJECT = group<Written<ProjectMeta>>({
   diagram: maybe(list(list(group({ name: text, note: text })))),
   // The problem, the idea and the result
   story: maybe(list(text, 3)),
-  proof: maybe(list(group({ label: text, before: number, after: number, from: text, to: text }))),
+  proof: maybe(
+    list(
+      group({
+        label: text,
+        before: number,
+        after: number,
+        from: text,
+        to: text,
+        shows: maybe(oneOf("time", "share", "count")),
+      }),
+    ),
+  ),
   video: maybe(group({ src: text, poster: text, caption: text })),
   stack: list(text),
   date: day,

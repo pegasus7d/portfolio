@@ -6,6 +6,7 @@ import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { GuidedFor } from "./Guided";
 import "./demos.css";
+import "./loop.css";
 import "./more.css";
 
 const MOVES: Filled<string> = [
@@ -70,7 +71,7 @@ function LoopOrPlan() {
           </section>
         ))}
       </div>
-      <button type="button" className="btn-primary self-start" onClick={go}>
+      <button type="button" className="btn-primary" onClick={go}>
         {runs.length ? "Run both again" : "Run both"}
       </button>
     </div>

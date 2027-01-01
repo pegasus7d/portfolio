@@ -421,9 +421,6 @@
 .vy[data-away] {
   --run: paused;
 }
-.vy[data-away] .jb-workers i {
-  animation-play-state: paused;
-}
 /* A point, as wide as the island should look from above */
 .vy-landing {
   position: absolute;

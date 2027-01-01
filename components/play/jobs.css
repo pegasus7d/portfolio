@@ -20,22 +20,10 @@
   display: grid;
   gap: var(--spacing-4);
 }
-.jb-lane {
-  display: grid;
-  grid-template-columns: 48px 1fr 56px;
-  align-items: center;
-  gap: var(--spacing-4);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--text-quiet);
-}
-.jb-lane b {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  transition: color var(--time-fast) ease;
-}
-.jb-lane[data-done] b {
-  color: var(--good);
+/* As wide as their words, or a card would be all button */
+.jb > .btn-secondary,
+.jb-two {
+  justify-self: start;
 }
 .jb-foot {
   display: flex;
@@ -51,61 +39,6 @@
   height: 40px;
   accent-color: var(--gold);
   cursor: ew-resize;
-}
-.jb-foot output {
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
-}
-.jb-jobs {
-  display: grid;
-  grid-template-columns: repeat(20, 1fr);
-  gap: var(--spacing-1);
-}
-.jb-jobs i {
-  height: 16px;
-  border-radius: var(--radius-small);
-  background: var(--fill);
-  transition: background-color var(--time-fast) ease;
-}
-.jb-jobs i[data-on] {
-  background: var(--focus);
-}
-.jb-workers {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--spacing-2);
-}
-.jb-workers span {
-  display: grid;
-  place-items: center;
-  height: 40px;
-  border-radius: var(--radius-small);
-  background: var(--fill);
-  opacity: 0.45;
-  transition:
-    opacity var(--time-normal) ease,
-    background-color var(--time-normal) ease;
-}
-.jb-workers i {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid var(--fill-strong);
-}
-.jb-workers span[data-on] {
-  opacity: 1;
-  background: var(--good-wash);
-}
-.jb-workers span[data-on] i {
-  border-color: var(--good) transparent var(--good) var(--good);
-  animation: jb-spin 1.1s linear infinite;
-}
-@keyframes jb-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 .jb-input {
   width: 100%;
@@ -129,6 +62,7 @@
   border-color: var(--good);
 }
 .jb-say {
+  text-wrap: pretty;
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
   color: var(--text-quiet);
@@ -153,13 +87,6 @@
 }
 
 /* important: for less motion, over every state above */
-@media (prefers-reduced-motion: reduce) {
-  .jb-workers i {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
 /* A degree and the jobs beside it */
 .yr {
   display: grid;

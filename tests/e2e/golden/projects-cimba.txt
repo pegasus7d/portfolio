@@ -45,15 +45,21 @@
         - button "Now"
       - paragraph: Business answers are buried in a dozen tools.
     - heading "What changed" [level=2]
-    - group "Compare before and after my change":
-      - button "Before" [pressed]
-      - button "After"
     - term: Opening a month of questions
-    - definition: "Before: 8–9 s After: 0.1 s"
+    - definition:
+      - paragraph: Now 0.1 s
+    - definition:
+      - paragraph: Before 8–9 s
     - term: Exporting a month
-    - definition: "Before: 37–39 s After: 5–7 s"
+    - definition:
+      - paragraph: Now 5–7 s
+    - definition:
+      - paragraph: Before 37–39 s
     - term: Restarting everything for development
-    - definition: "Before: 121 s After: 50 s"
+    - definition:
+      - paragraph: Now 50 s
+    - definition:
+      - paragraph: Before 121 s
     - heading "The story so far" [level=2]
     - group "Chapters":
       - button "May to Dec 2025" [pressed]

@@ -1,0 +1,48 @@
+/* A search that moves to a new home while everybody goes on using it */
+.mv-lamps {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--spacing-2);
+}
+.mv-lamps i {
+  justify-self: center;
+  width: 100%;
+  max-width: var(--spacing-6);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gold-bright), var(--gold) 60%);
+  box-shadow: 0 0 var(--spacing-3) var(--gold-line);
+}
+.mv-homes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-4);
+}
+.mv-homes > div {
+  padding: var(--spacing-3);
+  border-radius: var(--radius-box);
+  background: var(--fill);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--text-quiet);
+  transition: background-color var(--time-normal) ease;
+}
+.mv-homes > [data-full]:last-child {
+  background: var(--good-wash);
+  color: var(--text-primary);
+}
+.mv-homes p {
+  display: flex;
+  gap: var(--spacing-1);
+  margin-top: var(--spacing-2);
+}
+.mv-homes i {
+  width: var(--spacing-4);
+  height: var(--spacing-4);
+  border-radius: var(--radius-small);
+  box-shadow: var(--shadow-edge);
+}
+.mv-homes i[data-here] {
+  background: var(--focus);
+}

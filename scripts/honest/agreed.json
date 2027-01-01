@@ -467,7 +467,7 @@
  },
  "mayNotFall": {
   "coverage, in percent": 100,
-  "mistakes on purpose": 88
+  "mistakes on purpose": 94
  },
  "mayNotRise": {
   "home page, in KB": 346,
@@ -476,13 +476,13 @@
   "files that may be longer than others": 7,
   "lines in code": 400,
   "lines in styles": 600,
-  "lines in app/globals.css": 976,
+  "lines in app/globals.css": 948,
   "lines in components/demos/Workspace.tsx": 410,
-  "lines in components/demos/demos.css": 1331,
-  "lines in components/demos/more.css": 648,
+  "lines in components/demos/demos.css": 1316,
+  "lines in components/demos/more.css": 600,
   "lines in components/harbour/ship.ts": 411,
   "lines in components/lighthouse/world/world.ts": 816,
-  "lines in components/world/scene.css": 618,
+  "lines in components/world/scene.css": 600,
   "bun run twice, LEAST.shape": 28,
   "bun run twice, LEAST.code": 60,
   "bun run twice, LEAST.style": 7,
