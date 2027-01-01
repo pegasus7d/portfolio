@@ -1,4 +1,4 @@
-import { Color, Vector2, Vector3 } from "three";
+import { Color, Matrix3, Vector2, Vector3 } from "three";
 import type { IUniform } from "three";
 
 /** Shared by every material, so one change moves the light everywhere at once. */
@@ -10,6 +10,7 @@ export const shared = () => ({
   uBeamB: { value: new Vector3(-1, 0, 0) },
   uSun: { value: new Vector3(-0.6, 0.5, -0.4).normalize() },
   uWarm: { value: new Color(1, 0.8, 0.52) },
+  /** The size of the picture in points that are drawn */
   uRes: { value: new Vector2(1, 1) },
   /** 0 is a calm night, 1 is the worst of the storm */
   uStorm: { value: 0 },
@@ -17,6 +18,14 @@ export const shared = () => ({
   uFlash: { value: 0 },
   /** How bright the beam lies on the water. Less where words stand on it. */
   uPool: { value: 1 },
+  /** How far the sky has turned. The stars go around with the hours. */
+  uTurn: { value: new Matrix3() },
+  /** 1 when the real stars are there, and the made up ones step back */
+  uStars: { value: 0 },
+  /** The share of the grass that is drawn, 0 to 1. Less from far away, see grass.ts. */
+  uGrass: { value: 1 },
+  /** 1 when the tufts in front of the opening camera are there */
+  uCloseBy: { value: 1 },
 });
 export type Shared = ReturnType<typeof shared> & Record<string, IUniform>;
 
@@ -46,7 +55,7 @@ vec3 skyBase(vec3 d){
   vec3 c = mix(night, dawn*.62, uDawn);
   c = mix(c, mix(vec3(.017,.025,.034), vec3(.0030,.0050,.0085), pow(h,.35)), uStorm*.94*(1.-uDawn));
   // Behind the clouds, low over the water, and never the whole sky
-  c += vec3(.115,.140,.190)*uFlash*exp(-h*6.5)*smoothstep(.45,1.,dot(normalize(d.xz+1e-4),vec2(.985,.17)));
+  c += vec3(.060,.073,.100)*uFlash*exp(-h*6.5)*smoothstep(.45,1.,dot(normalize(d.xz+1e-4),vec2(.985,.17)));
   float s = max(dot(d,uSun),0.);
   c += (1.-uStorm*.9*(1.-uDawn))* mix(vec3(.045,.065,.095)*pow(s,10.), vec3(1.3,.50,.16)*pow(s,14.)*.7, uDawn);
   return c;

@@ -12,6 +12,7 @@ import Safe from "@/components/ui/Safe";
 import { EMAIL, GITHUB, LINKEDIN, plainAddress } from "@/lib/address";
 import "@/components/world/boxes.css";
 import "@/components/world/scene.css";
+import "./contact.css";
 
 const FlatScene = dynamic(() => import("@/components/lighthouse/FlatScene"), { ssr: false });
 

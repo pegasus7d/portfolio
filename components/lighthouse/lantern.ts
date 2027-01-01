@@ -68,6 +68,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     scrolled = -1,
     heard = -1,
     asked = false,
+    more = false,
     gone = false;
   /** Asked again after every wait: the visitor can leave in the meantime */
   const left = () => gone;
@@ -97,6 +98,16 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     }
   };
 
+  /** ROUGH BUILD: the extras come when the first picture has been there for a while. `?extras=0` leaves them out, `?extras=sky` shows one. */
+  const sendForExtras = async (world: World) => {
+    const [{ buildExtras }, { slices }] = await Promise.all([import("./world/extras"), import("./world/breathe")]);
+    const only = new URLSearchParams(window.location.search).get("extras"),
+      made = await buildExtras(world.kit.u, world.kit.glow, world.kit.shore, slices());
+    if (!left()) await world.join(made.filter((e) => only === null || only.split(",").includes(e.name)));
+    if (!left()) scene.offer(made.length);
+    host.dataset.extras = "there";
+  };
+
   const scene = runScene<World>({
     host,
     canvas,
@@ -120,7 +131,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       );
       return world;
     },
-    draw(world, seconds) {
+    draw(world, seconds, extras) {
       const step = before ? seconds - before : 0;
       before = seconds;
       const goal = course.place(),
@@ -130,6 +141,11 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       if (Math.abs(goal - place) < 0.0004) place = goal;
       world.progress = orders.flight.current;
       if (!asked && (world.progress > 0.2 || place > 0)) void sendForNight(world);
+
+      if (!more && seconds > 4.5) {
+        more = true;
+        sendForExtras(world).catch(report);
+      }
 
       // While someone reads and nothing happens, the water slowly comes to rest and nothing is drawn
       const still = y === scrolled && heard === told() && place === goal && !world.busy();
@@ -197,6 +213,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
             return { wide: box?.offsetWidth ?? 0, high: box?.offsetHeight ?? 0 };
           }),
         };
+      world.extras = Number(host.dataset.show ?? extras);
       world.place = place;
       world.project = orders.project;
       world.mood = orders.mood;

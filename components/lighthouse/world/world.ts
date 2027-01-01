@@ -25,81 +25,17 @@ import { buildBirds, buildBoat, buildMist, halo } from "./life";
 import { slices } from "./breathe";
 import { clear } from "./clear";
 import { buildLightning, swell } from "./weather";
+import { between, boatAt, cameraAt } from "./way";
+import type { Pose } from "./way";
 import { MIDDLE, down, fit, up } from "./framing";
+import { LEGS, SHOTS, WORDS } from "./shots";
+import type { Shot } from "./shots";
 import { LOOKOUT, STATIONS, inHarbour, seenFrom, spot } from "./places";
 import type { Night } from "./night";
+import type { Extra } from "./extras";
+import { fade } from "./extras/fade";
+import { hourAt, turnSky } from "./extras/hours";
 
-/**
- * Where the camera stands for each scene, what it looks at, and where the
- * lighthouse sits in the frame (x: right, y: up) so the words have room.
- */
-interface Shot {
-  from: [number, number, number];
-  to: [number, number, number];
-  shift: [number, number];
-  phone: [number, number];
-  lens: number;
-  /** On a tall screen the words are below, so there the whole tower has to stand above them */ tall?: Pick<
-    Shot,
-    "from" | "to"
-  >;
-}
-const SHOTS: Filled<Shot> = [
-  { from: [-34, 7, 98], to: [0, 19, 0], shift: [0.25, 0.02], phone: [0.14, -0.21], lens: 36 },
-  { from: [44, 10, 46], to: [-2, 17, 0], shift: [-0.2, -0.02], phone: [0, -0.03], lens: 42 },
-  {
-    from: [17, 38, 21],
-    to: [0, 33, 0],
-    shift: [0.22, 0.02],
-    phone: [0, 0.13],
-    lens: 44,
-    tall: { from: [22, 40, 50], to: [0, 24, 0] },
-  },
-  {
-    from: [-31, 50, 40],
-    to: [0, 24, -8],
-    shift: [-0.22, 0.04],
-    phone: [0, 0.08],
-    lens: 46,
-    // From the other side, where the cottage stands behind the tower and not under the words
-    tall: { from: [44, 66, 20], to: [0, 20, -2] },
-  },
-];
-/**
- * The words of each result lie beside the tower: 1 right of it, -1 left. The beam on that side then leans away from
- * the viewer (more than 0) or towards them, whichever lifts it above the words from where the camera stands.
- */
-const WORDS: Record<number, [side: number, lean: number]> = { 1: [1, -0.4], 2: [-1, 0.35], 3: [1, 0.65] };
-/** After the last shot the camera climbs until the island is a mark on a map */
-const LEGS = SHOTS.length;
-/**
- * How the camera stands at a rest: where, as an angle around the lighthouse, a distance from it and a height; which
- * way it looks; its lens; and where the middle of the view sits in the frame. The way from one rest to the next is a
- * mix of these numbers, so the camera always goes around the island and never through it.
- */
-interface Pose {
-  angle: number;
-  far: number;
-  high: number;
-  yaw: number;
-  pitch: number;
-  lens: number;
-  x: number;
-  y: number;
-}
-const mixed = (a: Pose, b: Pose, f: number): Pose => {
-  const mix = (k: keyof Pose) => MathUtils.lerp(a[k], b[k], f);
-  return {
-    angle: mix("angle"),
-    far: mix("far"),
-    high: a.high * (b.high / a.high) ** f,
-    yaw: mix("yaw"),
-    pitch: mix("pitch"),
-    lens: mix("lens"),
-    x: mix("x"),
-    y: mix("y"),
-  };
-};
 /** What a box in this place would be lit by. Everything runs from 0 to 1 unless it says otherwise. */
 export interface Light {
   dawn: number;
@@ -141,8 +77,12 @@ export interface World {
   /** Brings in what the boat meets after the map */
   welcome(night: Night): Promise<void>;
   night(): Night | undefined;
+  /** More to look at, once everything else is there. The dearest first. */
+  join(extras: Extra[]): Promise<void>;
+  /** How many of the extras may be shown, counted from the cheapest */
+  extras: number;
   /** What a night place needs to be built with */
-  kit: { u: Shared; glow: Texture };
+  kit: { u: Shared; glow: Texture; shore: Float32Array };
   /** Where the island has to lie at the end of the climb: its middle and width, as shares of the frame's width and height */
   landing: { x: number; y: number; wide: number } | null;
   pointer: { x: number; y: number };
@@ -179,7 +119,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
 
   const breathe = slices();
   await breathe();
-  const { group, shore, foreground } = await buildIsland(u, breathe);
+  const { group, shore, seenFrom: meadow } = await buildIsland(u, breathe);
   await breathe();
   const { group: lamp, beams } = buildBeams(u);
   lamp.position.copy(u.uLamp.value);
@@ -296,14 +236,16 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     }
     const i = Math.min(Math.floor(at), last - 1);
     // Hold still where there are words, travel in between
+    // The head turns first and the body follows, as people do
     // Except at the very start, where the camera sets off with the first bit of scrolling: standing still there feels broken.
     const s = Math.min(1, (at - i) / 0.8),
-      f = i === 0 ? 0.5 * s + 2 * s ** 2 - 1.5 * s ** 3 : smooth(0.2, 0.8, at - i);
+      f = i === 0 ? 0.5 * s + 2 * s ** 2 - 1.5 * s ** 3 : smooth(0.24, 0.84, at - i),
+      look = i === 0 ? f : smooth(0.16, 0.74, at - i);
     const k = (i + f) / last;
     const tall = width < height,
       paths = tall ? upright : wide;
     paths.from.getPoint(k, camera.position);
-    paths.to.getPoint(k, target);
+    paths.to.getPoint((i + look) / last, target);
     if (tall)
       camera.position
         .sub(target)
@@ -413,12 +355,10 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   /** Puts the camera where it stands for a place in the night */
   const stand = (place: number) => {
     const i = Math.min(SUNRISE - 1, Math.floor(place)),
-      f = smooth(0, 1, place - i),
+      f = cameraAt(place - i),
       from = rest(i),
       to = rest(i + 1),
-      p = mixed(from, to, f);
-    // Coming down from the map, the view lifts to the horizon early. Straight down there is only dark water to see.
-    if (i === MAP) p.pitch = MathUtils.lerp(from.pitch, to.pitch, 1 - (1 - f) ** 2.6);
+      p = between(LAMP_Y, from, to, f);
     spot(p.angle, p.far, p.high, camera.position);
     camera.rotation.set(up(p.pitch), up(p.yaw), 0, "YXZ");
     camera.fov = p.lens;
@@ -478,7 +418,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     next = new Vector3();
   const voyage = ({ boat: ship }: Night, place: number, seconds: number, step: number) => {
     const i = Math.min(SUNRISE - 1, Math.floor(place)),
-      f = smooth(0, 1, place - i);
+      f = boatAt(place - i);
     const home = { x: world.route.x, z: world.route.z };
     // From above the angle of a boat close to the island means little, so the first leg starts from the chart's last port
     const here = bearing();
@@ -539,6 +479,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     toCamera.divideScalar(away);
     return out.multiplyScalar((-away / Math.min(-0.2, out.dot(toCamera))) * 0.78).add(camera.position);
   };
+  let extras: { extra: Extra; much: number }[] = [],
+    fading = false;
   let spots: { stop: number; x: number; y: number }[] = [];
   let places: Vector3[] = [];
   const settle = () => {
@@ -580,8 +522,17 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     },
     route: { x: 0, z: 0, turn: 0 },
     window: { x: 0.5, y: 0.5, high: 0.5, tall: false },
-    kit: { u, glow: map },
+    kit: { u, glow: map, shore },
     night: () => night,
+    extras: 0,
+    async join(made) {
+      for (const extra of made) {
+        extra.show(0);
+        scene.add(extra.group);
+      }
+      await renderer.compileAsync(scene, camera);
+      extras = made.map((extra) => ({ extra, much: 0 }));
+    },
     async welcome(made) {
       // Everything is made ready for the graphics chip before it is shown, or the first look would stutter
       await renderer.compileAsync(made.group, camera, scene);
@@ -592,7 +543,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       Math.abs(world.project - station) > 0.01 ||
       speed > 0.4 ||
       Boolean(night?.chest.moving(world.chest.open, world.chest.found)) ||
-      (world.place > 1.4 && world.place < 2.6 && Boolean(night?.harbour.busy())),
+      (world.place > 1.4 && world.place < 2.6 && Boolean(night?.harbour.busy())) ||
+      fading,
     landing: null,
     pointer: { x: 0, y: 0 },
     steer: null,
@@ -601,6 +553,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       height = h;
       renderer.setPixelRatio(ratio);
       renderer.setSize(w, h, false);
+      renderer.getDrawingBufferSize(u.uRes.value);
       camera.aspect = w / h;
       settle();
     },
@@ -624,6 +577,11 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
         // The viewer is at sea as well
         camera.position.y += swell(u, camera.position.x, camera.position.z) * 0.45;
         camera.rotation.z += Math.sin(seconds * 0.62) * 0.014 * storm;
+      }
+      if (place > HARBOUR && place < STORM) {
+        // The first gust leans on the boat before the rain is there
+        const gust = place - HARBOUR - 0.12;
+        camera.rotation.z -= 0.022 * smooth(0, 0.1, gust) * (1 - smooth(0.1, 0.34, gust));
       }
 
       if (world.reading > 0) besideThePaper(world.reading);
@@ -722,7 +680,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       sea.position.set(camera.position.x, 0, camera.position.z);
       const asea = Boolean(night) && (away || at > LEGS - 0.3);
       // From above, the rocks in front of the opening camera would lie on the map like dirt
-      foreground(away ? place > 0.35 : at < LEGS - 0.3);
+      meadow(camera.position.distanceTo(u.uLamp.value), away ? place > 0.35 : at < LEGS - 0.3);
       birds.visible = mist.visible = place < 0.6 || place > 3.4;
       boat.visible = !asea;
       if (night) {
@@ -745,6 +703,22 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
           night.harbour.update(seconds, step, camera);
         }
       }
+      turnSky(hourAt(world.progress, place), u.uTurn.value);
+      const now = { place, progress: world.progress, seconds, storm, boat: night?.boat.rock, free: rooms[STORM] };
+      fading = false;
+      extras.forEach((e, i) => {
+        const here = e.extra.here(now),
+          { much, moving } = fade(e.much, {
+            goal: extras.length - i <= world.extras ? 1 : 0,
+            here,
+            step,
+            waits: e.extra.waits,
+          });
+        e.much = much;
+        fading ||= moving;
+        e.extra.move?.(now);
+        e.extra.show(much * here);
+      });
       toCamera.copy(camera.position).sub(u.uLamp.value);
       const near = toCamera.length();
       toCamera.divideScalar(near);

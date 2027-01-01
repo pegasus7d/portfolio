@@ -2,6 +2,7 @@ import { MeshStandardMaterial } from "three";
 import type { MeshStandardMaterialParameters } from "three";
 import { COMMON } from "./glsl";
 import type { Shared } from "./glsl";
+import { CLOSE_BY, SINKING, TUFTS } from "./grass";
 
 /**
  * three.js's own lighting and shadows, with three things added: colour and
@@ -15,11 +16,19 @@ export function surface(u: Shared, name: string, params: MeshStandardMaterialPar
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <common>",
-        "#include <common>\nvarying vec3 vPos;\nvarying vec3 vNor;\nvarying vec3 vOwn;\nuniform float uTime;",
+        "#include <common>\nvarying vec3 vPos;\nvarying vec3 vNor;\nvarying vec3 vOwn;\nuniform float uTime, uGrass, uCloseBy;",
       )
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
+        ${
+          sway
+            ? `int tuft = gl_InstanceID-${CLOSE_BY}; float wide = tuft < 0 ? 1. : 1./uGrass;
+          float stands = tuft < 0 ? uCloseBy : clamp((uGrass*${1 + SINKING}-float(tuft)/${TUFTS}.)*${1 / SINKING}., 0., 1.);
+          // The ones that stay are wider, so the meadow keeps its green
+          transformed *= stands*vec3(wide, 1., wide);`
+            : ""
+        }
         ${sway ? "vec4 root = instanceMatrix*vec4(0.,0.,0.,1.); float w = sin(uTime*1.6+root.x*.35+root.z*.22)+.5*sin(uTime*3.1+root.x*1.3); transformed.xz += vec2(.16,.07)*w*position.y*position.y;" : ""}`,
       )
       .replace(

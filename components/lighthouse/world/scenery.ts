@@ -48,13 +48,13 @@ export function buildSky(u: Shared) {
       depthWrite: false,
       vertexShader:
         "varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-      fragmentShader: /* glsl */ `${COMMON}${CLOUDS} varying vec3 vD;
+      fragmentShader: /* glsl */ `${COMMON}${CLOUDS} varying vec3 vD; uniform mat3 uTurn; uniform float uStars;
       void main(){
         vec3 d=normalize(vD); vec3 c=skyFull(d);
-        vec3 a=abs(d); vec2 q=(a.y>max(a.x,a.z)?d.xz/a.y:a.x>a.z?vec2(d.z/a.x,d.y/a.x):vec2(d.x/a.z,d.y/a.z))*95.;
+        vec3 o3=d*uTurn, a=abs(o3); vec2 q=(a.y>max(a.x,a.z)?o3.xz/a.y:a.x>a.z?vec2(o3.z/a.x,o3.y/a.x):vec2(o3.x/a.z,o3.y/a.z))*95.;
         vec2 id=floor(q); float r=h21(id+.5); vec2 o=vec2(h21(id+3.1),h21(id+7.7))*.6+.2;
         float star=smoothstep(.10*fract(r*57.)+.035,0.,length(fract(q)-o))*step(.93,r);
-        star*=(.6+.4*sin(uTime*(.6+r*2.)+r*40.))*(.3+1.6*fract(r*91.));
+        star*=(.6+.4*sin(uTime*(.6+r*2.)+r*40.))*(.3+1.6*fract(r*91.))*(1.-.50*uStars);
         c+=vec3(.80,.90,1.)*star*(1.-uDawn)*smoothstep(.02,.32,d.y)*smoothstep(.075,.02,c.g)*(1.-uStorm);
         // A shooting star every few seconds, somewhere new each time
         float shot=floor(uTime/5.5), t=fract(uTime/5.5)*5.5; vec2 rnd=vec2(h21(vec2(shot,3.1)),h21(vec2(shot,8.7)));
@@ -133,7 +133,9 @@ export function buildSea(u: Shared, shore: Float32Array) {
         vec3 body=mix(deep, mix(vec3(.012,.052,.060),vec3(.10,.17,.17),uDawn), shallow*.8);
         vec3 c=mix(body,mir,clamp(fres,0.,1.));
         // Moon or sun glitter
-        float g=max(dot(rf,uSun),0.); c+=mix(vec3(.55,.70,.90)*pow(g,240.)*1.6, vec3(3.,1.45,.55)*(pow(g,120.)*1.5+pow(g,16.)*.10), uDawn);
+        float g=max(dot(rf,uSun),0.);
+        // From high up the whole road of the moon lies in the picture at once, and would be a white hole in the night
+        float high=smoothstep(40.,160.,cameraPosition.y); c+=mix(vec3(.55,.70,.90)*pow(g,240.)*mix(1.6,.05,high), vec3(3.,1.45,.55)*(pow(g,120.)*1.5+pow(g,16.)*.10), uDawn);
         // The lamp seen in the water, and the pool of light under each beam
         vec3 L=normalize(uLamp-vP); c+=uWarm*pow(max(dot(rf,L),0.),260.)*2.4*uPool*mix(1.,.12,uDawn);
         c+=uWarm*beamOn(vP)*uPool*(.020+.10*w0*w0*.25+.30*pow(max(dot(rf,L),0.),7.));

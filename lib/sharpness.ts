@@ -23,34 +23,45 @@ interface Limits {
 }
 
 /**
- * Keeps a moving picture as sharp as the device can draw it: softer when frames are slow, and sharper again when there is
- * room. Each failed try makes it wait four times as long for the next one.
+ * Keeps a moving picture as sharp as the device can draw it. When frames are slow, first the extras leave, one by one; then the
+ * picture gets softer. When there is room again, first it gets sharp, and then the extras come back. Each failed try makes it
+ * wait four times as long for the next one.
  */
 export function keepSharp({ start, usual, least, most }: Limits) {
   let now = start,
+    /** How many extras there are, and how many of them may be shown. They begin with none, so a weak phone never pays for one. */
+    extras = 0,
+    shown = 0,
     slow = 0,
     calm = 0,
     patience = CALM,
     failed = 0,
-    /** Milliseconds since it dared to be sharper */
+    /** Milliseconds since it dared more */
     since = Infinity;
   return {
     now: () => now,
-    /** Tells it how long the last frame took. It answers what to do: nothing, draw at the new sharpness, or give up. */
+    shown: () => shown,
+    /** So many extras are ready to be shown */
+    offer(count: number) {
+      extras = count;
+    },
+    /** Tells it how long the last frame took. It answers what to do: nothing, draw in the new way, or give up. */
     frame(ms: number): "stay" | "change" | "give up" {
       since += ms;
       slow = ms > SLOW ? slow + 1 : Math.max(0, slow - 0.5);
       calm = ms > SLOW ? 0 : calm + ms;
       const trying = since < CALM;
-      if (slow > (trying || now > usual ? ENOUGH_TRY : ENOUGH)) {
-        if (now <= least) return "give up";
-        now = Math.max(now > usual ? usual : least, now * STEP);
+      if (slow > (trying || shown || now > usual ? ENOUGH_TRY : ENOUGH)) {
+        if (shown) shown--;
+        else if (now <= least) return "give up";
+        else now = Math.max(now > usual ? usual : least, now * STEP);
         if (trying) {
           failed++;
           patience *= 4;
         }
-      } else if (now < most && calm > patience && failed < TRIES) {
-        now = Math.min(most, now / STEP);
+      } else if ((now < most || shown < extras) && calm > patience && failed < TRIES) {
+        if (now < most) now = Math.min(most, now / STEP);
+        else shown++;
         since = 0;
       } else return "stay";
       slow = calm = 0;
