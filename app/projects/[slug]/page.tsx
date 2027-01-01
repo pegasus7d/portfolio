@@ -1,11 +1,9 @@
-/// <reference types="react/canary" />
-import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GithubIcon } from "@/components/icons";
 import PageBar from "@/components/layout/PageBar";
 import Aboard from "@/components/projects/Aboard";
+import FirstWords from "@/components/projects/FirstWords";
 import SystemDiagram from "@/components/projects/SystemDiagram";
 import Demo, { SkillsDemo } from "@/components/demos";
 import { hasDemo } from "@/components/demos/slugs";
@@ -48,7 +46,7 @@ export default async function ProjectPage({ params }: Props) {
   const previous = all[(at - 1 + all.length) % all.length];
 
   return (
-    <article className="ab pb-20 pt-6 sm:pb-24 md:pb-32">
+    <article className="relative pb-20 pt-6 sm:pb-24 md:pb-32">
       <Aboard slug={slug} />
       <div className="sticky top-20 z-bar mx-auto h-14 w-full max-w-5xl px-4 sm:px-6">
         <PageBar
@@ -59,31 +57,7 @@ export default async function ProjectPage({ params }: Props) {
         />
       </div>
       <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
-        <header className="ab-words">
-          <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
-            <h1 className="w-fit text-4xl font-bold sm:text-5xl">{project.title}</h1>
-          </ViewTransition>
-          <p className="mt-4 text-balance text-xl">{project.summary}</p>
-          {project.why && (
-            <p className="why mt-6 text-balance text-base">
-              <b>Why it matters</b>
-              {project.why}
-            </p>
-          )}
-          <div className="mt-6 flex flex-wrap gap-2">
-            {project.stack.map((tech) => (
-              <span key={tech} className="ab-chip">
-                {tech}
-              </span>
-            ))}
-          </div>
-          {project.repo && (
-            <a href={project.repo} target="_blank" rel="noopener noreferrer" className="btn-secondary mt-6">
-              <GithubIcon size={16} />
-              View on GitHub
-            </a>
-          )}
-        </header>
+        <FirstWords project={project} />
       </div>
 
       {hasDemo(slug) && !project.video && (

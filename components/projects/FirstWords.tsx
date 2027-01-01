@@ -1,0 +1,34 @@
+/// <reference types="react/canary" />
+import { ViewTransition } from "react";
+import { GithubIcon } from "@/components/icons";
+import type { ProjectMeta } from "@/lib/types";
+import "./aboard.css";
+
+/** What a project is, in a few words. They lie on the picture from Aboard.tsx, on its quiet water. */
+export default function FirstWords({ project }: { project: ProjectMeta }) {
+  return (
+    <header className="ab-words">
+      <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
+        <h1>{project.title}</h1>
+      </ViewTransition>
+      <p className="ab-sum">{project.summary}</p>
+      {project.why && (
+        <p className="why">
+          <b>Why it matters</b>
+          {project.why}
+        </p>
+      )}
+      <div className="ab-chips">
+        {project.stack.map((tech) => (
+          <span key={tech}>{tech}</span>
+        ))}
+      </div>
+      {project.repo && (
+        <a href={project.repo} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+          <GithubIcon size={16} />
+          View on GitHub
+        </a>
+      )}
+    </header>
+  );
+}

@@ -1,26 +1,24 @@
 /** Turns collected light into a picture, like a photo in a darkroom: cleans it, lets bright things glow, and sets the tones. */
 
-/** A dot much brighter than all its neighbours is one lucky ray, not a thing. It gets the brightness of the second brightest. Sharp things, such as a star or a bulb, cover more than one dot and stay. */
-function calmDown(light, wide, high) {
+/**
+ * A dot much brighter than its neighbours is one lucky ray, not a thing. It gets the brightness of the second brightest
+ * neighbour. Real small lights, such as a star or a bulb, cover more than one dot and stay. On the island nothing is that
+ * bright, and lucky rays lie close together there, so a dot is measured against the middle one of its neighbours.
+ */
+function calmDown(light, shape, wide, high) {
   const was = light.slice(),
-    bright = (i) => Math.max(was[i * 4], was[i * 4 + 1], was[i * 4 + 2]);
+    bright = (i) => Math.max(was[i * 4], was[i * 4 + 1], was[i * 4 + 2]),
+    around = new Float32Array(8);
   for (let y = 1; y < high - 1; y++)
     for (let x = 1; x < wide - 1; x++) {
       const i = y * wide + x,
-        own = bright(i);
-      let most = 0,
-        second = 0;
+        own = bright(i),
+        far = shape[i * 4 + 3];
+      let n = 0;
       for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) {
-          if (!dx && !dy) continue;
-          const b = bright(i + dy * wide + dx);
-          if (b > most) {
-            second = most;
-            most = b;
-          } else if (b > second) second = b;
-        }
-      const top = second * 1.6 + 0.004;
-      if (own > top) for (let k = 0; k < 3; k++) light[i * 4 + k] *= top / own;
+        for (let dx = -1; dx <= 1; dx++) if (dx || dy) around[n++] = bright(i + dy * wide + dx);
+      const most = around.sort()[far > 100 && far < 5000 ? 4 : 6] * 1.6 + 0.004;
+      if (own > most) for (let k = 0; k < 3; k++) light[i * 4 + k] *= most / own;
     }
 }
 
@@ -172,7 +170,7 @@ export function develop(
     light = raw.slice(0, n).map((v) => v / rounds),
     skin = raw.slice(n, n * 2).map((v) => v / rounds),
     shape = raw.slice(n * 2, n * 3).map((v) => v / rounds);
-  calmDown(light, wide, high);
+  calmDown(light, shape, wide, high);
   const calm =
       cleaning.passes === 0
         ? Float32Array.from({ length: wide * high * 3 }, (_, i) => light[Math.floor(i / 3) * 4 + (i % 3)])

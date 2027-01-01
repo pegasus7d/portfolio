@@ -1,7 +1,7 @@
 /* On board a project's ship. The picture fills the first screen, and the words lie on the quiet water to the left. */
-.ab {
+.ab-scene,
+.ab-words {
   --high: max(44rem, min(100svh, 62.5vw));
-  position: relative;
 }
 .ab-scene {
   position: absolute;
@@ -91,14 +91,45 @@
 
 .ab-words {
   position: relative;
-  min-height: calc(var(--high) - 13rem);
+  min-height: calc(var(--high) - 16rem);
   margin-top: var(--spacing-10);
 }
 .ab-words > * {
   max-width: 27rem;
 }
+.ab-words h1 {
+  width: fit-content;
+  font-size: var(--text-4xl);
+  line-height: var(--text-4xl--line-height);
+  letter-spacing: var(--text-4xl--letter-spacing);
+  font-weight: var(--font-weight-bold);
+}
+@media (min-width: 640px) {
+  .ab-words h1 {
+    font-size: var(--text-5xl);
+    line-height: var(--text-5xl--line-height);
+    letter-spacing: var(--text-5xl--letter-spacing);
+  }
+}
 .ab-words p {
   color: var(--text-primary);
+  text-wrap: balance;
+}
+.ab-sum {
+  margin-top: var(--spacing-4);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  letter-spacing: var(--text-xl--letter-spacing);
+}
+.ab-words .why,
+.ab-chips,
+.ab-words .btn-secondary {
+  margin-top: var(--spacing-6);
+}
+.ab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
 }
 /* A soft shade behind the words, so that no lit window shines through a letter */
 .ab-words::before {
@@ -113,7 +144,7 @@
   background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 72%, transparent) 45%, transparent);
   pointer-events: none;
 }
-.ab-chip {
+.ab-chips > span {
   padding: var(--spacing-1) var(--spacing-3);
   border-radius: var(--radius-full);
   background: var(--glass-chip);
@@ -125,14 +156,16 @@
 
 /* On a phone or an upright tablet the picture is upright too, and the words come right after it */
 @media (max-width: 1023px) {
-  .ab {
-    --high: min(125vw, 62svh);
+  .ab-scene,
+  .ab-words {
+    --high: calc(min(125vw, 62svh) + 2.5rem);
   }
   .ab-scene {
-    mask-image: linear-gradient(black 66%, transparent);
+    mask-image: linear-gradient(transparent 2.5rem, black 6rem, black 68%, transparent);
   }
+  /* Lower than the bar with the way back, or it would hide the lamp of the lighthouse */
   .ab-frame {
-    inset: 0;
+    inset: 2.5rem 0 0;
     width: auto;
     aspect-ratio: auto;
     transform: none;

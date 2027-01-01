@@ -63,10 +63,14 @@ const NEW_LOOKS = {
   crate: `${WOOD}${OLD}${SALT}`,
   ink: "diffuseColor.rgb=vec3(.012,.014,.022); rough=.7;",
 };
+/** The sea breaks on the foot of the island. From a deck the water itself is too flat to show it, so it is seen on the rock. */
+const SURF = /* glsl */ `
+  float wash=smoothstep(2.1,.3,P.y+2.4*fbm2(vec2(atan(P.z,P.x)*26.,P.y*.8+3.))-.9)*smoothstep(.34,.58,fbm3(P*1.1+2.));
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.68,.74),wash*.9); rough=mix(rough,.8,wash);`;
 const LIVE_LOOKS = {
   plain: PLAIN,
   worn: `${WORN} rough=.55; metal=.05;`,
-  rock: `${ROCK} rough=mix(.9,.28,wet); `,
+  rock: `${ROCK} rough=mix(.9,.28,wet); ${SURF}`,
   paint: `${PAINT} rough=.7;`,
   grass: `${GRASS} rough=1.;`,
 };

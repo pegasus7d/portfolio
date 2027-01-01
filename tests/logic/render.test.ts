@@ -64,6 +64,23 @@ test("more light makes a brighter picture, and the top line of it comes first", 
   expect(grey(16, 3)).toBeGreaterThan(grey(16, 20) + 60);
 });
 
+test("one lucky ray does not stay as a grain, and a small lamp does", () => {
+  const wide = 32,
+    high = 24,
+    raw = new Float32Array(wide * high * 12);
+  const lit = (x: number, y: number) => (x === 8 && y === 12) || (x >= 20 && x <= 21 && y >= 12 && y <= 13);
+  for (let i = 0; i < wide * high; i++) {
+    const light = lit(i % wide, high - 1 - Math.floor(i / wide)) ? 3 : 0.02;
+    raw.set([light, light, light, 1], i * 4);
+    raw.set([1, 1, 1, 1], (wide * high + i) * 4);
+    raw.set([0, 1, 0, 10], (wide * high * 2 + i) * 4);
+  }
+  const picture = develop(raw, wide, high, { bloom: 0 }),
+    grey = (x: number, y: number) => picture[(y * wide + x) * 3] ?? 0;
+  expect(grey(8, 12) - grey(4, 12)).toBeLessThan(25);
+  expect(grey(20, 12)).toBeGreaterThan(200);
+});
+
 const SLUGS = readdirSync("content/projects").map((file) => file.replace(".md", ""));
 const pageOf = (slug: string) => readFileSync(`content/projects/${slug}.md`, "utf8");
 /** The number on a project's page that its ship shows */
