@@ -218,6 +218,18 @@ test("the world comes to rest when a reader does nothing, and wakes with the nex
   await expect.poll(() => picturesIn(page, 10)).toBeGreaterThan(0);
 });
 
+/**
+ * Chooses the project with the film on the sail. When a press does not get through at once, the browser of the tests brings
+ * the button to the lower edge by itself. There the boat is still far from the sail, so the page goes back to the projects.
+ */
+async function chooseStudio(page: Page) {
+  const studio = page
+    .getByRole("group", { name: "My three best projects" })
+    .getByRole("button", { name: "AI Video Studio" });
+  await studio.click();
+  await jumpTo(page, "#projects");
+}
+
 test("the film on the sail plays while the boat is near, and stops when it sails on", async ({ page }) => {
   // The sail is part of the picture. Its film is the only one that is not on the page itself.
   await page.addInitScript(() => {
@@ -240,10 +252,7 @@ test("the film on the sail plays while the boat is near, and stops when it sails
   await landsOn(page, "projects");
   await worldIs(page, "afloat");
   const root = page.locator("html"); // by class: the picture has no words
-  await page
-    .getByRole("group", { name: "My three best projects" })
-    .getByRole("button", { name: "AI Video Studio" })
-    .click();
+  await chooseStudio(page);
   await expect(root).toHaveAttribute("data-sail", "plays", { timeout: 15_000 });
   await jumpTo(page, "#contact");
   await expect(root).toHaveAttribute("data-sail", "stands", { timeout: 15_000 });
@@ -270,10 +279,7 @@ test("a browser that refuses to start the film on the sail still shows the world
   const refused = await refuseFilms(page);
   await page.goto("/#projects");
   await landsOn(page, "projects");
-  await page
-    .getByRole("group", { name: "My three best projects" })
-    .getByRole("button", { name: "AI Video Studio" })
-    .click();
+  await chooseStudio(page);
   await expect(refused).toHaveCount(1, { timeout: 15_000 });
   await worldIs(page, "afloat");
 });
