@@ -1,11 +1,18 @@
+/* Lost in the fog: the words lie on the empty water beside the small boat, and the light ahead comes and goes */
 .lost {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  /* Keeps the space above the words inside, or it would push the picture down */
+  display: flow-root;
+  position: relative;
   min-height: calc(100svh - 8rem);
-  padding-inline: var(--spacing-6);
-  text-align: center;
+}
+.lost-words {
+  position: relative;
+  /* Lower than on other pages, so the boat stays whole */
+  margin-top: calc(var(--high) - 9rem);
+  padding-bottom: var(--spacing-16);
+}
+.lost-words > * {
+  max-width: 24rem;
 }
 .lost-number {
   font-size: var(--text-sm);
@@ -13,33 +20,95 @@
   /* by hand: capitals stand further apart */
   letter-spacing: 0.1em;
   font-weight: var(--font-weight-semibold);
-  text-transform: uppercase;
-  color: var(--accent);
+  color: var(--gold);
 }
-.lost h1 {
+.lost-words h1 {
   margin-top: var(--spacing-2);
-  font-size: var(--text-4xl);
-  line-height: var(--text-4xl--line-height);
-  letter-spacing: var(--text-4xl--letter-spacing);
+  font-size: var(--text-5xl);
+  line-height: var(--text-5xl--line-height);
+  letter-spacing: var(--text-5xl--letter-spacing);
   font-weight: var(--font-weight-bold);
 }
-.lost-words {
-  max-width: 28rem;
+.lost-words h1 + p {
   margin-top: var(--spacing-4);
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-  color: var(--text-muted);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  letter-spacing: var(--text-xl--letter-spacing);
+  text-wrap: balance;
 }
-.lost .btn-primary {
+.lost-words .btn-primary {
   margin-top: var(--spacing-8);
 }
 @media (max-width: 639px) {
-  .lost {
-    padding-inline: var(--spacing-4);
+  .lost-words h1 {
+    font-size: var(--text-4xl);
+    line-height: var(--text-4xl--line-height);
+    letter-spacing: var(--text-4xl--letter-spacing);
   }
-  .lost h1 {
-    font-size: var(--text-3xl);
-    line-height: var(--text-3xl--line-height);
-    letter-spacing: var(--text-3xl--letter-spacing);
+}
+
+/* The lamp of the lighthouse turns. Through the fog that is a slow swelling of light, and nothing more. */
+.lost-light {
+  display: none;
+  position: absolute;
+  top: 33%;
+  left: 71%;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--gold-bright) 26%, transparent),
+    color-mix(in srgb, var(--gold-bright) 7%, transparent) 40%,
+    transparent
+  );
+  mix-blend-mode: screen;
+  opacity: 0.3;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lost-light {
+    animation: lost-turn 9s ease-in-out infinite;
+  }
+}
+@keyframes lost-turn {
+  0%,
+  60%,
+  100% {
+    opacity: 0.1;
+  }
+  80% {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lost-light {
+    display: block;
+  }
+  .lost-words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: calc(var(--high) - 8rem);
+    margin-top: 0;
+    padding-top: var(--spacing-28);
+    padding-bottom: 0;
+  }
+  /* A soft shade, so that the beam never shines through a letter */
+  .lost-words::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: -8rem;
+    width: 44rem;
+    max-width: none;
+    height: 30rem;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 55%, transparent) 30%, transparent);
+    transform: translateY(-40%);
+    pointer-events: none;
   }
 }

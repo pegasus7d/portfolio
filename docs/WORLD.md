@@ -19,7 +19,7 @@ place, and a loop of render, compare, repair. The code is our own.
 |---|---|---|---|---|---|
 | Harbour | north of the island, moon behind the viewer | `#1b3350` | `#060d1a` | thin, in banks on the water | project pages |
 | Deep night | inside the lighthouse | `#0e1c30` in the window | `#04080f` | none inside | blog |
-| Before dawn | out at sea | `#2a3a4c` | `#16222f` | thick, sight about 60 m | page not found |
+| Before dawn | out at sea | `#1c3a55` | `#16202c` | thick, everything is gone after about 90 m | page not found |
 
 Warm lamps are `#ffd79a` on the screen (`--gold`), and go to white only in the flame itself.
 
@@ -32,7 +32,7 @@ Metres, as in `components/lighthouse/world/places.ts`. The lighthouse is the mid
 | Lighthouse | 0, 0 | grass at 13 m, lamp at 35 m, tower 6.5 m wide at its foot |
 | Keeper's room | in the tower, halfway up | round, 4 m wide, one window to the harbour |
 | Harbour | 150 m north | eight ships, each 12 m long and 4 m wide |
-| Fog bank | 300 m south-west | the lamp is a soft spot, its beam can still be followed |
+| Fog bank | 205 m south-west | the island is gone, the lamp is a soft ball of light, its two beams can still be followed |
 
 Near the eye everything has human size: the eye is 1.6 m above the deck, a deck board 13.5 cm wide, a crate 66 cm, rope 3 cm thick, a
 storm lantern 45 cm high. The ships of the home page carry crates of 1.5 m so their pictures can be read from far away. Up close they are real crates.
@@ -68,6 +68,15 @@ Halfway up the tower, round, lined with dark oak. One deep window looks over the
   may stand. The eye forgives it, the measure does not (it was 2 to 1 once, and looked fine).
 - The handwriting on the other page cannot be read, on purpose: nothing in a picture may say something that is not on the site.
 - Cold light comes only through the window, warm light only from the lamp. Indoors wood is dry and rubbed smooth, and glass has no drops, except the window.
+
+## Lost in the fog
+
+The page not found. Before dawn, out at sea, nothing but water and fog. The small red boat that travels through the home page drifts there: its lamp is on, the wheel
+and a kettle stand behind the lit window, and nobody is on board. Ahead the light of the lighthouse comes through the fog. It is the way home, and the button says the same.
+
+- The words lie on the empty side, lower than the beam. The beam never runs through a letter.
+- Only one thing moves: the light ahead slowly swells and fades, as a turning lamp does in fog.
+- The fog is blue. Only the glow around a lamp is warm.
 
 ## Materials
 

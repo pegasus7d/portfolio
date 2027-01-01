@@ -113,6 +113,8 @@ The steps and the data that tests share. What a test expects stays in the test i
 | Name | What it does | File |
 | --- | --- | --- |
 | `lowest` | The weakest contrast of any words inside a box, measured on the picture itself: the words are hidden for a moment, so what lies behind them can be seen. | `tests/e2e/contrast.ts` |
+| `onEachScreen` | One test for each of these screens | `tests/e2e/pictures.ts` |
+| `carriesItsWords` | The right picture has arrived, the words that lie on it can be read, and the page is not wider than the screen | `tests/e2e/pictures.ts` |
 | `noteWhatRan` | With COVERAGE=1, writes down which lines of our code ran in the browser during one test. | `tests/e2e/ran.ts` |
 | `PROJECTS` | The address of every project page | `tests/e2e/site.ts` |
 | `POSTS` | The address of every blog post | `tests/e2e/site.ts` |

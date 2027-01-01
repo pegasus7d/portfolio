@@ -1,6 +1,7 @@
 /** Runs inside the hidden browser: builds a place, and lets the graphics chip follow light through it, a few rounds at a time. */
 import { Matrix4, Vector3 } from "three";
 import { aboard } from "./aboard.mjs";
+import { adrift } from "./adrift.mjs";
 import { gather } from "./gather.mjs";
 import { indoors } from "./indoors.mjs";
 import { live } from "./live.mjs";
@@ -103,7 +104,7 @@ window.build = async (name, wide, high, change = {}, before) => {
   const place = { ...PLACES[name], ...change },
     began = performance.now(),
     all = gather(),
-    scene = await (place.ship ? aboard : indoors)(all, place),
+    scene = await (place.ship ? aboard : place.boat ? adrift : indoors)(all, place),
     packed = all.pack(),
     lens = Math.tan((place.lens * Math.PI) / 360);
   size = [wide, high];
@@ -181,6 +182,7 @@ window.build = async (name, wide, high, change = {}, before) => {
     uGlow: 0.00034,
     uBeam: 300,
     uMist: 1,
+    uFog: 0,
     uTime: 40,
     ...place.dials,
   };
