@@ -692,6 +692,7 @@
   font: inherit;
 }
 
+/* important: for less motion, over every state above */
 @media (prefers-reduced-motion: reduce) {
   .demo *,
   .demo *::before {
@@ -1322,6 +1323,7 @@
     gap: 0;
   }
 }
+/* important: for less motion, over every state above */
 @media (prefers-reduced-motion: reduce) {
   .gd *,
   .gd-steps {

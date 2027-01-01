@@ -152,6 +152,7 @@
   visibility: hidden;
 }
 
+/* important: for less motion, over every state above */
 @media (prefers-reduced-motion: reduce) {
   .jb-workers i {
     animation: none !important;

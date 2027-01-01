@@ -90,6 +90,7 @@
   animation: pl-in var(--time-slow) var(--ease-out-strong) backwards;
 }
 
+/* important: for less motion, over every state above */
 @media (prefers-reduced-motion: reduce) {
   .ch * {
     animation: none !important;

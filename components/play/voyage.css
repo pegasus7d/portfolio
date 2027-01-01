@@ -422,6 +422,7 @@
   list-style: disc;
   color: var(--text-soft);
 }
+/* important: for less motion, over every state above */
 @media (prefers-reduced-motion: reduce) {
   .vy *,
   .vy-beam {
@@ -429,6 +430,7 @@
     transition: none !important;
   }
 }
+/* important: every animation above starts itself again */
 .vy[data-away] * {
   animation-play-state: paused !important;
 }

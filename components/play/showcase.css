@@ -141,6 +141,7 @@
 .more-work + .more-work {
   margin-top: var(--spacing-2);
 }
+/* important: for less motion, over every state above */
 @media (prefers-reduced-motion: reduce) {
   .sw article,
   .sw-tabs i {
