@@ -567,7 +567,7 @@
 .cp {
   background: radial-gradient(90% 70% at 50% 0%, var(--accent-glow), transparent 70%), var(--panel);
 }
-.cp:focus {
+.demo:focus {
   outline: none;
 }
 .cp-sentence {

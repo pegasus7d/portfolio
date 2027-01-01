@@ -8,6 +8,15 @@ const press = (page: Page, name: string | RegExp) =>
     .getByRole("button", { name, exact: typeof name === "string" })
     .click();
 
+/** The keyboard is still somewhere in the demo */
+const keyboardIsIn = (page: Page, when: string) =>
+  expect
+    .poll(
+      () => demoOn(page).evaluate((el) => el.contains(document.activeElement)),
+      `The demo lost the keyboard ${when}`,
+    )
+    .toBe(true);
+
 test.describe("the shop", () => {
   test("a message goes only to the people who were picked, in the visitor's own words", async ({ page }) => {
     await page.clock.install();
@@ -143,10 +152,6 @@ test("the keyboard stays in the shop from the first button to the last", async (
   await page.goto("/projects/cimba");
   const demo = demoOn(page),
     button = (name: string | RegExp) => demo.getByRole("button", { name });
-  const staysIn = (when: string) =>
-    expect
-      .poll(() => demo.evaluate((el) => el.contains(document.activeElement)), `The keyboard left the shop ${when}`)
-      .toBe(true);
   await button("Connect all three").press("Enter");
   await expect(button("Connecting…")).toBeFocused();
   await page.clock.runFor(2000);
@@ -156,14 +161,35 @@ test("the keyboard stays in the shop from the first button to the last", async (
   await expect(button("What sold best this week?")).toBeFocused();
   await page.clock.runFor(1500);
   await expect(button("Write to them for me")).toBeVisible();
-  await staysIn("when the answer came");
+  await keyboardIsIn(page, "when the answer came");
   await button("Write to them for me").press("Enter");
   await button("Approve and send 6").press("Enter");
   await button("Switch off server A").press("Enter");
   await expect(button("Server A is off")).toBeFocused();
   await page.clock.runFor(10_000);
   await expect(button("See the results")).toBeVisible();
-  await staysIn("when all was sent");
+  await keyboardIsIn(page, "when all was sent");
+});
+
+test("after an answer is judged the keyboard goes on to what comes next", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/projects/ask-cimba-tests");
+  const button = (name: string) => demoOn(page).getByRole("button", { name, exact: true });
+  /** The pressed button goes away. The keyboard stays in the demo, and Tab leads to the first button there. */
+  const leadsOn = async (pressed: string, next: string) => {
+    await button(pressed).press("Enter");
+    await keyboardIsIn(page, `after "${pressed}"`);
+    await page.keyboard.press("Tab");
+    await expect(button(next)).toBeFocused();
+  };
+  await button("Right").press("Enter");
+  await leadsOn("Next answer", "Right");
+  await page.keyboard.press("Enter");
+  await leadsOn("Next answer", "Right");
+  await page.keyboard.press("Enter");
+  await leadsOn("Run the full suite", "Run only the failed ones");
+  await page.clock.runFor(4000);
+  await leadsOn("Start again", "Right");
 });
 
 test("the yes to a plan keeps the keyboard, and so does the no", async ({ page }) => {

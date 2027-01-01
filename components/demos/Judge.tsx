@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import BusyButton from "@/components/ui/BusyButton";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
@@ -47,6 +47,9 @@ export default function Judge() {
   const [done, setDone] = useState(0);
   const [rerun, setRerun] = useState(false);
   const timer = useTimer();
+  const root = useRef<HTMLDivElement>(null);
+  /** The button that was pressed goes away. The keyboard goes on from the demo, so Tab leads to what comes next. */
+  const hold = () => root.current?.focus({ preventScroll: true });
 
   const suite = round >= ROUNDS.length;
   const now = itemAt(ROUNDS, round);
@@ -56,6 +59,7 @@ export default function Judge() {
     if (v === now.verdict) setScore(score + 1);
   };
   const next = () => {
+    hold();
     setMark(null);
     setRound(round + 1);
     if (round + 1 < ROUNDS.length) return;
@@ -67,6 +71,7 @@ export default function Judge() {
     });
   };
   const again = () => {
+    hold();
     timer.stop();
     setRound(0);
     setMark(null);
@@ -80,7 +85,7 @@ export default function Judge() {
   const tally = (v: Verdict) => seen.filter((s, i) => s && verdictOf(i) === v).length;
 
   return (
-    <div className="demo">
+    <div className="demo" ref={root} tabIndex={-1}>
       <div className="demo-bar">
         <p className="demo-hint">
           {suite
