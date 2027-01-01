@@ -36,8 +36,8 @@ const DEMOS: Filled<{ slug: TourName; name: string; Play: ComponentType; hash?: 
   },
   {
     slug: "intentflow",
-    name: "Turn words into steps",
-    Play: dynamic(() => again(() => import("@/components/demos/Compile")), { ssr: false }),
+    name: "Tidy the photos",
+    Play: dynamic(() => again(() => import("@/components/demos/Photos")), { ssr: false }),
   },
   {
     slug: "command-center",

@@ -62,10 +62,11 @@ export const TOURS = {
     meaning: "A company can see what its AI costs and when it goes wrong, and hears about it before the bill comes.",
   },
   intentflow: {
-    shows: ".cp-plan",
+    shows: ".tale-stage",
     moments: [
-      { press: "Compile", say: "One sentence becomes a list of steps you can read.", look: 2600 },
-      { press: "y Run it", say: "Nothing has happened yet. It waits for your yes.", look: 3600 },
+      { press: "Make a plan", say: "One sentence becomes a list of steps you can read.", look: 3600 },
+      { press: "No, keep both", say: "Nothing has happened yet, so a no costs nothing.", look: 3600 },
+      { press: "Yes, do it", say: "The same plan, step by step, with no AI from here on.", look: 2600 },
     ],
     meaning: "You see exactly what the AI is about to do on your computer, and you can say no.",
   },

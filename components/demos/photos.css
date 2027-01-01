@@ -1,0 +1,143 @@
+/* IntentFlow: a terminal, and twelve photos on a desk */
+.ph-lines {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--spacing-1);
+  overflow: hidden;
+  font-family: var(--ss-mono);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--text-soft);
+  mask-image: linear-gradient(transparent, #000 var(--spacing-3));
+}
+/* Takes the free room below the words, as long as there is some */
+.ph-lines::after {
+  content: "";
+  flex: 1;
+}
+.ph-lines > * {
+  flex: none;
+}
+.ph-lines .ss-term__prompt {
+  margin-top: var(--spacing-3);
+  color: var(--text-primary);
+  font-size: inherit;
+  line-height: inherit;
+  white-space: normal;
+}
+.ph-lines [data-as="bin"] {
+  color: var(--bad-soft);
+}
+.ph-lines [data-as="asks"] {
+  color: var(--gold);
+}
+.ph-lines [data-as="done"] {
+  color: var(--good);
+}
+.ph-desk {
+  container-type: size;
+  /* by hand: the paint of the photos */
+  --ph-peach: #ffb173;
+  --ph-rose: #f08f74;
+  --ph-blue: #93c0dc;
+  --ph-sand: #ffd08a;
+  --ph-pale: #c9dae8;
+  --ph-grass: #7fa37a;
+  --ph-sun: #fff2c9;
+  --ph-sea: #2c7c9c;
+  --ph-foam: #cdeaf0;
+  --ph-far: #50657d;
+  --ph-near: #384b61;
+  --ph-snow: #f3f6fa;
+  --ph-fur: #c98b4e;
+  --ph-ear: #7b4a24;
+  --ph-snout: #f2dcc0;
+  --ph-eye: #1c120b;
+  --ph-tongue: #e2747a;
+  position: absolute;
+  inset: var(--spacing-8) var(--spacing-8) var(--spacing-12) calc(44% + var(--spacing-12));
+}
+/* by hand: the top of a desk, with a lamp above it */
+.tale-picture:has(.ph-desk) {
+  background:
+    radial-gradient(70% 80% at 70% 20%, color-mix(in srgb, var(--gold) 36%, transparent), transparent 80%),
+    repeating-linear-gradient(0deg, rgba(20, 9, 3, 0.35) 0 2px, transparent 2px 148px),
+    linear-gradient(#6b4a2e, #33210f);
+}
+/* by hand: a printed photo with a white edge */
+.ph-photo {
+  --big: 1;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 15.6%;
+  aspect-ratio: 1.05;
+  padding: var(--spacing-1) var(--spacing-1) var(--spacing-2);
+  background: #fbf9f2;
+  border-radius: 2px;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
+  /* x and y are in percent of the desk */
+  translate: calc(var(--x) * 1cqw) calc(var(--y) * 1cqh);
+  rotate: var(--turn);
+  scale: var(--big);
+  transition:
+    translate var(--time-long) var(--ease-in-out-strong),
+    rotate var(--time-long) var(--ease-in-out-strong),
+    scale var(--time-long) var(--ease-in-out-strong),
+    opacity var(--time-slow) ease;
+}
+.ph-photo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ph-photo[data-twin] {
+  z-index: 2;
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.ph-desk[data-photos="twins"] .ph-photo:not([data-twin]) {
+  opacity: 0.18;
+}
+.ph-folder {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: 5%;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: var(--font-weight-semibold);
+  color: var(--gold-bright);
+  opacity: 0;
+  transition: opacity var(--time-slow) ease;
+}
+.ph-desk[data-photos="tidy"] .ph-folder {
+  opacity: 1;
+}
+.ph-look {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  color: var(--gold-bright);
+}
+@media (max-width: 767px) {
+  .tale-picture:has(.ph-desk) {
+    height: 284px;
+  }
+  .ph-desk {
+    inset: var(--spacing-3) var(--spacing-4) var(--spacing-14);
+  }
+  .ph-look,
+  .ph-folder {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  .ph-lines {
+    flex: none;
+    height: 220px;
+  }
+}

@@ -55,6 +55,18 @@ const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
       ],
     ],
   },
+  {
+    name: "IntentFlow",
+    path: "/projects/intentflow",
+    begins: "sort my holiday photos into folders and clear out the doubles",
+    ways: [
+      [
+        ["Make a plan", "3 Put 1 double in the bin"],
+        ["No, keep both", "Stopped. Nothing was touched."],
+        ["Yes, do it", "Done. No photo was lost."],
+      ],
+    ],
+  },
 ];
 
 for (const { name, path, begins, ways } of STORIES)
