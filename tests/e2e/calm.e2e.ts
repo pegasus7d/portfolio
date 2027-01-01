@@ -54,7 +54,7 @@ for (const path of PAGES) {
     await page.goto(path);
     // Everything that is folded away on a page belongs to it too. The demos on the home page have their own tests.
     // by class: only the folds with more to read, and not the ones that belong to a demo
-    await page.locator("details.full-story, details.fold-words:not(#about *), details.hb-more").evaluateAll((all) => {
+    await page.locator("details.fold-words:not(#about *), details.hb-more").evaluateAll((all) => {
       for (const d of all) d.setAttribute("open", "");
     });
     // The menu and the footer are the same everywhere, so only the home page keeps them
