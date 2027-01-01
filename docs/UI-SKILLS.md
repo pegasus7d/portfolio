@@ -119,6 +119,23 @@ What does not fit, tried on 2 January 2027:
 
 Lesson: read the documentation of a tool from top to bottom before the first try.
 
+## An editor inside Herdr
+
+For the owner to read and change a text beside the chat. Agents edit as before.
+
+It is [File Editor](https://github.com/stefanoginella/herdr-powertools/tree/main/packages/file-editor) of the Herdr Power Tools, installed alone: copy `mods/file-editor` and `mods/editor-links` into Herdr's `mods`, merge its `keys.json`, and name `editor-links` in `link_handlers` of the layout.
+
+| Keys | What they do |
+| --- | --- |
+| `⌘` + click on a path in the chat | Opens that file in the editor |
+| `⌘⇧E` | Opens the editor empty. Our own key, for the layout `main-browser` |
+| `⌘S` | Saves. Nothing is saved by itself |
+| `⌘F`, `⌘⌥F` | Find, find and replace |
+| `⌘⇧V` | Markdown, pictures and PDF as they look |
+| `⌘W` | Closes the file |
+
+If an agent changes an open file, the new text appears. If there is unsaved text, the editor asks which one to keep.
+
 ## Many agents on one project
 
 From the talk [Multiplayer Software Factories](https://www.youtube.com/watch?v=jff02Et8VvA) by Patrick Debois (AI Engineer, 32 minutes), compared on
