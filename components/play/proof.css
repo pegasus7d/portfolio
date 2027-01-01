@@ -94,6 +94,22 @@
   fill: var(--good);
 }
 
+/* On a phone the dial is smaller, so its number always stands beside it */
+@media (max-width: 767px) {
+  .pf dd {
+    flex-wrap: nowrap;
+    gap: var(--spacing-2);
+  }
+  .pf svg {
+    width: var(--spacing-12);
+    height: var(--spacing-12);
+  }
+  .pf dd p {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .pf[data-run] .pf-slice {
     animation: pf-run var(--long) linear backwards;
