@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
+import type { ComponentType } from "react";
+import { again } from "@/components/ui/again";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import Guided from "@/components/demos/Guided";
@@ -11,48 +13,52 @@ import { useInView } from "@/hooks/useInView";
 import type { TourName } from "@/components/demos/tours";
 import "./playground.css";
 
-const DEMOS: Filled<{ slug: TourName; name: string; Play: ReturnType<typeof dynamic>; hash?: string }> = [
-  { slug: "cimba", name: "Run a shop", Play: dynamic(() => import("@/components/demos/Workspace"), { ssr: false }) },
+const DEMOS: Filled<{ slug: TourName; name: string; Play: ComponentType; hash?: string }> = [
+  {
+    slug: "cimba",
+    name: "Run a shop",
+    Play: dynamic(() => again(() => import("@/components/demos/Workspace")), { ssr: false }),
+  },
   {
     slug: "integrations",
     name: "Plug in apps",
-    Play: dynamic(() => import("@/components/demos/Switchboard"), { ssr: false }),
+    Play: dynamic(() => again(() => import("@/components/demos/Switchboard")), { ssr: false }),
   },
   {
     slug: "ask-cimba-tests",
     name: "Judge an AI",
-    Play: dynamic(() => import("@/components/demos/Judge"), { ssr: false }),
+    Play: dynamic(() => again(() => import("@/components/demos/Judge")), { ssr: false }),
   },
   {
     slug: "usage-insights",
     name: "Find the bad day",
-    Play: dynamic(() => import("@/components/demos/Week"), { ssr: false }),
+    Play: dynamic(() => again(() => import("@/components/demos/Week")), { ssr: false }),
   },
   {
     slug: "intentflow",
     name: "Turn words into steps",
-    Play: dynamic(() => import("@/components/demos/Compile"), { ssr: false }),
+    Play: dynamic(() => again(() => import("@/components/demos/Compile")), { ssr: false }),
   },
   {
     slug: "command-center",
     name: "Manage AI helpers",
-    Play: dynamic(() => import("@/components/demos/Cockpit"), { ssr: false }),
+    Play: dynamic(() => again(() => import("@/components/demos/Cockpit")), { ssr: false }),
   },
   {
     slug: "distributed-encode",
     name: "Handle a rush of videos",
-    Play: dynamic(() => import("@/components/demos/Encode"), { ssr: false }),
+    Play: dynamic(() => again(() => import("@/components/demos/Encode")), { ssr: false }),
   },
   {
     slug: "ai-video-studio",
     name: "Survive a crash",
-    Play: dynamic(() => import("@/components/demos/Rerun"), { ssr: false }),
+    Play: dynamic(() => again(() => import("@/components/demos/Rerun")), { ssr: false }),
   },
   {
     slug: "cimba",
     name: "Run my Claude skills",
     hash: "#skills",
-    Play: dynamic(() => import("@/components/demos/ClaudeSkills"), { ssr: false }),
+    Play: dynamic(() => again(() => import("@/components/demos/ClaudeSkills")), { ssr: false }),
   },
 ];
 

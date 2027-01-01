@@ -220,9 +220,9 @@ export const backToTop = (page: Page) => page.evaluate(() => window.scrollTo({ t
 
 /**
  * The code that holds these words never arrives, as with a bad connection. Gives back the way to let it through again,
- * and how often it was lost. With `late` it waits for that way instead.
+ * and how often it was lost. With `late` it waits for that way instead, and with a `status` the server answers, but without the code.
  */
-export async function loseTheCode(page: Page, words: string, late = false) {
+export async function loseTheCode(page: Page, words: string, late = false, status = 0) {
   const files = readdirSync(".next/static", { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".js") && readFileSync(join(".next/static", file), "utf8").includes(words))
     .map((file) => basename(file));
@@ -239,6 +239,7 @@ export async function loseTheCode(page: Page, words: string, late = false) {
     async (route) => {
       if (off) return route.continue();
       lost++;
+      if (status) return route.fulfill({ status });
       if (!late) return route.abort();
       await opened;
       return route.continue();

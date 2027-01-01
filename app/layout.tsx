@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { inter, jetbrainsMono } from "@/lib/fonts";
+import { heedLostFiles } from "@/lib/lost-files";
 import { nightBlue, siteUrl, siteUrlObject } from "@/lib/site";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -48,6 +49,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+      <head>
+        {/* First in the page, so it hears of every file that gets lost. See lib/lost-files.ts */}
+        <script dangerouslySetInnerHTML={{ __html: `(${String(heedLostFiles)})(document)` }} />
+      </head>
       <body className="min-h-screen max-w-full overflow-x-clip bg-bg font-sans text-primary antialiased">
         {/* The sky */}
         <div className="ambient-glow" aria-hidden="true" />
