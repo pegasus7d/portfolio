@@ -42,7 +42,9 @@ const CASES = [
   ["real-variable", "d83a3b9", "components/graph/flow.css", "The gold light of the map went out", "added", "today"],
   ["shared-step", "386a0bc", "components/play/play.css", "Every space and time typed by hand", "before", "today"],
   ["screen-widths", "283af3d", "components/play/showcase.css", "One page changed at eleven widths", "added", "today"],
-  ["shared-step", "0f1de5a", "components/ui/ChunkFallbacks.tsx", "Colours in square brackets", "before"],
+  ["own-styles", "6b82f21", "components/sections/Hero.tsx", "Looks written in classes of Tailwind", "added", "today"],
+  ["own-styles", "6b82f21", "components/projects/ProjectCard.tsx", "So were these", "added", "today"],
+  ["own-css-only", "6b82f21", "app/globals.css", "Tailwind beside our own CSS", "added", "today"],
   ["gentle-video", "64cc694", "components/stageshow/ProjectScene.tsx", "Videos started on weak phones"],
   ["house-words", "5df54c2", "content/projects/ai-video-studio.md", "A wrong story about the laptop"],
   ["house-words", "cd89a05", "components/sections/About.tsx", '"Click a node" on phones'],
@@ -269,8 +271,8 @@ const SMALL = [
   [
     "shared-colour",
     "check.tsx",
-    3,
-    "const a = <i style={{ color: '#ffd79a' }} className='bg-[#030508]' />; const b = <path fill='#c9503f' />;",
+    2,
+    "const a = <i style={{ color: '#ffd79a' }} />; const b = <path fill='#c9503f' />;",
     "const a = <i style={{ color: 'var(--gold)' }} />;\n// by hand: the paint of a boat\nconst b = <path fill='#c9503f' />;",
   ],
   [
@@ -304,9 +306,9 @@ const SMALL = [
   [
     "shared-step",
     "check.tsx",
-    15,
-    "const a = <i className='bg-[var(--panel)] sm:rounded-[32px] text-lg rounded-xl hover:text-blue-400 duration-200 z-30 p-[18px] pt-5 bg-white/[0.08] rounded' style={{ padding: 16, borderRadius: '8px', zIndex: 40, fontSize: 13 }} />;",
-    "const a = <i className='bg-panel sm:rounded-stage text-sm rounded-card hover:text-link duration-fast duration-1000 z-bar z-10 -z-10 p-4 bg-black/60 rounded-full pt-[max(var(--spacing-2),env(x))] w-[22rem] mt-0 text-center shadow-shine m-auto' style={{ padding: 0, width: 16, borderRadius: radius, zIndex: 2 }} />;",
+    4,
+    "const a = <i style={{ padding: 16, borderRadius: '8px', zIndex: 40, fontSize: 13 }} />;",
+    "const a = <i style={{ padding: 0, width: 16, borderRadius: radius, zIndex: 2 }} />;",
   ],
   [
     "real-variable",
@@ -318,8 +320,8 @@ const SMALL = [
   [
     "real-variable",
     "check.tsx",
-    3,
-    "const a = <i style={{ color: 'var(--glod)', '--nobody': 1 }} className='p-[var(--spacing-5)]' />;",
+    2,
+    "const a = <i style={{ color: 'var(--glod)', '--nobody': 1 }} />;",
     "const a = <i style={{ color: 'var(--gold)', '--at': 1, '--shown': `var(--stop-${i})` }} />;",
   ],
   [
@@ -671,6 +673,27 @@ const SMALL = [
     "const a = <Choices className='a' label='Pick one' names={NAMES} at={at} onPick={setAt} />; const b = <button aria-pressed={on} />; const c = all.map((x) => <button key={x} aria-pressed={!off.includes(x)} />); const d = <button role='switch' aria-checked={on} />;\n// own look: a ship on the water\nconst e = <button aria-pressed={ship === 'a'} />;",
   ],
   // even.mjs
+  [
+    "own-styles",
+    "app/layout.tsx",
+    5,
+    "const a = <b className='mt-6 flex' />; const b = <b className={on ? 'text-sm' : 'btn-primary'} />; const c = <b className={`page ${on} sm:hidden`} />; const d = <b className='paeg' />;",
+    "const a = <b className='page whole' />; const b = <b className={at === 'mt-6' ? 'page' : 'tags'} />; const c = <b className={`page ${on}`.trim()} />; const d = <b className={`card-${state}`} />; const e = <b data-mark='mt-6' />;",
+  ],
+  [
+    "own-css-only",
+    "components/x/part.css",
+    5,
+    "@import 'tailwindcss'; @theme { --a: 1; } .a { @apply mt-6 flex; } @utility b { top: 0; } @tailwind base;",
+    "@import './other.css'; @layer base { .a { top: 0; } } @supports (top: 0) { .a { top: 0; } }",
+  ],
+  [
+    "own-css-only",
+    "components/x/part.tsx",
+    2,
+    "import plugin from 'tailwindcss/plugin'; const a = () => import('@tailwindcss/browser');",
+    "import './part.css'; const a = 'Tailwind CSS';",
+  ],
   ["file-size", "components/x/long.ts", 1, "a();\n".repeat(401), "a();\n".repeat(400)],
   ["file-size", "components/x/long.css", 1, ".a{top:0}\n".repeat(601), "/* long */"],
   ["file-size", "components/lighthouse/world/world.ts", 1, "a();\n".repeat(900), "a();\n".repeat(500)],

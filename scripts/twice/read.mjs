@@ -199,7 +199,7 @@ export const styleRows = styles.map(({ file, text }) => {
     start = 1;
   const keep = (to) => {
     const one = plain.slice(from, to).trim();
-    if (/^[\w-]+\s*:/.test(one) && open.length && !open[0].startsWith("@theme") && open[0] !== ":root")
+    if (/^[\w-]+\s*:/.test(one) && open.length && open[0] !== ":root")
       row.push({
         is: one.replace(/\s+/g, " ").replace(/\s*([:,])\s*/g, "$1"),
         line: start,

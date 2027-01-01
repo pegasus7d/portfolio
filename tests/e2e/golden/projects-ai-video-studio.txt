@@ -1,8 +1,9 @@
 - main:
   - article:
+    - img "The deck of the AI Video Studio ship at night. A film projector with two reels stands on the cargo, beside seven film cans. The lighthouse shines behind the wheelhouse."
     - navigation "Page":
-      - link "Projects":
-        - /url: /#projects
+      - link "Harbour":
+        - /url: /#skills
       - 'link "Previous: Distributed Encode Pipeline"':
         - /url: /projects/distributed-encode
       - 'link "Next: AI Workspace"':

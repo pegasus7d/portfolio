@@ -103,6 +103,11 @@ nothing. A button that is busy is `<BusyButton busy={…}>`, never `disabled`: t
 itself stops when the keyboard goes inside. There is one resume, `components/resume/Resume.tsx`; a link only asks for it with `tell()`.
 The place of the reader is kept with the address in `components/journey/follow.ts`, so Back returns to it.
 
+**Pages beside the home page.** They show the same world as still pictures, and load no 3D. `docs/WORLD.md` is the measure: one night, one light, and nothing
+on board that the page does not say. A new project needs a ship: add it to `scripts/render/places.mjs` and `components/projects/ships.ts`, draw it with
+`busy run browser:2 -- bun run render <place> 2880x1800 110 <picture.png>` (again and again until it is done: it goes on where it stopped), and save the
+sizes with `bun run render:sizes`. A change in `components/harbour/ship.ts` or `world/island.ts` does not change the pictures by itself. Words lie only on quiet water.
+
 **Boxes are night glass.** A new box on the home page gets the class `box` and `<Lit />` from `components/world/Lit.tsx` as its first child, and no
 background, line or shadow of its own. `over` is for a box that lies on other words, `fit` for one whose content changes height. Small things, such as tabs, take
 `var(--glass-chip)` with `var(--shadow-chip)`; pages without the world take `var(--pane)` with `var(--shadow-pane)`. No `backdrop-filter` over the
@@ -167,7 +172,8 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | Less motion and weak devices | `motion-gate`, `gentle-video`, `trip.e2e.ts` |
 | The server and the browser make the same page | `same-markup`, `bun run test:dev` |
 | Lists keep their keys, no lonely 0, every picture has its size | `steady-keys`, `no-zero-shown`, `image-size` |
-| Styles are imported where they are used, and only cheap things are animated | `own-styles`, `cheap-motion` |
+| Styles are imported where they are used, every class has one, and only cheap things are animated | `own-styles`, `cheap-motion` |
+| Only our own CSS, no Tailwind | `own-css-only`, `own-styles` |
 | No comment between a selector and its block | `whole-selector` |
 | One set of names for colours, text, corners, space, times and widths | `shared-colour`, `type-scale`, `corner-scale`, `shared-step`, `real-variable`, `screen-widths` |
 | Imports in one order and one way, events with a name | `import-order`, `named-events` |
@@ -221,9 +227,11 @@ An agent never writes that line by itself, not for another agent either. A yes t
 **Content.** `lib/contract.ts` checks the top part of every file in `content/` during the build. A new field goes into
 `lib/types.ts` and into the contract; TypeScript complains if you forget the second.
 
+**Only our own CSS.** Every look stands in a style file beside its part, under a class that says what it is and not how it looks: `hero-words`, not `mt-6 flex`.
+What all pages share is in `app/page.css`. There is no Tailwind, and a class that stands in no style file is a mistake.
+
 **One set of names.** Every colour, text size, corner, space, time, layer and shadow is defined once, in
-`app/globals.css`. A style file writes the variable, and a component writes the class with the same word:
-`var(--panel)` is `bg-panel`, `var(--spacing-4)` is `p-4`, `var(--radius-card)` is `rounded-card`. There are three layers,
+`app/names.css`, and every style file writes that name: `var(--panel)`, `var(--spacing-4)`, `var(--radius-card)`. There are three layers,
 and no more: the scale, names by use, and a component's own variables where it really has a setting.
 
 ```css

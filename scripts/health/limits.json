@@ -5,7 +5,7 @@
   "lines": {
     "code": 400,
     "styles": 600,
-    "app/globals.css": 948,
+    "app/globals.css": 716,
     "components/demos/Workspace.tsx": 410,
     "components/demos/demos.css": 1316,
     "components/demos/more.css": 600,

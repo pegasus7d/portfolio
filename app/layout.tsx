@@ -9,6 +9,8 @@ import Guide from "@/components/journey/Guide";
 import Resume from "@/components/resume/Resume";
 import Safe from "@/components/ui/Safe";
 import { DevAnnotations } from "@/components/DevAnnotations";
+import "./reset.css";
+import "./names.css";
 import "./globals.css";
 import "./page.css";
 import "./calm.css";

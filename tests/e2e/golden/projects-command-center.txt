@@ -1,8 +1,9 @@
 - main:
   - article:
+    - img "The deck of the Command Center ship at night. A brass telescope stands beside a signal lamp with its shutter closed. The lighthouse shines behind the wheelhouse."
     - navigation "Page":
-      - link "Projects":
-        - /url: /#projects
+      - link "Harbour":
+        - /url: /#skills
       - 'link "Previous: AI Workspace"':
         - /url: /projects/cimba
       - 'link "Next: Integrations"':

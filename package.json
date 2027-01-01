@@ -22,6 +22,8 @@
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && bun run format:check && eslint --max-warnings 0 && bun run honest && node scripts/resume.mjs --check && node scripts/icons.mjs --check && bun run dead && bun run twice",
     "scroll": "node scripts/scroll.mjs",
+    "render": "node scripts/render.mjs",
+    "render:sizes": "node scripts/render/sizes.mjs",
     "dead": "node scripts/dead.mjs",
     "honest": "node scripts/honest.mjs",
     "twice": "node scripts/twice.mjs",
@@ -47,7 +49,6 @@
   "devDependencies": {
     "@eslint/css": "2.0.1",
     "@playwright/test": "^1.66.1",
-    "@tailwindcss/postcss": "^4",
     "@types/bun": "^1.5.0",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -59,7 +60,6 @@
     "knip": "^6.59.0",
     "prettier": "3.10.3",
     "sharp": "^0.35.6",
-    "tailwindcss": "^4",
     "typescript": "^5",
     "typescript-eslint": "8.79.0"
   }

@@ -1,10 +1,9 @@
-/// <reference types="react/canary" />
-import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GithubIcon } from "@/components/icons";
 import PageBar from "@/components/layout/PageBar";
+import Aboard from "@/components/projects/Aboard";
+import FirstWords from "@/components/projects/FirstWords";
 import SystemDiagram from "@/components/projects/SystemDiagram";
 import Demo, { SkillsDemo } from "@/components/demos";
 import { hasDemo } from "@/components/demos/slugs";
@@ -15,6 +14,7 @@ import Story from "@/components/play/Story";
 import FilmStory from "@/components/story";
 import { getAllProjects, getProjectBySlug, getProjectSlugs } from "@/lib/content";
 import { shared } from "@/lib/site";
+import "./project.css";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -47,80 +47,57 @@ export default async function ProjectPage({ params }: Props) {
   const previous = all[(at - 1 + all.length) % all.length];
 
   return (
-    <article className="pb-20 pt-6 sm:pb-24 md:pb-32">
-      <div className="sticky top-20 z-bar mx-auto h-14 w-full max-w-5xl px-4 sm:px-6">
+    <article className="page-room project">
+      <Aboard slug={slug} />
+      <div className="page project-bar">
         <PageBar
-          back={{ href: "/#projects", title: "Projects" }}
+          back={{ href: "/#skills", title: "Harbour" }}
           title={project.title}
           previous={previous && { href: `/projects/${previous.slug}`, title: previous.title }}
           next={next && { href: `/projects/${next.slug}`, title: next.title }}
         />
       </div>
-      <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
-        <header className="mt-10">
-          <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
-            <h1 className="w-fit text-4xl font-bold sm:text-5xl">{project.title}</h1>
-          </ViewTransition>
-          <p className="mt-4 max-w-2xl text-balance text-xl text-primary/80">{project.summary}</p>
-          {project.why && (
-            <p className="why mt-6 max-w-2xl text-balance text-base text-primary">
-              <b>Why it matters</b>
-              {project.why}
-            </p>
-          )}
-          <div className="mt-6 flex flex-wrap gap-2">
-            {project.stack.map((tech) => (
-              <span key={tech} className="rounded-full border border-border bg-surface px-2 py-1 text-xs text-muted">
-                {tech}
-              </span>
-            ))}
-          </div>
-          {project.repo && (
-            <a href={project.repo} target="_blank" rel="noopener noreferrer" className="btn-secondary mt-6">
-              <GithubIcon size={16} />
-              View on GitHub
-            </a>
-          )}
-        </header>
+      <div className="page">
+        <FirstWords project={project} />
       </div>
 
       {hasDemo(slug) && !project.video && (
-        <section aria-label={`Try ${project.title}`} className="mx-auto mt-10 w-full max-w-5xl px-4 sm:px-6">
+        <section aria-label={`Try ${project.title}`} className="page project-part">
           <Demo slug={slug} />
         </section>
       )}
 
-      <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
+      <div className="page">
         {project.story && (
-          <section className="mt-10" aria-label="The story in short">
+          <section className="project-part" aria-label="The story in short">
             <Story lines={project.story} />
           </section>
         )}
 
         {project.proof && (
-          <section className="mt-10">
-            <h2 className="mb-4 text-xl font-semibold">What changed</h2>
+          <section className="project-part">
+            <h2>What changed</h2>
             <Proof items={project.proof} />
           </section>
         )}
 
         {slug === "cimba" && (
-          <section className="mt-16">
-            <h2 className="mb-4 text-xl font-semibold">The story so far</h2>
+          <section className="project-part" data-new="">
+            <h2>The story so far</h2>
             <Chapters />
           </section>
         )}
 
         {slug === "cimba" && (
-          <section id="skills" className="mt-16 scroll-mt-24">
-            <h2 className="mb-4 text-xl font-semibold">Skills I wrote for Claude Code</h2>
+          <section id="skills" className="project-part" data-new="">
+            <h2>Skills I wrote for Claude Code</h2>
             <SkillsDemo />
           </section>
         )}
 
         {project.diagram && (
-          <section className="mt-10">
-            <h2 className="mb-4 text-xl font-semibold">How it works</h2>
+          <section className="project-part">
+            <h2>How it works</h2>
             <SystemDiagram steps={project.diagram} label={`How ${project.title} works`} />
           </section>
         )}
@@ -128,50 +105,45 @@ export default async function ProjectPage({ params }: Props) {
 
       {project.video && <FilmStory />}
 
-      <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
+      <div className="page">
         {project.video && (
-          <figure id="film" className="mt-10 scroll-mt-24">
+          <figure id="film" className="project-part">
             <video
               controls
               preload="none"
               playsInline
               poster={project.video.poster}
               src={project.video.src}
-              className="aspect-video w-full rounded-card bg-black"
+              className="project-film"
             />
-            <figcaption className="mt-4 text-center text-xs text-muted">{project.video.caption}</figcaption>
+            <figcaption>{project.video.caption}</figcaption>
           </figure>
         )}
       </div>
 
       {project.video && (
-        <section aria-labelledby="try" className="mx-auto mt-16 w-full max-w-5xl px-4 sm:px-6">
-          <h2 id="try" className="mb-4 text-xl font-semibold">
-            Now try to break it
-          </h2>
+        <section aria-labelledby="try" className="page project-part" data-new="">
+          <h2 id="try">Now try to break it</h2>
           <Demo slug={slug} />
         </section>
       )}
 
-      <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
-        <div className="prose-custom mt-10 max-w-3xl" dangerouslySetInnerHTML={{ __html: short }} />
+      <div className="page">
+        <div className="prose-custom project-short" dangerouslySetInnerHTML={{ __html: short }} />
         {long && (
-          <Fold look="words" title="Read the full story" className="mt-6">
-            <div className="prose-custom mt-4 max-w-3xl" dangerouslySetInnerHTML={{ __html: long }} />
+          <Fold look="words" title="Read the full story" className="project-long">
+            <div className="prose-custom" dangerouslySetInnerHTML={{ __html: long }} />
           </Fold>
         )}
 
         {next && (
-          <Link
-            href={`/projects/${next.slug}`}
-            className="pressable card-glow group mt-16 flex items-center justify-between gap-6 rounded-card p-6"
-          >
-            <span className="min-w-0">
-              <span className="block text-sm text-muted">Next project</span>
-              <span className="mt-1 block text-xl font-semibold">{next.title}</span>
-              <span className="mt-1 block text-sm text-primary/65">{next.summary}</span>
+          <Link href={`/projects/${next.slug}`} className="pressable card-glow group project-next">
+            <span>
+              Next project
+              <b>{next.title}</b>
+              <small>{next.summary}</small>
             </span>
-            <span className="card-arrow text-link" aria-hidden="true">
+            <span className="card-arrow" aria-hidden="true">
               &rarr;
             </span>
           </Link>

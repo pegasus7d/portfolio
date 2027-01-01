@@ -1,8 +1,9 @@
 - main:
   - article:
+    - img "The deck of the IntentFlow ship at night. The handle that gives orders to the engine points straight up, and a plan with four steps lies beside it. The lighthouse shines behind the wheelhouse."
     - navigation "Page":
-      - link "Projects":
-        - /url: /#projects
+      - link "Harbour":
+        - /url: /#skills
       - 'link "Previous: Ask Cimba Tests"':
         - /url: /projects/ask-cimba-tests
       - 'link "Next: Usage Insights"':
