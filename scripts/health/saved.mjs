@@ -25,9 +25,9 @@ export function print() {
   return all.digest("hex").slice(0, 16);
 }
 
-export function load(name) {
+export function load(name, dir = DIR) {
   try {
-    return JSON.parse(readFileSync(path.join(DIR, `${name}.json`), "utf8"));
+    return JSON.parse(readFileSync(path.join(dir, `${name}.json`), "utf8"));
   } catch {
     return undefined; /* never run here: the health page says so */
   }
@@ -44,4 +44,15 @@ export function save(name, result, now = print()) {
   mkdirSync(DIR, { recursive: true });
   writeFileSync(path.join(DIR, `${name}.json`), JSON.stringify(saved));
   return saved;
+}
+
+/** Git's own folder is the one place that all worktrees share */
+const shared = () =>
+  path.resolve(execFileSync("git", ["rev-parse", "--git-common-dir"], { encoding: "utf8" }).trim(), "health");
+export const loadShared = (name) => load(name, shared());
+
+/** For what every worktree may use, whoever found it out. The last one to write wins. */
+export function saveShared(name, result) {
+  mkdirSync(shared(), { recursive: true });
+  writeFileSync(path.join(shared(), `${name}.json`), JSON.stringify({ ...result, at: Date.now() }));
 }

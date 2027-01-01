@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { insideFunctions, ourFiles, stepsOf } from "./ours.mjs";
 import { readRan } from "./ran.mjs";
 import { BROKEN, covered } from "./read.mjs";
-import { save } from "./saved.mjs";
+import { save, saveShared } from "./saved.mjs";
 
 /** Where the tests and the build leave what ran */
 const RAW = "node_modules/.cache/ran";
@@ -64,8 +64,8 @@ const found = coverage(RAW, `${RAW}/lcov.info`),
   { coverage: floor } = JSON.parse(readFileSync(new URL("limits.json", import.meta.url), "utf8"));
 const result = covered(found, floor);
 save("coverage", { ...result, files: found.files });
-// For `bun run test:near`: which browser tests come past each file
-save("reach", { numbers: {}, reached: found.reached });
+// For `bun run test:near`: which browser tests come past each file. One list for all worktrees
+saveShared("reach", { reached: found.reached });
 console.log(`Coverage: ${result.says}.`);
 if (result.word === BROKEN) {
   console.error(`    Why: a part without a test can break without anyone noticing.\n    Fix: ${result.fix}`);
