@@ -4,9 +4,10 @@ import "./button.css";
 
 /**
  * Main: the one thing to do in a view, never two beside each other. Second: what else can be done there.
+ * Line: opens or plays more of what is here. Round: only a sign, so it needs an aria-label.
  * Own: something with a look of its own, such as a port on the map. It needs its reason in the line above: // own look: <why>
  */
-const LOOKS = { main: "btn btn-main", second: "btn btn-second", own: "" };
+const LOOKS = { main: "btn btn-main", second: "btn btn-second", line: "btn btn-line", round: "btn btn-round", own: "" };
 
 interface Look {
   look: keyof typeof LOOKS;

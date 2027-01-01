@@ -80,8 +80,8 @@
     - paragraph: 38 s → 6 s to export a month of data, measured on my own computer
     - link "Try it":
       - /url: /projects/cimba
-  - group: + See all 8 projects
-  - group: + Play with all nine demos here
+  - group: See all 8 projects
+  - group: Play with all nine demos here
   - paragraph: In harbour
   - heading "Can I do the job you have?" [level=2]
   - paragraph: Say what you need. The projects that used it sail in, best match first.
@@ -110,7 +110,7 @@
       - paragraph: REST APIs Brings the numbers to the dashboard.
   - paragraph: "Not in this one: PostgreSQL (see AI Workspace)."
   - group:
-    - text: – Need something else? Pick single skills
+    - text: Need something else? Pick single skills
     - group "Programming Languages":
       - heading "Programming Languages" [level=3]
       - button "Java" [pressed]

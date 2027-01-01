@@ -65,8 +65,8 @@ export default function ResumeSheet({ open, onClosed }: { open: boolean; onClose
           <h2 id="rs-title">Resume</h2>
           <Save />
           <Button
-            look="own"
-            className="rs-close pressable"
+            look="round"
+
             aria-label="Close resume"
             onClick={() => dialog.current?.close()}
           >

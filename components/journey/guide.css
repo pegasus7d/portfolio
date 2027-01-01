@@ -92,21 +92,11 @@
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
-  .gu-trip {
+  .gu .gu-trip {
     position: relative;
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-2);
     flex: none;
-    min-height: 48px;
     padding: 0 var(--spacing-6) 0 var(--spacing-4);
-    border-radius: var(--radius-full);
     overflow: hidden;
-    background: var(--gold-wash);
-    color: var(--gold);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    font-weight: var(--font-weight-semibold);
   }
   .gu-trip > * {
     position: relative;
@@ -126,10 +116,6 @@
   .gu[data-arming] .gu-trip::before {
     transform: none;
     transition: transform var(--fills) linear;
-  }
-  .gu[data-trip-on] .gu-trip {
-    background: var(--gold);
-    color: var(--gold-ink);
   }
   .gu-next {
     display: flex;
@@ -186,7 +172,7 @@
       left: 32px;
       right: 32px;
     }
-    .gu-trip {
+    .gu .gu-trip {
       padding: 0 var(--spacing-4);
     }
     .gu-trip span {
@@ -272,7 +258,7 @@
       top: -2px;
       margin-left: -3px;
     }
-    .gu-trip {
+    .gu .gu-trip {
       min-height: 40px;
     }
     .gu-next {

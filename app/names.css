@@ -25,6 +25,7 @@
     --glass-dawn: rgba(66, 42, 68, 0.86);
     --glass-dawn-low: rgba(84, 44, 40, 0.88);
     --glass-line: rgba(160, 190, 230, 0.3); /* its edge, before any light falls on it */
+    --chosen: rgba(62, 88, 130, 0.94); /* the lighter glass of what is chosen in a row */
     --glass-chip: rgba(22, 42, 70, 0.94); /* small things: tabs, folds, the names over the ships */
     --pane: linear-gradient(
       180deg,
@@ -45,16 +46,15 @@
     --fill-strong: rgba(255, 255, 255, 0.16);
     --shade: rgba(0, 0, 0, 0.45); /* the shadow of a drawing */
 
-    /* Gold guides, and shows what is chosen. Change --gold and the rest follows. */
+    /* Gold is the light of the lamp: it guides, and filled it is the one button to press. Change --gold and the rest follows. */
     --gold: #ffd79a;
     --gold-bright: #fff3d8;
     --gold-ink: #1c1406; /* words on gold */
     --gold-line: color-mix(in srgb, var(--gold) 50%, transparent);
     --gold-wash: color-mix(in srgb, var(--gold) 16%, transparent);
 
-    /* Blue is for the main action and for links */
+    /* Blue is for links, and for the buttons inside the pictures of products */
     --action: #0071e3;
-    --action-bright: #147ce5;
     --accent: #0a84ff;
     --accent-glow: rgba(59, 130, 246, 0.15);
     --focus: #64a8ff;
@@ -182,7 +182,8 @@
       inset 0 1px 0 color-mix(in srgb, var(--starlight) 32%, transparent), inset 0 0 0 1px var(--line); /* moonlight on the rim of a solid pane */
     --shadow-chip: inset 0 0 0 1px color-mix(in srgb, var(--starlight) 55%, transparent); /* small glass on open water: at least 3 to 1 against it */
     --shadow-float: 0 24px 64px -16px rgba(0, 0, 0, 0.7); /* lies above the page */
-    --shadow-glow: 0 0 32px color-mix(in srgb, var(--gold) 45%, transparent); /* chosen, and lit */
+    --shadow-glow: 0 0 32px color-mix(in srgb, var(--gold) 45%, transparent); /* the lamp is on */
+    --shadow-chosen: inset 0 0 0 2px var(--starlight); /* the bright edge of what is chosen */
   }
 
   /* Screen widths. A media query cannot read a variable, so these are the numbers to type:

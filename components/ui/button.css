@@ -1,10 +1,11 @@
 @layer parts {
-  /* The looks of <Button>: 48 high, round, and it gives way a little under the finger */
+  /* The looks of <Button>: 48 high, round, and it gives way a little under the finger. One file, so every state can be read beside the others */
   .btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: var(--spacing-2);
-    min-height: 3rem;
+    min-height: 48px;
     padding: var(--spacing-2) var(--spacing-6);
     border-radius: var(--radius-full);
     font-size: var(--text-sm);
@@ -12,39 +13,70 @@
     font-weight: var(--font-weight-semibold);
     user-select: none;
     -webkit-user-select: none;
+    cursor: pointer;
     transition:
       transform var(--time-fast) var(--ease-out-strong),
       background-color var(--time-fast) ease,
-      border-color var(--time-fast) ease,
-      box-shadow var(--time-fast) ease;
+      box-shadow var(--time-fast) ease,
+      color var(--time-fast) ease;
   }
-  .btn:active {
+  .btn:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .btn:not([aria-disabled="true"]):active {
     transform: scale(0.97);
   }
   @media (prefers-reduced-motion: reduce) {
-    .btn:active {
+    .btn:not([aria-disabled="true"]):active {
       transform: none;
     }
   }
 
-  /* The one thing to do in a view */
+  /* Main: the lamp is on. The one thing to do in a view */
   .btn-main {
-    color: var(--white);
-    background: var(--action);
-    box-shadow: var(--shadow-shine);
+    background: var(--gold);
+    color: var(--gold-ink);
   }
-  /* What else can be done there */
+  /* Second: what else can be done there */
   .btn-second {
-    color: var(--text-primary);
     background: var(--fill);
     box-shadow: var(--shadow-button);
+    color: var(--text-primary);
+  }
+  /* Line: opens more of what is here. The relative of the main one, with its lamp off */
+  .btn-line {
+    box-shadow: var(--shadow-edge-gold);
+    color: var(--gold);
+  }
+  /* Round: only a sign, such as play and pause */
+  .btn-round {
+    width: 48px;
+    padding: 0;
+    background: var(--glass-chip);
+    box-shadow: var(--shadow-chip);
+    color: var(--gold);
   }
   @media (hover: hover) {
     .btn-main:hover {
-      background: var(--action-bright);
+      background: var(--gold-bright);
+      box-shadow: var(--shadow-glow);
     }
     .btn-second:hover {
-      background: var(--fill);
+      background: var(--fill-strong);
     }
+    .btn-line:hover {
+      background: var(--raised);
+    }
+    .btn-round:hover {
+      background: var(--raised);
+    }
+  }
+  /* Busy: quiet glass. Fading it let the waves shine through its words */
+  .btn[aria-disabled="true"] {
+    background: var(--glass-chip);
+    box-shadow: var(--shadow-edge);
+    color: var(--text-quiet);
+    cursor: default;
   }
 }

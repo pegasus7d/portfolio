@@ -184,6 +184,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
               <h3>{g.label}</h3>
               <div>
                 {g.items.map((skill) => (
+                  // own look: one of thirty small skills, and several can be chosen
                   <Button
                     look="own"
                     key={skill}

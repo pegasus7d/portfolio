@@ -12,6 +12,7 @@ words are the comment above each function. Something shared that is missing here
 | `Button` | Everything one presses, in one place: a button, or with `href` a link that looks like one. | `components/ui/Button.tsx` |
 | `Choices` | A row of buttons where one is chosen. | `components/ui/Choices.tsx` |
 | `Fold` | Something that is folded away until somebody asks for it. `title` is the line to press. | `components/ui/Fold.tsx` |
+| `PlaySign` | The one set of signs for everything that plays | `components/ui/PlaySign.tsx` |
 | `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |
 | `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |
 | `Scene` | The first screen of a page, filled with one still picture of our world. | `components/ui/Scene.tsx` |

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent, ReactNode } from "react";
 import Button from "@/components/ui/Button";
+import PlaySign from "@/components/ui/PlaySign";
 import SmallPicture from "@/components/ui/SmallPicture";
 import { itemAt } from "@/lib/list";
 import { useInView } from "@/hooks/useInView";
@@ -276,7 +277,7 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
         </div>
         <div className="vy-slider">
           <Button
-            look="own"
+            look="round"
             onClick={() => {
               halt.current?.();
               if (touring) sail(Math.round(now.current), 400);
@@ -284,9 +285,7 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
             }}
             aria-label={touring ? "Pause the voyage" : "Play the voyage"}
           >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              {touring ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}
-            </svg>
+            <PlaySign is={touring ? "pause" : "play"} />
           </Button>
           <input
             type="range"

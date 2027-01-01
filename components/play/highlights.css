@@ -124,25 +124,10 @@
     justify-items: end;
     gap: var(--spacing-2);
   }
-  .hl-button {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    min-height: 48px;
-    padding: 0 var(--spacing-4);
-    border-radius: var(--radius-full);
+  /* On the open sky */
+  .hl-box .hl-button {
+    padding-inline: var(--spacing-4);
     background: var(--glass-chip);
-    box-shadow: var(--shadow-edge-gold);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    font-weight: var(--font-weight-semibold);
-    cursor: pointer;
-    transition:
-      background-color var(--time-fast) ease,
-      transform var(--time-fast) var(--ease-out-strong);
-  }
-  .hl-button:active {
-    transform: scale(0.97);
   }
   .hl-button span {
     padding: 0 var(--spacing-2);
@@ -150,10 +135,6 @@
     background: var(--gold-wash);
     line-height: var(--text-sm--line-height);
     color: var(--gold);
-  }
-  .hl-button:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 4px;
   }
   .hl-button i,
   .hl-list i {
@@ -164,7 +145,7 @@
     clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
   }
   @media (hover: hover) {
-    .hl-button:hover {
+    .hl-box .hl-button:hover {
       background: var(--raised);
     }
   }

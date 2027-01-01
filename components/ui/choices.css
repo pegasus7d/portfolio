@@ -1,5 +1,5 @@
 @layer parts {
-  /* A row of buttons where one is chosen: 48 high, round, and gold when chosen. What a row has of its own, such as its
+  /* A row of buttons where one is chosen: 48 high, round, and the chosen one is lighter glass with a bright edge. What a row has of its own, such as its
    columns, stands in the style file of that row, and always wins over this: :where() weighs nothing. */
   :where(.choices) {
     display: flex;
@@ -19,8 +19,14 @@
       color var(--time-fast) ease;
   }
   .choices > button[aria-pressed="true"] {
-    background: var(--gold);
-    color: var(--gold-ink);
+    background: var(--chosen);
+    box-shadow: var(--shadow-chosen);
+    color: var(--text-primary);
+  }
+  @media (hover: hover) {
+    .choices > button[aria-pressed="false"]:hover {
+      background: var(--raised);
+    }
   }
   :where(.choices) > button:focus-visible {
     outline: 2px solid var(--focus);

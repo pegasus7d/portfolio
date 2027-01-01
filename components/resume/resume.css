@@ -48,21 +48,6 @@
     line-height: var(--text-base--line-height);
     font-weight: var(--font-weight-semibold);
   }
-  .rs-close {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radius-full);
-    background: var(--fill);
-    cursor: pointer;
-  }
-  @media (hover: hover) {
-    .rs-close:hover {
-      background: var(--fill-strong);
-    }
-  }
   .rs .btn-main {
     white-space: nowrap;
   }

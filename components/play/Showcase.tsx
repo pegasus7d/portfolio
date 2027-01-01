@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Button from "@/components/ui/Button";
+import PlaySign from "@/components/ui/PlaySign";
 import { wantsCalm } from "@/lib/motion";
 import { onTrip } from "@/components/journey/trip";
 import { tell } from "@/components/world/orders";
@@ -88,14 +89,12 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
         )}
         after={
           <Button
-            look="own"
+            look="round"
             className="sw-pause"
             onClick={() => setPlaying(!playing)}
             aria-label={playing ? "Stop turning" : "Turn by itself"}
           >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              {playing ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}
-            </svg>
+            <PlaySign is={playing ? "pause" : "play"} />
           </Button>
         }
       />

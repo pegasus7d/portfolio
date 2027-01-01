@@ -113,7 +113,7 @@ export default function Highlights({ stage }: { stage: RefObject<HTMLDivElement 
           </section>
         )}
         <Button
-          look="own"
+          look="line"
           ref={button}
           className="hl-button"
           aria-expanded={open}

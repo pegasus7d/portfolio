@@ -227,44 +227,6 @@
     gap: var(--spacing-4);
     margin-top: var(--spacing-4);
   }
-  .fl-do button {
-    min-height: 48px;
-  }
-  .fl-do button {
-    justify-content: center;
-  }
-  /* Switched off it is quiet glass. Fading it let the waves shine through its words */
-  .fl-do button[aria-disabled="true"] {
-    background: var(--glass-chip);
-    box-shadow: var(--shadow-edge);
-    color: var(--text-quiet);
-    cursor: default;
-  }
-  .fl-twist {
-    padding: 0 var(--spacing-6);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-edge-gold);
-    color: var(--gold);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    font-weight: var(--font-weight-semibold);
-    cursor: pointer;
-    transition:
-      background-color var(--time-fast) ease,
-      color var(--time-fast) ease;
-  }
-  .fl-twist[data-next] {
-    background: var(--gold);
-    color: var(--gold-ink);
-  }
-  @media (hover: hover) {
-    .fl-twist:not([aria-disabled="true"])[data-next]:hover {
-      background: var(--gold-bright);
-    }
-    .fl-twist:not([data-next]):not([aria-disabled="true"]):hover {
-      background: var(--gold-wash);
-    }
-  }
   .fl-do a {
     display: inline-flex;
     align-items: center;

@@ -93,16 +93,8 @@
     color: var(--gold);
   }
   .hb-names button[aria-pressed="true"] {
-    background: var(--gold);
-    color: var(--gold-ink);
-    box-shadow: var(--shadow-glow);
-  }
-  .hb-names button[aria-pressed="true"] i {
-    background: color-mix(in srgb, var(--gold-ink) 16%, transparent);
-    color: var(--gold-ink);
-  }
-  .hb-names button[aria-pressed="true"] span {
-    color: var(--gold-ink);
+    background: var(--chosen);
+    box-shadow: var(--shadow-chosen);
   }
   /* Fourth place and below speak more quietly */
   .hb-stage[data-mode="sea"] .hb-names button[data-low]:not([aria-pressed="true"]) {
@@ -321,11 +313,12 @@
       transform var(--time-fast) var(--ease-out-strong);
   }
   .sk:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
   .sk[aria-pressed="true"] {
-    background: var(--gold);
-    color: var(--gold-ink);
+    background: var(--chosen);
+    box-shadow: var(--shadow-chosen);
+    color: var(--text-primary);
     font-weight: var(--font-weight-semibold);
   }
   @media (hover: hover) {

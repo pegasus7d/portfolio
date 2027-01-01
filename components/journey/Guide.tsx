@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Button from "@/components/ui/Button";
+import PlaySign from "@/components/ui/PlaySign";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScroll } from "@/hooks/useScroll";
 import { CHAPTERS, scrollToSectionId } from "@/lib/journey";
@@ -82,10 +83,8 @@ export default function Guide() {
         </span>
       </div>
       {!calm && (
-        <Button look="own" className="gu-trip" onClick={trip ? stop : go}>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            {trip ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}
-          </svg>
+        <Button look="line" className="gu-trip" onClick={trip ? stop : go}>
+          <PlaySign is={trip ? "stop" : "play"} />
           <span>
             {trip ? (
               "Stop"
@@ -104,12 +103,14 @@ export default function Guide() {
           {CHAPTERS.at(at)?.say}
         </p>
       ) : next ? (
+        // own look: the right half of the bar, as wide as its question
         <Button look="own" className="gu-next" onClick={() => scrollToSectionId(next.id)}>
           <small>Next</small>
           <b key={next.id}>{next.question}</b>
           <span aria-hidden="true">&darr;</span>
         </Button>
       ) : (
+        // own look: the right half of the bar, as wide as its question
         <Button look="own" className="gu-next" onClick={() => scrollPageTo(0, gently())}>
           <small>The end</small>
           <b>Back to the start</b>

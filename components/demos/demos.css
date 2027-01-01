@@ -49,10 +49,6 @@
   .demo button {
     cursor: pointer;
   }
-  .demo button:is(:disabled, [aria-disabled="true"]) {
-    opacity: 0.45;
-    cursor: default;
-  }
   .demo button:focus-visible,
   .demo input:focus-visible {
     outline: 2px solid var(--focus);
@@ -147,35 +143,7 @@
     }
   }
   .gd-play {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     flex: none;
-    gap: var(--spacing-2);
-    min-height: 48px;
-    padding: 0 var(--spacing-6);
-    border-radius: var(--radius-full);
-    background: var(--gold);
-    color: var(--gold-ink);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    font-weight: var(--font-weight-semibold);
-    cursor: pointer;
-    transition:
-      transform var(--time-fast) var(--ease-out-strong),
-      background-color var(--time-fast) ease;
-  }
-  .gd-play:active {
-    transform: scale(0.97);
-  }
-  .gd-play:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
-  @media (hover: hover) {
-    .gd-play:hover {
-      background: var(--gold-bright);
-    }
   }
   .gd-steps {
     position: absolute;
@@ -204,7 +172,7 @@
       font-size: var(--text-sm);
       line-height: var(--text-sm--line-height);
     }
-    .gd-play {
+    .gd-bar .gd-play {
       padding: 0 var(--spacing-4);
     }
     .gd-bar[data-playing] .gd-play {

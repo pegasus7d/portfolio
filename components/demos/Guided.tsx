@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import Button from "@/components/ui/Button";
+import PlaySign from "@/components/ui/PlaySign";
 import Safe from "@/components/ui/Safe";
 import { MacPointer } from "@/components/stageshow/kit/pointer";
 import { useWhileInView } from "@/hooks/useInView";
@@ -83,14 +84,12 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
           </span>
         </p>
         <Button
-          look="own"
+          look="line"
           className="gd-play"
           onClick={playing ? stop : () => void play()}
           aria-label={playing ? "Stop" : undefined}
         >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            {playing ? <path d="M3.5 3.5h9v9h-9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}
-          </svg>
+          <PlaySign is={playing ? "stop" : "play"} />
           {playing ? "Stop" : at === "end" ? "Play again" : "Play it for me"}
         </Button>
         {playing && (

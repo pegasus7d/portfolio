@@ -93,6 +93,8 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
   };
   const at = beat?.at ?? 0;
 
+  /** It has gone well. Now the lamp is on the second button: what if something breaks? */
+  const next = !playing && beat !== null && system.run.includes(beat);
   return (
     <div className="fl" data-trip>
       <div className="scene">
@@ -123,6 +125,7 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
                 data-here={(beat !== null && at === i) || undefined}
                 data-seen={seen.includes(i) || undefined}
               >
+                {/* own look: a stop on the way of the light, with its sign and its name */}
                 <Button
                   look="own"
                   onClick={() => show(i)}
@@ -171,16 +174,10 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
           <span key={beat?.say}>{beat?.say ?? "Send something through, and follow the light."}</span>
         </p>
         <div className="fl-do">
-          <Button look="main" busy={playing === "run"} onClick={() => play(which, "run")}>
+          <Button look={next ? "second" : "main"} busy={playing === "run"} onClick={() => play(which, "run")}>
             {system.send}
           </Button>
-          <Button
-            look="own"
-            className="fl-twist"
-            data-next={(!playing && beat !== null && system.run.includes(beat)) || undefined}
-            busy={playing === "twist"}
-            onClick={() => play(which, "twist")}
-          >
+          <Button look={next ? "main" : "line"} busy={playing === "twist"} onClick={() => play(which, "twist")}>
             {system.twist.ask}
           </Button>
           <Link className="on-sea" href={`/projects/${system.slug}`}>

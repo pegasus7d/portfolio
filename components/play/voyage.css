@@ -295,25 +295,7 @@
     margin-top: var(--spacing-4);
   }
   .vy-slider button {
-    display: grid;
-    place-items: center;
     flex: none;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radius-full);
-    background: var(--glass-chip);
-    box-shadow: var(--shadow-chip);
-    color: var(--gold);
-    cursor: pointer;
-  }
-  .vy-slider button:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
-  @media (hover: hover) {
-    .vy-slider button:hover {
-      background: var(--fill-strong);
-    }
   }
   .vy-slider input {
     flex: 1;

@@ -256,7 +256,7 @@
       color: var(--text-primary);
     }
     .contact-link:hover {
-      background: var(--fill);
+      background: var(--fill-strong);
     }
     .card-glow:hover::after {
       opacity: 1;
@@ -601,28 +601,6 @@
     position: absolute;
     right: 12px;
     bottom: 12px;
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radius-full);
-    color: var(--text-soft);
-    cursor: pointer;
-  }
-  .film-pause svg {
-    box-sizing: content-box;
-    padding: var(--spacing-2);
-    border-radius: var(--radius-full);
-    background: var(--raised);
-  }
-  .film-pause:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: -4px;
-  }
-  @media (hover: hover) {
-    .film-pause:hover {
-      color: var(--text-primary);
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .film-pause {

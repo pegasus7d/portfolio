@@ -127,6 +127,7 @@ export default function Navbar() {
       )}
 
       {shown && (
+        // own look: the dark page behind the open menu
         <Button
           look="own"
           ref={shade}
@@ -173,6 +174,7 @@ export default function Navbar() {
             </a>
           </noscript>
 
+          {/* own look: three lines that turn into a cross */}
           <Button
             ref={button}
             look="own"

@@ -11,6 +11,7 @@ export default function Ideas({ ideas }: { ideas: { say: string; more: string }[
     <ol className="id">
       {ideas.map((idea, i) => (
         <li key={idea.say} data-open={open === i || undefined}>
+          {/* own look: a whole row of a list, as wide as the text */}
           <Button look="own" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
             <span aria-hidden="true">{i + 1}</span>
             <b>{idea.say}</b>

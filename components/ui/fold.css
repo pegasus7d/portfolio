@@ -1,44 +1,43 @@
 @layer parts {
-  /* The looks of <Fold>. Gold: a golden line around what you press */
-  .fold > summary {
+  /* The looks of <Fold>. Gold is the gold line of button.css. Words is only a blue line, for a longer version of what stands above it. Both have the plus, which turns */
+  :is(.fold, .fold-words) > summary {
     display: flex;
     align-items: center;
     gap: var(--spacing-2);
     width: fit-content;
-    min-height: 48px;
-    padding: 0 var(--spacing-6);
-    border-radius: var(--radius-full);
-    box-shadow: var(--shadow-edge-gold);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    font-weight: var(--font-weight-semibold);
-    color: var(--gold);
     list-style: none;
     cursor: pointer;
   }
-  .fold > summary::-webkit-details-marker {
+  :is(.fold, .fold-words) > summary::-webkit-details-marker {
     display: none;
   }
-  .fold > summary::before {
-    content: "+";
-    font-size: var(--text-xl);
-    line-height: var(--text-xl--line-height);
+  :is(.fold, .fold-words) > summary::before {
+    /* Drawn, not typed: a screen reader would read a letter aloud */
+    content: "";
+    width: 12px;
+    height: 12px;
+    background:
+      linear-gradient(currentcolor, currentcolor) center / 12px 1.5px no-repeat,
+      linear-gradient(currentcolor, currentcolor) center / 1.5px 12px no-repeat;
+    transition: rotate var(--time-fast) var(--ease-out-strong);
   }
-  .fold[open] > summary::before {
-    content: "\2013";
+  :is(.fold, .fold-words)[open] > summary::before {
+    rotate: 45deg;
   }
-  :where(.fold) > summary:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
+  @media (prefers-reduced-motion: reduce) {
+    :is(.fold, .fold-words) > summary::before {
+      transition: none;
+    }
   }
-
-  /* Words: only a blue line, for a longer version of what stands above it */
   .fold-words > summary {
-    width: fit-content;
-    padding: var(--spacing-2) 0;
+    min-height: 48px;
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
     color: var(--link);
-    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .fold-words > summary:hover {
+      color: var(--link-soft);
+    }
   }
 }

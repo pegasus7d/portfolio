@@ -63,7 +63,7 @@
     background: var(--glass-chip);
     box-shadow: var(--shadow-chip);
   }
-  body:has(.world:not([data-world="flat"])) :is(.fold > summary, .fl-twist:not([data-next])) {
+  body:has(.world:not([data-world="flat"])) :is(.btn-line) {
     background: var(--glass-chip);
   }
 

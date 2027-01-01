@@ -407,11 +407,6 @@
         background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 84%, transparent) 45%, transparent);
         pointer-events: none;
       }
-      & .fl-do button[aria-disabled="true"] {
-        opacity: 1;
-        background: var(--raised);
-        color: var(--text-quiet);
-      }
 
       /* by hand: an upright tablet. It has room for it below the buttons */
       @media (min-width: 768px) and (orientation: portrait) {

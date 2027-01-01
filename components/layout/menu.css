@@ -110,6 +110,11 @@
     padding: var(--spacing-2) var(--spacing-4);
     text-align: center;
   }
+  @media (hover: hover) {
+    .menu-resume:hover {
+      background: var(--starlight);
+    }
+  }
   /* As wide for "Opening…" as for "Resume". :where, so that the width for a finger in app/globals.css still wins */
   :where(.menu-resume) {
     min-width: var(--spacing-24);

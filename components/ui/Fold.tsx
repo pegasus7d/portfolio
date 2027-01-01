@@ -1,8 +1,10 @@
 import type { ReactNode, Ref } from "react";
+import "./button.css";
 import "./fold.css";
 
 /** How the line to press looks. Own: it belongs to a box that gives it a look, like the log under the shop demo */
 const LOOKS = { gold: "fold", words: "fold-words", own: "" };
+const LINES = { gold: "btn btn-line", words: undefined, own: undefined };
 
 interface Props {
   title: ReactNode;
@@ -17,7 +19,7 @@ interface Props {
 export default function Fold({ title, look, className = "", ref, children }: Props) {
   return (
     <details className={`${LOOKS[look]} ${className}`.trim() || undefined} ref={ref}>
-      <summary>{title}</summary>
+      <summary className={LINES[look]}>{title}</summary>
       {children}
     </details>
   );
