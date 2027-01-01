@@ -16,7 +16,7 @@ import { cargo, ropes } from "./ship/cargo.mjs";
 import { deck, mast, side } from "./ship/deck.mjs";
 import { lanterns, overDeck, strings } from "./ship/lights.mjs";
 import { V, atOnce, toolbox } from "./ship/tools.mjs";
-import { table, wheelhouse } from "./ship/wheelhouse.mjs";
+import { wheelhouse } from "./ship/wheelhouse.mjs";
 
 /** What the live ship already knows about its own shape: half its width, and the height of its side, along the ship */
 function measure(body) {
@@ -107,7 +107,6 @@ export async function aboard(all, { ship, turned, eye, look }) {
   deck(tools);
   side(tools);
   wheelhouse(tools);
-  if (ship.room) table(tools);
   mast(tools);
   const stand = cargo(tools);
   ropes(tools);

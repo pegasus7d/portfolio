@@ -223,10 +223,10 @@ window.build = async (name, wide, high, change = {}, before) => {
   const shine = (l) => l.light[0] / l.p.distanceToSquared(scene.eye),
     near = scene.lamps
       .filter((l) => inPicture(l.p).every((v) => v > 0 && v < 1))
-      .reduce((best, l) => (shine(l) > shine(best) ? l : best));
+      .sort((a, b) => shine(b) - shine(a))[0];
   return {
     light: inPicture(scene.lamp),
-    flame: inPicture(near.p),
+    flame: near ? inPicture(near.p) : [-1, -1],
     triangles: packed.count,
     lamps: scene.lamps.length,
     rounds,

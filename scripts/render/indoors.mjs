@@ -8,6 +8,7 @@ import { fleet } from "./fleet.mjs";
 import { TOP, desk, inkwell, mug, oilLamp, olderLogs } from "./keeper/desk.mjs";
 import { logbook } from "./keeper/logbook.mjs";
 import { room } from "./keeper/room.mjs";
+import { clock, shelf } from "./keeper/wall.mjs";
 import { sea } from "./shapes.mjs";
 import { V, atOnce, toolbox } from "./ship/tools.mjs";
 
@@ -35,9 +36,11 @@ export async function indoors(all, { lamp, eye, look }) {
     tools = toolbox(all, {}, frame.matrixWorld.clone(), { beam: nothing, edge: nothing, lamps });
   room(tools);
   desk(tools);
-  oilLamp(tools.stand(0.6, TOP, -1.42, 0.5, 1.25), tools, lamp);
-  logbook(tools.stand(0.06, TOP, -1.27, 0.07, 1.1), tools);
-  inkwell(tools.stand(0.43, TOP, -1.53), tools);
+  oilLamp(tools.stand(0.62, TOP, -1.34, 0.5, 1.3), tools, lamp);
+  logbook(tools.stand(0.06, TOP, -1.28, 0.07, 1.3), tools);
+  inkwell(tools.stand(0.34, TOP, -1.58, 0, 1.1), tools);
+  clock(tools, 0.41, 1.72);
+  shelf(tools, 0.84, 1.36);
   mug(tools.stand(-0.62, TOP, -1.3, 2.4), tools);
   olderLogs(tools.stand(-0.66, TOP, -1.62, 0.18), tools);
 

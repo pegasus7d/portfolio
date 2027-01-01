@@ -18,21 +18,24 @@ function written(chance, from, to, z) {
     line = [];
   const size = 0.0036;
   while (x < to) {
-    const letters = 3 + Math.floor(chance() * 7);
+    const letters = 2 + Math.floor(chance() * 8);
     for (let l = 0; l < letters && x < to; l++) {
-      const tall = chance() > 0.78 ? 2.3 : 1,
-        below = chance() > 0.88 ? 1.9 : 1,
-        wide = size * (0.9 + chance() * 0.5);
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * Math.PI * 2,
-          up = Math.sin(a);
-        line.push([x + (i / 7) * wide + Math.cos(a) * size * 0.35, z - up * size * (up > 0 ? tall : below * 0.55)]);
+      const kind = chance(),
+        tall = kind > 0.76 ? 2 + chance() * 0.7 : 0.8 + chance() * 0.45,
+        below = kind < 0.14 ? 2 + chance() * 0.6 : 0.5,
+        // Some letters are round, others only a stroke
+        round = chance() > 0.45 ? 0.42 : 0.12,
+        wide = size * (0.7 + chance() * 0.75);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2,
+          up = Math.sin(a) * size * (Math.sin(a) > 0 ? tall : below);
+        line.push([x + (i / 8) * wide + Math.cos(a) * size * round + up * 0.38, z - up]);
       }
       x += wide;
     }
     words.push(line);
     line = [];
-    x += size * (1.6 + chance());
+    x += size * (1.3 + chance() * 1.4);
   }
   return words;
 }
@@ -98,7 +101,7 @@ export function logbook(on, { thing, varied, chance }, { ribbon = true } = {}) {
         ),
       ),
       "cloth",
-      [0.34, 0.03, 0.022],
+      [0.24, 0.024, 0.02],
       on(0, 0, 0),
     );
 }
