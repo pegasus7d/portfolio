@@ -16,26 +16,25 @@ export interface Tour {
 
 export const TOURS = {
   cimba: {
-    shows: ".ws-pane",
+    shows: ".tale-stage",
     moments: [
-      { press: "Connect all", say: "A shop connects the apps it already uses.", look: 600 },
-      { press: "Ask a question", say: "Its data is ready to answer questions.", look: 700 },
-      { press: "Which regulars", say: "The owner asks in plain English. No spreadsheet and no code.", look: 3200 },
-      { press: "Write to them", say: "The AI found six customers. It offers to write to them.", look: 2400 },
-      { press: "Farid", say: "The owner decides who gets it. The AI only suggests.", look: 1800 },
-      { press: "Approve and", say: "Nothing is sent until a person says yes.", look: 2600 },
-      { press: "Switch off", say: "Now something breaks: a server is switched off half way.", look: 1800 },
-      { press: "See the results", say: "The other server took over. Everyone got one message, not two.", look: 2400 },
+      { press: "Who stopped", say: "The owner asks in plain English. No spreadsheet and no code.", look: 2600 },
+      { press: "Not Elena", say: "The AI suggests, and a person knows better.", look: 2200 },
+      { press: "Yes, send", say: "Nothing goes out without a yes.", look: 2600 },
+      {
+        press: "Look again",
+        say: "Half way a server stops, and another one takes over. Who will come back?",
+        look: 2600,
+      },
     ],
     meaning: "A shop owner goes from a question to a finished job in one place, and stays in control the whole way.",
   },
   integrations: {
-    shows: ".sb-hub",
+    shows: ".tale-stage",
     moments: [
-      { press: "Google Ads", say: "A company connects the place it buys ads.", look: 2600 },
-      { press: "Shopify", say: "Then its shop. Now one question can use both.", look: 3200 },
-      { press: "Ask it to change", say: "Someone asks the AI to change something in the shop.", look: 2400 },
-      { press: "Change Shopify", say: "It was not allowed to. Only an admin can switch that on.", look: 2400 },
+      { press: "The beach", say: "Most people would pick this one.", look: 2800 },
+      { press: "Ask my shop", say: "Now one question uses both apps.", look: 5600 },
+      { press: "Make all", say: "And if somebody asks for too much?", look: 2600 },
     ],
     meaning: "The AI can use a company's real data, and the company decides exactly what it may touch.",
   },

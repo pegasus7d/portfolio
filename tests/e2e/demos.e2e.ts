@@ -39,27 +39,37 @@ test("a press on the demo stops the hand", async ({ page }) => {
   await page.goto("/projects/cimba");
   const demo = demoOn(page);
   await demo.getByRole("button", { name: "Play it for me" }).click();
-  await expect(demo.getByRole("button", { name: "Stop" })).toBeVisible();
+  await expect(demo.getByRole("button", { name: "Stop", exact: true })).toBeVisible();
   // by class: any empty spot in the demo will do
-  await demo.locator(".ws-pane").click({ position: { x: 4, y: 4 } });
+  await demo.locator(".tale-picture").click({ position: { x: 4, y: 4 } });
   await expect(demo.getByRole("button", { name: "Play it for me" })).toBeVisible();
 });
 
 /** The moment when a visitor stops the hand, how the page looks then, and what must not happen any more */
 const STOPS = [
-  { when: "before it has begun", path: "/projects/cimba", moment: ".gd-bar[data-playing]", not: "Connecting…" },
+  {
+    when: "before it has begun",
+    path: "/projects/cimba",
+    moment: ".gd-bar[data-playing]",
+    not: "Six regulars have not ordered this month.",
+  },
   {
     when: "while it reaches for a button",
     path: "/projects/cimba",
-    moment: ".ws-hand[style*=translate]",
-    not: "Connecting…",
+    moment: ".gd-hand[style*=translate]",
+    not: "Six regulars have not ordered this month.",
   },
-  { when: "while it presses", path: "/projects/cimba", moment: ".ws-hand[data-press]", not: "Connecting…" },
+  {
+    when: "while it presses",
+    path: "/projects/cimba",
+    moment: ".gd-hand[data-press]",
+    not: "Six regulars have not ordered this month.",
+  },
   {
     when: "while it waits for a button that is not there yet",
     path: "/projects/cimba",
-    moment: ".gd-bar p span:text-is('Its data is ready to answer questions.')",
-    not: "Pick a question.",
+    moment: ".gd-bar p span:text-is('Half way a server stops, and another one takes over. Who will come back?')",
+    not: "mugs are warm again.",
   },
   {
     when: "while it pulls a slider",
@@ -77,9 +87,9 @@ for (const { when, path, moment, not } of STOPS) {
     await bringUp(demo);
     await page.clock.pauseAt(60_000);
     await demo.getByRole("button", { name: "Play it for me" }).click();
-    for (let step = 0; step < 400 && !(await now.count()); step++) await page.clock.runFor(20);
+    for (let step = 0; step < 400 && !(await now.count()); step++) await page.clock.runFor(50);
     await expect(now.first(), "The hand never got to this moment, so this test saw nothing").toBeAttached();
-    await demo.getByRole("button", { name: "Stop" }).click();
+    await demo.getByRole("button", { name: "Stop", exact: true }).click();
     await page.clock.runFor(8000);
     await expect(demo.getByRole("button", { name: "Play it for me" })).toBeVisible();
     await expect(
@@ -98,7 +108,7 @@ test("a hand that finds no button gives up, and says where to repair it", async 
   const rename = () =>
     demo.evaluate((el) => {
       for (const b of el.querySelectorAll("button"))
-        if (b.textContent.startsWith("Connect all")) b.textContent = "Something else";
+        if (b.textContent.startsWith("Who stopped")) b.textContent = "Something else";
     });
   await playUntil(
     page,
@@ -109,7 +119,7 @@ test("a hand that finds no button gives up, and says where to repair it", async 
     },
     "The hand looks for its button for ever.",
   );
-  expect(troubles.join()).toContain('no button starts with "Connect all"');
+  expect(troubles.join()).toContain('no button starts with "Who stopped"');
   troubles.length = 0;
 });
 

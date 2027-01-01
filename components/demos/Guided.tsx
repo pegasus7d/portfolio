@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import Safe from "@/components/ui/Safe";
+import { MacPointer } from "@/components/stageshow/kit/pointer";
 import { useWhileInView } from "@/hooks/useInView";
 import { playTour } from "./player";
 import { isTour, TOURS } from "./tours";
@@ -84,16 +85,8 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
           <i className="gd-steps" aria-hidden="true" style={{ transform: `scaleX(${(at + 1) / moments.length})` }} />
         )}
       </div>
-      <span ref={hand} className="ws-hand" data-on={playing || undefined} aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24">
-          <path
-            d="M5 2l14 11-6.4 1L9.4 20z"
-            fill="var(--paper-ink)"
-            stroke="var(--white)"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-        </svg>
+      <span ref={hand} className="gd-hand" data-on={playing || undefined} aria-hidden="true">
+        <MacPointer />
       </span>
       {/* A new key puts the demo back to its beginning before each run */}
       <Safe key={run} room={`demo-${tour}`} say="This demo stopped working">

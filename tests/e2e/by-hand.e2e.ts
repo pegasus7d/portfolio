@@ -17,62 +17,6 @@ const keyboardIsIn = (page: Page, when: string) =>
     )
     .toBe(true);
 
-test.describe("the shop", () => {
-  test("a message goes only to the people who were picked, in the visitor's own words", async ({ page }) => {
-    await page.clock.install();
-    await page.goto("/projects/cimba");
-    const demo = demoOn(page);
-    await press(page, "Connect all three");
-    await page.clock.runFor(2000);
-    await press(page, "Ask a question");
-    await press(page, "What sold best this week?");
-    await page.clock.runFor(1500);
-    await expect(demo.getByText("Maple candles sold best this week")).toBeVisible();
-    await press(page, "Write to them for me");
-    await demo.getByRole("textbox").fill("Hello {name}, the candles are back.");
-    for (const name of ["Asha", "Ben", "Carla", "Dev", "Elena"]) await press(page, name);
-    await expect(demo.getByText("First one: “Hello Farid, the candles are back.”")).toBeVisible();
-    await press(page, "Farid");
-    await expect(demo.getByRole("button", { name: "Choose someone first" })).toBeDisabled();
-    await press(page, "Farid");
-    await press(page, "Approve and send 1");
-    await page.clock.runFor(1500);
-    await expect(demo.getByText("Delivered once, by server A")).toHaveCount(1);
-    // Sending again, now with a server that fails
-    await press(page, "Send again and switch it off");
-    await press(page, "Switch off server A");
-    await page.clock.runFor(3500);
-    await expect(demo.getByText("Delivered once, by server B")).toHaveCount(1);
-    await press(page, "See the results");
-    await press(page, "Refresh");
-    await expect(demo.getByText("Up to date.")).toBeVisible();
-    // Looking back at an earlier step changes nothing
-    await demo.getByRole("navigation", { name: "Demo steps" }).getByRole("button", { name: "Ask" }).click();
-    await expect(demo.getByText("Step 2 of 5")).toBeVisible();
-    await demo.getByRole("navigation", { name: "Demo steps" }).getByRole("button", { name: "Results" }).click();
-    await press(page, "Start the day again");
-    await expect(demo.getByText("Step 1 of 5")).toBeVisible();
-  });
-});
-
-test("an app can be unplugged again, and an admin decides what the AI may see", async ({ page }) => {
-  await page.clock.install();
-  await page.goto("/projects/integrations");
-  const demo = demoOn(page),
-    said = (words: string) => expect(demo.getByText(words)).toBeVisible();
-  await press(page, "Slack");
-  await page.clock.runFor(4000);
-  await said("What are people asking about today?");
-  await press(page, "Google Ads");
-  await press(page, "Shopify");
-  await page.clock.runFor(4000);
-  await said("Did the ads pay for themselves?");
-  await press(page, "Shopify");
-  await said("Which campaign costs the most per sale?");
-  await demo.getByRole("switch", { name: "See Google Ads" }).click();
-  await said("I cannot see Google Ads. An admin switched that off.");
-});
-
 test("the judge can be tried again from the start, and a wrong mark costs a point", async ({ page }) => {
   await page.clock.install();
   await page.goto("/projects/ask-cimba-tests");
@@ -146,30 +90,6 @@ for (const { what, path, which = 0, first, press: name, then } of BUSY)
     await page.keyboard.press("Enter");
     expect(await demo.innerHTML(), "A press on a busy button should change nothing").toBe(before);
   });
-
-test("the keyboard stays in the shop from the first button to the last", async ({ page }) => {
-  await page.clock.install();
-  await page.goto("/projects/cimba");
-  const demo = demoOn(page),
-    button = (name: string | RegExp) => demo.getByRole("button", { name });
-  await button("Connect all three").press("Enter");
-  await expect(button("Connecting…")).toBeFocused();
-  await page.clock.runFor(2000);
-  await expect(button("Ask a question")).toBeFocused();
-  await page.keyboard.press("Enter");
-  await button("What sold best this week?").press("Enter");
-  await expect(button("What sold best this week?")).toBeFocused();
-  await page.clock.runFor(1500);
-  await expect(button("Write to them for me")).toBeVisible();
-  await keyboardIsIn(page, "when the answer came");
-  await button("Write to them for me").press("Enter");
-  await button("Approve and send 6").press("Enter");
-  await button("Switch off server A").press("Enter");
-  await expect(button("Server A is off")).toBeFocused();
-  await page.clock.runFor(10_000);
-  await expect(button("See the results")).toBeVisible();
-  await keyboardIsIn(page, "when all was sent");
-});
 
 test("after an answer is judged the keyboard goes on to what comes next", async ({ page }) => {
   await page.clock.install();

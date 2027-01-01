@@ -16,13 +16,13 @@ import "./playground.css";
 const DEMOS: Filled<{ slug: TourName; name: string; Play: ComponentType; hash?: string }> = [
   {
     slug: "cimba",
-    name: "Run a shop",
-    Play: dynamic(() => again(() => import("@/components/demos/Workspace")), { ssr: false }),
+    name: "Find the cold mugs",
+    Play: dynamic(() => again(() => import("@/components/demos/Mugs")), { ssr: false }),
   },
   {
     slug: "integrations",
-    name: "Plug in apps",
-    Play: dynamic(() => again(() => import("@/components/demos/Switchboard")), { ssr: false }),
+    name: "Pick the right ad",
+    Play: dynamic(() => again(() => import("@/components/demos/Hats")), { ssr: false }),
   },
   {
     slug: "ask-cimba-tests",

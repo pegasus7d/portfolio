@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { demoOn, expect, jumpTo, loseTheCode, playUntil, test } from "./site";
+import { demoOn, expect, jumpTo, loseTheCode, test } from "./site";
 
 /** What a visitor gets when something breaks. The errors in the console are part of these tests, so each one takes them out again. */
 
@@ -12,8 +12,8 @@ function reportsOf(page: Page) {
   return sent;
 }
 
-/** Words that only stand in the code of the shop */
-const SHOP = "Which regulars have not ordered this month?";
+/** Words that only stand in the code of the café */
+const SHOP = "Your mug misses you.";
 /** What a reader gets in the place of a part whose code did not arrive */
 const missing = (part: Locator) => ({
   words: part.getByRole("status").filter({ hasText: "This part did not load." }),
@@ -39,7 +39,7 @@ async function newPages(page: Page) {
 
 /** The parts that load later, and something a visitor can use in each once it is there */
 const LATE = [
-  { part: "a demo", path: "/projects/cimba", words: SHOP, place: "Try AI Workspace", back: "Connect all three" },
+  { part: "a demo", path: "/projects/cimba", words: SHOP, place: "Try AI Workspace", back: "Who stopped coming?" },
   {
     part: "the film story",
     path: "/projects/ai-video-studio",
@@ -103,13 +103,13 @@ test("the demos on the home page say so too, and one that is missing leaves the 
   await missing(fold).button.click();
   const tabs = page.getByRole("group", { name: "Choose a demo" });
   await expect(tabs).toBeVisible();
-  await expect(missing(fold).words, "The shop is missing, and nobody says so").toBeVisible();
+  await expect(missing(fold).words, "The café is missing, and nobody says so").toBeVisible();
   await tabs.getByRole("button", { name: "Judge an AI" }).click();
   await expect(missing(fold).button).toHaveCount(0);
-  await tabs.getByRole("button", { name: "Run a shop" }).click();
+  await tabs.getByRole("button", { name: "Find the cold mugs" }).click();
   shop.back();
   await missing(fold).button.click();
-  await expect(demoOn(page).getByRole("button", { name: "Connect all three" })).toBeVisible();
+  await expect(demoOn(page).getByRole("button", { name: "Who stopped coming?" })).toBeVisible();
   troubles.length = 0;
 });
 
@@ -193,18 +193,6 @@ test("a demo that a newer version of the site took away brings a new page", asyn
   const asked = await newPages(page);
   await missing(shop).button.click();
   await expect.poll(asked, "The file is gone for good, so only a new page helps").toBe(1);
-  troubles.length = 0;
-});
-
-test("without the drawing of the phone the day in the shop goes on", async ({ page, troubles }) => {
-  const code = await loseTheCode(page, "wa-thread");
-  await page.clock.install();
-  await page.goto("/projects/cimba");
-  const shop = page.getByRole("region", { name: "Try AI Workspace" });
-  await shop.getByRole("button", { name: "Play it for me" }).click();
-  await playUntil(page, 120, () => shop.getByText("What this means").isVisible(), "The day in the shop never ends.");
-  expect(code.times(), "The drawing was never asked for, so this test saw nothing").toBeGreaterThan(0);
-  await expect(missing(shop).button).toHaveCount(0);
   troubles.length = 0;
 });
 

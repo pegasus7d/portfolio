@@ -1,0 +1,218 @@
+/* Nadia's hats: two photos and the hats they sold, on a wooden table */
+.ht-app {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  color: var(--text-soft);
+  opacity: 0.55;
+  transition: opacity var(--time-normal) ease;
+}
+.ht-app img {
+  width: 16px;
+  height: 16px;
+  filter: grayscale(1);
+  transition: filter var(--time-normal) ease;
+}
+.ht-app[data-on] {
+  opacity: 1;
+}
+.ht-app[data-on] img {
+  filter: none;
+}
+.ht-talk {
+  /* It begins at the top, and once it is full the newest words stay and the oldest leave */
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: var(--spacing-6);
+  mask-image: linear-gradient(transparent, #000 var(--spacing-8));
+  overflow: hidden;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+.ht-talk .ss-thread {
+  --ss-thread-size: 1em;
+  flex: none;
+  line-height: inherit;
+}
+/* Takes the free room below the words, as long as there is some */
+.ht-talk::after {
+  content: "";
+  flex: 1;
+}
+.ht-talk b {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+/* What an admin allows. It opens in the talk, where the AI says no */
+.ht-rules {
+  display: none;
+  margin-top: var(--spacing-4);
+  gap: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-box);
+  background: var(--fill);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+.ht-rules[data-on] {
+  display: grid;
+  animation: ht-in var(--time-slow) var(--ease-out-strong);
+}
+@keyframes ht-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.ht-rules > div {
+  display: flex;
+  justify-content: space-between;
+}
+.ht-rules dd {
+  color: var(--bad-soft);
+  font-weight: var(--font-weight-semibold);
+}
+.ht-rules dd[data-yes] {
+  color: var(--good);
+}
+/* by hand: the wood of a table, lit by a lamp from above */
+.tale-picture:has(.ht-table) {
+  background:
+    radial-gradient(80% 70% at 70% 8%, color-mix(in srgb, var(--gold) 34%, transparent), transparent 75%),
+    repeating-linear-gradient(90deg, rgba(20, 9, 3, 0.55) 0 2px, transparent 2px 116px),
+    linear-gradient(#70492a, #352012);
+}
+.ht-table {
+  /* by hand: straw and its ribbon, then the paint of the two photos */
+  --ht-white: #fff3d6;
+  --ht-straw: #e3b866;
+  --ht-ribbon: #8a3b2e;
+  --ht-evening: #ffb46b;
+  --ht-sun: #fff0c9;
+  --ht-sea: #2d86a8;
+  --ht-foam: #bfe6ee;
+  --ht-sand: #f0d29a;
+  --ht-wall: #9fb0c2;
+  --ht-floor: #8496aa;
+  --ht-shadow: #63758a;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-6);
+  height: 100%;
+  padding: var(--spacing-8) var(--spacing-8) var(--spacing-10) var(--spacing-4);
+}
+.ht-ad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+/* by hand: a printed photo, a little askew */
+.ht-print {
+  padding: var(--spacing-2) var(--spacing-2) var(--spacing-3);
+  background: #fbf6ea;
+  color: var(--paper-ink);
+  border-radius: 3px;
+  box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.7);
+  transform: rotate(-1.5deg);
+  transition:
+    transform var(--time-slow) var(--ease-out-strong),
+    box-shadow var(--time-slow) ease,
+    filter var(--time-slow) ease;
+}
+.ht-ad + .ht-ad .ht-print {
+  transform: rotate(1.5deg);
+}
+.ht-print svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.98;
+}
+.ht-print b {
+  display: block;
+  margin: var(--spacing-3) var(--spacing-1) 0;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+.ht-print p {
+  margin-inline: var(--spacing-1);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  min-height: 1.5rem;
+}
+/* Until the hats come, the photos have the whole table */
+.ht-ad:is([data-look="nothing"], [data-look="taps"]) .ht-print {
+  transform: translateY(36px) rotate(-3deg) scale(1.1);
+}
+.ht-ad + .ht-ad:is([data-look="nothing"], [data-look="taps"]) .ht-print {
+  transform: translateY(56px) rotate(2.5deg) scale(1.1);
+}
+.ht-ad[data-best] .ht-print {
+  box-shadow: var(--shadow-glow);
+}
+.ht-ad[data-best]:is([data-look="sold"], [data-look="kept"]) .ht-print {
+  transform: translateY(-6px);
+}
+.ht-ad[data-look="kept"]:not([data-best]) .ht-print {
+  filter: brightness(0.6);
+}
+.ht-hats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-3) var(--spacing-2);
+}
+.ht-hats svg {
+  width: 100%;
+  max-width: 56px;
+  overflow: visible;
+  opacity: 0;
+  transform: translateY(-28px);
+  /* by hand: a hat lies on the table */
+  filter: drop-shadow(0 5px 3px rgba(0, 0, 0, 0.5));
+  transition:
+    transform var(--time-slow) var(--ease-out-strong),
+    opacity var(--time-normal) ease;
+  transition-delay: calc(var(--n) * 50ms);
+}
+.ht-hats [data-state="here"] {
+  opacity: 1;
+  transform: none;
+}
+.ht-hats [data-state="back"] {
+  opacity: 0.14;
+  transform: translate(6px, 12px) rotate(26deg);
+}
+@media (max-width: 767px) {
+  .ht-table {
+    gap: var(--spacing-4);
+    padding: var(--spacing-3) var(--spacing-4) var(--spacing-14);
+  }
+  .ht-ad {
+    gap: var(--spacing-3);
+  }
+  /* There is no room to spare here, so the photos keep their place */
+  .ht-ad:is([data-look="nothing"], [data-look="taps"]) .ht-print {
+    transform: translateY(10px) rotate(-2deg) scale(1.04);
+  }
+  .ht-ad + .ht-ad:is([data-look="nothing"], [data-look="taps"]) .ht-print {
+    transform: translateY(18px) rotate(1.5deg) scale(1.04);
+  }
+  .ht-print svg {
+    aspect-ratio: 1.75;
+  }
+  .ht-hats {
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--spacing-2) var(--spacing-1);
+  }
+  .ht-talk {
+    flex: none;
+    height: 172px;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+}

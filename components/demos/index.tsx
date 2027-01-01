@@ -8,8 +8,8 @@ import Guided, { GuidedFor } from "./Guided";
 
 /** Each demo is its own download, so a project page only brings the one it shows. Their styles come with Guided. */
 const DEMOS: Partial<Record<string, ComponentType>> = {
-  cimba: dynamic(() => again(() => import("./Workspace"))),
-  integrations: dynamic(() => again(() => import("./Switchboard"))),
+  cimba: dynamic(() => again(() => import("./Mugs"))),
+  integrations: dynamic(() => again(() => import("./Hats"))),
   "ask-cimba-tests": dynamic(() => again(() => import("./Judge"))),
   "usage-insights": dynamic(() => again(() => import("./Week"))),
   intentflow: dynamic(() => again(() => import("./Compile"))),

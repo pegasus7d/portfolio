@@ -1,0 +1,31 @@
+/* The apps behind the Integrations page: all in one size, as many rows as the screen needs */
+.apps {
+  margin-top: var(--spacing-6);
+}
+.apps figcaption {
+  text-align: center;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--text-quiet);
+}
+.apps ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-3);
+}
+/* Many of these logos are dark, so each one lies on a light tile */
+.apps li {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-8);
+  height: var(--spacing-8);
+  border-radius: var(--radius-small);
+  background: var(--paper);
+}
+.apps img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}

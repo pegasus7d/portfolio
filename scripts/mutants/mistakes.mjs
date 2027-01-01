@@ -547,11 +547,11 @@ export const MISTAKES = [
     test: "what takes less time is done first",
   },
   {
-    name: "the shop sends to people who were not picked",
-    file: "components/demos/Workspace.tsx",
-    from: "const list = PEOPLE.filter((p) => !skip.includes(p));",
-    to: "const list = PEOPLE.filter(() => true);",
-    test: "a message goes only to the people who were picked",
+    name: "the café writes to somebody who was left out",
+    file: "components/demos/Mugs.tsx",
+    from: "all || who !== MOVED",
+    to: "all || who",
+    test: "the story of AI Workspace, by keyboard: Not Elena",
   },
   {
     name: "a plan runs without a yes",
