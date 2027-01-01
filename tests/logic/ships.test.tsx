@@ -8,14 +8,7 @@ test("every project has its ship", () => {
     expect(renderToStaticMarkup(<Aboard slug={slug} />), slug).toContain(`/world/${slug}-wide-`);
 });
 
-test("a project without a ship stops us here, and for a visitor the page goes on without a picture", () => {
-  const { env } = process as { env: Record<string, string | undefined> },
-    mode = env.NODE_ENV;
+// What a visitor gets then stands in problems.test.ts: it is reported, and that counts for the whole run
+test("a project without a ship stops us here", () => {
   expect(() => renderToStaticMarkup(<Aboard slug="new" />)).toThrow('The project "new" has no ship');
-  env.NODE_ENV = "production";
-  try {
-    expect(renderToStaticMarkup(<Aboard slug="new" />)).toBe("");
-  } finally {
-    env.NODE_ENV = mode;
-  }
 });
