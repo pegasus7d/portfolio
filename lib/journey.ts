@@ -1,4 +1,5 @@
 import type { Filled } from "./list";
+import { scrollPageBy, scrollToPart } from "./scroll";
 
 /**
  * Single-page guided flow: section order, questions, and the pace of the guided trip.
@@ -43,13 +44,11 @@ export function dispatchJourney(detail: JourneyDetail) {
   );
 }
 
-export function scrollToSectionId(
-  id: JourneyStepId,
-  behavior: ScrollBehavior = "smooth",
-) {
+/** For a button that leads to a section. A link does this by itself. */
+export function scrollToSectionId(id: JourneyStepId) {
   const el = document.getElementById(id);
   if (!el) return;
-  el.scrollIntoView({ behavior, block: "start" });
+  scrollToPart(el, "smooth");
   // A link writes the address by itself, a button does not
   window.history.replaceState(window.history.state, "", `/${window.location.search}#${id}`);
   settleOn(id);
@@ -90,7 +89,7 @@ export function settleOn(id: string, past?: number) {
   const fix = () => {
     // Asked again each time: a placeholder may have been replaced by the real section
     const el = document.getElementById(id), off = el ? offBy(el) + (past ?? 0) : 0;
-    if (Math.abs(off) > (back ? 1 : 4)) window.scrollBy({ top: off, behavior: "instant" });
+    if (Math.abs(off) > (back ? 1 : 4)) scrollPageBy(off);
   };
   // Wait for a smooth scroll to finish before correcting it. A return does not glide: the browser may still go to the
   // section in the address by itself, and that is put right before anyone sees it.

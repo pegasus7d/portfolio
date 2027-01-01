@@ -44,7 +44,7 @@ words are the comment above each function. Something shared that is missing here
 | `SCROLL_SPY_IDS` | Sections the menu and the address follow | `lib/journey.ts` |
 | `JOURNEY_EVENT` |  | `lib/journey.ts` |
 | `dispatchJourney` |  | `lib/journey.ts` |
-| `scrollToSectionId` |  | `lib/journey.ts` |
+| `scrollToSectionId` | For a button that leads to a section. | `lib/journey.ts` |
 | `restOf` | Where the page stands when a chapter has been reached. | `lib/journey.ts` |
 | `chapterHere` | The chapter the reader is in: the last one whose top is above the middle of the screen | `lib/journey.ts` |
 | `placeNow` | The place of the reader right now | `lib/journey.ts` |
@@ -59,6 +59,10 @@ words are the comment above each function. Something shared that is missing here
 | `penFor` | A square to draw on that is not on the page, for pictures made in code. | `lib/pen.ts` |
 | `report` | Sends one line about a problem to our own server log (app/api/problem). | `lib/report.ts` |
 | `runScene` | Runs a 3D scene: loads it shortly before it is needed, draws only while it is on screen, lowers its own sharpness to stay smooth, and gives up politely. | `lib/scene.ts` |
+| `scrollPageTo` | Goes to a height of the page, in pixels from its top | `lib/scroll.ts` |
+| `scrollPageBy` | Goes this many pixels further down, or up when it is less than 0 | `lib/scroll.ts` |
+| `scrollToPart` | Brings the beginning of a part to the top, just below the menu | `lib/scroll.ts` |
+| `gently` | For a move that the visitor should see. | `lib/scroll.ts` |
 | `siteFrom` | Canonical origin for Open Graph, sitemap, robots, and JSON-LD. | `lib/site.ts` |
 | `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
 | `siteUrlObject` | The same, for places that want a URL and not a text | `lib/site.ts` |

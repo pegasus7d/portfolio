@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScroll } from "@/hooks/useScroll";
 import { CHAPTERS, scrollToSectionId } from "@/lib/journey";
+import { gently, scrollPageTo } from "@/lib/scroll";
 import Lit from "@/components/world/Lit";
 import { offerTrip, startTrip, whereabouts } from "./trip";
 import "@/components/world/boxes.css";
@@ -55,7 +56,7 @@ export default function Guide() {
       )}
       {trip ? <p key={at} aria-live="polite">{CHAPTERS.at(at)?.say}</p>
         : next ? <button type="button" className="gu-next" onClick={() => scrollToSectionId(next.id)}><small>Next</small><b key={next.id}>{next.question}</b><span aria-hidden="true">&darr;</span></button>
-        : <button type="button" className="gu-next" onClick={() => window.scrollTo({ top: 0, behavior: calm ? "instant" : "smooth" })}><small>The end</small><b>Back to the start</b><span aria-hidden="true">&uarr;</span></button>}
+        : <button type="button" className="gu-next" onClick={() => scrollPageTo(0, gently())}><small>The end</small><b>Back to the start</b><span aria-hidden="true">&uarr;</span></button>}
     </aside>
   );
 }

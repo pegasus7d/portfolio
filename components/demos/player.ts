@@ -1,5 +1,5 @@
 import { holds } from "@/lib/invariant";
-import { wantsCalm } from "@/lib/motion";
+import { gently, scrollPageBy } from "@/lib/scroll";
 import type { Tour } from "./tours";
 
 /** The hour the week demo is about, as a share of its slider */
@@ -18,7 +18,7 @@ async function reveal(things: (HTMLElement | null | undefined)[]) {
   for (const b of rest) { const a = Math.min(from, b.top), z = Math.max(to, b.bottom); if (z - a <= bottom - top) { from = a; to = z; } }
   const move = to - from > bottom - top || from < top ? from - top : to > bottom ? to - bottom : 0;
   if (Math.abs(move) < 8) return;
-  window.scrollBy({ top: move, behavior: wantsCalm() ? "instant" : "smooth" });
+  scrollPageBy(move, gently());
   await wait(Math.min(900, 420 + Math.abs(move) * 0.6));
 }
 

@@ -21,4 +21,21 @@ export const oneWayRules = {
       },
     };
   }),
+
+  "one-scroller": rule({
+    moves: say("This scrolls the page by itself ({{what}}).", "Seven places did this on 1 Jan 2027, each with its own words. When the page jumped, nobody knew which one had done it, and one of them forgot people who want less motion.", "Use scrollPageTo, scrollPageBy or scrollToPart from @/lib/scroll, and gently() for a move the visitor should see. To bring someone to a chapter, use scrollToSectionId from @/lib/journey."),
+  }, (context) => {
+    if (isFile(context, "lib/scroll.ts") || !/\/(app|components|hooks|lib)\//.test(context.filename)) return {};
+    const tell = (node, what) => context.report({ node, messageId: "moves", data: { what } });
+    /** window, or the element that scrolls the whole page */
+    const isPage = (n) => (n.type === "Identifier" ? ["window", "self", "globalThis"].includes(n.name) : n.type === "MemberExpression" && ["documentElement", "scrollingElement", "body"].includes(n.property.name));
+    return {
+      CallExpression({ callee }) {
+        const name = callee.type === "Identifier" ? callee.name : callee.property?.name, on = callee.object && (callee.object.type === "ChainExpression" ? callee.object.expression : callee.object);
+        // part.scrollTo() moves only what is inside that part, as in the resume
+        if (/^scrollIntoView/.test(name ?? "") || (["scrollTo", "scrollBy", "scroll"].includes(name) && (on ? isPage(on) : name !== "scroll"))) tell(callee, name);
+      },
+      AssignmentExpression({ left }) { if (left.type === "MemberExpression" && /^scroll(Top|Left)$/.test(left.property.name) && isPage(left.object)) tell(left, left.property.name); },
+    };
+  }),
 };

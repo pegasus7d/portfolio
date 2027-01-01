@@ -2,6 +2,7 @@ import { itemAt } from "@/lib/list";
 import { holds } from "@/lib/invariant";
 import { CHAPTERS, restOf } from "@/lib/journey";
 import type { JourneyStepId } from "@/lib/journey";
+import { scrollPageTo } from "@/lib/scroll";
 import { FIRST_WORDS, READ, RESULTS, middleOf } from "@/components/lighthouse/results";
 
 /** Set on <html> while the trip runs, so parts that play by themselves can keep pace */
@@ -94,7 +95,7 @@ export function startTrip(onEnd: () => void) {
       own += (goal - own) * (1 - Math.exp(-step * 8));
       if (t >= chapter.stay && !next()) return;
     }
-    window.scrollTo({ top: own, behavior: "instant" });
+    scrollPageTo(own);
     frame = requestAnimationFrame(tick);
   };
   document.documentElement.setAttribute(ON_TRIP, "");

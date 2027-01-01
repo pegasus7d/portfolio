@@ -1,4 +1,5 @@
 import { CHAPTERS } from "@/lib/journey";
+import { scrollPageBy } from "@/lib/scroll";
 
 /**
  * The course of the night: which chapter the world shows at each place of the scroll. Whole numbers are a rest,
@@ -75,5 +76,5 @@ export function keepPlace(change: () => void) {
   const before = here?.getBoundingClientRect().top ?? 0;
   change();
   // Right after React has put the new page there, and before anyone sees it
-  if (here) queueMicrotask(() => { const off = here.getBoundingClientRect().top - before; if (Math.abs(off) > 1) window.scrollBy({ top: off, behavior: "instant" }); });
+  if (here) queueMicrotask(() => { const off = here.getBoundingClientRect().top - before; if (Math.abs(off) > 1) scrollPageBy(off); });
 }
