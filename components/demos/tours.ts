@@ -1,12 +1,10 @@
 import { FACTS } from "@/lib/facts";
 
-/** One moment of a guided run: what is pressed (or slid), and what it means in plain words */
+/** One moment of a guided run: what is pressed, and what it means in plain words */
 interface Moment {
-  press?: string;
-  slide?: number;
+  press: string;
   say: string;
   look: number;
-  /** Only when this step shows its result somewhere else */ shows?: string;
 }
 export interface Tour {
   moments: Moment[];

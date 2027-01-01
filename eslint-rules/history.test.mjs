@@ -31,7 +31,7 @@ const code = {
   ...testRules,
 };
 
-/** [rule, commit that fixed it, file, what went wrong]. "added" and "today": it came with that commit and was only fixed later. */
+/** [rule, commit that fixed it, file, what went wrong]. "added" and "today": it came with that commit and was only fixed later. Instead of "today" a commit: the last one that still had the file. */
 const CASES = [
   ["motion-gate", "cd89a05", "components/graph/GraphSection.tsx", "Architecture animation ran with reduced motion"],
   ["first-words-visible", "3d8085b", "app/globals.css", "Tagline invisible for 5.9 s on slow phones"],
@@ -51,7 +51,7 @@ const CASES = [
   ["house-words", "d57f059", "components/sections/Contact.tsx", '"Open to backend roles"'],
   ["house-words", "d80db2b", "content/blog/building-intentflow.md", "Long dashes, as if a machine wrote it"],
   ["section-links", "1358a62", "components/layout/Navbar.tsx", "Menu dead on project pages"],
-  ["keys-reach-it", "a4d2b25", "components/demos/Compile.tsx", "y and n keys did nothing", "before", "today"],
+  ["keys-reach-it", "a4d2b25", "components/demos/Compile.tsx", "y and n keys did nothing", "before", "79f1197"],
   ["engine-in-view", "d83a3b9", "components/journey/Guide.tsx", "The trip ran inside its component"],
   ["engine-in-view", "d83a3b9", "components/harbour/SkillHarbour.tsx", "So did the harbour"],
   ["declarative-dom", "d83a3b9", "components/journey/Guide.tsx", "Trip marked on the page by hand"],
@@ -65,8 +65,8 @@ const CASES = [
   ["shared-effect", "ded30c0", "hooks/useTurn.ts", "And one in a hook", "added", "today"],
   // even.mjs
   ["busy-button", "ded30c0", "components/demos/ClaudeSkills.tsx", "The keyboard fell off the button", "added", "today"],
-  ["busy-button", "ded30c0", "components/demos/Compile.tsx", "So it did here", "added", "today"],
-  ["busy-button", "ded30c0", "components/demos/Judge.tsx", "And here", "added", "today"],
+  ["busy-button", "ded30c0", "components/demos/Compile.tsx", "So it did here", "added", "79f1197"],
+  ["busy-button", "ded30c0", "components/demos/Judge.tsx", "And here", "added", "79f1197"],
   ["one-fold", "ded30c0", "components/play/Voyage.tsx", "A bare fold with a look of its own", "added", "today"],
   ["one-fold", "ded30c0", "components/harbour/SkillHarbour.tsx", "The golden fold, built by hand", "added", "today"],
   [
@@ -128,7 +128,7 @@ const CASES = [
     "components/demos/CustomerPhone.tsx",
     "Sent to the browser for nothing",
     "added",
-    "today",
+    "79f1197",
   ],
   ["one-motion-library", "8ccb9ac", "components/layout/Navbar.tsx", "A second library, for the menu", "added", "today"],
   [
@@ -576,7 +576,7 @@ const SMALL = [
     "layers",
     "app/x/page.tsx",
     3,
-    'import { Scene } from "three"; import { runTrip } from "@/components/lighthouse/world/world"; import Judge from "@/components/demos/Judge";',
+    'import { Scene } from "three"; import { runTrip } from "@/components/lighthouse/world/world"; import Scales from "@/components/demos/Scales";',
     'import type { Scene } from "three"; import type { World } from "@/components/lighthouse/world/world"; import Demo from "@/components/demos"; const World = dynamic(() => import("@/components/lighthouse/world/world"));',
   ],
   [
@@ -772,7 +772,7 @@ const tell = (ok, name, from, old, now, what) => {
 };
 for (const [name, fixed, file, what, when, until] of CASES) {
   const old = count(name, file, show(when === "added" ? fixed : `${fixed}^`, file)),
-    now = count(name, file, until ? readFileSync(file, "utf8") : show(fixed, file));
+    now = count(name, file, until === "today" ? readFileSync(file, "utf8") : show(until ?? fixed, file));
   tell(old > 0 && now < old, name, fixed, old, now, what);
 }
 // Every mistake in a wrong example must be caught, and nothing in a right one

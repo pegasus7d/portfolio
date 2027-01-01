@@ -555,10 +555,10 @@ export const MISTAKES = [
   },
   {
     name: "a plan runs without a yes",
-    file: "components/demos/Compile.tsx",
-    from: 'if (!yes) return setPhase("stopped");',
-    to: 'if (!yes) setPhase("stopped");',
-    test: "a plan only runs after a yes",
+    file: "components/demos/Photos.tsx",
+    from: '  await ask("Yes, do it");\n',
+    to: "",
+    test: "the story of IntentFlow",
   },
   {
     name: "the systems go on behind the open resume",

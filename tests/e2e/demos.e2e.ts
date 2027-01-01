@@ -71,12 +71,6 @@ const STOPS = [
     moment: ".gd-bar p span:text-is('Half way a server stops, and another one takes over. Who will come back?')",
     not: "mugs are warm again.",
   },
-  {
-    when: "while it pulls a slider",
-    path: "/projects/usage-insights",
-    moment: ".wk-dot:not([data-hint])",
-    not: "Found it.",
-  },
 ];
 for (const { when, path, moment, not } of STOPS) {
   test(`the hand lets go at once when it is stopped ${when}`, async ({ page }) => {

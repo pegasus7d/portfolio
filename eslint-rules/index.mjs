@@ -709,7 +709,7 @@ export const rules = {
       own: say(
         "This {{part}} has its own {{what}}.",
         "There were 13 copies of the same observer and 6 of the same timer until c450df9, each with its own way to stop. A repair in one never reached the others.",
-        "Use {{hook}}. If it has to measure or move things in its own way, make it an engine: a plain .ts file that returns the way to stop it, like components/demos/cables.ts.",
+        "Use {{hook}}. If it has to measure or move things in its own way, make it an engine: a plain .ts file that returns the way to stop it, like components/play/glide.ts.",
       ),
     },
     (context) => {

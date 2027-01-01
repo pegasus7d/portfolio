@@ -92,7 +92,7 @@ test("the demos on the home page say so too, and one that is missing leaves the 
   page,
   troubles,
 }) => {
-  const all = await loseTheCode(page, "Find the bad day"),
+  const all = await loseTheCode(page, "Explain the bill"),
     shop = await loseTheCode(page, SHOP);
   await page.goto("/");
   await jumpTo(page, "#projects");
@@ -104,7 +104,7 @@ test("the demos on the home page say so too, and one that is missing leaves the 
   const tabs = page.getByRole("group", { name: "Choose a demo" });
   await expect(tabs).toBeVisible();
   await expect(missing(fold).words, "The café is missing, and nobody says so").toBeVisible();
-  await tabs.getByRole("button", { name: "Judge an AI" }).click();
+  await tabs.getByRole("button", { name: "Weigh an answer" }).click();
   await expect(missing(fold).button).toHaveCount(0);
   await tabs.getByRole("button", { name: "Find the cold mugs" }).click();
   shop.back();

@@ -63,7 +63,6 @@
   --link: #7db4ff;
   --link-soft: #a9c9ff; /* blue words on a blue wash */
   --violet: #a78bfa;
-  --violet-deep: #8b5cf6; /* the glow around it */
 
   /* Good is green, bad is red. "strong" can carry white words, and can be read on paper. */
   --good: #5fe083;
@@ -79,7 +78,6 @@
   /* Paper: the light screens in the demos, and the resume */
   --paper: #f5f7fb;
   --paper-fill: #f3f5f9;
-  --paper-fill-strong: #e4e9f2;
   --paper-ink: #16202c;
   --paper-quiet: #55606f;
   --paper-blue: #1f5fe0;

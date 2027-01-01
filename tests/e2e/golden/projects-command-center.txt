@@ -19,13 +19,24 @@
     - region "Try Command Center":
       - paragraph: Try it yourself, or just watch.
       - button "Play it for me"
-      - paragraph: One AI worker is busy. Give another one something to do.
-      - paragraph: $0.03 so far
-      - button "Write tests for search"
-      - button "Update the setup guide"
-      - list:
-        - listitem: Fix the login redirect $0.03 ○ Backend ○ Screens ○ Engine ○ Docs
-      - paragraph: Made-up tasks and costs. The real one runs Claude Code on your own computer.
+      - paragraph: Friday, ten to six. Nobody can pay in the shop, and you would like to go home.
+      - paragraph: Closed. Nothing goes out.
+      - paragraph: A made-up shop with made-up costs.
+      - text: Command Center $0.00 so far
+      - region "Repair the checkout":
+        - paragraph: Repair the checkout Waiting for you
+        - emphasis: $0.00
+        - list:
+          - listitem: Backend
+          - listitem: Screens
+          - listitem: Engine
+          - listitem: Docs
+      - region "Write a note to the shop":
+        - paragraph: Write a note to the shop Waiting for you
+        - emphasis: $0.00
+      - paragraph: You have AI helpers, and one page to see them all.
+      - group "What to do next":
+        - button "Put two helpers on it"
     - region "The story in short":
       - group "The story in three steps":
         - button "The problem" [pressed]

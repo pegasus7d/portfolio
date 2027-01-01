@@ -15,18 +15,32 @@
     - region "Try Usage Insights":
       - paragraph: Try it yourself, or just watch.
       - button "Play it for me"
-      - paragraph: Something went wrong one afternoon. Drag to find it.
-      - paragraph: Monday, 6 pm
-      - group "Choose what the chart shows":
-        - button "Response time 8.3 s" [pressed]
-        - button "Failed tasks 1"
-        - button "AI usage (tokens) 26K"
-        - button "Active users 16"
-      - slider "Moment in the week": "9"
-      - paragraph: One handle moves every number, so a slow reply and a failed task show up as the same event.
-      - paragraph: 11 tasks failed on Thursday afternoon. Want to hear about it sooner next time?
-      - button "Alert me next time"
-      - paragraph: Sample data. The real dashboard shows each customer their own.
+      - paragraph: The AI bill is far too high. Everybody blames the two new people.
+      - paragraph: A made-up company with made-up numbers.
+      - text: AI costs Alert off
+      - paragraph: Seven days, seven bills. One of them nearly touches the floor.
+      - table:
+        - rowgroup:
+          - row "One day Wed Thu":
+            - columnheader "One day"
+            - columnheader "Wed"
+            - columnheader "Thu"
+        - rowgroup:
+          - row "Cost $10 $41":
+            - rowheader "Cost"
+            - cell "$10"
+            - cell "$41"
+          - row "People":
+            - rowheader "People"
+            - cell
+            - cell
+          - row "Failed tasks":
+            - rowheader "Failed tasks"
+            - cell
+            - cell
+      - paragraph
+      - group "What to do next":
+        - button "Look at Thursday"
     - region "The story in short":
       - group "The story in three steps":
         - button "The problem" [pressed]

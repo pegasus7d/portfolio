@@ -15,21 +15,20 @@
     - region "Try Distributed Encode Pipeline":
       - paragraph: Try it yourself, or just watch.
       - button "Play it for me"
-      - paragraph: Add videos. Then switch scaling off and compare the waste.
-      - group "Scaling":
-        - button "Scaling on" [pressed]
-        - button "Off"
-      - img "6 pieces waiting"
-      - text: Worker 1 Waiting Worker 2 Switched off Worker 3 Switched off Worker 4 Switched off Worker 5 Switched off
-      - term: Pieces finished
-      - definition: "0"
-      - term: Machines on
-      - definition: "1"
-      - term: Time wasted waiting
-      - definition: 0%
-      - button "Add a video"
-      - button "Rush hour"
-      - paragraph: A small simulation. In the real pipeline, scaling cut idle time by 35%.
+      - paragraph: The whistle blows. Twelve parents filmed the winning goal, and all send it now.
+      - img "1 videos are waiting"
+      - list:
+        - listitem: awake
+        - listitem: asleep
+        - listitem: asleep
+        - listitem: asleep
+        - listitem: asleep
+      - paragraph: A made-up team with made-up videos.
+      - text: Team videos
+      - paragraph: The winning goal Not sent yet
+      - paragraph: Your video is the gold one. One machine is always awake.
+      - group "What to do next":
+        - button "Send my goal"
     - region "The story in short":
       - group "The story in three steps":
         - button "The problem" [pressed]

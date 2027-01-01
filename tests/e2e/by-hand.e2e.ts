@@ -1,165 +1,24 @@
-import type { Page } from "@playwright/test";
 import { bringUp, demoOn, expect, jumpTo, playUntil, test } from "./site";
 
 /** Everything a visitor can press, pick, drag or type themselves. The guided runs are in demos.e2e.ts. */
 
-const press = (page: Page, name: string | RegExp) =>
-  demoOn(page)
-    .getByRole("button", { name, exact: typeof name === "string" })
-    .click();
-
-/** The keyboard is still somewhere in the demo */
-const keyboardIsIn = (page: Page, when: string) =>
-  expect
-    .poll(
-      () => demoOn(page).evaluate((el) => el.contains(document.activeElement)),
-      `The demo lost the keyboard ${when}`,
-    )
-    .toBe(true);
-
-test("the judge can be tried again from the start, and a wrong mark costs a point", async ({ page }) => {
-  await page.clock.install();
-  await page.goto("/projects/ask-cimba-tests");
-  await press(page, "Right");
-  await press(page, "Next answer");
-  await press(page, "Wrong");
-  await press(page, "Next answer");
-  await press(page, "Wrong");
-  await press(page, "Run the full suite");
-  await expect(demoOn(page).getByText("You agreed with the judge on 2 of 3.")).toBeVisible();
-  await page.clock.runFor(4000);
-  await press(page, "Run only the failed ones");
-  await expect(demoOn(page).getByText("Both passed.")).toBeVisible();
-  await press(page, "Start again");
-  await expect(demoOn(page).getByText("1 of 3")).toBeVisible();
-});
-
-test("a plan only runs after a yes, also from the keyboard", async ({ page }) => {
-  await page.clock.install();
-  await page.goto("/projects/intentflow");
-  const demo = demoOn(page),
-    said = (words: string) => expect(demo.getByText(words)).toBeVisible();
-  await press(page, "Send a report");
-  await expect(demo.getByText("Find the March invoices")).toBeVisible();
-  await press(page, "Compile");
-  // Too early: there is no plan to agree to yet
-  await page.keyboard.press("y");
-  await said("The AI reads the sentence once and writes a plan.");
-  await page.clock.runFor(2500);
-  await said("Nothing has run yet. Run this plan?");
-  await page.keyboard.press("n");
-  await said("Stopped. No files were touched.");
-  await press(page, "Compile again");
-  await page.clock.runFor(2500);
-  await demo.getByRole("button", { name: "Stop" }).click();
-  await said("Stopped. No files were touched.");
-  await press(page, "Compile again");
-  await page.clock.runFor(2500);
-  await page.keyboard.press("y");
-  await page.clock.runFor(3500);
-  await said("Done. Steps that didn't depend on each other ran at the same time.");
-});
-
-/** Buttons that turn busy under the finger: what is pressed on the way there, the button itself, and what it says then */
-const BUSY = [
-  { what: "a plan is written", path: "/projects/intentflow", first: [], press: "Compile", then: "Compiling…" },
-  { what: "a skill runs", path: "/projects/cimba", which: 1, first: [], press: "Run it", then: "Run again" },
-  {
-    what: "the failed tests ran again",
-    path: "/projects/ask-cimba-tests",
-    first: ["Right", "Next answer", "Wrong", "Next answer", "Wrong", "Run the full suite"],
-    press: "Run only the failed ones",
-    then: "Both passed this time",
-  },
-];
-for (const { what, path, which = 0, first, press: name, then } of BUSY)
-  test(`the keyboard stays on its button while ${what}, and a second press does nothing`, async ({ page }) => {
-    await page.clock.install({ time: 0 });
-    await page.goto(path);
-    const demo = demoOn(page, which),
-      button = (says: string) => demo.getByRole("button", { name: says, exact: true });
-    await bringUp(demo);
-    await page.clock.pauseAt(60_000);
-    for (const step of first) await button(step).click();
-    await page.clock.runFor(3000);
-    await button(name).press("Enter");
-    await page.clock.runFor(700);
-    await expect(button(then)).toBeDisabled();
-    await expect(button(then), "Use <BusyButton>: the browser takes the keyboard from a disabled one").toBeFocused();
-    const before = await demo.innerHTML();
-    await page.keyboard.press("Enter");
-    expect(await demo.innerHTML(), "A press on a busy button should change nothing").toBe(before);
-  });
-
-test("after an answer is judged the keyboard goes on to what comes next", async ({ page }) => {
-  await page.clock.install();
-  await page.goto("/projects/ask-cimba-tests");
-  const button = (name: string) => demoOn(page).getByRole("button", { name, exact: true });
-  /** The pressed button goes away. The keyboard stays in the demo, and Tab leads to the first button there. */
-  const leadsOn = async (pressed: string, next: string) => {
-    await button(pressed).press("Enter");
-    await keyboardIsIn(page, `after "${pressed}"`);
-    await page.keyboard.press("Tab");
-    await expect(button(next)).toBeFocused();
-  };
-  await button("Right").press("Enter");
-  await leadsOn("Next answer", "Right");
-  await page.keyboard.press("Enter");
-  await leadsOn("Next answer", "Right");
-  await page.keyboard.press("Enter");
-  await leadsOn("Run the full suite", "Run only the failed ones");
-  await page.clock.runFor(4000);
-  await leadsOn("Start again", "Right");
-});
-
-test("the yes to a plan keeps the keyboard, and so does the no", async ({ page }) => {
-  await page.clock.install();
-  await page.goto("/projects/intentflow");
-  const demo = demoOn(page),
-    button = (says: string | RegExp) => demo.getByRole("button", { name: says });
-  await button("Compile").press("Enter");
-  await page.clock.runFor(2500);
+test("the keyboard stays on its button while a skill runs, and a second press does nothing", async ({ page }) => {
+  await page.clock.install({ time: 0 });
+  await page.goto("/projects/cimba");
+  const demo = demoOn(page, 1),
+    button = (says: string) => demo.getByRole("button", { name: says, exact: true });
+  await bringUp(demo);
+  await page.clock.pauseAt(60_000);
   await button("Run it").press("Enter");
-  await expect(button("Running…")).toBeFocused();
-  await page.clock.runFor(3500);
-  await expect(button("Compile again")).toBeFocused();
+  await page.clock.runFor(700);
+  await expect(button("Run again")).toBeDisabled();
+  await expect(
+    button("Run again"),
+    "Use <BusyButton>: the browser takes the keyboard from a disabled one",
+  ).toBeFocused();
+  const before = await demo.innerHTML();
   await page.keyboard.press("Enter");
-  await page.clock.runFor(2500);
-  await button("Stop").press("Enter");
-  // The button for no is gone now, so the demo itself has the keyboard
-  await expect(demo.getByRole("group", { name: "Turn a sentence into a plan" })).toBeFocused();
-});
-
-test("nothing is sent before the visitor says so, and a cleared board is empty", async ({ page }) => {
-  await page.clock.install();
-  await page.goto("/projects/command-center");
-  const demo = demoOn(page);
-  await press(page, "Write tests for search");
-  await press(page, "Update the setup guide");
-  await page.clock.runFor(20_000);
-  await demo.getByRole("button", { name: "Send", exact: true }).first().click();
-  await expect(demo.getByText("Sent. You approved it.")).toHaveCount(1);
-  await demo.getByRole("button", { name: "Not yet" }).first().click();
-  await expect(demo.getByText("Kept here. Nothing was sent.")).toHaveCount(1);
-  await press(page, "Clear the board");
-  await expect(demo.getByText("No workers running.")).toBeVisible();
-});
-
-test("without scaling all five machines stay on and wait", async ({ page }) => {
-  await page.clock.install();
-  await page.goto("/projects/distributed-encode");
-  const demo = demoOn(page),
-    waste = async () => Number((await demo.getByRole("definition").last().innerText()).replace("%", ""));
-  await press(page, "Add a video");
-  await page.clock.runFor(30_000);
-  await expect(demo.getByText("Switched off")).toHaveCount(4);
-  await press(page, "Off");
-  await page.clock.runFor(30_000);
-  await expect(demo.getByText("Switched off")).toHaveCount(0);
-  await expect.poll(waste).toBeGreaterThan(90);
-  // The count of the waste starts again after a long while, so it follows what happens now
-  await page.clock.runFor(200_000);
-  await expect.poll(waste).toBeGreaterThan(90);
+  expect(await demo.innerHTML(), "A press on a busy button should change nothing").toBe(before);
 });
 
 test("a skill can be run again after it has finished", async ({ page }) => {
@@ -240,7 +99,7 @@ test.describe("on the home page", () => {
     await page.getByText("Play with all nine demos here").click();
     const tabs = page.getByRole("group", { name: "Choose a demo" });
     for (const [name, words, path] of [
-      ["Find the bad day", "Something went wrong one afternoon.", "/projects/usage-insights"],
+      ["Explain the bill", "The AI bill is far too high.", "/projects/usage-insights"],
       ["Run my Claude skills", "Pick a skill and watch it work.", "/projects/cimba#skills"],
     ] as const) {
       await tabs.getByRole("button", { name }).click();
