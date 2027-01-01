@@ -82,6 +82,7 @@ Visitors never see that button.
 - Real facts only, from the resume and repos. No invented numbers.
 
 ## Change log
+| 1 Jan 2027 | One timer for every part that waits or repeats: `useTimer` can wait once too, and six parts that kept a timer by hand use it. Two checks are wider: a timer by hand in a component or a hook, and an effect that starts the shared timer and never stops it | None | `hooks/useTimer.ts`, `hooks/useTurn.ts`, `components/play/`, `components/graph/SystemFlow.tsx`, `eslint-rules/index.mjs` |
 | 1 Jan 2027 | A busy button keeps the keyboard, everywhere. In three demos it fell off the button that was pressed, and the reader had to start at the top of the page. The yes and no of the plan demo keep it too. Nothing looks different | None | `components/ui/BusyButton.tsx`, `components/demos/`, `eslint-rules/even.mjs` |
 
 History only. To make a change you need the rules below, not this table.

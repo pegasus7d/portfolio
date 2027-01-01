@@ -332,8 +332,8 @@ export const MISTAKES = [
   {
     name: "a timer goes on beside the new one",
     file: "hooks/useTimer.ts",
-    from: "{\n    stop();\n    id = setInterval",
-    to: "{ id = setInterval",
+    from: "{\n    stop();\n    const id = setInterval",
+    to: "{ const id = setInterval",
     test: "a second press starts the demo again",
   },
   {
@@ -500,8 +500,8 @@ export const MISTAKES = [
   {
     name: "the systems go on behind the open resume",
     file: "components/graph/SystemFlow.tsx",
-    from: "if (orders.reading) timer.current",
-    to: "if (false as boolean) timer.current",
+    from: "if (orders.reading) timer.once",
+    to: "if (false as boolean) timer.once",
     test: "a system waits while the resume is open",
   },
   {
@@ -535,15 +535,15 @@ export const MISTAKES = [
   {
     name: "the boat goes back to the first port during the trip",
     file: "components/play/Voyage.tsx",
-    from: "if (quick && here === last) {\n        timer = setTimeout(next, STAY);\n        return;\n      }",
+    from: "if (quick && here === last) {\n        timer.once(STAY, next);\n        return;\n      }",
     to: "",
     test: "on the trip the boat calls at every port once",
   },
   {
     name: "the boat stays at the first port it reaches",
     file: "components/play/Voyage.tsx",
-    from: "timer = setTimeout(next, quick ? 2300 : STAY + (to ? 1700 : 2100));",
-    to: "if (quick) timer = setTimeout(next, 2300);",
+    from: "timer.once(quick ? 2300 : STAY + (to ? 1700 : 2100), next);",
+    to: "if (quick) timer.once(2300, next);",
     test: "the boat sails from port to port by itself",
   },
 ];

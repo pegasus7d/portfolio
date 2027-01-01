@@ -11,6 +11,7 @@ import BusyButton from "@/components/ui/BusyButton";
 import Choices from "@/components/ui/Choices";
 import Lit from "@/components/world/Lit";
 import { useWhileInView } from "@/hooks/useInView";
+import { useTimer } from "@/hooks/useTimer";
 import { useTurn } from "@/hooks/useTurn";
 import { SYSTEMS } from "./systems";
 import type { Beat, Glyph } from "./systems";
@@ -35,7 +36,7 @@ const STEP = 1900;
 export default function SystemFlow({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const timer = useTimer();
   const [which, setWhich] = useState(0);
   const [beat, setBeat] = useState<Beat | null>(null);
   const [seen, setSeen] = useState<number[]>([]);
@@ -44,7 +45,7 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
     turn = useTurn(which);
 
   const play = (n: number, kind: "run" | "twist") => {
-    clearTimeout(timer.current);
+    timer.stop();
     const { run, twist } = itemAt(SYSTEMS, n),
       beats = kind === "run" ? run : twist.run;
     setPlaying(kind);
@@ -54,12 +55,12 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
       if (!now) return;
       setBeat(now);
       setSeen((all) => [...all, now.at]);
-      if (i + 1 < beats.length) timer.current = setTimeout(() => later(i + 1), STEP);
+      if (i + 1 < beats.length) timer.once(STEP, () => later(i + 1));
       else setPlaying(null);
     };
     // While the resume is open the system waits, and so does its weather
     const later = (i: number) => {
-      if (orders.reading) timer.current = setTimeout(() => later(i), 300);
+      if (orders.reading) timer.once(300, () => later(i));
       else next(i);
     };
     next(0);
@@ -77,7 +78,6 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
     },
     { threshold: 0.6, once: true },
   );
-  useEffect(() => () => clearTimeout(timer.current), []);
 
   // The weather behind the page follows the system: it storms when something breaks and calms when it recovers
   const mood = beat?.mood;
@@ -86,7 +86,7 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
   }, [mood]);
 
   const show = (i: number) => {
-    clearTimeout(timer.current);
+    timer.stop();
     setPlaying(null);
     setBeat(system.run.find((b) => b.at === i) ?? null);
     setSeen(Array.from({ length: i + 1 }, (_, k) => k));

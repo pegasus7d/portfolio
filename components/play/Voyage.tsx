@@ -5,6 +5,7 @@ import type { PointerEvent, ReactNode } from "react";
 import SmallPicture from "@/components/ui/SmallPicture";
 import { itemAt } from "@/lib/list";
 import { useInView } from "@/hooks/useInView";
+import { useTimer } from "@/hooks/useTimer";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { wantsCalm } from "@/lib/motion";
 import { share } from "@/lib/smooth";
@@ -152,6 +153,7 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
   const now = useRef(last);
   const halt = useRef<() => void>(undefined);
   const begun = useRef(false);
+  const timer = useTimer();
   const [touring, setTouring] = useState(true);
   const reading = useReading();
   const at = Math.round(p),
@@ -181,7 +183,6 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
   useEffect(() => () => halt.current?.(), []);
   useEffect(() => {
     if (!inView || !touring || reading) return;
-    let timer: ReturnType<typeof setTimeout>;
     if (!begun.current) {
       begun.current = true;
       set(0);
@@ -192,15 +193,15 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
       // On the guided trip there is only time for a glance at each port
       const quick = onTrip();
       if (quick && here === last) {
-        timer = setTimeout(next, STAY);
+        timer.once(STAY, next);
         return;
       }
       sail(to, to ? (quick ? 900 : 1700) : 700);
-      timer = setTimeout(next, quick ? 2300 : STAY + (to ? 1700 : 2100));
+      timer.once(quick ? 2300 : STAY + (to ? 1700 : 2100), next);
     };
-    timer = setTimeout(next, onTrip() ? 1300 : STAY - 2000);
-    return () => clearTimeout(timer);
-  }, [inView, touring, reading, last, sail, set]);
+    timer.once(onTrip() ? 1300 : STAY - 2000, next);
+    return timer.stop;
+  }, [inView, touring, reading, last, sail, set, timer]);
 
   const drag = (e: PointerEvent<HTMLDivElement>) => {
     if (e.type === "pointerdown") {

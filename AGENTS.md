@@ -71,12 +71,12 @@ Every 3D scene ends with `clear(scene)` and then `renderer.dispose()`.
 | --- | --- |
 | Is it on the screen? | `useInView` |
 | Start when it comes into view, stop when it leaves | `useWhileInView`, in `hooks/useInView.ts` |
-| Something every few moments | `useTimer`: `start(ms, tick)`, `stop()` |
+| Something every few moments, or once after a while | `useTimer`: `start(ms, tick)`, `once(ms, then)`, `stop()` |
 | How wide is it? | `useWidth` |
 | Follow the scroll or the window size | `useScroll` |
 | Let the old content fade out before the new one comes | `useTurn` |
 | Move, measure or draw in its own way | An engine in a `.ts` file, started in one effect |
-| Wait once, or listen to a key | `useEffect` by hand, with a list and a way to stop |
+| Listen to a key | `useEffect` by hand, with a list and a way to stop |
 
 **Scroll scenes.** What is visible follows from where the page is. An animation that holds on to elements goes on
 moving the old ones after React has swapped them. Write numbers on the section and let the styles read them, like

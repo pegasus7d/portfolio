@@ -55,6 +55,9 @@ const CASES = [
   ["shared-effect", "c450df9", "components/layout/PageBar.tsx", "Its own scroll listener"],
   ["scene-cleanup", "d83a3b9", "components/harbour/harbour.ts", "Textures and shadows never given back"],
   ["shared-colour", "d83a3b9", "components/journey/ChapterTitle.tsx", "Gold typed by hand"],
+  ["shared-effect", "ded30c0", "components/graph/SystemFlow.tsx", "A timer kept and stopped by hand", "added", "today"],
+  ["shared-effect", "ded30c0", "components/play/Voyage.tsx", "Another one", "added", "today"],
+  ["shared-effect", "ded30c0", "hooks/useTurn.ts", "And one in a hook", "added", "today"],
   // even.mjs
   ["busy-button", "ded30c0", "components/demos/ClaudeSkills.tsx", "The keyboard fell off the button", "added", "today"],
   ["busy-button", "ded30c0", "components/demos/Compile.tsx", "So it did here", "added", "today"],
@@ -273,6 +276,20 @@ const SMALL = [
   ],
   [
     "effect-cleanup",
+    "shared.tsx",
+    2,
+    "function A() { const timer = useTimer(); useEffect(() => { if (on) timer.start(9, f); }, [on, timer]); useWhileInView(box, () => { const next = () => timer.once(9, next); next(); }); }",
+    "function A() { const timer = useTimer(); useEffect(() => { timer.start(9, f); return timer.stop; }, [timer]); useWhileInView(box, () => { const next = () => timer.once(9, next); next(); return () => { timer.stop(); g(); }; }); const go = () => timer.once(9, f); useEffect(() => { engine.start(9); }, [engine]); }",
+  ],
+  [
+    "shared-effect",
+    "hooks/useThing.ts",
+    2,
+    "export function useThing() { useEffect(() => { const t = setTimeout(f, 9), u = setInterval(f, 9); return () => { clearTimeout(t); clearInterval(u); }; }, []); }",
+    "export function useThing() { useEffect(() => { const seen = new IntersectionObserver(f); addEventListener('scroll', f); return () => { seen.disconnect(); removeEventListener('scroll', f); }; }, []); }",
+  ],
+  [
+    "effect-cleanup",
     "inline.tsx",
     1,
     "function A() { useEffect(() => { window.addEventListener('resize', () => f()); return () => window.removeEventListener('resize', () => f()); }, []); }",
@@ -302,9 +319,9 @@ const SMALL = [
   [
     "shared-effect",
     "components/x/copy.tsx",
-    6,
-    "function A() { useEffect(() => { const a = new IntersectionObserver(f), b = new window.ResizeObserver(f); const t = window.setInterval(f, 9); addEventListener('scroll', f); window.addEventListener('resize', f, { passive: true }); return stop; }, []); const go = () => { setInterval(f, 9); }; }",
-    "function A() { const timer = useTimer(); useScroll(f); useEffect(() => { const t = setTimeout(f, 9); addEventListener('keydown', f); return () => { clearTimeout(t); removeEventListener('keydown', f); removeEventListener('scroll', f); }; }, []); }",
+    7,
+    "function A() { useEffect(() => { const a = new IntersectionObserver(f), b = new window.ResizeObserver(f); const t = window.setInterval(f, 9); addEventListener('scroll', f); window.addEventListener('resize', f, { passive: true }); return stop; }, []); const go = () => { setInterval(f, 9); setTimeout(f, 9); }; }",
+    "function A() { const timer = useTimer(); useScroll(f); useEffect(() => { timer.once(9, f); addEventListener('keydown', f); return () => { timer.stop(); removeEventListener('keydown', f); removeEventListener('scroll', f); }; }, []); }",
   ],
   [
     "shared-effect",

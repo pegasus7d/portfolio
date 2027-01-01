@@ -16,17 +16,18 @@ interface DemoProps {
 /** Starts something a moment after the demo comes on show */
 function useAuto(auto: boolean, start: () => void | (() => void)) {
   const run = useEffectEvent(start);
+  const timer = useTimer();
   useEffect(() => {
     if (!auto) return;
     let stop: void | (() => void);
-    const timer = setTimeout(() => {
+    timer.once(700, () => {
       stop = run();
-    }, 700);
+    });
     return () => {
-      clearTimeout(timer);
+      timer.stop();
       stop?.();
     };
-  }, [auto]);
+  }, [auto, timer]);
 }
 
 /** Milliseconds for one slow search, before and after: the p99 in the resume */
