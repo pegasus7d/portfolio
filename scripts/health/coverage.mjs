@@ -1,10 +1,10 @@
 /**
  * How much of our code runs in the tests: bun run coverage
  * It joins what ran in the quick tests, in the browser tests and while building the pages, line by line, and stops when
- * the number falls. `bun run ci` collects all three first.
+ * one line is missing. `bun run ci` collects all three first.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { ourFiles, stepsOf } from "./ours.mjs";
+import { insideFunctions, ourFiles, stepsOf } from "./ours.mjs";
 import { readRan } from "./ran.mjs";
 import { BROKEN, covered } from "./read.mjs";
 import { save } from "./saved.mjs";
@@ -24,7 +24,7 @@ function quickTests(file) {
 }
 
 function coverage(raw, lcov) {
-  const names = ourFiles(), browser = readRan(raw, names), quick = quickTests(lcov), files = [];
+  const names = ourFiles(), { places: browser, reached } = readRan(raw, names, insideFunctions()), quick = quickTests(lcov), files = [];
   for (const file of names) {
     const { steps, lineStarts } = stepsOf(file), places = browser.get(file);
     for (const p of places ?? []) {
@@ -41,13 +41,15 @@ function coverage(raw, lcov) {
     if (lines.size) files.push({ file, lines: lines.size, ran: lines.size - missed.length, missed });
   }
   const lines = files.reduce((n, f) => n + f.lines, 0), ran = files.reduce((n, f) => n + f.ran, 0);
-  return { percent: Math.round(ran / lines * 1000) / 10, lines, ran, files };
+  return { /* cut off, not rounded: with one line missing it is not 100 */ percent: Math.floor(ran / lines * 1000) / 10, lines, ran, files, reached };
 }
 
 if (!existsSync(`${RAW}/lcov.info`)) { console.error("Nothing was collected, so coverage is not known.\n    Fix: run `bun run ci`, which collects it."); process.exit(1); }
 const found = coverage(RAW, `${RAW}/lcov.info`), { coverage: floor } = JSON.parse(readFileSync(new URL("limits.json", import.meta.url), "utf8"));
 const result = covered(found, floor);
 save("coverage", { ...result, files: found.files });
+// For `bun run test:near`: which browser tests come past each file
+save("reach", { numbers: {}, reached: found.reached });
 console.log(`Coverage: ${result.says}.`);
 if (result.word === BROKEN) { console.error(`    Why: a part without a test can break without anyone noticing.\n    Fix: ${result.fix}`); process.exit(1); }
-if (found.percent > floor + 2) console.log(`    Better than the ${floor}% in scripts/health/limits.json. Raise that number, so it cannot slip back.`);
+if (found.percent > floor) console.log(`    Better than the ${floor}% in scripts/health/limits.json. Raise that number, so it cannot slip back.`);

@@ -47,27 +47,34 @@ function placesOf(file, ours) {
 }
 
 /** Marks the places that ran. The engine gives ranges inside ranges, and the smallest one around a place counts. */
-function mark({ places, size }, functions) {
+function mark({ places, size }, functions, inFunction) {
   const ran = new Uint8Array(size + 1);
   const ranges = functions.flatMap((f) => f.ranges).sort((a, b) => a.startOffset - b.startOffset || b.endOffset - a.endOffset);
   for (const r of ranges) ran.fill(r.count ? 1 : 0, r.startOffset, r.endOffset);
-  for (const p of places) if (ran[p.at]) p.ran = true;
+  const files = new Set();
+  for (const p of places) if (ran[p.at]) { p.ran = true; if (inFunction(p)) files.add(p.file); }
+  return files;
 }
 
-/** `raw` is a folder with what Chromium and Node.js wrote. Gives back the places for each of our files. */
-export function readRan(raw, files) {
-  const ours = new Set(files), built = new Map();
+/**
+ * `raw` is a folder with what Chromium and Node.js wrote. Gives back the places for each of our files, and which of our
+ * files each test file reaches. Code outside of functions runs as soon as a file is loaded, so that alone is not reaching it.
+ */
+export function readRan(raw, files, inFunction) {
+  const ours = new Set(files), built = new Map(), reached = {};
   // Also files that no test loaded, so they count as not run
   for (const file of globSync(".next/{static,server}/**/*.js")) { const found = placesOf(file, ours); if (found.places.length) built.set(path.resolve(file), found); }
   for (const file of globSync(`${raw}/*.json`)) {
+    const test = path.basename(file).match(/^(.+\.e2e)\./)?.[1];
     for (const { url, functions } of JSON.parse(readFileSync(file, "utf8")).result) {
       // The browser knows the address, Node.js the file
       const [, chunk] = url.split("/_next/static/"), at = chunk ? path.resolve(".next/static", decodeURIComponent(chunk.split("?")[0])) : url.startsWith("file:") ? new URL(url).pathname : "";
       const one = built.get(decodeURIComponent(at));
-      if (one) mark(one, functions);
+      if (!one) continue;
+      for (const ours of mark(one, functions, inFunction)) if (test && !(reached[ours] ??= []).includes(test)) reached[ours].push(test);
     }
   }
   const byFile = new Map();
   for (const { places } of built.values()) for (const p of places) { if (!byFile.has(p.file)) byFile.set(p.file, []); byFile.get(p.file).push(p); }
-  return byFile;
+  return { places: byFile, reached };
 }

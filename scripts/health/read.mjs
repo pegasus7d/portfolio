@@ -27,6 +27,12 @@ export function tests(ok, said, command) {
   return { word: GOOD, says: `all ${passed} passed`, numbers: { passed } };
 }
 
+/** The ten tests that take longest, from what Playwright prints: "✓ 12 [flat] › tests/e2e/hero.e2e.ts:3:1 › its name (4.2s)" */
+export function slowest(said) {
+  const all = [...plain(said).matchAll(/^\s*✓\s+\d+ \[\w+\] › (.+) \(([\d.]+)(ms|s|m)\)$/gm)].map(([, name, n, unit]) => ({ name: name.replace(/^tests\/e2e\//, ""), seconds: Number(n) * { ms: 0.001, s: 1, m: 60 }[unit] }));
+  return all.sort((a, b) => b.seconds - a.seconds).slice(0, 10);
+}
+
 /** Dead code, and code that is there twice: both count things to clean up. Nothing breaks, so they ask you to look. */
 const cleanUp = (heading, good, what, command) => (ok, said) => {
   const count = number(said, new RegExp(`${heading}: (\\d+)`));
@@ -46,13 +52,14 @@ export function packages(said) {
   return { word: LOOK, says: `${many(all.length, "known problem")}, ${bad.length} serious`, fix: `Run \`bun audit\`, then \`bun update\`. Start with ${names}.`, numbers: { problems: all.length } };
 }
 
-/** How far coverage may fall below the number in limits.json. Two runs of the same tests differ by less. */
-const ROOM = 1;
+/** Coverage has no room: one line less than the number in limits.json stops the push. `missed` names the lines of each file. */
 export function covered({ percent, lines, files }, floor) {
-  const untouched = files.filter((f) => !f.ran).length, numbers = { "% of lines": percent };
-  const says = `${percent}% of ${lines} lines ran${untouched ? `, ${many(untouched, "file")} never` : ""}`;
-  if (percent < floor - ROOM) return { word: BROKEN, says: `${says}. It was ${floor}%`, fix: "New code has no test, or a test is gone. Run `bun run health` and open the page: the map shows where. Write a test, or, if it is right this way, change the number in scripts/health/limits.json.", numbers };
-  return { word: GOOD, says, numbers };
+  const without = files.filter((f) => f.missed.length), gone = without.reduce((n, f) => n + f.missed.length, 0), numbers = { "% of lines": percent };
+  if (percent >= floor) return { word: GOOD, says: `${percent}% of ${lines} lines ran`, numbers };
+  return {
+    word: BROKEN, says: `${many(gone, "line")} without a test, ${percent}% of ${lines} ran instead of ${floor}%`, numbers,
+    fix: `Give each of these lines a test that looks at a result: ${without.slice(0, 10).map((f) => `${f.file}:${f.missed.slice(0, 20).join(",")}${f.missed.length > 20 ? " …" : ""}`).join("  ")}${without.length > 10 ? `  and in ${without.length - 10} more files` : ""}. Through the page if a visitor can get there, in tests/logic if it is only logic. A line that can never run is deleted.`,
+  };
 }
 
 /** A visitor on a slow phone. 2.5 seconds is what Google calls good. */

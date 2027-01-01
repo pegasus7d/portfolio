@@ -20,9 +20,9 @@ for commit in $commits; do
   # The exact commit in a folder of its own: unfinished work here can not hide a problem, or cause one
   git worktree add --quiet --detach "$box/site" "$commit" || exit 1
   # `busy` is the list the agents on this computer share. With it, the gate waits for its turn.
-  turn=; command -v busy >/dev/null && turn="busy run build -- busy run browser:2 --"
+  turn=; command -v busy >/dev/null && turn="busy run build -- busy run browser:3 --"
   # The results come back here, so `bun run health` can show them
-  if ! (cd "$box/site" && HEALTH_DIR="$here/.health" $turn bun run --silent ci); then
+  if ! (cd "$box/site" && HEALTH_DIR="$here/.health" $turn bun run --silent ci && node scripts/honest.mjs --push); then
     if [ -d "$box/site/node_modules/.cache/e2e" ]; then
       rm -rf node_modules/.cache/e2e-push && mkdir -p node_modules/.cache && cp -R "$box/site/node_modules/.cache/e2e" node_modules/.cache/e2e-push
       echo "Pictures of the failed browser tests: node_modules/.cache/e2e-push"
