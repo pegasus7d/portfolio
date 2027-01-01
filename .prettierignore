@@ -1,0 +1,13 @@
+# The formatter (bun run format) leaves these alone. What git ignores is left out as well.
+
+# Copied from the Stageshow kit. It keeps its own way of writing, so a new version is easy to compare
+components/stageshow/kit/
+
+# Tools for agents, installed from elsewhere
+.agents/
+
+# Texts: spaces and line breaks can change what a page says, and docs/SHARED.md is made by a command
+*.md
+
+# Made by a command, such as components/resume/resume.json, or kept by a tool, such as package.json
+*.json
