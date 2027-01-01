@@ -1,5 +1,6 @@
 /* The whole chest can be pressed, and the sign says what happens. The world sets its place, and --chest: how wide the chest is on screen. */
 .chest {
+  --chest: 120px; /* until the world has measured it */
   position: absolute;
   left: 0;
   top: 0;
@@ -7,8 +8,8 @@
   display: grid;
   justify-items: center;
   align-items: end;
-  width: max(160px, calc(var(--chest, 120px) * 1.3));
-  height: max(80px, var(--chest, 120px));
+  width: max(160px, calc(var(--chest) * 1.3));
+  height: max(80px, var(--chest));
   visibility: hidden;
   border-radius: var(--radius-box);
 }
@@ -22,7 +23,7 @@
   font-weight: var(--font-weight-semibold);
   color: var(--gold);
   white-space: nowrap;
-  transform: translateY(calc(var(--chest, 120px) * 0.28 + 16px));
+  transform: translateY(calc(var(--chest) * 0.28 + 16px));
   transition: background-color var(--time-fast) ease;
 }
 .chest:focus-visible {

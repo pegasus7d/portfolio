@@ -1,6 +1,6 @@
 /* Films on the blog cards */
 .pf-win {
-  position: absolute !important;
+  position: absolute;
   left: 16px;
   top: 16px;
   height: 296px;
@@ -134,14 +134,14 @@
 .pf-files[data-merged] > div > span {
   opacity: 0;
 }
-.pf-shared {
+.pf-files .pf-shared {
   position: absolute;
   left: 16px;
   top: 80px;
   width: 56px;
-  line-height: var(--text-xs--line-height) !important;
+  line-height: var(--text-xs--line-height);
   opacity: 0;
-  color: var(--good) !important;
+  color: var(--good);
   font-weight: var(--font-weight-semibold);
 }
 .pf-files[data-merged] .pf-shared {

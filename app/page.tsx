@@ -7,6 +7,7 @@ import Skills from "@/components/sections/Skills";
 import HomeScrollBridge from "@/components/journey/HomeScrollBridge";
 import OneWorld from "@/components/world/OneWorld";
 import Safe from "@/components/ui/Safe";
+import { EMAIL } from "@/lib/address";
 import { getAllProjects } from "@/lib/content";
 import { getPersonSchema } from "@/lib/jsonld";
 
@@ -33,7 +34,7 @@ export default function Home() {
       <Safe id="graph" say="The systems did not load">
         <GraphSection />
       </Safe>
-      <Safe id="contact" say="You can still write to me at debayan.iitkgp@gmail.com">
+      <Safe id="contact" say={`You can still write to me at ${EMAIL}`}>
         <Contact />
       </Safe>
     </>

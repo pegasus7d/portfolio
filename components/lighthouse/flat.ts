@@ -1,9 +1,10 @@
 import { wantsCalm } from "@/lib/motion";
+import { TOUCH } from "@/lib/screens";
 import { share } from "@/lib/smooth";
 import { FRAGMENT, VERTEX } from "./shader";
+import { TURN } from "./tower";
 
 /** Seconds for the lamp to turn once; two beams, so one crosses every half turn */
-const TURN = 18;
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string) {
   const shader = gl.createShader(type);
@@ -51,7 +52,7 @@ export function startFlat(canvas: HTMLCanvasElement, host: HTMLElement, dawn: nu
   const reduced = wantsCalm();
   let still = reduced;
   const full = window.devicePixelRatio || 1;
-  const phone = window.matchMedia("(pointer: coarse)").matches;
+  const phone = window.matchMedia(TOUCH).matches;
   // Never more than fit() below finds it can afford
   const wanted = Math.min(full, phone ? 2 : 1.5);
   let scale = wanted;

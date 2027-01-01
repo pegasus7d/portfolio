@@ -28,6 +28,7 @@ const BEST = [
   { slug: "integrations", value: "1 question", note: "answered from several business apps at once" },
   { slug: "ai-video-studio", value: "Notes → film", note: "in seven steps, and a crash never means starting over" },
 ];
+/** How long a project stays, in ms, and how long on the guided trip. showcase.css empties the tab in the same time. */
 const STAY = 8000,
   HURRY = 4400;
 
@@ -59,7 +60,13 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
   const turn = useTurn(at),
     film = list[turn.shown];
   return (
-    <div className="sw" ref={root} data-trip data-running={(seen && playing && !reading) || undefined}>
+    <div
+      className="sw"
+      ref={root}
+      style={{ "--stay": `${STAY}ms`, "--hurry": `${HURRY}ms` }}
+      data-trip
+      data-running={(seen && playing && !reading) || undefined}
+    >
       <div className="scene">
         {children}
         <i data-view="" aria-hidden="true" />

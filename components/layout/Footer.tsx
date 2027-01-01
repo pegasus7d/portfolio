@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
+import { EMAIL, GITHUB, LINKEDIN, NAME } from "@/lib/address";
 
 const SOCIAL_LINKS: {
   label: string;
@@ -10,17 +11,17 @@ const SOCIAL_LINKS: {
 }[] = [
   {
     label: "LinkedIn",
-    href: "https://www.linkedin.com/in/debayan-biswas",
+    href: LINKEDIN,
     icon: LinkedinIcon,
   },
   {
     label: "GitHub",
-    href: "https://github.com/pegasus7d",
+    href: GITHUB,
     icon: GithubIcon,
   },
   {
     label: "Email",
-    href: "mailto:debayan.iitkgp@gmail.com",
+    href: `mailto:${EMAIL}`,
     icon: Mail,
   },
 ];
@@ -37,7 +38,7 @@ export default function Footer() {
             <span className="inline-block text-primary">Debayan.dev</span>
           </Link>
           <span className="text-xs text-fill-strong">/</span>
-          <p className="text-xs text-[var(--text-soft)]">&copy; 2027 Debayan Biswas</p>
+          <p className="text-xs text-[var(--text-soft)]">{`© 2027 ${NAME}`}</p>
         </div>
 
         <ul className="flex items-center gap-1">

@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { NAME } from "@/lib/address";
 import { inter, jetbrainsMono } from "@/lib/fonts";
 import { heedLostFiles } from "@/lib/lost-files";
-import { nightBlue, siteUrl, siteUrlObject } from "@/lib/site";
+import { nightBlue, oneLine, siteUrl, siteUrlObject } from "@/lib/site";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Guide from "@/components/journey/Guide";
@@ -10,25 +11,27 @@ import Safe from "@/components/ui/Safe";
 import { DevAnnotations } from "@/components/DevAnnotations";
 import "./globals.css";
 
+const TITLE = `${NAME}, Software Engineer`;
+
 export const metadata: Metadata = {
   title: {
-    default: "Debayan Biswas, Software Engineer",
-    template: "%s | Debayan Biswas",
+    default: TITLE,
+    template: `%s | ${NAME}`,
   },
-  description: "Backend engineer specialized in AI systems and integrations.",
+  description: oneLine,
   metadataBase: siteUrlObject,
   openGraph: {
-    title: "Debayan Biswas, Software Engineer",
-    description: "Backend engineer specialized in AI systems and integrations.",
+    title: TITLE,
+    description: oneLine,
     url: siteUrl,
-    siteName: "Debayan Biswas",
+    siteName: NAME,
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Debayan Biswas, Software Engineer",
-    description: "Backend engineer specialized in AI systems and integrations.",
+    title: TITLE,
+    description: oneLine,
   },
   robots: {
     index: true,

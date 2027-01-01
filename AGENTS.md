@@ -167,6 +167,13 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | One library for movement: GSAP, with CSS and `lib/spring.ts` beside it | `one-motion-library` |
 | Only `lib/scroll.ts` scrolls the page | `one-scroller` |
 | One row for choosing one of several: `<Choices>` | `one-choice-row` |
+| My name, email, LinkedIn and GitHub come from `lib/address.ts` | `one-address`, `one-home.test.ts` |
+| A number about my work that is told twice comes from `lib/facts.ts`, and the texts and the resume say the same | `one-fact`, `one-home.test.ts` |
+| A time that a scene uses twice has a name at its top, such as `--step`. A time that code and styles share: the code hands it over, as `Showcase.tsx` does | `one-rhythm`, `one-home.test.ts` |
+| A screen size is one of the list in `lib/screens.ts`, in styles and in `matchMedia` | `named-screen` |
+| A paint that two things in the 3D world wear is in `world/paints.ts`, a colour of the page for where no style can be read in `lib/site.ts` | `one-paint`, `one-home.test.ts` |
+| One name for one value, and a variable gets its first value once | `one-name`, `real-variable` |
+| `!important` only with a reason above it: `/* important: … */` | `important-reason` |
 | No file grows without an end: 400 lines of code, 600 of styles, and a ceiling of its own for seven older ones | `file-size`, `scripts/health/limits.json` |
 | A busy button keeps the keyboard: `<BusyButton>` | `busy-button` |
 | One part for what is folded away: `<Fold>` | `one-fold` |
@@ -220,8 +227,8 @@ and no more: the scale, names by use, and a component's own variables where it r
 By hand is right for 0, 1px lines, percentages, widths and heights, loops, waits, and a negative margin that centres
 something: half the width or height in the same rule. A part of a colour is `color-mix(in srgb, var(--gold) 30%, transparent)`. Another value in a drawing needs a reason
 above it: `/* by hand: the paint of the lighthouse */`. The same goes for a size in em, and a colour with a name of its own needs
-a comment that says what it is for. Media queries cannot read variables: use 360, 640, 768, 1024 or
-1280, and one less for `max-width`. `bun run lint:fix` writes the names for you.
+a comment that says what it is for. Media queries cannot read variables:
+type a condition from `lib/screens.ts`. `bun run lint:fix` writes the names for you.
 
 **How to find dead code.** Run `bun run dead`. It takes about two seconds, changes nothing, and is part of `bun run check`.
 The first line is the verdict. Below it are short lists with file and line, and what to do: files, functions, types, packages,

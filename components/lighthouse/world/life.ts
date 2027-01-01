@@ -22,6 +22,7 @@ import { COMMON } from "./glsl";
 import type { Shared } from "./glsl";
 import { PLAIN, surface } from "./materials";
 import { random } from "./noise";
+import { COAT } from "./paints";
 
 const OUTPUT = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n";
 
@@ -135,10 +136,10 @@ export function buildBoat(u: Shared, glow: Texture) {
     return g.toNonIndexed();
   };
   const parts = [
-    paint(hull, 0x7a2f26),
-    paint(new BoxGeometry(1.95, 0.12, 5.2).translate(0, 0.6, -0.4), 0xcfc7b8),
-    paint(new BoxGeometry(1.3, 1.35, 1.7).translate(0, 1.25, -1.1), 0xd8cfbf),
-    paint(new BoxGeometry(1.6, 0.12, 2.0).translate(0, 1.98, -1.1), 0x23262c),
+    paint(hull, COAT.red),
+    paint(new BoxGeometry(1.95, 0.12, 5.2).translate(0, 0.6, -0.4), COAT.plaster),
+    paint(new BoxGeometry(1.3, 1.35, 1.7).translate(0, 1.25, -1.1), COAT.cream),
+    paint(new BoxGeometry(1.6, 0.12, 2.0).translate(0, 1.98, -1.1), COAT.dark),
     paint(new CylinderGeometry(0.045, 0.06, 3.6, 6).translate(0, 2.4, 0.5), 0x3a3026),
   ];
   const body = new Mesh(mergeGeometries(parts), surface(u, "plain", { vertexColors: true, roughness: 0.8 }, PLAIN));

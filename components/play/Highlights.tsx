@@ -5,24 +5,26 @@ import type { RefObject } from "react";
 import SmallPicture from "@/components/ui/SmallPicture";
 import { STAR_FOUND } from "@/components/lighthouse/lantern";
 import Lit from "@/components/world/Lit";
+import { FACTS } from "@/lib/facts";
+import { LOGOS } from "@/lib/jobs";
 import "@/components/world/boxes.css";
 import "./highlights.css";
 
-const CIMBA = { name: "Cimba.ai", logo: "/logos/cimba-2.svg", width: 264, height: 100 };
-const ITTIAM = { name: "Ittiam", logo: "/logos/ittiam-white-276.webp", width: 276, height: 98 };
-const ONELOT = { name: "OneLot", logo: "/logos/onelot-295.webp", width: 295, height: 104 };
+const CIMBA = { name: "Cimba.ai", logo: LOGOS.cimba, width: 264, height: 100 };
+const ITTIAM = { name: "Ittiam", logo: LOGOS.ittiam, width: 276, height: 98 };
+const ONELOT = { name: "OneLot", logo: LOGOS.onelot, width: 295, height: 104 };
 
 /** Real results. `at` is the stop, then where in that view on a wide screen and on a phone (-1 to 1). */
 const HIGHLIGHTS = [
   {
     at: "0 -0.05 0.66 -0.45 -0.24",
-    value: "10 customers",
+    value: `${FACTS.customers} customers`,
     text: "can now see what their AI costs and where it fails",
     where: CIMBA,
   },
   {
     at: "0.5 0.5 0.6 -0.42 0.6",
-    value: "31 → 10 min",
+    value: `${FACTS.buildBefore} → ${FACTS.buildAfter} min`,
     text: "so the team waits less for every code change",
     where: CIMBA,
   },
@@ -30,24 +32,24 @@ const HIGHLIGHTS = [
   {
     at: "1.5 0.6 0.56 -0.5 0.6",
     value: "Zero downtime",
-    text: "while 10 customers moved to a new search system",
+    text: `while ${FACTS.customers} customers moved to a new search system`,
     where: CIMBA,
   },
   {
     at: "2 -0.45 0.66 -0.5 0.76",
-    value: "10% → 80%",
+    value: `${FACTS.coverageBefore}% → ${FACTS.coverageAfter}%`,
     text: "of the analytics code checked by automatic tests",
     where: CIMBA,
   },
   {
     at: "2.5 -0.5 0.6 -0.5 0.66",
-    value: "35% less idle",
+    value: `${FACTS.idleLess}% less idle`,
     text: "machines that switch on only when there is work",
     where: ITTIAM,
   },
   {
     at: "3 0.5 0.7 0.42 0.74",
-    value: "1,000 applications",
+    value: `${FACTS.applications} applications`,
     text: "with cleaner data from a better sign-up",
     where: ONELOT,
   },

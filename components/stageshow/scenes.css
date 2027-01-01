@@ -155,7 +155,7 @@
     color: var(--good);
   }
   .pj-gap {
-    margin-top: var(--spacing-2) !important;
+    margin-top: var(--spacing-2);
   }
   /* The answer and the blinking caret share one cell and crossfade */
   .pj-answer {

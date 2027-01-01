@@ -148,6 +148,7 @@ body:has(.world[data-world="flat"]) .hb-stage .hb-names {
   display: grid;
   gap: var(--spacing-2);
 }
+/* important: pier.ts wrote the place of each name on the name itself, and that stays when the sea gives up */
 body:has(.world[data-world="flat"]) .hb-stage .hb-names button {
   position: static;
   width: 100%;
@@ -272,6 +273,7 @@ body:has(.world[data-world="flat"]) .hb-stage .hb-names span {
   flex-wrap: wrap;
   gap: var(--spacing-2);
 }
+/* important: for less motion, over every state above */
 @media (prefers-reduced-motion: reduce) {
   .hb * {
     transition: none !important;
