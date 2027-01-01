@@ -99,7 +99,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
               </li>
             ))}
           </ul>
-          {missing.length > 0 && <p className="hb-miss">Not in this one: {missing.map((s) => { const other = shown.fleet.find((m) => m.slug !== best.slug && m.crates.includes(s)); return other ? `${s} (see ${other.title})` : s; }).join(", ")}.</p>}
+          {missing.length > 0 && <p className="hb-miss">{"Not in this one: "}{missing.map((s) => { const other = shown.fleet.find((m) => m.slug !== best.slug && m.crates.includes(s)); return other ? `${s} (see ${other.title})` : s; }).join(", ")}.</p>}
         </> : <p className="hb-none">{shown.picks.length ? "No project on this site used those yet." : "Pick a skill below to bring a ship in."}</p>}</div>
       </div>
 

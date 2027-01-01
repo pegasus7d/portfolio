@@ -75,7 +75,8 @@ moving the old ones after React has swapped them. Write numbers on the section a
 **One world.** The home page has one 3D scene and one canvas, `components/world/OneWorld.tsx`, fixed behind everything. The night is
 one lap around the lighthouse; places are in `components/lighthouse/world/places.ts`. A section never draws in 3D itself: it says what
 the visitor chose with `tell({ … })` from `components/world/orders.ts`. `useWorldMode()` says whether the world is there; on "flat" the
-page has to be complete without it. Everything after the map loads later, in `world/night.ts`: keep it out of `world/world.ts`.
+page has to be complete without it. A weak device gets that mark before the first paint, and React hears of it later: so what gives a part its height
+asks in CSS, `body:has(.world[data-world="flat"])`, and never `useWorldMode()`. Everything after the map loads later, in `world/night.ts`: keep it out of `world/world.ts`.
 
 **For everyone.** The words of a page come with the page: no `loading.tsx` and no `next/dynamic` around words, or someone without scripts sees
 nothing. A button that is busy gets `aria-disabled`, not `disabled`, because the browser takes the keyboard away from a disabled one. What turns by
@@ -144,6 +145,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | The server and the browser make the same page | `same-markup`, `bun run test:dev` |
 | Lists keep their keys, no lonely 0, every picture has its size | `steady-keys`, `no-zero-shown`, `image-size` |
 | Styles are imported where they are used, and only cheap things are animated | `own-styles`, `cheap-motion` |
+| No comment between a selector and its block | `whole-selector` |
 | One set of names for colours, text, corners, space, times and widths | `shared-colour`, `type-scale`, `corner-scale`, `shared-step`, `real-variable`, `screen-widths` |
 | Imports in one order and one way, events with a name | `import-order`, `named-events` |
 | One part for our own small pictures: `<SmallPicture>` | `one-picture-part` |

@@ -117,7 +117,8 @@ test("nothing is drawn any more on a page that is gone", async ({ page }) => {
   await landsOn(page, "projects");
   await worldIs(page, "drawn");
   // While the next page glides in, the browser has taken this one away already, and React stops the world only a moment later
-  await page.locator(".world").evaluate((el) => { el.replaceWith(el.cloneNode()); }); // by class: a picture behind the page
+  // by class: a picture behind the page
+  await page.locator(".world").evaluate((el) => { el.replaceWith(el.cloneNode()); });
   expect(await picturesIn(page, 20), "The world goes on without its page, and then reports that it cannot find its island. See show() in lib/scene.ts.").toBe(0);
 });
 

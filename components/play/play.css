@@ -28,6 +28,8 @@
 .jb-input { width: 100%; min-height: 48px; padding: 0 var(--spacing-4); border-radius: var(--radius-box); border: 1px solid var(--fill-strong); background: var(--fill); color: var(--text-primary); font-size: var(--text-base); line-height: var(--text-base--line-height); transition: border-color var(--time-fast) ease; } .jb-input::placeholder { color: var(--text-muted); }
 .jb[data-state="bad"] .jb-input { border-color: var(--bad); } .jb[data-state="good"] .jb-input { border-color: var(--good); }
 .jb-say { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--text-quiet); } .jb[data-state="bad"] .jb-say { color: var(--bad-soft); } .jb[data-state="good"] .jb-say { color: var(--good); }
+/* Keeps the room of the longest sentence, which is in the page but not seen or read out */
+.jb-say[data-room] { display: grid; } .jb-say[data-room] > span, .jb-say[data-room]::after { grid-area: 1 / 1; } .jb-say[data-room]::after { content: attr(data-room); visibility: hidden; }
 
 .sk { min-height: 40px; padding: 0 var(--spacing-4); border-radius: var(--radius-full); background: var(--fill); font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--text-soft); cursor: pointer; transition: background-color var(--time-fast) ease, transform var(--time-fast) var(--ease-out-strong); }
 .sk:active { transform: scale(.96); } .sk[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); font-weight: var(--font-weight-semibold); }
@@ -67,5 +69,7 @@
 
 /* A degree and the jobs beside it */
 .yr { display: grid; gap: var(--spacing-2); } .yr > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: var(--spacing-4); } .yr span { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--text-quiet); transition: color var(--time-fast) ease; } .yr [data-now] span { color: var(--text-primary); }
-.yr p { position: relative; height: 24px; border-radius: var(--radius-full); background: var(--fill); } .yr i { position: absolute; top: 0; bottom: 0; min-width: 8px; border-radius: var(--radius-full); overflow: hidden; background: var(--fill); } .yr b { position: absolute; inset: 0; background: var(--focus); transform-origin: 0 50%; /* by hand: it follows the slider under a finger */ transition: transform 100ms linear; } .yr [data-kind="work"] b { background: var(--gold); }
+.yr p { position: relative; height: 24px; border-radius: var(--radius-full); background: var(--fill); } .yr i { position: absolute; top: 0; bottom: 0; min-width: 8px; border-radius: var(--radius-full); overflow: hidden; background: var(--fill); } .yr b { position: absolute; inset: 0; background: var(--focus); transform-origin: 0 50%;
+/* by hand: it follows the slider under a finger */
+transition: transform 100ms linear; } .yr [data-kind="work"] b { background: var(--gold); }
 .yr-foot input { flex: 1; width: 100%; } @media (min-width: 768px) { .yr-foot { padding-left: var(--spacing-32); } } @media (max-width: 767px) { .yr > div { grid-template-columns: 96px minmax(0, 1fr); gap: var(--spacing-2); } }

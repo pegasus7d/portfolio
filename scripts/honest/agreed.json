@@ -186,7 +186,8 @@
    "house/screen-widths": "",
    "house/shared-colour": "",
    "house/shared-step": "",
-   "house/type-scale": ""
+   "house/type-scale": "",
+   "house/whole-selector": ""
   },
   "the kit": {
    "@typescript-eslint/ban-ts-comment": "[{\"ts-nocheck\":true,\"ts-ignore\":true,\"ts-expect-error\":true}]"
@@ -447,7 +448,7 @@
  },
  "mayNotFall": {
   "coverage, in percent": 100,
-  "mistakes on purpose": 69
+  "mistakes on purpose": 77
  },
  "mayNotRise": {
   "home page, in KB": 424,

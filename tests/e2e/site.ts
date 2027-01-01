@@ -57,8 +57,8 @@ export async function needsChip(page: Page) {
 }
 
 /** Waits until a section has been at the top of the screen, below the menu, for half a second. A late correction comes after 160 ms */
-export async function landsOn(page: Page, id: string) {
-  await expect(page, `The address should name the section, so a copied link opens at #${id}`).toHaveURL(new RegExp(`/#${id}$`));
+export async function landsOn(page: Page, id: string, path = "/") {
+  await expect(page, `The address should name the section, so a copied link opens at #${id}`).toHaveURL(new RegExp(`${path}#${id}$`));
   await expect.poll(() => page.evaluate(async (name) => {
     const began = performance.now();
     do {
@@ -71,18 +71,24 @@ export async function landsOn(page: Page, id: string) {
       await new Promise(requestAnimationFrame);
     } while (performance.now() - began < 500);
     return "in place";
-  }, id), { message: `The link to #${id} does not stay on its section. Parts above it load late and push it away; see settleOn() in lib/journey.ts.`, intervals: [100] }).toBe("in place");
+  }, id), { message: `The link to #${id} does not stay on its section. Parts above it load late and push it away; see settleOn() in lib/journey.ts. On a project page GSAP may have ended the glide, see lib/gsap.ts.`, intervals: [100] }).toBe("in place");
 }
 
+/** The most pixels a part is away from this height of the screen during half a second */
+async function strays(part: Locator, top: number) {
+  let worst = 0;
+  for (const began = Date.now(); Date.now() - began < 500;) {
+    worst = Math.max(worst, Math.abs(await part.evaluate((e) => new Promise<number>((say) => { requestAnimationFrame(() => { say(e.getBoundingClientRect().top); }); })) - top));
+  }
+  return Math.round(worst);
+}
 /** Waits until a part has stood at this height of the screen for half a second, give or take a few pixels */
 export async function staysAt(part: Locator, top: number, near: number) {
-  await expect.poll(async () => {
-    let worst = 0;
-    for (const began = Date.now(); Date.now() - began < 500;) {
-      worst = Math.max(worst, Math.abs(await part.evaluate((e) => new Promise<number>((say) => { requestAnimationFrame(() => { say(e.getBoundingClientRect().top); }); })) - top));
-    }
-    return Math.round(worst);
-  }, { message: "The page does not stand where the reader left it. See followReader() in components/journey/follow.ts.", intervals: [100] }).toBeLessThanOrEqual(near);
+  await expect.poll(() => strays(part, top), { message: "The page does not stand where the reader left it. See followReader() in components/journey/follow.ts.", intervals: [100] }).toBeLessThanOrEqual(near);
+}
+/** Waits until a part has found its place. A section rises by 24 pixels as it comes in, and its pictures arrive late. */
+export async function standsStill(part: Locator) {
+  await expect.poll(async () => strays(part, await part.evaluate((e) => e.getBoundingClientRect().top)), { message: "This part of the page goes on moving.", intervals: [0] }).toBe(0);
 }
 
 /** Puts a part of the page on screen at once, without the smooth scroll */
@@ -112,6 +118,15 @@ export async function playUntil(page: Page, seconds: number, seen: () => Promise
 export async function bringUp(part: Locator) {
   await part.waitFor(); // as in jumpTo
   await part.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
+}
+/**
+ * Gives the window another size, and waits until the page has heard of it. The browser lays the page out first and tells
+ * it after that. A test that scrolls in between is taken back, because the page still holds the place from before.
+ */
+export async function resizeTo(page: Page, width: number, height: number) {
+  const heard = page.evaluate(() => new Promise<void>((done) => { window.addEventListener("resize", () => { done(); }, { once: true }); }));
+  await page.setViewportSize({ width, height });
+  await heard;
 }
 /** Scrolls to a height of the page, in pixels from its top, and lets the page draw it */
 export const scrollToY = (page: Page, y: number) => page.evaluate(async (top) => { window.scrollTo({ top, behavior: "instant" }); for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame); }, y);

@@ -738,5 +738,12 @@ export const cssRules = {
       if (/opacity:\s*0/.test(context.sourceCode.getText(node.block))) context.report({ node, messageId: "hidden" });
     },
   })),
+  "whole-selector": rule({
+    split: say("A comment stands between a selector and its block.", "The selector before it then joins the one after it, without a word. In harbour.css a rule for the small names over the ships did nothing because of that (since 5f7eaab).", "Put the comment above the whole rule. If a selector before the comment was left behind, delete it."),
+  }, (context) => ({
+    Rule(node) {
+      for (const { loc } of context.sourceCode.comments) if (loc.start.offset > node.loc.start.offset && loc.end.offset <= node.block.loc.start.offset) context.report({ loc, messageId: "split" });
+    },
+  })),
   "disable-reason": disableReason((context) => context.sourceCode.comments.map((c) => ({ text: c.value, loc: c.loc })), "StyleSheet"),
 };

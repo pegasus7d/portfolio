@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { apart, look, lookAtParts, prepare, readable, steady } from "@/scripts/scroll/look.mjs";
 import { CHAPTERS } from "@/lib/journey";
-import { expect, jumpTo, landsOn, needsChip, scrollToY, test } from "./site";
+import { expect, jumpTo, landsOn, needsChip, resizeTo, scrollToY, test } from "./site";
 import { worldIs } from "./world";
 
 /** Where things stand on the 3D page. For pictures of every stop: bun run scroll */
@@ -66,11 +66,11 @@ test("a window that changes size keeps the reader in the same place", async ({ p
   await open(page);
   const past = () => page.locator("#skills").evaluate((el: HTMLElement) => (80 - el.getBoundingClientRect().top) / el.offsetHeight);
   for (const deep of [0, 0.4]) {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await resizeTo(page, 390, 844);
     await scrollToY(page, await page.locator("#skills").evaluate((el: HTMLElement, k) => el.getBoundingClientRect().top + window.scrollY - 80 + k * el.offsetHeight, deep));
     await expect.poll(past).toBeCloseTo(deep, 1);
     for (const [width, height] of [[844, 390], [390, 844], [1300, 700]] as const) {
-      await page.setViewportSize({ width, height });
+      await resizeTo(page, width, height);
       await expect.poll(past, "The page got another height and took the reader to another chapter. See components/journey/hold.ts.").toBeCloseTo(deep, 1);
     }
   }

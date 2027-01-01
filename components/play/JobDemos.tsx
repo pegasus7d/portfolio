@@ -127,6 +127,7 @@ const LIVES = [
 ];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const END = 44;
+const ALL = "Two internships during the degree, then a full-time job the month after it ended.";
 
 /** A degree and two internships, on one line of time */
 function Years({ auto }: DemoProps) {
@@ -141,7 +142,7 @@ function Years({ auto }: DemoProps) {
   const month = `${MONTHS[(10 + at) % 12]} ${2021 + Math.floor((10 + at) / 12)}`;
   const doing = LIVES.filter((l) => at >= l.from && at <= l.to);
   const work = doing.find((l) => l.kind === "work"), study = doing.some((l) => l.kind === "study");
-  const say = at >= END ? "Two internships during the degree, then a full-time job the month after it ended."
+  const say = at >= END ? ALL
     : `${month}: ${work ? (study ? `studying, and working at ${work.name}` : `full time at ${work.name}`) : "studying physics"}.`;
   return (
     <div className="jb">
@@ -154,7 +155,8 @@ function Years({ auto }: DemoProps) {
         ))}
       </div>
       <label className="jb-foot yr-foot"><input type="range" min={0} max={END} value={at} onChange={(e) => { timer.stop(); setAt(Number(e.target.value)); }} aria-label="Month" aria-valuetext={say} /></label>
-      <p className="jb-say">{say}</p>
+      {/* The sentence it ends on is the longest. Its room is kept all the time, or the page below would go up and down while it plays */}
+      <p className="jb-say" data-room={ALL}><span>{say}</span></p>
     </div>
   );
 }

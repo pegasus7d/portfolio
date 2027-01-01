@@ -53,6 +53,7 @@ words are the comment above each function. Something shared that is missing here
 | `settleOn` | Demos above a section load late and push it down. | `lib/journey.ts` |
 | `getPersonSchema` | Who I am, in the form search engines read | `lib/jsonld.ts` |
 | `isLight` | A weak phone, a slow connection, or someone saving data. | `lib/light.ts` |
+| `ask` | Sent to the browser as text as well, see OneWorld.tsx. | `lib/light.ts` |
 | `itemAt` | The item at a place in a list. | `lib/list.ts` |
 | `pairs` | Every item with the one after it: a, b, c gives a with b, and b with c | `lib/list.ts` |
 | `swap` | Two items of a list change places | `lib/list.ts` |
@@ -93,9 +94,11 @@ The steps and the data that tests share. What a test expects stays in the test i
 | `needsChip` | Skips a test about the 3D world on a machine without a graphics chip | `tests/e2e/site.ts` |
 | `landsOn` | Waits until a section has been at the top of the screen, below the menu, for half a second. | `tests/e2e/site.ts` |
 | `staysAt` | Waits until a part has stood at this height of the screen for half a second, give or take a few pixels | `tests/e2e/site.ts` |
+| `standsStill` | Waits until a part has found its place. | `tests/e2e/site.ts` |
 | `jumpTo` | Puts a part of the page on screen at once, without the smooth scroll | `tests/e2e/site.ts` |
 | `playUntil` | Lets the page's own clock run fast until something is true, for parts that play for a long time. | `tests/e2e/site.ts` |
 | `bringUp` | Puts a part that was already found in the middle of the screen at once | `tests/e2e/site.ts` |
+| `resizeTo` | Gives the window another size, and waits until the page has heard of it. | `tests/e2e/site.ts` |
 | `scrollToY` | Scrolls to a height of the page, in pixels from its top, and lets the page draw it | `tests/e2e/site.ts` |
 | `readDown` | Reads down the whole page like a visitor, so every part that loads late does load | `tests/e2e/site.ts` |
 | `backToTop` | Goes to the top of the page at once | `tests/e2e/site.ts` |
