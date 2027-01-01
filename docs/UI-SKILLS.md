@@ -86,6 +86,22 @@ Visitors never see that button.
 - Every box is night glass, from `components/world/boxes.css`. The resume is paper.
 - Real facts only, from the resume and repos. No invented numbers.
 
+## Many agents on one project
+
+From the talk [Multiplayer Software Factories](https://www.youtube.com/watch?v=jff02Et8VvA) by Patrick Debois (AI Engineer, 32 minutes), compared on
+2 Jan 2027 with our own log of a day with up to five agents. Its main point, and ours: writing the code is not the slow part. Bringing it together is.
+
+| Idea | Minute | With us |
+|---|---|---|
+| Split the work, and say first what you will touch | 5 to 7 | Each agent has its own folder and branch, and writes down its files, the shared names it changes and what must stay true |
+| Two changes can each be right and wrong together: one counts in cents, the other shows dollars | 10 | Before joining: who else uses a name that changed, and one sentence, "together this means ...". Real case: the grass was built in a new way, and the pictures of the ships were still drawn in the old one |
+| Nobody waits while holding something | 8 to 10 | A full run gets its build, check and browser places all at once or none. Before, 26 minutes of a day stood idle |
+| Steady tests (ours, not from the talk) | | A new browser test runs 10 times on a busy computer before it is joined. 4 of 28 runs were red, most of them by chance |
+| Try the next joins before their turn | 11 to 12 | Trial merges cost nothing. Full runs of several at once do not fit on this computer, so finished jobs are joined in groups |
+| Review by risk, and keep decisions where they can be searched | 13 to 21 | A diary with reason and proof for each decision. Nothing goes live without the owner's yes |
+
+Open, for the owner: not testing exactly the same commit a second time before a push, and one page that shows who does what and what waits for a yes.
+
 ## Change log
 | 1 Jan 2027 | Tailwind is gone. Only our own CSS is left, every shared name has its home in `app/names.css`, and two rules keep it so: a class has to stand in one of our style files, and nothing may bring Tailwind back. Every page is 7 to 8 KB lighter, the home page 76 KB in place of 83. The same browsers as before, from Chrome 111, Firefox 111 and Safari 16.4 on. Compared with the last version that had it, in 13 settings and with the 3D world: nothing looks different | None | `app/names.css`, `app/reset.css`, `eslint-rules/even.mjs`, `eslint-rules/index.mjs`, `package.json` |
 | 1 Jan 2027 | Fourth step without Tailwind, second half: the project pages, the project cards and the drawing of a system have their own styles. No class of Tailwind is left. Compared on all eight pages in 14 settings | None | `app/projects/[slug]/project.css`, `components/projects/project-card.css`, `components/projects/diagram.css` |
@@ -179,6 +195,7 @@ History only. To make a change you need the rules below, not this table.
 | 1 Jan 2027 | One part for our own small pictures, with nothing changed to look at: ten plain `<img>` tags in eight files are `<SmallPicture>` now, so one exception stands where ten stood, and a rule names it | none, only tidying | `components/ui/SmallPicture.tsx`, `eslint-rules/one-way.mjs` |
 | 1 Jan 2027 | Every value that is used more than once has one home: my name and addresses, the numbers about my work, the rhythm of a scene, the sizes of screens, the paints of the 3D world. The code reads them from there, and a rule or a quick test compares where nothing can be read. Every `!important` says why it is there. Nothing looks different | None: written from the project's own code | `lib/address.ts`, `lib/facts.ts`, `lib/screens.ts`, `components/lighthouse/world/paints.ts`, `eslint-rules/one-home.mjs`, `tests/logic/one-home.test.ts` |
 | 1 Jan 2027 | A new icon for tabs and home screens: a gold crown on black, chosen by the owner from six drawings seen in real tab size. The blue d was hard to see there | `design-taste-frontend` (brand-mark) | `scripts/icons.mjs` |
+| 2 Jan 2027 | What a talk about many agents taught us stands under "Many agents on one project" | none | `docs/UI-SKILLS.md` |
 
 ## Every point of the scroll
 
