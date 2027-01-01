@@ -112,9 +112,9 @@ const SHIPS = {
     own: telegraph,
     inside: [0.15, 0.16, 0.16],
     trim: [0.11, 0.1, 0.09],
-    stack: withNear([0.42, 1.85, -0.12, 0]),
+    stack: withNear([0.3, 1.85, -0.12, 0]),
     marks: [["Go", "go-2"], ["PostgreSQL", "postgresql-2"], ["OpenAPI"], ["MCP", "modelcontextprotocol"], ["LLM APIs"]],
-    lanterns: [onTop(0.62, 2.06, 1.1)],
+    lanterns: [onTop(0.47, 2.05, 1.1)],
     beam: [-0.9, 0.08, -0.42],
   },
   "ask-cimba-tests": {

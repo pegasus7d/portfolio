@@ -20,6 +20,7 @@ import { aim, buildBeams, buildGlare, buildSea, buildSky } from "@/components/li
 import { shared } from "@/components/lighthouse/world/glsl";
 import { LAMP_Y, buildIsland } from "@/components/lighthouse/world/island";
 import { inHarbour } from "@/components/lighthouse/world/places";
+import { atOnce } from "./ship/tools.mjs";
 
 export async function live(place, { eye, to, frame }, wide, high) {
   const canvas = document.createElement("canvas"),
@@ -37,11 +38,11 @@ export async function live(place, { eye, to, frame }, wide, high) {
   u.uSun.value.set(-0.5, 0.55, -0.6).normalize();
   u.uBeamA.value.set(...place.beam).normalize();
   u.uBeamB.value.copy(u.uBeamA.value).negate().setY(u.uBeamA.value.y);
-  const { group, shore, foreground } = await buildIsland(u, async () => undefined),
+  const { group, shore, foreground } = await buildIsland(u, atOnce),
     { group: lamp, beams } = buildBeams(u),
     { glare, map } = buildGlare(),
     soft = { ...u, uWarm: { value: u.uWarm.value.clone().multiplyScalar(0.16) } },
-    build = shipyard(soft, map),
+    build = await shipyard(soft, map, atOnce),
     sea = buildSea(u, shore);
   foreground(false);
   lamp.position.copy(u.uLamp.value);

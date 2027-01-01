@@ -13,7 +13,7 @@ import { ball, sea } from "./shapes.mjs";
 import { cargo, ropes } from "./ship/cargo.mjs";
 import { deck, mast, side } from "./ship/deck.mjs";
 import { lanterns, overDeck, strings } from "./ship/lights.mjs";
-import { V, WARM, toolbox } from "./ship/tools.mjs";
+import { V, WARM, atOnce, toolbox } from "./ship/tools.mjs";
 import { table, wheelhouse } from "./ship/wheelhouse.mjs";
 
 /** What the live ship already knows about its own shape: half its width, and the height of its side, along the ship */
@@ -41,8 +41,8 @@ export async function aboard(all, { ship, turned, eye, look }) {
   const u = shared();
   u.uLamp.value.set(0, LAMP_Y, 0);
   const lamps = [],
-    island = await buildIsland(u, async () => undefined),
-    build = shipyard(u, new Texture());
+    island = await buildIsland(u, atOnce),
+    build = await shipyard(u, new Texture(), atOnce);
   island.foreground(false);
   all.addObject(island.group);
 

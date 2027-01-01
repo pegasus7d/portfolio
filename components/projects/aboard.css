@@ -43,7 +43,7 @@
   background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 34%, transparent), transparent);
 }
 .ab-lamp {
-  top: 14%;
+  top: 10%;
   left: 54%;
   width: 16%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--gold-bright) 40%, transparent), transparent);

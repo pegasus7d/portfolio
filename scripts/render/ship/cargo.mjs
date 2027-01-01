@@ -34,7 +34,7 @@ export function cargo(tools) {
           pull(sawn(w - 0.005, t, 0.004), [V(-h + 0.01, 0, 0), V(h - 0.01, 0, 0)], { up: V(0, 0, 1) }),
           "crate",
           varied(COLOUR.pine, 0.75, 1.15),
-          side(0, -h + w * (k + 0.5), h - t / 2 + some(-0.005, 0.002), 0, some(-0.02, 0.02), some(-0.006, 0.006)),
+          side(0, -h + w * (k + 0.5), h - t / 2 + some(-0.006, 0), 0, some(-0.02, 0.02), some(-0.006, 0.006)),
         );
       for (const s of [1, -1]) {
         thing(slab(0.085, size, t, 0.004), "crate", varied(COLOUR.pine, 0.65, 1), side(s * (h - 0.0425), 0, h + t / 2));
@@ -63,7 +63,7 @@ export function cargo(tools) {
             { up: V(0, 0, 1) },
           ),
           "ink",
-          { matrix: side(0, 0, h + 0.0022), mark, seed: chance() },
+          { matrix: side(0, 0, h + 0.005), mark, seed: chance() },
         );
     }
     // A rope handle on two of its sides, through the upper board

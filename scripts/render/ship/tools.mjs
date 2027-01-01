@@ -2,6 +2,8 @@
 import { Vector3 } from "three";
 import { at, drum } from "../shapes.mjs";
 
+/** The live world pauses while it is built, so that the page can answer. Here nobody is waiting. */
+export const atOnce = async () => undefined;
 export const V = (x, y, z) => new Vector3(x, y, z);
 /** Colours of a place, as light and not as they look on a screen. Measured in docs/WORLD.md. */
 export const COLOUR = {

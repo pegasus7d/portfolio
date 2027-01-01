@@ -6,7 +6,7 @@ import { COLOUR, V } from "../tools.mjs";
 const BRASS = [1, 1, 1];
 
 export function telegraph({ stand, thing, y0, S }) {
-  const on = stand(-0.45, y0, 1.35, 0.38, 1.12),
+  const on = stand(-0.5, y0, 1.35, 0.38, 1.12),
     face = (x, y, z, ...turn) => on(0, 1.02, 0).multiply(at(x, y, z, ...turn));
   thing(
     spun(
@@ -85,7 +85,7 @@ export function telegraph({ stand, thing, y0, S }) {
   );
   thing(ball(0.026, 24), "brass", BRASS, face(0, 0, 0.11));
   // The plan: four places joined by one line, in this order
-  const sheet = stand(0.36, y0 + S + 0.0235, 1.76, -0.2),
+  const sheet = stand(0.25, y0 + S + 0.0235, 1.76, -0.2),
     ink = (points, r) => thing(wire(points, r, 5), "rubber", [0.03, 0.05, 0.1], sheet(0, 0.0015, 0));
   thing(slab(0.56, 0.0016, 0.4, 0.0005), "paper", [0.7, 0.64, 0.5], sheet(0, 0, 0));
   ink(

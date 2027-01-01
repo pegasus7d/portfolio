@@ -94,6 +94,11 @@ nothing. A button that is busy gets `aria-disabled`, not `disabled`, because the
 itself stops when the keyboard goes inside. There is one resume, `components/resume/Resume.tsx`; a link only asks for it with `tell()`.
 The place of the reader is kept with the address in `components/journey/follow.ts`, so Back returns to it.
 
+**Pages beside the home page.** They show the same world as still pictures, and load no 3D. `docs/WORLD.md` is the measure: one night, one light, and nothing
+on board that the page does not say. A new project needs a ship: add it to `scripts/render/places.mjs` and `components/projects/ships.ts`, draw it with
+`busy run browser:2 -- bun run render <place> 2880x1800 110 <picture.png>` (again and again until it is done: it goes on where it stopped), and save the
+sizes with `bun run render:sizes`. A change in `components/harbour/ship.ts` or `world/island.ts` does not change the pictures by itself. Words lie only on quiet water.
+
 **Boxes are night glass.** A new box on the home page gets the class `box` and `<Lit />` from `components/world/Lit.tsx` as its first child, and no
 background, line or shadow of its own. `over` is for a box that lies on other words, `fit` for one whose content changes height. Small things, such as tabs, take
 `var(--glass-chip)` with `var(--shadow-chip)`; pages without the world take `var(--pane)` with `var(--shadow-pane)`. No `backdrop-filter` over the

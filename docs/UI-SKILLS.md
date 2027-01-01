@@ -31,6 +31,10 @@ Update this file whenever a skill is added, dropped or used in a new way.
 | 22 | `threejs` | Read for the ships and the stars, little applied | Source not written down |
 | 23 | `apple-design` | Checked the design rules below | emilkowalski/skills |
 
+**[Athenaion](https://github.com/Leonxlnx/athenaion)** (MIT) is not a skill, but the pages beside the home page follow its way of working: an art bible
+before anything is built (`docs/WORLD.md`), a target for each place, and a loop of render, compare and repair the three biggest differences. The
+code is our own. What we did not take is its size: a visitor gets a light picture here, and no 3D.
+
 `dataviz` comes with Claude Code. It gave the harbour its rule: the place of a ship has to mean something.
 
 ## Skills for checking, not for design
@@ -188,6 +192,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 1 Jan 2027 | One formatter, Prettier, writes all our code in one form, 120 wide. The built pages are the same to the last letter. A commit formats its own files, and the check stops anything else. Comments that give a reason stand right above the line they are about, a comment between a selector and its block is refused, and every rule is also proven on formatted code | None | `.prettierrc.json`, `.prettierignore`, `.githooks/pre-commit`, `.git-blame-ignore-revs`, `eslint-rules/` |
 | 1 Jan 2027 | Speed, first block: old against final measured with 5 runs a side, the opening no longer stops on a slow computer, the menu and the guide move without React, each page gets only its own styles. Nothing looks different | `benchmark-checklist` | `docs/SPEED.md`, `components/lighthouse/world/night.ts`, `components/layout/Navbar.tsx`, `components/journey/Guide.tsx`, `components/play/*.css` |
 | 1 Jan 2027 | Speed, second block: GSAP is no longer in the first load of any page, 43 KB less code. The opening and the entrances move on the same curves as before, compared frame by frame | `gsap-scrolltrigger` | `lib/soften.ts`, `lib/entrance.ts`, `components/lighthouse/flight.ts` |
+| 1 Jan 2027 | Every project page is on board that project's ship from the harbour: eight still pictures of the real 3D world, made on this Mac by a renderer of our own. Each ship carries one thing that stands for a fact on its page, such as 28 lamps for 28 apps. The way back leads to the harbour | `3d-website-builder`, `frontend-atlas`, `agentation-self-driving`. Way of working from Athenaion | `docs/WORLD.md`, `scripts/render.mjs`, `scripts/render/`, `components/projects/Aboard.tsx`, `public/world/` |
 
 ## The design rules
 
