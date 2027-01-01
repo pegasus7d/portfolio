@@ -74,6 +74,9 @@
           - strong: Production React/ECharts dashboard
           - text: with CSV export
         - listitem:
+          - strong: Alerts
+          - text: ", so nobody has to watch the charts"
+        - listitem:
           - strong: OAuth 2.0
           - text: entity-sharing and refresh-token flows with Redis caching
         - listitem:
