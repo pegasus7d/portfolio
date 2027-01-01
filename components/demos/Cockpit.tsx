@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Filled } from "@/lib/list";
+import Track from "@/components/ui/Track";
 import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
@@ -38,7 +39,7 @@ export default function Cockpit() {
           return (
             <li key={j.id}>
               <div className="ck-top"><b>{j.name}</b><span>${cost(j).toFixed(2)}</span></div>
-              <div className="ck-bar"><i style={{ transform: `scaleX(${j.at / 100})` }} data-done={done || undefined} /></div>
+              <Track at={j.at / 100} done={done} />
               <div className="ck-checks">{CHECKS.map((c, i) => <span key={c} data-ok={j.at > 62 + i * 10 || undefined}>{c}</span>)}</div>
               {done && (
                 <div className="ck-ask">

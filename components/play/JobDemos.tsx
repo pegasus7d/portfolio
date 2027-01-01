@@ -3,6 +3,8 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
+import { share } from "@/lib/smooth";
+import Track from "@/components/ui/Track";
 import { useTimer } from "@/hooks/useTimer";
 import "./play.css";
 
@@ -44,7 +46,7 @@ function Lookup({ auto }: DemoProps) {
       {([["old", "Before", before], ["new", "After", after]] as const).map(([id, name, all]) => (
         <div key={id} className="jb-lane" data-done={id === "new" || undefined}>
           <span>{name}</span>
-          <span className="jb-track"><i style={{ transform: `scaleX(${all / (MOST * BEFORE)})` }} /></span>
+          <Track at={all / (MOST * BEFORE)} />
           <b>{say(all)}</b>
         </div>
       ))}
@@ -147,7 +149,7 @@ function Years({ auto }: DemoProps) {
         {LIVES.map((l) => (
           <div key={l.name} data-kind={l.kind} data-now={doing.includes(l) || undefined}>
             <span>{l.name}</span>
-            <p><i style={{ left: `${(l.from / (END + 1)) * 100}%`, width: `${((l.to - l.from + 1) / (END + 1)) * 100}%` }}><b style={{ transform: `scaleX(${Math.max(0, Math.min(1, (at - l.from + 1) / (l.to - l.from + 1)))})` }} /></i></p>
+            <p><i style={{ left: `${(l.from / (END + 1)) * 100}%`, width: `${((l.to - l.from + 1) / (END + 1)) * 100}%` }}><b style={{ transform: `scaleX(${share((at - l.from + 1) / (l.to - l.from + 1))})` }} /></i></p>
           </div>
         ))}
       </div>

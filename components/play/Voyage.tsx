@@ -6,6 +6,7 @@ import { itemAt } from "@/lib/list";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { wantsCalm } from "@/lib/motion";
+import { share } from "@/lib/smooth";
 import { onTrip } from "@/components/journey/trip";
 import Safe from "@/components/ui/Safe";
 import type { Job } from "@/lib/jobs";
@@ -66,7 +67,7 @@ function Sea({ chart, p, at }: { chart: Chart; p: number; at: number }) {
       {legs(chart).map((l, i) => (
         <g key={i}>
           <path className="vy-route" d={line(l)} />
-          <path className="vy-wake" d={line(l)} pathLength={1} style={{ strokeDashoffset: 1 - Math.min(1, Math.max(0, p - i)) }} />
+          <path className="vy-wake" d={line(l)} pathLength={1} style={{ strokeDashoffset: 1 - share(p - i) }} />
         </g>
       ))}
       {/* never changes: the same ports */}

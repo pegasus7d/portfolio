@@ -1,9 +1,10 @@
 import type { RefObject } from "react";
 import { gsap, whenMotionAllowed } from "@/lib/gsap";
+import { share } from "@/lib/smooth";
 import { FIRST_WORDS, READ, RESULTS_END, middleOf } from "./results";
 
 /** How far something is that begins at `start` and takes `length`: 0 before it, 1 after it */
-const part = (at: number, start: number, length: number) => Math.min(1, Math.max(0, (at - start) / length));
+const part = (at: number, start: number, length: number) => share((at - start) / length);
 /** Something that cannot be seen cannot be pressed or read aloud either. Not "inherit": in a variable that empties the variable. */
 const seen = (amount: number) => (amount > 0 ? "visible" : "hidden");
 const up = (px: number) => (px ? `translateY(${px.toFixed(2)}px)` : "none");

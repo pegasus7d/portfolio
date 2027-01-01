@@ -10,5 +10,5 @@
 /* With the colours of the device its gold would cover the words on the chosen tab */
 @media (forced-colors: active) { .sw-tabs i { display: none; } }
 /* Everything else is one tap away */
-.more-work { margin-top: var(--spacing-6); } .more-work > summary { display: flex; align-items: center; gap: var(--spacing-2); width: fit-content; min-height: 48px; padding: 0 var(--spacing-6); border-radius: var(--radius-full); box-shadow: var(--shadow-edge-gold); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); color: var(--gold); list-style: none; cursor: pointer; } .more-work > summary::-webkit-details-marker { display: none; } .more-work > summary::before { content: "+"; font-size: var(--text-xl); line-height: var(--text-xl--line-height); } .more-work[open] > summary::before { content: "\2013"; } .more-work > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .more-work + .more-work { margin-top: var(--spacing-2); }
+.more-work { margin-top: var(--spacing-6); } .more-work + .more-work { margin-top: var(--spacing-2); }
 @media (prefers-reduced-motion: reduce) { .sw article, .sw-tabs i { animation: none !important; } }

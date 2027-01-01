@@ -12,6 +12,7 @@ words are the comment above each function. Something shared that is missing here
 | `Choices` | A row of buttons where one is chosen. | `components/ui/Choices.tsx` |
 | `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |
 | `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |
+| `Track` | How far something is: a thin line that fills up. `at` goes from 0 to 1. | `components/ui/Track.tsx` |
 | `useEntrance` | Brings the parts of a section in once, when the section comes on screen. | `hooks/useEntrance.ts` |
 | `useWhileInView` | Starts something when an element comes into view. `start` may give back the way to stop it: that runs when the element leaves the screen, or the page. | `hooks/useInView.ts` |
 | `useInView` | Is it in view? | `hooks/useInView.ts` |
@@ -61,13 +62,17 @@ words are the comment above each function. Something shared that is missing here
 | `scrollPageTo` | Goes to a height of the page, in pixels from its top | `lib/scroll.ts` |
 | `scrollPageBy` | Goes this many pixels further down, or up when it is less than 0 | `lib/scroll.ts` |
 | `scrollToPart` | Brings the beginning of a part to the top, just below the menu | `lib/scroll.ts` |
+| `onPage` | The nearest place the page can really be scrolled to | `lib/scroll.ts` |
 | `gently` | For a move that the visitor should see. | `lib/scroll.ts` |
 | `siteFrom` | Canonical origin for Open Graph, sitemap, robots, and JSON-LD. | `lib/site.ts` |
 | `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
 | `siteUrlObject` | The same, for places that want a URL and not a text | `lib/site.ts` |
 | `shared` | What a page says about itself, in the browser tab and when its link is shared. | `lib/site.ts` |
 | `nightBlue` | --bg from app/globals.css, for the places that cannot read a style: the browser bar and the manifest | `lib/site.ts` |
+| `share` | A part of a whole, never less than 0 and never more than 1 | `lib/smooth.ts` |
 | `smooth` | Goes from 0 to 1 while x goes from a to b, softly at both ends. | `lib/smooth.ts` |
+| `slowEnds` | For a way that takes a fixed time: slow at both ends. `t` goes from 0 to 1. | `lib/smooth.ts` |
+| `nearer` | One step nearer to a goal that may move, as quick on a slow screen as on a fast one. `step` is in seconds, and a larger `pull` is quicker. | `lib/smooth.ts` |
 | `arrivesIn` | A spring that is there after this many seconds. `bounce` says how far it goes past its place, from 0 to 1. | `lib/spring.ts` |
 | `spring` | Moves a few numbers as if each hung on a spring, and hands them to `draw` on every frame until they are at rest. | `lib/spring.ts` |
 

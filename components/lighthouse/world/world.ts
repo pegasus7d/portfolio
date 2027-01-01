@@ -5,7 +5,7 @@ import {
 import type { Texture } from "three";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
-import { smooth } from "@/lib/smooth";
+import { nearer, smooth } from "@/lib/smooth";
 import { HARBOUR, MAP, MIDNIGHT, STORM, SUNRISE, rooms } from "@/components/world/course";
 import type { Room } from "@/components/world/course";
 import { shared } from "./glsl";
@@ -314,7 +314,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     spot(MathUtils.lerp(a[0], b[0], f), MathUtils.lerp(a[1], b[1], f), 0, next);
     if (i === MAP) next.lerp(end.set(home.x, 0, home.z), 1 - f);
     const moved = step ? next.distanceTo(berth) / step : 0;
-    speed += (Math.min(9, moved) - speed) * (1 - Math.exp(-step * 3));
+    speed = nearer(speed, Math.min(9, moved), 3, step);
     berth.copy(next);
     const g = ship.group, under = Math.max(speed, place > 0.4 && place < 1.6 ? 2.4 : place > 2.6 && place < 3.6 ? 3 : 0);
     g.position.copy(berth);
@@ -382,7 +382,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     render(seconds) {
       const at = MathUtils.clamp(world.progress, 0, 1) * LEGS, { place } = world, step = before < 0 ? 0 : Math.min(seconds - before, 0.1);
       const away = place > 0;
-      station += (world.project - station) * (1 - Math.exp(-step * 1.7));
+      station = nearer(station, world.project, 1.7, step);
       if (away) stand(place); else pose(at);
       // On the map everything holds still, or the island would slide off its mark
       const sway = away ? smooth(SUNRISE - 0.6, SUNRISE, place) : 1 - smooth(LEGS - 1, LEGS - 0.4, at);
@@ -403,8 +403,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       // The beam turns by itself until someone takes hold of it, and carries on from where they let go
       if (before < 0) turn += (seconds / TURN) * Math.PI * 2;
       before = seconds;
-      const ease = 1 - Math.exp(-step * 5);
-      hold += ((world.steer ? 1 : 0) - hold) * ease;
+      const ease = nearer(0, 1, 5, step);
+      hold = nearer(hold, world.steer ? 1 : 0, 5, step);
       turn += (step / TURN) * Math.PI * 2 * (1 - hold) * (1 - world.reading);
       // At a result the lamp comes to rest beside the words, and only sways a little
       const stop = Math.round(at), words = !away && Math.abs(at - stop) < 0.3 ? WORDS[stop] : undefined;
@@ -441,7 +441,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
 
       const lit = smooth(STORM + 0.25, SUNRISE, place), docked = smooth(1.2, 1.9, place) * (1 - smooth(2.2, 2.9, place));
       // Rough weather rises on the way there. Then the visitor's own system decides how bad it gets.
-      trouble += ((world.mood === "bad" ? 1 : world.mood === "good" ? 0.1 : 0.78) - trouble) * (1 - Math.exp(-step * 0.9));
+      trouble = nearer(trouble, world.mood === "bad" ? 1 : world.mood === "good" ? 0.1 : 0.78, 0.9, step);
       renderer.toneMappingExposure = MathUtils.lerp(1.3, 0.62, world.reading);
       storm = trouble * (1 - 0.7 * world.reading) * smooth(HARBOUR + 0.3, STORM, place) * (1 - smooth(STORM + 0.1, SUNRISE - 0.25, place));
       u.uStorm.value = storm;

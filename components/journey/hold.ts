@@ -1,6 +1,6 @@
 import { chapterHere, restOf } from "@/lib/journey";
 import type { JourneyStepId } from "@/lib/journey";
-import { scrollPageTo } from "@/lib/scroll";
+import { onPage, scrollPageTo } from "@/lib/scroll";
 import { onTrip } from "./trip";
 
 /**
@@ -22,7 +22,7 @@ export function holdPlace() {
   const goBack = () => {
     const rest = place && restOf(place.id), el = place && document.getElementById(place.id);
     if (!place || !el || rest === null || rest === undefined || onTrip()) return;
-    const y = Math.round(Math.min(document.documentElement.scrollHeight - window.innerHeight, Math.max(0, rest + place.share * el.offsetHeight)));
+    const y = Math.round(onPage(rest + place.share * el.offsetHeight));
     if (Math.abs(y - window.scrollY) < 2) return;
     own = y;
     scrollPageTo(y);

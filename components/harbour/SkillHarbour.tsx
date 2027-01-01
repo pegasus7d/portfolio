@@ -13,6 +13,7 @@ import { FACES, ROLES, SHORT, hasWhy, why } from "./cargo";
 import { openPier } from "./pier";
 import "@/components/world/boxes.css";
 import "@/components/play/play.css";
+import "@/components/ui/fold.css";
 import "@/components/world/world.css";
 import "@/components/world/scene.css";
 import "./harbour.css";
@@ -102,7 +103,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
         </> : <p className="hb-none">{shown.picks.length ? "No project on this site used those yet." : "Pick a skill below to bring a ship in."}</p>}</div>
       </div>
 
-      <details className="hb-more">
+      <details className="fold hb-more">
         <summary>Need something else? Pick single skills</summary>
         <div className="hb-picks">
           {groups.map((g) => (

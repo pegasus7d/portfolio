@@ -1,0 +1,5 @@
+/* What is folded away until somebody asks for it: <details className="fold">, with a golden line around its button */
+.fold > summary { display: flex; align-items: center; gap: var(--spacing-2); width: fit-content; min-height: 48px; padding: 0 var(--spacing-6); border-radius: var(--radius-full); box-shadow: var(--shadow-edge-gold); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); color: var(--gold); list-style: none; cursor: pointer; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: "+"; font-size: var(--text-xl); line-height: var(--text-xl--line-height); } .fold[open] > summary::before { content: "\2013"; }
+:where(.fold) > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

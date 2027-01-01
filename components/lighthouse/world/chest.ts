@@ -4,6 +4,7 @@ import {
 import type { BufferGeometry, Texture } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { nearer } from "@/lib/smooth";
 import { PLANKS, WORN } from "@/components/harbour/ship";
 import type { Shared } from "./glsl";
 import { halo } from "./life";
@@ -84,7 +85,7 @@ export function buildChest(u: Shared, glow: Texture) {
     /** Moves the lid. `step` is in seconds, `day` is 1 in full sunrise, when its light has to be stronger to be seen. */
     update(step: number, seconds: number, wide: boolean, found: boolean, day: number) {
       const goal = wide ? 1 : found ? AJAR : 0;
-      open += (goal - open) * (1 - Math.exp(-step * (goal > open ? 13 : 5)));
+      open = nearer(open, goal, goal > open ? 13 : 5, step);
       if (Math.abs(goal - open) < 0.002) open = goal;
       lid.rotation.x = -open * SWING;
       // Breathing slowly, like embers

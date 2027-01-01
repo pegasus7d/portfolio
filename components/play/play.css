@@ -19,8 +19,6 @@
 .jb { display: grid; gap: var(--spacing-4); }
 .jb-lane { display: grid; grid-template-columns: 48px 1fr 56px; align-items: center; gap: var(--spacing-4); font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--text-quiet); }
 .jb-lane b { text-align: right; font-variant-numeric: tabular-nums; transition: color var(--time-fast) ease; } .jb-lane[data-done] b { color: var(--good); }
-.jb-track { height: 8px; border-radius: var(--radius-full); background: var(--fill); overflow: hidden; }
-.jb-track i { display: block; height: 100%; border-radius: var(--radius-full); background: var(--focus); transform-origin: left; transform: scaleX(0); }
 .jb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-4); font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: var(--text-quiet); }
 .jb-foot input { flex: 1 1 160px; height: 40px; accent-color: var(--gold); cursor: ew-resize; } .jb-foot output { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .jb-jobs { display: grid; grid-template-columns: repeat(20, 1fr); gap: var(--spacing-1); } .jb-jobs i { height: 16px; border-radius: var(--radius-small); background: var(--fill); transition: background-color var(--time-fast) ease; } .jb-jobs i[data-on] { background: var(--focus); }

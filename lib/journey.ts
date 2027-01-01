@@ -1,5 +1,5 @@
 import type { Filled } from "./list";
-import { scrollPageBy, scrollToPart } from "./scroll";
+import { onPage, scrollPageBy, scrollToPart } from "./scroll";
 
 /**
  * Single-page guided flow: section order, questions, and the pace of the guided trip.
@@ -58,8 +58,8 @@ export function scrollToSectionId(id: JourneyStepId) {
 const offBy = (el: Element) => el.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || "0");
 /** Where the page stands when a chapter has been reached. Links, the Next button and the trip all end here. */
 export function restOf(id: JourneyStepId) {
-  const el = document.getElementById(id), last = document.documentElement.scrollHeight - window.innerHeight;
-  return el ? Math.min(last, Math.max(0, window.scrollY + offBy(el))) : null;
+  const el = document.getElementById(id);
+  return el ? onPage(window.scrollY + offBy(el)) : null;
 }
 
 /** The chapter the reader is in: the last one whose top is above the middle of the screen */
