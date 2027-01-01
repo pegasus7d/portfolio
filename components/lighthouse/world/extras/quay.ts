@@ -1,9 +1,7 @@
 import {
   AdditiveBlending,
   BoxGeometry,
-  BufferAttribute,
   CatmullRomCurve3,
-  Color,
   CylinderGeometry,
   Group,
   IcosahedronGeometry,
@@ -22,32 +20,22 @@ import type { Shared } from "@/components/lighthouse/world/glsl";
 import { PLAIN, surface } from "@/components/lighthouse/world/materials";
 import { random } from "@/components/lighthouse/world/noise";
 import { inHarbour } from "@/components/lighthouse/world/places";
+import { paint } from "@/components/lighthouse/world/paints";
 import type { Extra } from "./index";
 
 const STONE = 0x8a8479,
   DARK = 0x4b4742,
   WOOD = 0x7b5b3e,
   ROPE = 0xa38c6e;
-function painted(g: BufferGeometry, hex: number) {
-  const flat = g.index ? g.toNonIndexed() : g,
-    c = new Color(hex),
-    n = flat.getAttribute("position").count,
-    colors = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) colors.set([c.r, c.g, c.b], i * 3);
-  flat.setAttribute("color", new BufferAttribute(colors, 3));
-  flat.deleteAttribute("uv");
-  return flat;
-}
-
 /** A lobster pot: a flat floor, three bows of wood, slats along them, and a rope around the mouth */
 function pot() {
-  const parts = [painted(new BoxGeometry(0.72, 0.07, 1.05), WOOD)];
+  const parts = [paint(new BoxGeometry(0.72, 0.07, 1.05), WOOD)];
   for (const z of [-0.5, 0, 0.5])
-    parts.push(painted(new TorusGeometry(0.34, 0.028, 4, 8, Math.PI).translate(0, 0.04, z), ROPE));
+    parts.push(paint(new TorusGeometry(0.34, 0.028, 4, 8, Math.PI).translate(0, 0.04, z), ROPE));
   for (let i = 0; i < 7; i++) {
     const a = (i / 6) * Math.PI;
     parts.push(
-      painted(
+      paint(
         new BoxGeometry(0.06, 0.025, 1.04)
           .rotateZ(a - Math.PI / 2)
           .translate(Math.cos(a) * 0.35, 0.04 + Math.sin(a) * 0.35, 0),
@@ -119,8 +107,8 @@ export async function buildQuay(soft: Shared, glow: Texture, breathe: Breathe): 
   ];
   const lamp = (at: Vector3, high: number, bright: number) => {
     parts.push(
-      painted(new CylinderGeometry(0.07, 0.1, high, 6).translate(at.x, at.y + high / 2, at.z), DARK),
-      painted(new CylinderGeometry(0.02, 0.26, 0.2, 8).translate(at.x, at.y + high + 0.42, at.z), DARK),
+      paint(new CylinderGeometry(0.07, 0.1, high, 6).translate(at.x, at.y + high / 2, at.z), DARK),
+      paint(new CylinderGeometry(0.02, 0.26, 0.2, 8).translate(at.x, at.y + high + 0.42, at.z), DARK),
     );
     lamps.push([at.x, at.y + high + 0.18, at.z, 11 * bright]);
   };
@@ -134,7 +122,7 @@ export async function buildQuay(soft: Shared, glow: Texture, breathe: Breathe): 
       const turn = Math.atan2(ahead.x, ahead.z);
       // Cut blocks on top, no two at quite the same height
       parts.push(
-        painted(
+        paint(
           new BoxGeometry(3.3, 2.6, 2.06).rotateY(turn).translate(v.x, 0.55 + (next() - 0.5) * 0.1, v.z),
           next() > 0.5 ? STONE : 0x968f83,
         ),
@@ -144,7 +132,7 @@ export async function buildQuay(soft: Shared, glow: Texture, breathe: Breathe): 
           const off = side * (2 + k * 1.1 + next() * 0.7),
             size = 0.75 + next() * 0.75;
           parts.push(
-            painted(
+            paint(
               new IcosahedronGeometry(size, 0)
                 .scale(1, 0.75, 1.1)
                 .rotateY(next() * 6)
@@ -178,10 +166,10 @@ export async function buildQuay(soft: Shared, glow: Texture, breathe: Breathe): 
     [34, 0.45, 21.3, 0.55],
   ] as const)
     put(shape.clone().scale(1.5, 1.5, 1.5), x, y * 1.5, d, turn);
-  put(painted(new IcosahedronGeometry(1.3, 2).scale(1.15, 0.5, 0.95), 0x3f4a3f), 32.1, 0.1, 17.6, 0.4);
+  put(paint(new IcosahedronGeometry(1.3, 2).scale(1.15, 0.5, 0.95), 0x3f4a3f), 32.1, 0.1, 17.6, 0.4);
   for (let i = 0; i < 4; i++)
     put(
-      painted(new TorusGeometry(0.6 - i * 0.02, 0.08, 5, 14).rotateX(Math.PI / 2), ROPE),
+      paint(new TorusGeometry(0.6 - i * 0.02, 0.08, 5, 14).rotateX(Math.PI / 2), ROPE),
       29.4,
       0.08 + i * 0.14,
       10.6,
@@ -193,7 +181,7 @@ export async function buildQuay(soft: Shared, glow: Texture, breathe: Breathe): 
     [30.2, 17.5],
     [34.4, 27],
   ] as const)
-    put(painted(new CylinderGeometry(0.3, 0.22, 0.85, 9), 0x2a2c31), x, 0.4, d, 0);
+    put(paint(new CylinderGeometry(0.3, 0.22, 0.85, 9), 0x2a2c31), x, 0.4, d, 0);
   lamp(inHarbour(31.6, DECK, 12.2, v), 3.6, 1.15);
   await breathe();
   const stone = new Mesh(mergeGeometries(parts), surface(soft, "plain", { vertexColors: true, roughness: 0.9 }, PLAIN));

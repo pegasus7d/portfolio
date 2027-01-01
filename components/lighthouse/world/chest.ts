@@ -1,6 +1,5 @@
 import {
   BoxGeometry,
-  BufferAttribute,
   Color,
   CylinderGeometry,
   Group,
@@ -18,6 +17,7 @@ import { PLANKS, WORN } from "@/components/harbour/ship";
 import type { Shared } from "./glsl";
 import { halo } from "./life";
 import { surface } from "./materials";
+import { paint } from "./paints";
 
 /** Metres: how wide it is, how deep, and how high without its lid */
 const WIDE = 1.5,
@@ -28,17 +28,6 @@ const WIDE = 1.5,
 const SWING = 1.75,
   AJAR = 0.2;
 
-/** The same colour for a whole part. Planks differ a little from each other, as real ones do. */
-function paint(g: BufferGeometry, hex: number, light = 1) {
-  const flat = g.index ? g.toNonIndexed() : g,
-    c = new Color(hex).multiplyScalar(light),
-    n = flat.getAttribute("position").count,
-    colors = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) colors.set([c.r, c.g, c.b], i * 3);
-  flat.setAttribute("color", new BufferAttribute(colors, 3));
-  flat.deleteAttribute("uv");
-  return flat;
-}
 const OAK = 0x7a5634,
   IRON = 0x34363b,
   HOLE = 0x050505; // the keyhole

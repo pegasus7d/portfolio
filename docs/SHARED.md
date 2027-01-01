@@ -83,7 +83,7 @@ words are the comment above each function. Something shared that is missing here
 | `onPage` | The nearest place the page can really be scrolled to | `lib/scroll.ts` |
 | `gently` | For a move that the visitor should see. | `lib/scroll.ts` |
 | `ROOM` | What one picture may cost, in milliseconds. | `lib/sharpness.ts` |
-| `keepSharp` | Keeps a moving picture as sharp as the device can draw it: softer when frames are slow, and sharper again when there is room. | `lib/sharpness.ts` |
+| `keepSharp` | Keeps a moving picture as sharp as the device can draw it. | `lib/sharpness.ts` |
 | `firstSharpness` | How sharp to begin, from what one picture cost at the usual sharpness and at the most. | `lib/sharpness.ts` |
 | `siteFrom` | Canonical origin for Open Graph, sitemap, robots, and JSON-LD. | `lib/site.ts` |
 | `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
