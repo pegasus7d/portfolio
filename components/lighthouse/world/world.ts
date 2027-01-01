@@ -179,7 +179,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
 
   const breathe = slices();
   await breathe();
-  const { group, shore, foreground } = await buildIsland(u, breathe);
+  const { group, shore, seenFrom: meadow } = await buildIsland(u, breathe);
   await breathe();
   const { group: lamp, beams } = buildBeams(u);
   lamp.position.copy(u.uLamp.value);
@@ -722,7 +722,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       sea.position.set(camera.position.x, 0, camera.position.z);
       const asea = Boolean(night) && (away || at > LEGS - 0.3);
       // From above, the rocks in front of the opening camera would lie on the map like dirt
-      foreground(away ? place > 0.35 : at < LEGS - 0.3);
+      meadow(camera.position.distanceTo(u.uLamp.value), away ? place > 0.35 : at < LEGS - 0.3);
       birds.visible = mist.visible = place < 0.6 || place > 3.4;
       boat.visible = !asea;
       if (night) {

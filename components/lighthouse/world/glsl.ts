@@ -17,6 +17,10 @@ export const shared = () => ({
   uFlash: { value: 0 },
   /** How bright the beam lies on the water. Less where words stand on it. */
   uPool: { value: 1 },
+  /** The share of the grass that is drawn, 0 to 1. Less from far away, see grass.ts. */
+  uGrass: { value: 1 },
+  /** 1 when the tufts in front of the opening camera are there */
+  uCloseBy: { value: 1 },
 });
 export type Shared = ReturnType<typeof shared> & Record<string, IUniform>;
 

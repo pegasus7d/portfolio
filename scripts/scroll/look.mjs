@@ -6,7 +6,8 @@ html[data-bare] :is(main,footer) *{color:transparent!important;-webkit-text-fill
 html[data-bare] .beam-text{background:none!important} html[data-bare] :is(main,footer) :is(img,svg:not(.vy-chart svg)){opacity:0!important} html[data-bare] .hl{display:none!important}`;
 /**
  * Other work on this computer makes frames late, and then the 3D world gives up, as it should for a slow visitor.
- * Here that would only hide what we came to see. So the page is told that no frame took longer than 20 ms.
+ * Here that would only hide what we came to see. So the page is told that no frame took longer than 24 ms,
+ * the most that lib/sharpness.ts does not call slow.
  */
 export const steady = (page) =>
   page.addInitScript(() => {
@@ -16,13 +17,13 @@ export const steady = (page) =>
       told = real;
     const go = (now) => {
       if (now > real) {
-        told += Math.min(20, now - real);
+        told += Math.min(24, now - real);
         real = now;
       }
       return told;
     };
     // Both clocks of the page agree, or something could seem to start in the future
-    performance.now = () => told + Math.min(20, clock() - real);
+    performance.now = () => told + Math.min(24, clock() - real);
     window.requestAnimationFrame = (then) => ask((now) => then(go(now)));
   });
 export const prepare = (page) => page.addStyleTag({ content: HIDE });
@@ -46,6 +47,9 @@ function lines() {
       ["bar", box(".gu")],
       ["menu", box("header nav")],
     ].filter(([, b]) => b?.width);
+  const blocks = new Map(
+    [...document.querySelectorAll("p, li, h1, h2, h3, button, label, dd, dt, summary, div")].map((el, i) => [el, i]),
+  );
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const el = n.parentElement;
@@ -95,7 +99,7 @@ function lines() {
         inks: (stops ?? [style.color]).map(rgba).filter((c, _, all) => c[3] > 200 || all.length === 1),
         big: size >= 24 || (size >= 18.6 && Number(style.fontWeight) >= 700),
         id: el.closest("section[id], footer")?.id || "footer",
-        block: [...document.querySelectorAll("p, li, h1, h2, h3, button, label, dd, dt, summary, div")].indexOf(block),
+        block: blocks.get(block) ?? -1,
         cut: x < -1 || x + w > W + 1,
       });
     }

@@ -203,10 +203,14 @@ test("the plain lighthouse stands in when the world gives up", async ({ page }) 
 });
 
 test("the world comes to rest when a reader does nothing, and wakes with the next scroll", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.clock.install();
   await page.goto("/#projects");
   await landsOn(page, "projects");
   await worldIs(page, "afloat");
   await page.getByRole("button", { name: "Stop turning" }).click();
+  // The page's own clock runs ahead, picture by picture, so nobody has to wait while the reader does nothing
+  await page.clock.runFor(12_000);
   await expect
     .poll(() => picturesIn(page, 10), {
       message:

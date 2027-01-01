@@ -22,6 +22,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { smooth } from "@/lib/smooth";
+import { CLOSE_BY, TUFTS, grassFrom } from "./grass";
 import { fbm, noise, random, ridged } from "./noise";
 import { GRASS, PAINT, PLAIN, ROCK, surface } from "./materials";
 import type { Shared } from "./glsl";
@@ -279,15 +280,15 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
   const blade = mergeGeometries(
     [0, 1, 2, 3, 4].map((i) => {
       const a = i * 1.26;
-      return new ConeGeometry(0.045, 0.75 + (i % 3) * 0.22, 3, 2)
+      return new ConeGeometry(0.045, 0.75 + (i % 3) * 0.22, 3, 2, true)
         .translate(0, 0.38, 0)
         .rotateZ(0.32 * Math.cos(a))
         .rotateX(0.32 * Math.sin(a))
         .translate(Math.cos(a) * 0.12, 0, Math.sin(a) * 0.12);
     }),
   );
-  const count = 3600,
-    near = 190;
+  const count = TUFTS,
+    near = CLOSE_BY;
   const grass = new InstancedMesh(
     blade,
     surface(u, "grass", { color: 0x565a2c, roughness: 1 }, GRASS, true),
@@ -302,7 +303,7 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
     const thick = fbm(x * 0.16, z * 0.16, 2, 2);
     const s = (0.45 + next() * 0.75) * smooth(0.18, 0.5, thick);
     q.setFromAxisAngle(up, next() * 6.3);
-    grass.setMatrixAt(i, m.compose(at.set(x, ground(x, z) - 0.05, z), q, size.set(s, s, s)));
+    grass.setMatrixAt(near + i, m.compose(at.set(x, ground(x, z) - 0.05, z), q, size.set(s, s, s)));
   }
   for (let i = 0; i < near; i++) {
     const [x, y, z, s] = itemAt(CLOSE, i % 3 === 0 ? 1 : 0);
@@ -313,7 +314,7 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
       k = 0.55 + next() * 0.7;
     q.setFromAxisAngle(up, next() * 6.3);
     grass.setMatrixAt(
-      count + i,
+      i,
       m.compose(at.set(x + px, y + Math.sqrt(s * s - r * r) * 0.72 - 0.25, z + pz), q, size.set(k, k, k)),
     );
   }
@@ -337,12 +338,16 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
   const small = new Mesh(mergeGeometries(bits), surface(u, "plain", { vertexColors: true, roughness: 0.9 }, PLAIN));
   small.castShadow = small.receiveShadow = true;
   group.add(rocks, grass, small);
-  // The rocks close to the opening camera and their grass come last in both lists, so a shorter list leaves them out
+  // The rocks close to the opening camera come last, so a shorter list leaves them out. Their grass comes first, see grass.ts
   return {
     group,
-    foreground: (shown: boolean) => {
-      rocks.count = shown ? 170 + CLOSE.length : 170;
-      grass.count = shown ? count + near : count;
+    /** What is drawn from this far away from the lighthouse, with or without the rocks in front of the opening camera */
+    seenFrom: (metres: number, close: boolean) => {
+      const { share, tufts } = grassFrom(metres);
+      rocks.count = close ? 170 + CLOSE.length : 170;
+      u.uGrass.value = share;
+      u.uCloseBy.value = close ? 1 : 0;
+      grass.count = near + tufts;
     },
   };
 }
@@ -356,7 +361,7 @@ export async function buildIsland(u: Shared, breathe: Breathe) {
   await breathe();
   group.add(buildCottage(u));
   await breathe();
-  const { group: loose, foreground } = await scatter(u, shore, breathe);
+  const { group: loose, seenFrom } = await scatter(u, shore, breathe);
   group.add(loose);
-  return { group, shore, foreground };
+  return { group, shore, seenFrom };
 }
