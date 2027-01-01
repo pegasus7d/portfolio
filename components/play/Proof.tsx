@@ -22,20 +22,21 @@ function Picture({ shows = "time", value, most }: { shows: ProofItem["shows"]; v
         <path d="M25 33l5 5 10-11" />
       </svg>
     );
-  // A hundred squares for a share, so the part that is missing is seen as well. Or one sheet for each file
-  const [across, all] = shows === "share" ? [10, 100] : [ROW, most],
+  // A hundred squares for a share or for waste, so the part that is missing is seen as well. Or one sheet for each file
+  const sheets = shows === "count",
+    [across, all] = sheets ? [ROW, most] : [10, 100],
     size = 60 / across;
   return (
-    <svg viewBox="0 0 64 64">
+    <svg viewBox="0 0 64 64" data-shows={shows}>
       {Array.from({ length: all }, (_, i) => (
         <rect
           key={i}
           className="pf-bit"
           data-on={i < value || undefined}
           x={2 + (i % across) * size}
-          y={(shows === "share" ? 56 : 48) - Math.floor(i / across) * (shows === "share" ? size : 10)}
+          y={(sheets ? 48 : 56) - Math.floor(i / across) * (sheets ? 10 : size)}
           width={size - 1.5}
-          height={shows === "share" ? size - 1.5 : 8}
+          height={sheets ? 8 : size - 1.5}
           rx="1"
         />
       ))}

@@ -93,6 +93,10 @@
 .pf [data-now] .pf-bit[data-on] {
   fill: var(--good);
 }
+/* Time that was wasted is never green, also where there is less of it. What is gone stays empty */
+.pf [data-shows="waste"] .pf-bit[data-on] {
+  fill: color-mix(in srgb, var(--bad) 60%, transparent);
+}
 
 /* On a phone the dial is smaller, so its number always stands beside it */
 @media (max-width: 767px) {
