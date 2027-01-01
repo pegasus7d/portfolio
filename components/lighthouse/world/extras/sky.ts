@@ -70,7 +70,9 @@ function buildStars(u: Shared) {
   );
 }
 
-/** The Milky Way as a belt around the sky, so only the points it covers are worked out */
+/** Half the width of the belt that is drawn, in radians. The band itself is narrower and fades out inside it. */
+const BELT = 0.3;
+/** The Milky Way: a long band with a dark lane along its middle. Only the points under the belt are worked out. */
 function buildMilkyWay(u: Shared) {
   const pole = onSky(12.857, 27.13),
     middle = onSky(17.761, -28.94),
@@ -78,20 +80,19 @@ function buildMilkyWay(u: Shared) {
     at: number[] = [],
     where: number[] = [],
     index: number[] = [];
-  const around = 72,
-    rows = 4,
-    wide = 0.42,
+  const around = 120,
+    rows = 6,
     v = new Vector3();
   for (let i = 0; i <= around; i++)
     for (let k = 0; k <= rows; k++) {
       const l = (i / around) * Math.PI * 2,
-        b = (k / rows - 0.5) * 2 * wide;
+        b = (k / rows - 0.5) * 2 * BELT;
       v.set(0, 0, 0)
         .addScaledVector(middle, Math.cos(l) * Math.cos(b))
         .addScaledVector(side, Math.sin(l) * Math.cos(b))
         .addScaledVector(pole, Math.sin(b));
       at.push(v.x, v.y, v.z);
-      where.push(l, b / wide);
+      where.push(l, b);
       if (i < around && k < rows) {
         const a = i * (rows + 1) + k,
           c = a + rows + 1;
@@ -110,17 +111,26 @@ function buildMilkyWay(u: Shared) {
       depthWrite: false,
       side: DoubleSide,
       blending: AdditiveBlending,
-      vertexShader: /* glsl */ `uniform mat3 uTurn; attribute vec2 aAt; varying vec2 vB; varying vec3 vD;
-      void main(){ vD=uTurn*position; vB=aAt; gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+vD*1300.,1.); }`,
-      fragmentShader: /* glsl */ `${COMMON} uniform float uStars; varying vec2 vB; varying vec3 vD;
-      void main(){ vec3 d=normalize(vD); if(d.y<.01) discard;
-        vec2 q=vec2(vB.x*3.2,vB.y*1.3);
-        float n=fbm2(q*3.4+4.), lane=fbm2(vec2(q.x*2.6,q.y*5.)+fbm2(q*1.6)*1.5+11.);
-        vec2 grain=vec2(vB.x*210.,vB.y*88.), cell=floor(grain), jit=vec2(h21(cell+3.3),h21(cell+8.1))*.7+.15; float fine=pow(h21(cell),9.)*smoothstep(.20,.0,length(fract(grain)-jit));
-        float core=exp(-vB.y*vB.y*7.)*(.55+.9*pow(.5+.5*cos(vB.x),3.));
-        float dust=smoothstep(.36,.56,lane+abs(vB.y+.05)*.75);
-        float a=core*(.10+1.5*n*n*1.6+fine*3.2)*mix(.16,1.,dust)*smoothstep(.03,.38,d.y);
-        gl_FragColor=vec4(vec3(.62,.74,1.)*a*.120*uStars*(1.-uDawn)*(1.-smoothstep(0.,.5,uStorm)),1.);
+      vertexShader: /* glsl */ `${COMMON}${BEHIND} uniform mat3 uTurn; uniform float uStars; attribute vec2 aAt; varying vec2 vB; varying float vA;
+      void main(){ vec3 d=uTurn*position; vB=aAt;
+        vA=d.y<-.05?0.:uStars*(1.-uDawn)*(1.-smoothstep(0.,.5,uStorm))*smoothstep(.0,.30,d.y)*clear(vec3(d.x,max(d.y,.0),d.z));
+        gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+d*1300.,1.); }`,
+      fragmentShader: /* glsl */ `${COMMON} varying vec2 vB; varying float vA;
+      void main(){ if(vA<.004) discard;
+        // Along the band everything is long, across it short
+        float l=vB.x, b=vB.y+.030*sin(l*2.3+1.)+.012*sin(l*7.1);
+        float n=fbm2(vec2(l*9.,b*26.)+4.);
+        float heart=pow(.5+.5*cos(l),2.), wide=mix(.060,.095,heart);
+        float band=exp(-pow(b/wide,2.))*(.55+.75*heart)*(.45+1.1*n)+exp(-pow(b/.17,2.))*.16;
+        // Dust in front of it: one dark lane that winds, splits and ends
+        float way=b-.014+.030*(vn(vec2(l*3.1,2.))-.5)+.018*(vn(vec2(l*11.,7.))-.5);
+        float lane=exp(-pow(way/(.008+.016*vn(vec2(l*5.,3.))),2.))*smoothstep(.22,.50,vn(vec2(l*2.2,9.))+.25*heart);
+        band*=1.-.86*lane;
+        // Stars too faint to stand alone: grain, not fog
+        vec2 cell=vec2(l*300.,vB.y*300.), id=floor(cell); float r=h21(id+.7);
+        vec2 jit=vec2(h21(id+3.3),h21(id+8.1))*.7+.15;
+        float grain=pow(r,7.)*smoothstep(.24,.0,length(fract(cell)-jit))*(band*2.6+.03)*(1.-.7*lane);
+        gl_FragColor=vec4(vec3(.66,.76,.95)*(band*.060+grain*.36)*vA,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
