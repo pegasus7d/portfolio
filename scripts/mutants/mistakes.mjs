@@ -271,7 +271,7 @@ export const MISTAKES = [
     file: "components/sections/contact.css",
     from: "bottom: 200px;",
     to: "bottom: 128px;",
-    test: "the sign on the chest leaves the links",
+    test: "the sign on the chest leaves the footer free",
   },
   {
     name: "a low window hides what a chapter shows",
