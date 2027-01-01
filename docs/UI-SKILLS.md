@@ -250,6 +250,9 @@ Instant rollback covers most of what flags and canaries are for: a bad version i
 **Still to do**
 
 - Test on a real phone and in Safari
+- The guide bar lies over links where the page stops at "Shall we talk?". Seen with `ONLY=land bun run scroll` on 1 Jan 2027:
+  - 1024 and 1300 wide: over LinkedIn in the footer at 500 and 501 high. Free at 560, 620 and 700
+  - 800 wide: over LinkedIn and GitHub in the panel at 500 and 501, over GitHub at 560, over the links of the footer at 620 and 700
 - Tests for five parts that nothing checks, the most harmful for a visitor first:
   1. What shows when a page or a part breaks (`components/ui/Safe.tsx`, `app/global-error.tsx`). If this fails too, the page is empty
   2. A 3D scene that gives up on a slow phone, or when the graphics chip stops (`lib/scene.ts`). It could stay black
