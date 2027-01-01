@@ -115,8 +115,8 @@ export const MISTAKES = [
   {
     name: "the trip stands still after a press",
     file: "components/journey/trip.ts",
-    from: "if (at < FIRST_WORDS.stay) return 0.024;",
-    to: "if (at < FIRST_WORDS.stay) return 0.0001;",
+    from: "if (at < first.stay) return 0.024;",
+    to: "if (at < first.stay) return 0.0001;",
     test: "the page moves at once when the trip starts",
   },
   {
@@ -421,9 +421,23 @@ export const MISTAKES = [
     test: "nothing is drawn while the tab is in the background",
   },
   {
+    name: "the lighthouse is a blur on a phone",
+    file: "components/lighthouse/lantern.ts",
+    from: "phone ? 2 : 1.5",
+    to: "phone ? 1.25 : 1.5",
+    test: "the lighthouse is sharp",
+  },
+  {
+    name: "a picture that got softer never gets sharp again",
+    file: "lib/sharpness.ts",
+    from: "now = Math.min(most, now / STEP);",
+    to: "now = Math.min(now, most);",
+    test: "logic",
+  },
+  {
     name: "a slow device never gets the plain page",
     file: "lib/scene.ts",
-    from: 'if (ratio <= LOWEST) {\n        onMode("flat");\n        return;\n      }',
+    from: 'if (then === "give up") {\n      onMode("flat");\n      return;\n    }',
     to: "",
     test: "a slow device first gets a softer picture",
   },

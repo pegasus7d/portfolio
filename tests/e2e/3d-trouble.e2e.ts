@@ -68,6 +68,23 @@ test("a slow device first gets a softer picture, and then the plain page", async
   await worldIs(page, "flat");
 });
 
+test.describe("a phone with three points for each point of the page", () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  test("the lighthouse is sharp, with its railing and its mast", async ({ page }) => {
+    await page.goto("/");
+    await worldIs(page, "drawn");
+    // by class: the picture has no words
+    const canvas = page.locator(".world canvas");
+    await expect
+      .poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.width / el.clientWidth), {
+        message:
+          "The world is drawn with too few points and then stretched, so everything thin is a blur. See `sharp` in components/lighthouse/lantern.ts and lib/sharpness.ts.",
+        timeout: 20_000,
+      })
+      .toBeGreaterThan(1.9);
+  });
+});
+
 test("Safari draws the world too, although it never says when it is idle", async ({ page }) => {
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, "requestIdleCallback");
