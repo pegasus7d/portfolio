@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import SmallPicture from "@/components/ui/SmallPicture";
 import { itemAt } from "@/lib/list";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { orders, tell } from "@/components/world/orders";
@@ -147,8 +148,7 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
                       </svg>
                     ) : (
                       stop.logos?.map(([file, label]) => (
-                        // eslint-disable-next-line @next/next/no-img-element -- small local logo
-                        <img key={file} src={`/icons/${file}.svg`} alt={label} width={28} height={28} loading="lazy" />
+                        <SmallPicture key={file} src={`/icons/${file}.svg`} alt={label} width={28} height={28} />
                       ))
                     )}
                   </span>

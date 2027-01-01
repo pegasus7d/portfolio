@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import SmallPicture from "@/components/ui/SmallPicture";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import Safe from "@/components/ui/Safe";
@@ -205,8 +206,7 @@ export default function Workspace() {
                   const part = Math.min(100, Math.max(0, load * 1.5 - i * 25));
                   return (
                     <li key={name}>
-                      {/* eslint-disable-next-line @next/next/no-img-element -- small local SVG */}
-                      <img src={`/icons/apps/${logo}.svg`} alt="" width={24} height={24} />
+                      <SmallPicture src={`/icons/apps/${logo}.svg`} alt="" width={24} height={24} loading="eager" />
                       <div>
                         <b>{name}</b>
                         <span>{what}</span>

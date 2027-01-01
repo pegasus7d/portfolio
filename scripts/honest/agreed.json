@@ -23,15 +23,6 @@
   "ESLint does not read components/stageshow/kit/phone.css",
   "ESLint does not read components/stageshow/kit/stage.css",
   "ESLint does not read components/stageshow/kit/window.css",
-  "components/demos/Switchboard.tsx: @next/next/no-img-element",
-  "components/demos/Workspace.tsx: @next/next/no-img-element",
-  "components/graph/SystemFlow.tsx: @next/next/no-img-element",
-  "components/harbour/SkillHarbour.tsx: @next/next/no-img-element",
-  "components/play/Highlights.tsx: @next/next/no-img-element",
-  "components/play/Voyage.tsx: @next/next/no-img-element",
-  "components/play/Voyage.tsx: @next/next/no-img-element, number 2",
-  "components/play/Voyage.tsx: @next/next/no-img-element, number 3",
-  "components/stageshow/ProjectScene.tsx: @next/next/no-img-element",
   "components/stageshow/kit/act.ts: as unknown as",
   "components/stageshow/kit/chart.tsx: react-hooks/exhaustive-deps",
   "components/stageshow/kit/clock.ts: as unknown as",
@@ -48,8 +39,8 @@
   "components/stageshow/kit/stage.tsx: react-hooks/exhaustive-deps, number 6",
   "components/stageshow/kit/stage.tsx: as unknown as",
   "components/story/FilmStory.tsx: house/effect-says-when",
-  "components/story/FilmStory.tsx: @next/next/no-img-element",
-  "components/ui/Safe.tsx: @next/next/no-html-link-for-pages"
+  "components/ui/Safe.tsx: @next/next/no-html-link-for-pages",
+  "components/ui/SmallPicture.tsx: @next/next/no-img-element"
  ],
  "rules": {
   "code of the site": {
@@ -119,6 +110,7 @@
    "house/no-zero-shown": "",
    "house/one-choice-row": "",
    "house/one-motion-library": "",
+   "house/one-picture-part": "",
    "house/one-scroller": "",
    "house/own-styles": "",
    "house/read-before-write": "",
@@ -302,6 +294,7 @@
    "house/no-zero-shown": "",
    "house/one-choice-row": "",
    "house/one-motion-library": "",
+   "house/one-picture-part": "",
    "house/one-scroller": "",
    "house/own-styles": "",
    "house/read-before-write": "",

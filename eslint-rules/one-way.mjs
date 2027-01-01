@@ -164,4 +164,20 @@ export const oneWayRules = {
       };
     },
   ),
+
+  "one-picture-part": rule(
+    {
+      plain: say(
+        "This is a plain <img>.",
+        "Ten of them each switched the same rule off, in eight files. A rule that is switched off that often is no rule.",
+        'Use <SmallPicture src="/…" alt="" width={…} height={…} /> from @/components/ui/SmallPicture. For a large photo use next/image, which makes it smaller for a phone.',
+      ),
+    },
+    (context) => ({
+      JSXOpeningElement(node) {
+        if (node.name.name === "img" && !isFile(context, "components/ui/SmallPicture.tsx"))
+          context.report({ node, messageId: "plain" });
+      },
+    }),
+  ),
 };
