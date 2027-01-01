@@ -8,9 +8,9 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const RESULTS = [
-  [`${FACTS.lookupBefore} to ${FACTS.lookupAfter} ms`, "p99 lookup latency"],
+  [`${FACTS.lookupBefore} to ${FACTS.lookupAfter} ms`, "to find a user, slowest 1%"],
   [String(FACTS.customers), "enterprise customers"],
-  [String(FACTS.tests), `LLM tests, ${FACTS.providers} providers`],
+  [String(FACTS.tests), `AI tests, ${FACTS.providers} providers`],
 ];
 
 /** The picture shown when a link to the site is shared. */

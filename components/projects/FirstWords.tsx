@@ -15,7 +15,7 @@ export default function FirstWords({ project }: { project: ProjectMeta }) {
       <p className="ab-sum">{project.summary}</p>
       {project.why && (
         <p className="why">
-          <b>Why it matters</b>
+          <b>What it is good for</b>
           {project.why}
         </p>
       )}

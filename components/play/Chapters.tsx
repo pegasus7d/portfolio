@@ -24,7 +24,7 @@ const CHAPTERS: Filled<{ when: string; name: string; items: string[] }> = [
   },
   {
     when: "Jan to Jun 2026",
-    name: "Rebuilding the foundations",
+    name: "New uploads and a new search",
     items: [
       "File uploads rebuilt on S3 and DuckDB",
       "Vector search moved off Pinecone",
@@ -36,7 +36,7 @@ const CHAPTERS: Filled<{ when: string; name: string; items: string[] }> = [
   },
   {
     when: "Jun to Dec 2026",
-    name: "Owning whole products",
+    name: "Bigger parts of the product",
     items: [
       "Integrations pages for every role",
       "Review before the AI changes anything",

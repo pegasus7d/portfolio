@@ -165,7 +165,7 @@ test("in the race of one search the new way is there first, and the numbers are 
   await page.clock.install();
   await page.goto("/");
   await page.getByRole("button", { name: /^Cimba.ai/ }).click();
-  const race = page.getByRole("figure", { name: /^Two things that got better/ });
+  const race = page.getByRole("figure", { name: /^Search got faster/ });
   await bringUp(race);
   const pick = (name: string) => race.getByRole("button", { name }).click();
   const now = race.locator("[data-lane=new]"), // by class: a way with a dot on it, only drawn

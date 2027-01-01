@@ -70,7 +70,7 @@ const WHY: Partial<Record<string, Partial<Record<string, string>>>> = {
     "CI/CD": "Checks, tests and builds run by themselves.",
     "System Design": "Planning and running are kept apart, so you can check in between.",
   },
-  "command-center": { TypeScript: "The page you work in.", Python: "Collects what every AI worker is doing." },
+  "command-center": { TypeScript: "The page you work in.", Python: "Collects what every AI helper is doing." },
   "distributed-encode": {
     Kubernetes: "Runs the machines that do the work.",
     Docker: "Packs each part so it runs the same everywhere.",

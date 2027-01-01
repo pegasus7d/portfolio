@@ -20,7 +20,7 @@ export default function NotFound() {
         <div className="sn-words lost-words">
           <p className="lost-number">404</p>
           <h1>Page not found</h1>
-          <p>The page you are looking for does not exist or has been moved.</p>
+          <p>There is no page at this address. It may have moved.</p>
           <Link href="/" className="btn-primary">
             Back to home
           </Link>

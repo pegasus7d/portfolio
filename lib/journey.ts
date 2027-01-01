@@ -27,7 +27,7 @@ export const CHAPTERS: Filled<{ id: JourneyStepId; hour: string; question: strin
     say: "Two internships during my degree, then Cimba.ai.",
     stay: 9,
   },
-  { id: "projects", hour: "Midnight", question: "What have I built?", say: "Three projects to remember.", stay: 13.5 },
+  { id: "projects", hour: "Midnight", question: "What have I built?", say: "My three best projects.", stay: 13.5 },
   {
     id: "skills",
     hour: "In harbour",
@@ -39,7 +39,7 @@ export const CHAPTERS: Filled<{ id: JourneyStepId; hour: string; question: strin
     id: "graph",
     hour: "Rough weather",
     question: "What if things go wrong?",
-    say: "Good systems are ready for a bad day.",
+    say: "Pick a system, and see what it does when something fails.",
     stay: 10,
   },
   {

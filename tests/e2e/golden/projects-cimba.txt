@@ -9,8 +9,8 @@
       - 'link "Next: Command Center"':
         - /url: /projects/command-center
     - heading "AI Workspace" [level=1]
-    - paragraph: "The Cimba.ai product: ask your business a question, and act on the answer. I work on the screens, the server and the AI behind them"
-    - paragraph: Why it matters A shop owner can ask a question in plain English and act on the answer, without writing code.
+    - paragraph: "The Cimba.ai product: ask a question about your business, and act on the answer. I work on the screens, the server and the AI"
+    - paragraph: What it is good for A shop owner can ask a question in plain English and act on the answer, without writing code.
     - text: Java React PostgreSQL DuckDB Redis LLM APIs
     - region "Try AI Workspace":
       - paragraph: Try it yourself, or just watch.
@@ -33,7 +33,7 @@
         - button "The problem" [pressed]
         - button "The idea"
         - button "Now"
-      - paragraph: Business answers are buried in a dozen tools.
+      - paragraph: One question often needs numbers from several apps.
     - heading "What changed" [level=2]
     - term: Opening a month of questions
     - definition:
@@ -111,12 +111,12 @@
       - list:
         - listitem:
           - strong: Make the next one easy.
-          - text: Every connector shares one engine, so adding a new source is much less work.
+          - text: Every connector shares one engine, so a new source does not start from zero.
         - listitem:
           - strong: Pay for AI once.
           - text: When a result can be repeated, it is saved and run again without the AI.
         - listitem:
           - strong: Keep people in charge.
           - text: The AI suggests, and a person decides.
-    - link "Next project Command Center One page to run several AI coding helpers and see what they cost":
+    - link "Next project Command Center One page to run several AI helpers and see what they cost":
       - /url: /projects/command-center

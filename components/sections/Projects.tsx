@@ -25,7 +25,7 @@ export default function Projects({ projects }: ProjectsSectionProps) {
   return (
     <SectionWrapper id="projects">
       <Showcase projects={projects}>
-        <ChapterTitle id="projects">Three to remember. They turn by themselves, or pick one.</ChapterTitle>
+        <ChapterTitle id="projects">My three best projects. They turn by themselves, or pick one.</ChapterTitle>
       </Showcase>
 
       <Fold look="gold" title={`See all ${projects.length} projects`} className="more-work">
