@@ -185,20 +185,20 @@ export async function bringUp(part: Locator) {
  * it after that. A test that scrolls in between is taken back, because the page still holds the place from before.
  */
 export async function resizeTo(page: Page, width: number, height: number) {
-  const heard = page.evaluate(
-    () =>
-      new Promise<void>((done) => {
-        window.addEventListener(
-          "resize",
-          () => {
-            done();
-          },
-          { once: true },
-        );
-      }),
-  );
+  // First it listens, and only then the size changes. Both at once, and on a busy computer the news came before anyone listened
+  const news = await page.evaluateHandle(() => ({
+    heard: new Promise<void>((done) => {
+      window.addEventListener(
+        "resize",
+        () => {
+          done();
+        },
+        { once: true },
+      );
+    }),
+  }));
   await page.setViewportSize({ width, height });
-  await heard;
+  await news.evaluate(({ heard }) => heard);
 }
 /** Scrolls to a height of the page, in pixels from its top, and lets the page draw it */
 export const scrollToY = (page: Page, y: number) =>

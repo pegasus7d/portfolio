@@ -38,13 +38,13 @@ export async function live(place, { eye, to, frame }, wide, high) {
   u.uSun.value.set(-0.5, 0.55, -0.6).normalize();
   u.uBeamA.value.set(...place.beam).normalize();
   u.uBeamB.value.copy(u.uBeamA.value).negate().setY(u.uBeamA.value.y);
-  const { group, shore, foreground } = await buildIsland(u, atOnce),
+  const { group, shore, seenFrom } = await buildIsland(u, atOnce),
     { group: lamp, beams } = buildBeams(u),
     { glare, map } = buildGlare(),
     soft = { ...u, uWarm: { value: u.uWarm.value.clone().multiplyScalar(0.16) } },
     build = await shipyard(soft, map, atOnce),
     sea = buildSea(u, shore);
-  foreground(false);
+  seenFrom(150, false);
   lamp.position.copy(u.uLamp.value);
   glare.position.copy(u.uLamp.value);
   for (const { beam, way } of beams) aim(beam, way);

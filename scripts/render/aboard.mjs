@@ -8,6 +8,7 @@ import { WIDE } from "@/components/harbour/harbour";
 import { shipyard } from "@/components/harbour/ship";
 import { shared } from "@/components/lighthouse/world/glsl";
 import { LAMP_Y, buildIsland } from "@/components/lighthouse/world/island";
+import { CLOSE_BY } from "@/components/lighthouse/world/grass";
 import { inHarbour } from "@/components/lighthouse/world/places";
 import { ball, sea } from "./shapes.mjs";
 import { cargo, ropes } from "./ship/cargo.mjs";
@@ -43,8 +44,9 @@ export async function aboard(all, { ship, turned, eye, look }) {
   const lamps = [],
     island = await buildIsland(u, atOnce),
     build = await shipyard(u, new Texture(), atOnce);
-  island.foreground(false);
-  all.addObject(island.group);
+  island.seenFrom(0, false);
+  // All of the grass, but not the tufts in front of the opening camera: they come first in the list, and their rocks are not here
+  all.addObject(island.group, { from: { grass: CLOSE_BY } });
 
   // The whole fleet at its berths, as on the home page
   const berths = ship.fleet.map((paint, i) => ({

@@ -262,7 +262,7 @@ export const MISTAKES = [
   {
     name: "the sign of the chest lies on the footer",
     file: "components/world/scene.css",
-    from: "bottom: 176px;",
+    from: "bottom: 200px;",
     to: "bottom: 128px;",
     test: "the sign on the chest leaves the links",
   },
@@ -594,5 +594,12 @@ export const MISTAKES = [
     from: "timer.once(quick ? 2300 : STAY + (to ? 1700 : 2100), next);",
     to: "if (quick) timer.once(2300, next);",
     test: "the boat sails from port to port by itself",
+  },
+  {
+    name: "the grass of the island vanishes all at once on the way out to sea",
+    file: "components/lighthouse/world/grass.ts",
+    from: "smooth(NEAR, FAR, metres)",
+    to: "(metres > NEAR ? 1 : 0)",
+    test: "logic",
   },
 ];

@@ -71,8 +71,8 @@ export function gather() {
     return piece;
   }
 
-  /** Adds an object of the live world as it is. `keep` can leave parts out, `as` can say what something is made of. */
-  function addObject(object, { as = {}, keep = () => true } = {}) {
+  /** Adds an object of the live world as it is. `keep` can leave parts out, `as` can say what something is made of, and `from` where the list of a repeated thing begins. */
+  function addObject(object, { as = {}, keep = () => true, from = {} } = {}) {
     object.updateMatrixWorld(true);
     object.traverse((o) => {
       if (!o.isMesh || !o.material || o.material.isShaderMaterial || o.material.colorWrite === false || !keep(o))
@@ -87,7 +87,7 @@ export function gather() {
         return;
       }
       const each = new Matrix4();
-      for (let i = 0; i < o.count; i++) {
+      for (let i = from[kind] ?? 0; i < o.count; i++) {
         o.getMatrixAt(i, each);
         add(o.geometry, kind, { matrix: o.matrixWorld.clone().multiply(each), colour });
       }
