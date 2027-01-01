@@ -15,10 +15,9 @@ const texts = (look) => ({
 });
 
 /** EMAIL, LINKEDIN and GITHUB, each with what finds it. A project on GitHub has its own address, which goes on after mine. */
-const ADDRESSES = [...read("lib/address.ts").matchAll(/\b([A-Z]+) = "([^"]+)"/g)].map(([, name, url]) => [
-  name,
-  new RegExp(`${escaped(url.replace(/^https:\/\/(www\.)?/, ""))}(?![\\w-]|/\\w)`, "i"),
-]);
+const ADDRESSES = [...read("lib/address.ts").matchAll(/\b(EMAIL|LINKEDIN|GITHUB) = "([^"]+)"/g)].map(
+  ([, name, url]) => [name, new RegExp(`${escaped(url.replace(/^https:\/\/(www\.)?/, ""))}(?![\\w-]|/\\w)`, "i")],
+);
 
 /** Every fact in lib/facts.ts, and the words in which it is told. Each ( ) is a number, and the names say which fact it is. */
 const FACTS = Object.fromEntries(
@@ -201,6 +200,63 @@ const reasonAbove = ({ sourceCode }, node) =>
   );
 
 export const oneHomeCss = {
+  "one-name": rule(
+    {
+      twice: say(
+        "{{name}} is given a value twice in this block (first in line {{line}}).",
+        "Only the last one counts. Whoever changes the first one sees nothing happen.",
+        "Keep the one that is meant.",
+      ),
+      pair: say(
+        "{{name}} and {{other}} are two names for {{value}}.",
+        "A change of one leaves half of the site behind, and nobody knows which name to use.",
+        "Keep one name and use it everywhere. Are they really two things that are alike today? Say so by letting one read the other: {{name}}: var({{other}}).",
+      ),
+      again: say(
+        "{{got}}: the value for when {{name}} is missing is typed a second time (first in line {{line}}).",
+        "The two places disagree as soon as someone changes one. The size of the chest stood like this in three lines.",
+        "Give {{name}} that value once, at the top of the part, and write var({{name}}).",
+      ),
+    },
+    (context) => {
+      const { sourceCode } = context,
+        spare = new Map(),
+        values = new Map();
+      return {
+        Block(node) {
+          const here = new Map();
+          for (const d of node.children) {
+            if (d.type !== "Declaration" || !d.property.startsWith("--")) continue;
+            const name = d.property,
+              line = here.get(name);
+            if (line) context.report({ node: d, messageId: "twice", data: { name, line: String(line) } });
+            here.set(name, d.loc.start.line);
+          }
+        },
+        // The names by use, in :root. In the scales two steps may be alike: a corner of 16 is no space of 16.
+        "Rule > Block > Declaration[property=/^--/]"(node) {
+          const owner = sourceCode.getParent(sourceCode.getParent(node)),
+            value = sourceCode.getText(node.value).trim();
+          if (sourceCode.getText(owner.prelude).trim() !== ":root" || !/^(#|rgba?\(|color-mix\()/.test(value)) return;
+          const name = node.property,
+            other = values.get(value);
+          if (other) context.report({ node, messageId: "pair", data: { name, other, value } });
+          else values.set(value, name);
+        },
+        Declaration(node) {
+          for (const [got, name, value] of sourceCode.getText(node.value).matchAll(/var\((--[\w-]+),\s*([^()]+)\)/g)) {
+            // Only a real measure. 0, 1 and none say "nothing yet", and belong to the place where they stand.
+            if (!/\d[a-z%]/.test(value)) continue;
+            const first = spare.get(name);
+            if (first && first !== node)
+              context.report({ node, messageId: "again", data: { got, name, line: String(first.loc.start.line) } });
+            else spare.set(name, node);
+          }
+        },
+      };
+    },
+  ),
+
   "named-screen": rule(SCREEN_SAYS, (context) => ({
     "Atrule[name='media']"(node) {
       const got = context.sourceCode.getText(node.prelude).replace(/\s+/g, " ").trim();

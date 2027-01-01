@@ -150,11 +150,19 @@ const CASES = [
   ["one-paint", "b35f1ea", "components/lighthouse/world/life.ts", "The same paint on the boat", "added", "today"],
   ["one-paint", "b35f1ea", "components/harbour/ship.ts", "One mast, three colours to change", "added", "today"],
   ["one-paint", "b35f1ea", "app/opengraph-image.tsx", "The words of the page, copied", "added", "today"],
+  ["one-name", "fd8917a", "components/resume/chest.css", "The size of the chest, typed three times", "added", "today"],
 ];
 
 /** [rule, file name, how many problems, wrong, right] */
 const SMALL = [
   // One home for each value: eslint-rules/one-home.mjs
+  [
+    "one-name",
+    "check.css",
+    3,
+    ":root { --sea: #0a1830; --deep: #0a1830; } .a { --own: 1px; color: red; --own: 2px; } .b { width: var(--w, 120px); } .c { height: calc(var(--w, 120px) * 2); }",
+    ":root { --sea: #0a1830; --deep: var(--sea); } .a { --own: 1px; } .a i { --own: 2px; } .b { width: var(--w, 120px); opacity: var(--o, 0); } .c { opacity: var(--o, 0); }",
+  ],
   [
     "one-paint",
     "check.tsx",
