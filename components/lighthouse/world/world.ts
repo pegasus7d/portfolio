@@ -30,7 +30,7 @@ import type { Pose } from "./way";
 import { MIDDLE, down, fit, up } from "./framing";
 import { LEGS, SHOTS, WORDS } from "./shots";
 import type { Shot } from "./shots";
-import { LOOKOUT, STATIONS, inHarbour, seenFrom, spot } from "./places";
+import { inHarbour, LOOKOUT, MORNING, seenFrom, spot, STATIONS, SUN, towards } from "./places";
 import type { Night } from "./night";
 import type { Extra } from "./extras";
 import { hourAt, turnSky } from "./extras/hours";
@@ -170,7 +170,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   const moon = new Vector3(-0.72, 0.42, 0.3).normalize(),
     high = new Vector3(0.5, 0.62, -0.4).normalize(),
     late = new Vector3(-0.5, 0.55, -0.6).normalize();
-  const rise = new Vector3(-0.5, 0.085, -0.62).normalize();
+  const rise = towards(SUN.around, SUN.high);
   const dark = { sun: new Color(0.55, 0.72, 1), sky: new Color(0.2, 0.32, 0.52), ground: new Color(0.03, 0.04, 0.05) };
   const day = { sun: new Color(1, 0.6, 0.34), sky: new Color(0.62, 0.55, 0.66), ground: new Color(0.25, 0.17, 0.14) };
 
@@ -329,13 +329,13 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
         ...fit(small ? [-10, 20, 20, -9] : [-7, 7, 12, 0], room, width, height, small ? 78 : undefined),
       };
     }
-    // The same picture as at the top of the page, on the other side of the night
+    // The same lighthouse as at the top of the page, seen from the west: the storm clears, and the sun comes up beside the tower
     const shot = SHOTS[0],
       k = tall ? 1.28 : 1,
       [x, z] = [shot.from[0] * k, shot.from[2] * k],
       high = shot.to[1] + (shot.from[1] - shot.to[1]) * k,
       far = Math.hypot(x, z),
-      angle = 360 + down(Math.atan2(x, z));
+      angle = MORNING;
     return {
       angle,
       far,
@@ -664,7 +664,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       fill.color.lerpColors(dark.sky, port.sky, docked).lerp(day.sky, lit);
       fill.groundColor.lerpColors(dark.ground, port.ground, docked).lerp(day.ground, lit);
       fill.intensity =
-        MathUtils.lerp(MathUtils.lerp(0.42, 0.9, docked), 0.62, lit) - storm * 0.12 * (1 - lit) + u.uFlash.value * 0.12;
+        MathUtils.lerp(MathUtils.lerp(0.42, 0.9, docked), 0.85, lit) - storm * 0.12 * (1 - lit) + u.uFlash.value * 0.12;
 
       // The lower half of an upright screen is rock and grass. A little more light from the sky, or nobody sees the camera move
       if (width < height && !away) {

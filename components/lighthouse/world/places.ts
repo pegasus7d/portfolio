@@ -11,6 +11,17 @@ export function spot(angle: number, far: number, y = 0, out = new Vector3()) {
   const a = MathUtils.degToRad(angle);
   return out.set(Math.sin(a) * far, y, Math.cos(a) * far);
 }
+/** Sunrise: the viewer is in the west, as an angle like the ones above, so they look east past the tower */
+export const MORNING = 268;
+/** Where the sun comes up late in February at 22 degrees north: a little south of east, in degrees from north. And how high it stands by then. */
+export const SUN = { around: 99.7, high: 5 };
+/** The direction of something in the sky, from its degrees around from north over east and its height above the sea */
+export function towards(around: number, high: number) {
+  const a = MathUtils.degToRad(around),
+    h = MathUtils.degToRad(high);
+  return new Vector3(Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h));
+}
+
 /** The harbour's own measure: x to the right, y up, d away from the viewer. They look south, at the lighthouse. */
 export const inHarbour = (x: number, y: number, d: number, out = new Vector3()) => out.set(-50 - x, y, d - 150);
 

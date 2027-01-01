@@ -62,7 +62,7 @@ export function buildSky(u: Shared) {
         vec2 rel=sky2-head; float along=-dot(rel,away), side=abs(dot(rel,vec2(-away.y,away.x)));
         c+=vec3(.85,.92,1.)*smoothstep(.0035,0.,side)*smoothstep(.22,0.,along)*step(0.,along)*smoothstep(0.,.12,t)*smoothstep(.75,.35,t)*(1.-uDawn)*(1.-uStorm)*1.8;
         float disc=dot(d,uSun);
-        c+=mix(vec3(.85,.92,1.)*smoothstep(.99972,.99980,disc)*1.6, vec3(9.,5.2,2.4)*smoothstep(.9993,.9997,disc), uDawn)*(1.-uStorm);
+        c+=mix(vec3(.85,.92,1.)*smoothstep(.99972,.99980,disc)*1.6, vec3(6.,3.1,1.15)*smoothstep(.99981,.99989,disc)+vec3(1.1,.50,.17)*pow(max(disc,0.),900.), uDawn)*(1.-uStorm);
         gl_FragColor=vec4(c,1.); ${OUTPUT} }`,
     }),
   );
