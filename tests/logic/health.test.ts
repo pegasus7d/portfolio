@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { covered, packages, rules, tests, twice, verdict } from "@/scripts/health/read.mjs";
+import { covered, measured, packages, rules, tests, twice, verdict } from "@/scripts/health/read.mjs";
 
 /** A health screen that says Good when something is wrong is worse than none */
 const half = { percent: 80, lines: 100, files: [{ ran: 0 }, { ran: 80 }] };
@@ -35,4 +35,11 @@ test("the first line names the worst thing", () => {
   expect(verdict([good, { ...good, old: true }]).says).toStartWith("Good so far, but 1 slow check is older");
   expect(verdict([good, look]).says).toBe("Nothing is broken. Look at: Dead code.");
   expect(verdict([good, look, broken])).toEqual({ word: "Broken", says: "Broken: Rules. Repair this before you publish." });
+});
+test("speed numbers get old, and half of them is not all of them", () => {
+  const page = "Measured on 2027-01-01 at commit 8c5231e, against d7a7292.", day = (n: number) => Date.parse("2027-01-01") + n * 86_400_000;
+  expect(measured(page, "3", day(30))).toMatchObject({ word: "Good", says: "measured at 8c5231e, 3 changes to the site since then" });
+  expect(measured(page, "3", day(31)).word).toBe("Look at this");
+  expect(measured(`Times and frames are still to be measured.\n${page}`, "0", day(1)).word).toBe("Look at this");
+  expect(measured("no numbers here", "0").says).toBe("nothing measured yet");
 });
