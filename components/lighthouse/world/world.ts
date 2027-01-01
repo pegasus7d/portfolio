@@ -162,6 +162,8 @@ export interface World {
   reading: number;
   /** Where the lamp is across the frame, 0 left to 1 right. Beyond that it is out of the picture. */
   lampX(): number;
+  /** The place of the tower in the frame, from 0 to 1 in both directions */
+  tower(): { left: number; right: number; top: number; bottom: number };
   /** Brings in what the boat meets after the map */
   welcome(night: Night): Promise<void>;
   night(): Night | undefined;
@@ -592,6 +594,15 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     lampX: () => {
       const v = u.uLamp.value.clone().project(camera);
       return v.z > 1 ? 0.5 : v.x * 0.5 + 0.5;
+    },
+    tower() {
+      const middle = look.set(0, LAMP_Y + 3, 0).project(camera).x * 0.5 + 0.5,
+        top = 0.5 - look.y * 0.5,
+        bottom = 0.5 - look.set(0, TOP, 0).project(camera).y * 0.5;
+      // Four metres to the side of the lamp, as the viewer sees it: a little more than the gallery
+      look.setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(4).add(u.uLamp.value).project(camera);
+      const half = Math.abs(look.x * 0.5 + 0.5 - middle);
+      return { left: middle - half, right: middle + half, top, bottom };
     },
     route: { x: 0, z: 0, turn: 0 },
     window: { x: 0.5, y: 0.5, high: 0.5, tall: false },

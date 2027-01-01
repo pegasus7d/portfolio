@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { lowest } from "./contrast";
 import { bringUp, expect, jumpTo, landsOn, needsChip, scrollToY, test } from "./site";
 import { BOXES, chest, glassOf, harbourIs, lightOn, loseTheChip, partIsStill, worldIs } from "./world";
@@ -271,3 +271,55 @@ for (const [width, height] of [
       .toBeGreaterThanOrEqual(0);
   });
 }
+
+/** Where the star stands, and by how many pixels its words leave the screen. A star that has moved out of view says nothing. */
+const starNow = (star: Locator) =>
+  star.evaluate((el) => {
+    // by class: drawn in the sky. A screen reader finds the same words in a list
+    const [light, words] = [".hl-star", ".hl-words"].map((name) => el.querySelector(name)?.getBoundingClientRect());
+    if (!light || !words) throw new Error("A star has lost its light or its words. See Highlights.tsx.");
+    const over = Math.max(-words.left, words.right - window.innerWidth, -words.top, words.bottom - window.innerHeight);
+    return {
+      x: light.left + light.width / 2,
+      y: light.top + light.height / 2,
+      cutOff: getComputedStyle(el).visibility === "visible" ? Math.round(Math.max(0, over)) : 0,
+    };
+  });
+/** A phone, upright and on its side. Every other size is tried in tests/logic/starwords.test.ts, in no time. */
+for (const [width, height] of [
+  [390, 844],
+  [844, 390],
+] as const)
+  test.describe(`on a touch screen of ${width}x${height}`, () => {
+    test.use({ viewport: { width, height }, isMobile: true, hasTouch: true });
+    test("the words of every star are whole on the screen", async ({ page }) => {
+      test.setTimeout(60_000);
+      await page.goto("/");
+      await worldIs(page, "drawn");
+      const way = await page.evaluate(() => (document.getElementById("intro")?.offsetHeight ?? 0) - window.innerHeight);
+      const stars = page.locator("[data-secret]"); // by class: see starNow() above
+      await expect(stars).toHaveCount(7);
+      for (let i = 0; i < 7; i++) {
+        const star = stars.nth(i),
+          // One star at the start, and two for each of the three results
+          place = (i / 6) * 0.7;
+        await scrollToY(page, way * place);
+        await expect(star).toHaveCSS("visibility", "visible");
+        await expect(async () => {
+          const { x, y } = await starNow(star);
+          // On its side a phone has a star right behind the menu. The light reaches it from just below as well
+          await page.touchscreen.tap(x, Math.max(y, 76));
+          await expect(star).toHaveAttribute("data-found", "", { timeout: 1500 });
+        }).toPass({ timeout: 15_000 });
+        // Also a little further on: the star goes on moving with the camera
+        for (const more of [0, 0.04]) {
+          await scrollToY(page, way * (place + more));
+          await partIsStill(star, `Star ${i + 1}`);
+          expect(
+            (await starNow(star)).cutOff,
+            `So many pixels of the words of star ${i + 1} are cut off. See components/lighthouse/starwords.ts.`,
+          ).toBe(0);
+        }
+      }
+    });
+  });

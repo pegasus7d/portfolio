@@ -9,6 +9,7 @@ import { plotCourse } from "@/components/world/course";
 import { lightBoxes } from "@/components/world/boxes";
 import { orders, told } from "@/components/world/orders";
 import type { WorldMode } from "@/components/world/orders";
+import { placeWords } from "./starwords";
 import { ISLAND } from "./tower";
 import type { World } from "./world/world";
 
@@ -35,6 +36,11 @@ function within(el: HTMLElement, section: HTMLElement) {
 const QUIET = 6;
 /** How much of the chart the island takes (see .vy-landing in voyage.css) */
 const SHARE = { wide: 0.15, tall: 0.22 };
+
+/** What the words of a star keep free, in pixels: the edge of the screen, the menu, and the button that lists them all */
+const EDGE = 16,
+  MENU = 80,
+  LIST = 72;
 
 /** Everything that moves each frame in the one world behind the home page: the camera, the boat, the stars' places, and the steered light */
 export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMode: (mode: WorldMode) => void) {
@@ -65,6 +71,9 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     gone = false;
   /** Asked again after every wait: the visitor can leave in the meantime */
   const left = () => gone;
+  /** How large the words of each star are, for a screen of this size, and which place they have */
+  let words: { screen: string; sizes: { wide: number; high: number }[] } = { screen: "", sizes: [] };
+  const chosen: number[] = [];
   /** Where the button over the chest stands now, in pixels */
   let sign: { on?: HTMLElement; x: number; y: number; wide: number } = { x: 0, y: 0, wide: 0 };
 
@@ -179,6 +188,15 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
           tall: window.innerWidth < 768,
         };
       boxes.find(width, height);
+      const screen = `${width} ${height}`;
+      if (words.screen !== screen)
+        words = {
+          screen,
+          sizes: stars.map((el) => {
+            const box = el.querySelector<HTMLElement>(".hl-words");
+            return { wide: box?.offsetWidth ?? 0, high: box?.offsetHeight ?? 0 };
+          }),
+        };
       world.place = place;
       world.project = orders.project;
       world.mood = orders.mood;
@@ -234,13 +252,31 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
           `${Math.round(Math.min(100, Math.max(0, ((world.lampX() * width - sheet.left) / sheet.width) * 100)))}%`,
         );
       name?.style.setProperty("--beam-x", world.beamX().toFixed(3));
+      const tower = world.tower();
       stars.forEach((el, i) => {
-        const spot = world.found[i];
+        const spot = world.found[i],
+          size = words.sizes[i];
         if (!spot) return;
         el.style.visibility = spot.seen ? "visible" : "hidden";
         if (spot.seen)
           el.style.transform = `translate(-50%, -16px) translate(${(spot.x * width).toFixed(1)}px, ${(spot.y * height).toFixed(1)}px)`;
         el.style.setProperty("--light", spot.light.toFixed(2));
+        if (spot.seen && size && el.dataset.found !== undefined) {
+          const at = placeWords(
+            { x: spot.x * width, y: spot.y * height },
+            size,
+            { left: EDGE, top: MENU, right: width - EDGE, bottom: (bar > height / 2 ? bar : height) - LIST },
+            {
+              left: tower.left * width,
+              right: tower.right * width,
+              top: tower.top * height,
+              bottom: tower.bottom * height,
+            },
+            chosen[i],
+          );
+          chosen[i] = at.which;
+          el.style.setProperty("--words", `${at.x.toFixed(1)}px ${at.y.toFixed(1)}px`);
+        }
         // Only the visitor's own light opens a star, not the lamp turning by itself
         if (world.steer && spot.seen && spot.light > 0.5 && el.dataset.found === undefined) {
           el.dataset.found = "";
