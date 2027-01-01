@@ -51,7 +51,7 @@ const HIGHLIGHTS = [
   {
     at: "3 0.5 0.7 0.42 0.74",
     value: `${FACTS.applications} applications`,
-    text: "with cleaner data from a better sign-up",
+    text: "through a sign-up form that checks what people type",
     where: ONELOT,
   },
 ];
