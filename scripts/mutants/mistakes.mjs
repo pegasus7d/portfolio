@@ -225,11 +225,11 @@ export const MISTAKES = [
     test: "every page is shared under its own title",
   },
   {
-    name: "the search demo does not add up",
-    file: "components/play/JobDemos.tsx",
-    from: "say(before - after)",
-    to: "say(before)",
-    test: "the search demo starts with the numbers of the resume",
+    name: "in the race of one search both are there at the same time",
+    file: "components/play/Race.tsx",
+    from: "timer.once(NEW * SLOWER, () => {",
+    to: "timer.once(OLD * SLOWER, () => {",
+    test: "in the race of one search the new way is there first",
   },
   {
     name: "a box turns under the keyboard",
@@ -540,11 +540,11 @@ export const MISTAKES = [
     test: "the boat follows a drag",
   },
   {
-    name: "before and after flip away from the visitor",
+    name: "80 percent looks like all of it",
     file: "components/play/Proof.tsx",
-    from: "touched.current = true;\n    setAfter(to);",
-    to: "setAfter(to);",
-    test: "a visitor who presses first is not flipped away",
+    from: "data-on={i < value || undefined}",
+    to: "data-on",
+    test: "what takes less time is done first",
   },
   {
     name: "the shop sends to people who were not picked",

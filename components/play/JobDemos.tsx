@@ -1,140 +1,20 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
-import { FACTS } from "@/lib/facts";
+import { useState } from "react";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { share } from "@/lib/smooth";
-import Track from "@/components/ui/Track";
+import { useAuto } from "@/hooks/useAuto";
 import { useTimer } from "@/hooks/useTimer";
+import Choices from "@/components/ui/Choices";
+import Machines from "./Machines";
+import Move from "./Move";
+import Race from "./Race";
 import "./jobs.css";
 
 /** `auto` is true while this job is the one on show: the demo then plays by itself. Never for someone who wants less motion, see Voyage.tsx. */
 interface DemoProps {
   auto: boolean;
-}
-
-/** Starts something a moment after the demo comes on show */
-function useAuto(auto: boolean, start: () => void | (() => void)) {
-  const run = useEffectEvent(start);
-  const timer = useTimer();
-  useEffect(() => {
-    if (!auto) return;
-    let stop: void | (() => void);
-    timer.once(700, () => {
-      stop = run();
-    });
-    return () => {
-      timer.stop();
-      stop?.();
-    };
-  }, [auto, timer]);
-}
-
-/** Milliseconds for one slow search, before and after: the p99 in the resume */
-const BEFORE = FACTS.lookupBefore,
-  AFTER = FACTS.lookupAfter,
-  MOST = 100;
-/** What a fifth of a second means once many people are waiting */
-function Lookup({ auto }: DemoProps) {
-  const [searches, setSearches] = useState(1);
-  const timer = useTimer();
-  useAuto(auto, () => {
-    let n = 1;
-    timer.start(60, () => {
-      n = Math.min(MOST, n + 2);
-      setSearches(n);
-      if (n === MOST) timer.stop();
-    });
-    return timer.stop;
-  });
-  // Below a second in ms, then in seconds. What is saved is counted from the two numbers on show, so it always adds up.
-  const short = searches * BEFORE < 1000,
-    shown = (ms: number) => (short ? ms : Math.round(ms / 10) * 10);
-  const say = (ms: number) => (short ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`);
-  const before = shown(searches * BEFORE),
-    after = shown(searches * AFTER);
-  return (
-    <div className="jb">
-      {(
-        [
-          ["old", "Before", before],
-          ["new", "After", after],
-        ] as const
-      ).map(([id, name, all]) => (
-        <div key={id} className="jb-lane" data-done={id === "new" || undefined}>
-          <span>{name}</span>
-          <Track at={all / (MOST * BEFORE)} />
-          <b>{say(all)}</b>
-        </div>
-      ))}
-      <label className="jb-foot">
-        <input
-          type="range"
-          min={1}
-          max={MOST}
-          value={searches}
-          onChange={(e) => {
-            timer.stop();
-            setSearches(Number(e.target.value));
-          }}
-          aria-label="Searches, one after another"
-        />
-        <output>
-          {searches} {searches === 1 ? "search" : "searches"}, {say(before - after)} less waiting
-        </output>
-      </label>
-    </div>
-  );
-}
-
-/** More waiting jobs, more workers */
-function Scale({ auto }: DemoProps) {
-  const [jobs, setJobs] = useState(3);
-  const timer = useTimer();
-  useAuto(auto, () => {
-    // The line fills up, then empties
-    let t = 0;
-    timer.start(100, () => {
-      t++;
-      setJobs(t <= 17 ? 3 + t : Math.min(20, 44 - t));
-      if (t >= 44) timer.stop();
-    });
-    return timer.stop;
-  });
-  const workers = Math.max(1, Math.min(FACTS.workers, Math.ceil(jobs / 4)));
-  return (
-    <div className="jb">
-      <div className="jb-jobs" aria-hidden="true">
-        {Array.from({ length: 20 }, (_, i) => (
-          <i key={i} data-on={i < jobs || undefined} />
-        ))}
-      </div>
-      <div className="jb-workers" aria-hidden="true">
-        {Array.from({ length: FACTS.workers }, (_, i) => (
-          <span key={i} data-on={i < workers || undefined}>
-            <i />
-          </span>
-        ))}
-      </div>
-      <label className="jb-foot">
-        <input
-          type="range"
-          min={0}
-          max={20}
-          value={jobs}
-          onChange={(e) => {
-            timer.stop();
-            setJobs(Number(e.target.value));
-          }}
-          aria-label="Videos waiting"
-        />
-        <output>
-          {jobs} waiting, {workers} {workers === 1 ? "worker" : "workers"}
-        </output>
-      </label>
-    </div>
-  );
 }
 
 /** Checks as you type, and keeps what you typed */
@@ -266,10 +146,22 @@ function Years({ auto }: DemoProps) {
   );
 }
 
+const CIMBA = ["A faster search", "A new one, without a break"];
+/** Two things at Cimba.ai, one at a time */
+function Searches({ auto }: DemoProps) {
+  const [at, setAt] = useState(0);
+  return (
+    <div className="jb">
+      <Choices className="jb-two" label="What to see" names={CIMBA} at={at} onPick={setAt} />
+      {at ? <Move /> : <Race auto={auto} />}
+    </div>
+  );
+}
+
 const JOBS: Partial<Record<string, { title: string; Play: (p: DemoProps) => React.ReactNode }>> = {
   "role:iit": { title: "Studying and working at the same time", Play: Years },
-  "role:cimba": { title: "Drag to add slow searches, one after another", Play: Lookup },
-  "role:ittiam": { title: "More videos switch on more machines. Fewer switch them off", Play: Scale },
+  "role:cimba": { title: "Two things that got better for everyone who searches", Play: Searches },
+  "role:ittiam": { title: "A rush of videos comes, and then it is over", Play: Machines },
   "role:onelot": { title: "The sign-up form catches mistakes as people type", Play: Check },
 };
 
