@@ -1,7 +1,8 @@
-/* On board a project's ship. The picture fills the first screen, and the words lie on the quiet water to the left. */
+/* On board a project's ship */
+/* On a phone or an upright tablet the picture is upright too, and the words come right after it */
 .ab-scene,
 .ab-words {
-  --high: max(44rem, min(100svh, 62.5vw));
+  --high: calc(min(125vw, 62svh) + 2.5rem);
 }
 .ab-scene {
   position: absolute;
@@ -9,16 +10,12 @@
   inset: -4rem 0 auto;
   height: var(--high);
   overflow: hidden;
-  mask-image: linear-gradient(black 88%, transparent);
+  mask-image: linear-gradient(transparent 2.5rem, black 6rem, black 68%, transparent);
 }
-/* As large as it has to be to fill the scene, so a place on it is always the same place in the picture */
+/* Lower than the bar with the way back, or it would hide the lamp of the lighthouse */
 .ab-frame {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, var(--high) * 1.6);
-  aspect-ratio: 1.6;
-  transform: translate(-50%, -50%);
+  inset: 2.5rem 0 0;
 }
 .ab-frame img {
   width: 100%;
@@ -29,6 +26,7 @@
 /* A flame is never quite still. It changes how strong the light is, and nothing else, so it costs nothing. */
 .ab-flame,
 .ab-lamp {
+  display: none;
   position: absolute;
   aspect-ratio: 1;
   border-radius: var(--radius-full);
@@ -91,24 +89,23 @@
 
 .ab-words {
   position: relative;
-  min-height: calc(var(--high) - 16rem);
-  margin-top: var(--spacing-10);
+  margin-top: calc(var(--high) - 13.5rem);
 }
 .ab-words > * {
   max-width: 27rem;
 }
 .ab-words h1 {
   width: fit-content;
-  font-size: var(--text-4xl);
-  line-height: var(--text-4xl--line-height);
-  letter-spacing: var(--text-4xl--letter-spacing);
+  font-size: var(--text-5xl);
+  line-height: var(--text-5xl--line-height);
+  letter-spacing: var(--text-5xl--letter-spacing);
   font-weight: var(--font-weight-bold);
 }
-@media (min-width: 640px) {
+@media (max-width: 639px) {
   .ab-words h1 {
-    font-size: var(--text-5xl);
-    line-height: var(--text-5xl--line-height);
-    letter-spacing: var(--text-5xl--letter-spacing);
+    font-size: var(--text-4xl);
+    line-height: var(--text-4xl--line-height);
+    letter-spacing: var(--text-4xl--letter-spacing);
   }
 }
 .ab-words p {
@@ -131,19 +128,6 @@
   flex-wrap: wrap;
   gap: var(--spacing-2);
 }
-/* A soft shade behind the words, so that no lit window shines through a letter */
-.ab-words::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: -5rem;
-  left: -4rem;
-  width: 39rem;
-  max-width: none;
-  height: 29rem;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 72%, transparent) 45%, transparent);
-  pointer-events: none;
-}
 .ab-chips > span {
   padding: var(--spacing-1) var(--spacing-3);
   border-radius: var(--radius-full);
@@ -153,30 +137,41 @@
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
 }
-
-/* On a phone or an upright tablet the picture is upright too, and the words come right after it */
-@media (max-width: 1023px) {
+/* On a computer the picture fills the first screen, and the words lie on the quiet water to the left */
+@media (min-width: 1024px) {
   .ab-scene,
   .ab-words {
-    --high: calc(min(125vw, 62svh) + 2.5rem);
+    --high: max(44rem, min(100svh, 62.5vw));
   }
   .ab-scene {
-    mask-image: linear-gradient(transparent 2.5rem, black 6rem, black 68%, transparent);
+    mask-image: linear-gradient(black 88%, transparent);
   }
-  /* Lower than the bar with the way back, or it would hide the lamp of the lighthouse */
+  /* As large as it has to be to fill the scene, so a place on it is always the same place in the picture */
   .ab-frame {
-    inset: 2.5rem 0 0;
-    width: auto;
-    aspect-ratio: auto;
-    transform: none;
+    inset: 50% auto auto 50%;
+    width: max(100%, var(--high) * 1.6);
+    aspect-ratio: 1.6;
+    transform: translate(-50%, -50%);
   }
   .ab-flame,
-  .ab-lamp,
-  .ab-words::before {
-    display: none;
+  .ab-lamp {
+    display: block;
   }
   .ab-words {
-    min-height: 0;
-    margin-top: calc(var(--high) - 13.5rem);
+    min-height: calc(var(--high) - 16rem);
+    margin-top: var(--spacing-10);
+  }
+  /* A soft shade behind the words, so that no lit window shines through a letter */
+  .ab-words::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -5rem;
+    left: -4rem;
+    width: 39rem;
+    max-width: none;
+    height: 29rem;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 72%, transparent) 45%, transparent);
+    pointer-events: none;
   }
 }

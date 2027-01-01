@@ -1,5 +1,6 @@
 import SmallPicture from "@/components/ui/SmallPicture";
 import { holds } from "@/lib/invariant";
+import { SCREENS } from "@/lib/screens";
 import { SHIPS } from "./ships";
 import "./aboard.css";
 
@@ -21,8 +22,8 @@ export default function Aboard({ slug }: { slug: string }) {
     <div className="ab-scene">
       <div className="ab-frame" style={{ "--x": `${x}%`, "--y": `${y}%` }}>
         <picture>
-          <source media="(max-width: 1023px)" type="image/avif" srcSet={ship.tall} sizes="100vw" />
-          <source type="image/avif" srcSet={ship.wide} sizes="100vw" />
+          <source media={SCREENS.desktop} type="image/avif" srcSet={ship.wide} sizes="100vw" />
+          <source type="image/avif" srcSet={ship.tall} sizes="100vw" />
           <SmallPicture loading="eager" src={ship.old} alt={ship.seen} width={1440} height={900} fetchPriority="high" />
         </picture>
         <i className="ab-flame" aria-hidden="true" />
