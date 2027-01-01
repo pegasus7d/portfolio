@@ -678,7 +678,7 @@ const SMALL = [
     "app/layout.tsx",
     5,
     "const a = <b className='mt-6 flex' />; const b = <b className={on ? 'text-sm' : 'btn-primary'} />; const c = <b className={`page ${on} sm:hidden`} />; const d = <b className='paeg' />;",
-    "const a = <b className='page whole' />; const b = <b className={at === 'mt-6' ? 'page' : 'tags'} />; const c = <b className={`page ${on}`.trim()} />; const d = <b className={`card-${state}`} />; const e = <b data-mark='mt-6' />;",
+    "const a = <b className='page whole' />; const b = <b className={at === 'mt-6' ? 'page' : 'section'} />; const c = <b className={`page ${on}`.trim()} />; const d = <b className={`card-${state}`} />; const e = <b data-mark='mt-6' />;",
   ],
   [
     "own-css-only",
