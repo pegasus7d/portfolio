@@ -89,6 +89,15 @@ the visitor chose with `tell({ … })` from `components/world/orders.ts`. `useWo
 page has to be complete without it. A weak device gets that mark before the first paint, and React hears of it later: so what gives a part its height
 asks in CSS, `body:has(.world[data-world="flat"])`, and never `useWorldMode()`. Everything after the map loads later, in `world/night.ts`: keep it out of `world/world.ts`.
 
+**More to look at.** What the picture is whole without lives in `world/extras/`: stars, swell, harbour wall, storm cloud, birds. Each says where it
+belongs (`here`) and how much of it is there (`show`, nothing drawn at 0). It fades, brings no real light, and no words depend on it. The list begins
+with the dearest: that one leaves first on a slow device, before the picture gets softer. In no chapter more than 6 draw calls and 20,000 triangles;
+`tests/logic/extras.test.ts` counts them. North is where the opening looks, the sun comes up in the east, and the hours are in `extras/hours.ts`.
+
+**Better has to feel better.** A time is never shown as a growing bar. What is better is shown as done first, calmer or emptier, and a share shows what
+is missing as well. Cover the words and look for two seconds: does the picture say the same as the sentence? See `Race.tsx`, `Machines.tsx` and
+`Proof.tsx` in `components/play/`.
+
 **For everyone.** The words of a page come with the page: no `loading.tsx` and no `next/dynamic` around words, or someone without scripts sees
 nothing. A button that is busy is `<BusyButton busy={…}>`, never `disabled`: the browser takes the keyboard away from a disabled one. What turns by
 itself stops when the keyboard goes inside. There is one resume, `components/resume/Resume.tsx`; a link only asks for it with `tell()`.
