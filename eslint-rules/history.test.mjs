@@ -29,7 +29,7 @@ const CASES = [
   ["real-variable", "d83a3b9", "components/graph/flow.css", "The gold light of the map went out", "added", "today"],
   ["shared-step", "386a0bc", "components/play/play.css", "Every space and time typed by hand", "before", "today"],
   ["screen-widths", "283af3d", "components/play/showcase.css", "One page changed at eleven widths", "added", "today"],
-  ["shared-step", "386a0bc", "components/ui/ChunkFallbacks.tsx", "Colours in square brackets", "before", "today"],
+  ["shared-step", "0f1de5a", "components/ui/ChunkFallbacks.tsx", "Colours in square brackets", "before"],
   ["gentle-video", "64cc694", "components/stageshow/ProjectScene.tsx", "Videos started on weak phones"],
   ["house-words", "5df54c2", "content/projects/ai-video-studio.md", "A wrong story about the laptop"],
   ["house-words", "cd89a05", "components/sections/About.tsx", "\"Click a node\" on phones"],
