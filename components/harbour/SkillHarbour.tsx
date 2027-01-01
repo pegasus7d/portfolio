@@ -12,7 +12,6 @@ import { useTurn } from "@/hooks/useTurn";
 import { FACES, ROLES, SHORT, hasWhy, why } from "./cargo";
 import { openPier } from "./pier";
 import "@/components/world/boxes.css";
-import "@/components/play/play.css";
 import "@/components/ui/fold.css";
 import "@/components/world/world.css";
 import "@/components/world/scene.css";

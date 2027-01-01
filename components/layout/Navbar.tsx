@@ -22,23 +22,23 @@ const NAV_LINKS = [
   { label: "Contact", href: "/#contact", sectionId: "contact" as const },
 ] as const;
 
+/** The section the reader is in, and the line that grows with the page. React only hears of a new section. */
 function useHomeJourney() {
-  const pathname = usePathname();
-  const [journey, setJourney] = useState<JourneyDetail>({
-    activeId: "",
-    progress: 0,
-  });
+  const pathname = usePathname(),
+    line = useRef<HTMLDivElement>(null);
+  const [activeId, setActiveId] = useState<JourneyDetail["activeId"]>("");
 
   useEffect(() => {
-    const onJourney = ({ detail }: CustomEvent<JourneyDetail>) => setJourney(detail);
+    const onJourney = ({ detail: { activeId, progress } }: CustomEvent<JourneyDetail>) => {
+      setActiveId(activeId);
+      // imperative: it changes on every step of a scroll, and through React the whole menu was made again each time
+      if (line.current) line.current.style.transform = `scaleX(${progress < 0.003 ? 0 : progress})`;
+    };
     window.addEventListener(JOURNEY_EVENT, onJourney);
     return () => window.removeEventListener(JOURNEY_EVENT, onJourney);
   }, []);
 
-  const activeSection = pathname === "/" ? journey.activeId : "";
-  const scrollProgress = pathname === "/" ? journey.progress : 0;
-
-  return { activeSection, scrollProgress };
+  return { activeSection: pathname === "/" ? activeId : "", line };
 }
 
 export default function Navbar() {
@@ -52,7 +52,7 @@ export default function Navbar() {
     shade = useRef<HTMLButtonElement>(null),
     drop = useRef<ReturnType<typeof dropDown>>(undefined);
   const reduced = useReducedMotion();
-  const { activeSection, scrollProgress } = useHomeJourney();
+  const { activeSection, line } = useHomeJourney();
 
   const blogActive = pathname.startsWith("/blog");
 
@@ -95,10 +95,9 @@ export default function Navbar() {
       {showProgress && (
         <div className="absolute inset-x-0 top-0 h-0.5 overflow-hidden" aria-hidden>
           <div
+            ref={line}
             className="h-full w-full origin-left bg-gradient-to-r from-focus to-violet"
-            style={{
-              transform: `scaleX(${scrollProgress < 0.003 ? 0 : scrollProgress})`,
-            }}
+            style={{ transform: "scaleX(0)" }}
           />
         </div>
       )}

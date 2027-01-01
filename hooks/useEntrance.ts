@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { DEFAULTS, gsap, whenMotionAllowed } from "@/lib/gsap";
+import { enter } from "@/lib/entrance";
 
 /**
  * Brings the parts of a section in once, when the section comes on screen. The section itself stays visible and keeps
@@ -15,27 +15,7 @@ export function useEntrance<T extends HTMLElement>() {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    return whenMotionAllowed(el, () => {
-      gsap.set(el.children, { y: 24, opacity: 0 });
-      const near = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry?.isIntersecting) return;
-          near.disconnect();
-          // A leftover transform would keep every section on its own layer
-          gsap.to(el.children, {
-            y: 0,
-            opacity: 1,
-            duration: DEFAULTS.duration,
-            ease: DEFAULTS.ease,
-            stagger: DEFAULTS.stagger,
-            clearProps: "transform",
-          });
-        },
-        { rootMargin: "0px 0px -10% 0px" },
-      );
-      near.observe(el);
-      return () => near.disconnect();
-    });
+    return enter(el);
   }, []);
   return ref;
 }

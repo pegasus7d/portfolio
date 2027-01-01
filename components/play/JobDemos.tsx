@@ -6,7 +6,7 @@ import type { Filled } from "@/lib/list";
 import { share } from "@/lib/smooth";
 import Track from "@/components/ui/Track";
 import { useTimer } from "@/hooks/useTimer";
-import "./play.css";
+import "./jobs.css";
 
 /** `auto` is true while this job is the one on show: the demo then plays by itself. Never for someone who wants less motion, see Voyage.tsx. */
 interface DemoProps {

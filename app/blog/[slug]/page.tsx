@@ -6,6 +6,7 @@ import Ideas from "@/components/play/Ideas";
 import PostDemo from "@/components/demos/Posts";
 import { getAllPosts, getPostBySlug, getPostSlugs } from "@/lib/content";
 import { shared } from "@/lib/site";
+import "@/components/ui/full-story.css";
 
 interface Props {
   params: Promise<{ slug: string }>;

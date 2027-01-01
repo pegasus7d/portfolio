@@ -1,6 +1,7 @@
 /**
  * Measures how fast the built site is for a visitor, and writes docs/SPEED.md: bun run bench
  * With another version beside it, in turns:   bun run bench --old <folder of a built version>
+ * Two built folders, while you go on here:   bun run bench --old <folder> --new <folder>
  * Only some of it:                            bun run bench --only "scroll|trip"
  * What only counts things, beside other work: bun run bench --beside
  * Time is only measured in quiet moments, and a disturbed run does not count. A stopped measurement goes on where it was.
@@ -22,7 +23,10 @@ const beside = process.argv.includes("--beside"),
   only = new RegExp(option("only", "")),
   patience = Number(option("wait", 30)) * 60_000;
 const old = option("old"),
-  sides = [...(old ? [{ name: "old", folder: path.resolve(old) }] : []), { name: "new", folder: process.cwd() }];
+  sides = [
+    ...(old ? [{ name: "old", folder: path.resolve(old) }] : []),
+    { name: "new", folder: path.resolve(option("new", ".")) },
+  ];
 for (const side of sides) {
   if (!existsSync(path.join(side.folder, ".next/BUILD_ID"))) {
     console.error(`${side.folder} is not built. Run \`bun run build\` there first, without COVERAGE.`);

@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import { countRenders } from "@/scripts/bench/probe.mjs";
 import { SYSTEMS } from "@/components/graph/systems";
 import { itemAt } from "@/lib/list";
 import {
@@ -14,6 +15,13 @@ import {
   staysAt,
   test,
 } from "./site";
+
+declare global {
+  interface Window {
+    /** How often React made each part again, by its first element and class. Filled by countRenders() */
+    renders?: Record<string, number>;
+  }
+}
 
 for (const [name, id] of MENU) {
   test.describe(`the link to ${name}`, () => {
@@ -153,7 +161,7 @@ test("every section is seen after a jump, also when the page got shorter on the 
     await jumpTo(page, `#${id}`);
     await expect(
       page.locator(`#${id} h2`).first(),
-      `#${id} stays invisible after a jump to it. See hooks/useEntrance.ts.`,
+      `#${id} stays invisible after a jump to it. See lib/entrance.ts.`,
     ).toBeVisible();
     await expect
       .poll(
@@ -166,7 +174,7 @@ test("every section is seen after a jump, also when the page got shorter on the 
               for (let e: Element | null = el; e; e = e.parentElement) seen *= Number(getComputedStyle(e).opacity);
               return seen;
             }),
-        `#${id} stays invisible after a jump to it. See hooks/useEntrance.ts.`,
+        `#${id} stays invisible after a jump to it. See lib/entrance.ts.`,
       )
       .toBe(1);
   }
@@ -235,6 +243,76 @@ test("the light in the menu glides to the next section and stays there", async (
   expect(at).toBeLessThan(to);
   await page.clock.runFor(1500);
   expect(Math.abs((await middle(light)) - to)).toBeLessThanOrEqual(1);
+});
+
+test("the film page tidies up its story when the reader leaves, and tells it again after Back", async ({ page }) => {
+  await page.goto("/projects/ai-video-studio");
+  const second = page.getByRole("region", { name: "How the studio makes a film" }).locator(".fs-scene").nth(1); // by class: hidden until its turn, so it has no role yet
+  await expect(second).toHaveCSS("visibility", "hidden");
+  const old = await second.evaluateHandle((el: HTMLElement) => el);
+  await page.locator("header").getByRole("link", { name: "Blog", exact: true }).click();
+  await page.waitForURL("**/blog");
+  await expect
+    .poll(
+      () => old.evaluate((el) => el.style.visibility),
+      "GSAP still holds the scene of a page that is gone, and works on it with every scroll. See whenMotionAllowed() in lib/gsap.ts.",
+    )
+    .toBe("");
+  await page.goBack();
+  await expect(second).toHaveCSS("visibility", "hidden");
+});
+
+/** How far the line above the menu has grown, and where the boat on the guide's line is: both from 0 to 1 */
+const howFar = (page: Page) =>
+  page.evaluate(() => {
+    // by class: both are only drawn, and the same is said in words beside them
+    const line = document.querySelector("header .origin-left"),
+      boat = document.querySelector(".gu-boat"),
+      way = boat?.parentElement?.getBoundingClientRect();
+    if (!line?.parentElement || !boat || !way) return null;
+    return {
+      line: line.getBoundingClientRect().width / line.parentElement.clientWidth,
+      boat: (boat.getBoundingClientRect().left - way.left) / way.width,
+      page: window.scrollY / (document.documentElement.scrollHeight - window.innerHeight),
+    };
+  });
+test("the line above the menu and the boat show how far the reader is", async ({ page }) => {
+  await page.goto("/");
+  const start = await howFar(page);
+  expect(start?.line).toBe(0);
+  expect(start?.boat).toBeLessThan(0.05);
+  await jumpTo(page, "#skills");
+  await expect
+    .poll(async () => {
+      const now = await howFar(page);
+      // Skills is the fourth of six chapters, so the boat is between the fourth and the fifth of six places
+      return now && Math.abs(now.line - now.page) < 0.01 && now.boat >= 0.6 && now.boat < 0.8;
+    }, "The line or the boat does not follow the reader. See useHomeJourney() in Navbar.tsx and useScroll() in Guide.tsx.")
+    .toBe(true);
+  await jumpTo(page, "footer");
+  await scrollToY(page, await page.evaluate(() => document.documentElement.scrollHeight));
+  await expect.poll(async () => (await howFar(page))?.line).toBeGreaterThan(0.99);
+  await expect.poll(async () => (await howFar(page))?.boat).toBeCloseTo(1, 2);
+});
+
+test("React rests while the reader scrolls inside a chapter", async ({ page }) => {
+  await page.addInitScript(countRenders);
+  await page.goto("/");
+  await jumpTo(page, "#about");
+  await expect(page.locator("header nav").getByRole("link", { name: "About" })).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+  const made = () =>
+      page.evaluate(() => (window.renders?.["header.pointer-events-none"] ?? 0) + (window.renders?.["aside.gu"] ?? 0)),
+    place = () => page.evaluate(() => window.scrollY);
+  const [before, from] = [await made(), await place()];
+  for (let step = 1; step <= 30; step++) await scrollToY(page, from + step * 4);
+  expect(await place()).toBeGreaterThan(from + 100);
+  expect(
+    (await made()) - before,
+    "In 30 steps of a scroll the menu and the guide were made again this often. It happens on every step, also on the slowest phone. Write what moves for the styles, as in Navbar.tsx and Guide.tsx.",
+  ).toBeLessThanOrEqual(2);
 });
 
 test.describe("the menu on a phone", () => {

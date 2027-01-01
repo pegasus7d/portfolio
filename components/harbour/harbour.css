@@ -287,3 +287,35 @@ body:has(.world[data-world="flat"]) .hb-stage .hb-names span {
     display: none;
   }
 }
+
+/* A skill to choose */
+.sk:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.sk {
+  min-height: 40px;
+  padding: 0 var(--spacing-4);
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--text-soft);
+  cursor: pointer;
+  transition:
+    background-color var(--time-fast) ease,
+    transform var(--time-fast) var(--ease-out-strong);
+}
+.sk:active {
+  transform: scale(0.96);
+}
+.sk[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-weight: var(--font-weight-semibold);
+}
+@media (hover: hover) {
+  .sk:hover:not([aria-pressed="true"]) {
+    background: var(--fill-strong);
+  }
+}

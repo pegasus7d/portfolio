@@ -10,7 +10,7 @@ export const MISTAKES = [
   {
     name: "two career cards are visible at once",
     file: "components/world/boxes.css",
-    from: "opacity var(--time-fast) ease var(--time-out), visibility 0s var(--time-out); }\n.box-one",
+    from: "opacity var(--time-fast) ease var(--time-out),\n    visibility 0s var(--time-out);\n}\n.box-one",
     to: "opacity var(--time-fast) ease, visibility 0s; }\n.box-one",
     test: "one content at a time in the box: career card",
   },
@@ -52,7 +52,7 @@ export const MISTAKES = [
   {
     name: "ships ignore who is already in a berth",
     file: "components/harbour/traffic.ts",
-    from: "return false; return true; });",
+    from: "return false;\n        return true;\n      });",
     to: "return true; return true; });",
     test: "logic",
   },
@@ -66,7 +66,7 @@ export const MISTAKES = [
   {
     name: "ships follow their route too slowly",
     file: "components/harbour/traffic.ts",
-    from: "nearer(ship.x, x, 6, dt), nz = nearer(ship.z, z, 6, dt)",
+    from: "nearer(ship.x, x, 6, dt),\n        nz = nearer(ship.z, z, 6, dt)",
     to: "nearer(ship.x, x, 0.1, dt), nz = nearer(ship.z, z, 0.1, dt)",
     test: "logic",
   },
@@ -80,7 +80,7 @@ export const MISTAKES = [
   {
     name: "a white logo stands on white with the colours of the device",
     file: "components/play/voyage.css",
-    from: ".vy-mark img, .vy-jobs img { forced-color-adjust: none; }",
+    from: ".vy-mark img,\n  .vy-jobs img {\n    forced-color-adjust: none;\n  }",
     to: "",
     test: "the chosen button looks different",
   },
@@ -94,7 +94,7 @@ export const MISTAKES = [
   {
     name: "the resume lets the keyboard out",
     file: "components/resume/sheet.ts",
-    from: "if (next) { e.preventDefault(); next.focus(); }",
+    from: "if (next) {\n      e.preventDefault();\n      next.focus();\n    }",
     to: "if (next) from?.isConnected;",
     test: "the resume keeps the keyboard inside",
   },
@@ -129,20 +129,20 @@ export const MISTAKES = [
   {
     name: "the first view reaches under the bar",
     file: "components/world/scene.css",
-    from: "--bar-room: 104px; --scene:",
+    from: "--bar-room: 104px;\n  --scene:",
     to: "--bar-room: 0px; --scene:",
     test: "a phone, 390x844",
   },
   {
     name: "the career card stands below its map again",
     file: "components/world/scene.css",
-    from: ".vy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);",
+    from: ".vy {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);",
     to: ".vy { display: grid; grid-template-columns: minmax(0, 1fr);",
     test: "a laptop, 1300x860",
   },
   {
     name: "sections wait for a place that has moved",
-    file: "hooks/useEntrance.ts",
+    file: "lib/entrance.ts",
     from: "if (!entry?.isIntersecting) return;",
     to: "if (!entry?.isIntersecting || window.scrollY > 0) return;",
     test: "every section is seen after a jump",
@@ -157,7 +157,7 @@ export const MISTAKES = [
   {
     name: "a jump pulls the reader back",
     file: "lib/journey.ts",
-    from: "Math.abs(rest - arrived) < 1) { stop(); return; }",
+    from: "Math.abs(rest - arrived) < 1) {\n        stop();\n        return;\n      }",
     to: "Math.abs(rest - arrived) < 1) { later(); return; }",
     test: "a reader who scrolls on right after a jump",
   },
@@ -192,14 +192,14 @@ export const MISTAKES = [
   {
     name: "the page shrinks for someone who comes from the blog",
     file: "components/world/OneWorld.tsx",
-    from: 'world.dataset.world = "flat"; ',
+    from: 'world.dataset.world = "flat";',
     to: "",
     test: "a screen 390 wide a visitor who comes from another page",
   },
   {
     name: "the list of ships gets its room late",
     file: "components/harbour/harbour.css",
-    from: 'body:has(.world[data-world="flat"]) .hb-stage { height: auto;',
+    from: 'body:has(.world[data-world="flat"]) .hb-stage {\n  height: auto;',
     to: '.hb-stage[data-mode="list"] { height: auto;',
     test: "a screen 390 wide no section changes its height",
   },
@@ -269,7 +269,7 @@ export const MISTAKES = [
   {
     name: "the chosen button looks like the others with the colours of the device",
     file: "app/globals.css",
-    from: 'button[aria-pressed="true"], [aria-current]:not([aria-current="false"]) { forced-color-adjust: none;',
+    from: 'button[aria-pressed="true"],\n  [aria-current]:not([aria-current="false"]) {\n    forced-color-adjust: none;',
     to: '[aria-current]:not([aria-current="false"]) { forced-color-adjust: none;',
     test: "the chosen button looks different",
   },
@@ -290,7 +290,7 @@ export const MISTAKES = [
   {
     name: "the space bar only scrolls past the chest",
     file: "components/resume/ResumeLink.tsx",
-    from: "e.preventDefault(); e.currentTarget.click(); };",
+    from: "e.preventDefault();\n    e.currentTarget.click();\n  };",
     to: "};",
     test: "the space bar opens it",
   },
@@ -325,7 +325,7 @@ export const MISTAKES = [
   {
     name: "a timer goes on beside the new one",
     file: "hooks/useTimer.ts",
-    from: "{ stop(); id = setInterval",
+    from: "{\n    stop();\n    id = setInterval",
     to: "{ id = setInterval",
     test: "a second press starts the demo again",
   },
@@ -374,7 +374,7 @@ export const MISTAKES = [
   {
     name: "nobody hears that something broke",
     file: "components/ui/Safe.tsx",
-    from: "useEffect(() => { report(error); }, [error]);",
+    from: "useEffect(() => {\n    report(error);\n  }, [error]);",
     to: "useEffect(() => {}, [error]);",
     test: "a demo that cannot load says so",
   },
@@ -388,7 +388,7 @@ export const MISTAKES = [
   {
     name: "a slow device never gets the plain page",
     file: "lib/scene.ts",
-    from: 'if (ratio <= LOWEST) { onMode("flat"); return; }',
+    from: 'if (ratio <= LOWEST) {\n        onMode("flat");\n        return;\n      }',
     to: "",
     test: "a slow device first gets a softer picture",
   },
@@ -416,7 +416,7 @@ export const MISTAKES = [
   {
     name: "the film on the sail never stops",
     file: "components/lighthouse/world/night.ts",
-    from: "if (!on) { video?.pause(); return; }",
+    from: "if (!on) {\n        video?.pause();\n        return;\n      }",
     to: "if (!on) return;",
     test: "the film on the sail plays",
   },
@@ -444,7 +444,7 @@ export const MISTAKES = [
   {
     name: "ships without a way sail on through the others",
     file: "components/harbour/harbour.ts",
-    from: "if (waiting) { waiting = !route(waters, ++round);",
+    from: "if (waiting) {\n          waiting = !route(waters, ++round);",
     to: "if (waiting) { waiting = true;",
     test: "logic",
   },
@@ -472,7 +472,7 @@ export const MISTAKES = [
   {
     name: "before and after flip away from the visitor",
     file: "components/play/Proof.tsx",
-    from: "touched.current = true; setAfter(to);",
+    from: "touched.current = true;\n    setAfter(to);",
     to: "setAfter(to);",
     test: "a visitor who presses first is not flipped away",
   },
@@ -521,14 +521,14 @@ export const MISTAKES = [
   {
     name: "printing repeats the first screen of the resume",
     file: "components/resume/resume.css",
-    from: "body:has(.rs[open]) > :not(.rs) { display: none; }",
+    from: "body:has(.rs[open]) > :not(.rs) {\n    display: none;\n  }",
     to: "",
     test: "printing with the resume open",
   },
   {
     name: "the boat goes back to the first port during the trip",
     file: "components/play/Voyage.tsx",
-    from: "if (quick && here === last) { timer = setTimeout(next, STAY); return; }",
+    from: "if (quick && here === last) {\n        timer = setTimeout(next, STAY);\n        return;\n      }",
     to: "",
     test: "on the trip the boat calls at every port once",
   },

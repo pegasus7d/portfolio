@@ -384,6 +384,7 @@
  "gates": {
   "package.json, check": [
    "bun run typecheck",
+   "bun run format:check",
    "eslint --max-warnings 0",
    "bun run honest",
    "node scripts/resume.mjs --check",
@@ -393,6 +394,9 @@
   ],
   "package.json, honest": [
    "node scripts/honest.mjs"
+  ],
+  "package.json, format:check": [
+   "prettier --check"
   ],
   "package.json, typecheck": [
    "tsc --noEmit"
@@ -439,7 +443,9 @@
   ],
   ".githooks/pre-commit": [
    "tsc --noEmit",
-   "eslint --max-warnings 0"
+   "eslint --max-warnings 0",
+   "prettier --write",
+   "prettier --check"
   ],
   ".githooks/pre-push": [
    "bun run --silent ci",
@@ -451,7 +457,8 @@
   "mistakes on purpose": 77
  },
  "mayNotRise": {
-  "home page, in KB": 424,
+  "home page, in KB": 346,
+  "lines in .prettierignore": 4,
   "all checks before a push, in seconds": 240,
   "bun run twice, LEAST.shape": 28,
   "bun run twice, LEAST.code": 60,

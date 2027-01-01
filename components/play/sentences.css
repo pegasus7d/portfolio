@@ -1,0 +1,78 @@
+/* A project in three sentences */
+.st {
+  display: grid;
+  align-items: center;
+  gap: var(--spacing-6);
+  padding: var(--spacing-6);
+  border-radius: var(--radius-stage);
+  background: var(--pane);
+  box-shadow: var(--shadow-pane);
+}
+@media (min-width: 768px) {
+  .st {
+    grid-template-columns: 1fr 1fr;
+    padding: var(--spacing-8);
+  }
+}
+.st svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.st g {
+  transition: transform var(--time-long) var(--ease-in-out-strong);
+}
+.st rect {
+  fill: var(--bad);
+  transition:
+    transform var(--time-long) var(--ease-in-out-strong),
+    fill var(--time-long) ease,
+    rx var(--time-long) ease;
+}
+.st[data-at="1"] rect {
+  fill: var(--gold);
+}
+.st[data-at="2"] rect {
+  fill: var(--good);
+}
+.st path {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity var(--time-fast) ease;
+}
+.st[data-at="2"] path {
+  opacity: 1;
+  transition: opacity var(--time-normal) ease var(--time-long);
+}
+.st-tabs {
+  flex-wrap: wrap;
+}
+.st-tabs button {
+  padding: 0 var(--spacing-4);
+  color: var(--text-soft);
+  transition: none;
+}
+.st-tabs button[aria-pressed="false"] {
+  font-weight: inherit;
+}
+.st > div > p {
+  margin-top: var(--spacing-6);
+  min-height: 120px;
+  font-size: var(--text-3xl);
+  line-height: var(--text-3xl--line-height);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  animation: pl-in var(--time-slow) var(--ease-out-strong);
+}
+@media (prefers-reduced-motion: reduce) {
+  .st *,
+  .st > div > p {
+    transition: none !important;
+    animation: none !important;
+  }
+}

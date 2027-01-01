@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
-import { gsap, whenMotionAllowed } from "@/lib/gsap";
+import { whileMotionIsFine } from "@/lib/motion";
 import { share } from "@/lib/smooth";
+import { catchUp, soften } from "@/lib/soften";
 import { FIRST_WORDS, READ, RESULTS_END, middleOf } from "./results";
 
 /** How far something is that begins at `start` and takes `length`: 0 before it, 1 after it */
@@ -43,24 +44,35 @@ function pictureAt(at: number, stops: number) {
  * buttons themselves: React may swap those for new ones, and an animation would go on fading the old ones.
  */
 export function followScroll(section: HTMLElement, flight: RefObject<number>, stops: number) {
-  return whenMotionAllowed(section, () => {
-    // gsap only softens the scroll. It moves this one number and knows nothing about the page.
-    const place = { at: 0 };
-    const show = () => {
-      const { look, camera } = pictureAt(place.at, stops);
+  return whileMotionIsFine(() => {
+    // It only softens the scroll. It moves one number and knows nothing about the page.
+    const place = soften(0.6, catchUp, (at) => {
+      const { look, camera } = pictureAt(at, stops);
       flight.current = camera;
       // Only what changed, so the browser has nothing to restyle while the camera flies between two stops
       for (const [name, value] of Object.entries(look))
         if (section.style.getPropertyValue(name) !== value) section.style.setProperty(name, value);
-    };
-    gsap.to(place, {
-      at: 1,
-      duration: 1,
-      ease: "none",
-      onUpdate: show,
-      scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: 0.6, onRefresh: show },
     });
+    let top = 0,
+      way = 1;
+    // Whole pixels, or the camera would stand a hair's breadth off on a phone, where a scroll can stop between two of them
+    const reached = () => share((Math.round(window.scrollY) - top) / way);
+    /** The section minus the screen that stays in place. Its own height, because a phone's window grows when the address bar goes. */
+    const measure = () => {
+      const screen = section.querySelector<HTMLElement>("[data-opening]")?.offsetHeight ?? window.innerHeight;
+      top = Math.round(section.getBoundingClientRect().top + window.scrollY);
+      way = Math.max(1, section.offsetHeight - screen);
+      place.at(reached());
+    };
+    const onScroll = () => place.to(reached());
+    const sizes = new ResizeObserver(measure);
+    measure();
+    sizes.observe(section);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      sizes.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      place.stop();
       flight.current = 0;
       for (const name of Object.keys(pictureAt(0, stops).look)) section.style.removeProperty(name);
     };
