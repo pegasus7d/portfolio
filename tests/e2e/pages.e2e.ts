@@ -87,15 +87,16 @@ test.describe("on a device with its own colours", () => {
   test.use({ contextOptions: { forcedColors: "active", reducedMotion: "reduce" } });
   test("the chosen button looks different, and the white logo has something behind it", async ({ page }) => {
     await page.goto("/");
-    const looks = (part: Locator) => part.evaluate((e) => { const { backgroundColor, color } = getComputedStyle(e); return `${backgroundColor} ${color}`; });
+    const look = (part: Locator, what: "color" | "backgroundColor") => part.evaluate((e, name) => getComputedStyle(e)[name], what);
     for (const group of ["What are you hiring for?", "My three best projects", "Pick a system"]) {
       const buttons = page.getByRole("group", { name: group });
       await bringUp(buttons);
-      const chosen = await looks(buttons.locator("button[aria-pressed=true]")), other = await looks(buttons.locator("button[aria-pressed=false]").first());
-      expect(chosen.split(") ")[0], `In "${group}" the chosen button looks like the others. See forced-colors in app/globals.css.`).not.toBe(other.split(") ")[0]);
+      // The words, not the background: behind words the device paints a colour of its own, so a background alone cannot be seen
+      const chosen = await look(buttons.locator("button[aria-pressed=true]"), "color"), other = await look(buttons.locator("button[aria-pressed=false]").first(), "color");
+      expect(chosen, `In "${group}" the chosen button looks like the others. See forced-colors in app/globals.css.`).not.toBe(other);
     }
     const port = page.getByRole("button", { name: /^Ittiam/ }).locator("img").first(); // by class: the logo is a drawing without words
-    expect(await looks(port), "The white logo of Ittiam stands on white").not.toMatch(/^rgb\(255, 255, 255\)/);
+    expect(await look(port, "backgroundColor"), "The white logo of Ittiam stands on white. See forced-colors in components/play/voyage.css.").toBe("rgb(245, 160, 74)");
   });
 });
 

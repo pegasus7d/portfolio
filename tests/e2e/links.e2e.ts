@@ -172,9 +172,10 @@ test("the keyboard stays on a button that is busy", async ({ page }) => {
   await expect(words).not.toHaveText("Send something through, and follow the light.");
   await what.press("Enter");
   await expect(what, "It plays, so it cannot be pressed again for now").toBeDisabled();
-  await expect(what, "The keyboard fell off the button. Use aria-disabled, because the browser takes the keyboard away from a disabled button.").toBeFocused();
   const [, second, third] = itemAt(SYSTEMS, 0).twist.run;
   await playUntil(page, 5, async () => (await words.innerText()) === second?.say, "The system never got to its second step.");
+  // Only now: the browser takes the keyboard away a moment after the press
+  await expect(what, "The keyboard fell off the button. Use aria-disabled, because the browser takes the keyboard away from a disabled button.").toBeFocused();
   await page.keyboard.press("Enter");
   // Each step takes 1.9 seconds. Beginning again would need two more of them.
   await expect(words, "A press while it plays should not begin again").toHaveText(third?.say ?? "a third step", { timeout: 3000 });
