@@ -40,7 +40,7 @@ export function shared({
 
 /**
  * Colours of the page for the places that cannot read a style: the browser bar, the manifest and the shared picture.
- * They are --bg, --text-primary and --text-muted in app/globals.css, and a test compares them.
+ * They are --bg, --text-primary and --text-muted in app/names.css, and a test compares them.
  */
 export const nightBlue = "#070d19",
   wordsColour = "#f5f5f7",

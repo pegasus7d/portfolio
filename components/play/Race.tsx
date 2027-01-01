@@ -48,7 +48,7 @@ export default function Race({ auto }: { auto: boolean }) {
   return (
     <div className="jb race">
       <p className="jb-say">Look someone up. Slowed down {SLOWER} times, so it can be seen.</p>
-      <Choices className="race-names" label="Look someone up" names={PEOPLE} at={who} onPick={search} />
+      <Choices label="Look someone up" names={PEOPLE} at={who} onPick={search} />
       <div aria-hidden="true">
         {lanes.map(({ id, label, ms, found, first }) => (
           <div key={id} className="race-lane" data-lane={id} data-found={found || undefined}>

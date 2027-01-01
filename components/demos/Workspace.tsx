@@ -118,7 +118,7 @@ export default function Workspace() {
   const most = q ? Math.max(...q.bars.map((b) => b[1])) : 1;
 
   return (
-    <div className="demo ws">
+    <div className="demo">
       <div className="demo-bar">
         <p className="demo-hint" aria-live="polite">
           {itemAt(STEPS, step).todo}

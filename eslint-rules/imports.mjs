@@ -58,28 +58,47 @@ export function reach(start, from) {
 }
 export const short = (file) => (path.isAbsolute(file) ? path.relative(ROOT, file) : file);
 
-/** Which style files dress a class. Styles in app/globals.css are always there, so they do not count. */
+/** The style files that app/layout.tsx brings to every page */
+const ALWAYS = ["app/globals.css", "app/page.css", "app/calm.css"];
+const styleFiles = () =>
+  ["app", "components"].flatMap((dir) =>
+    readdirSync(path.join(ROOT, dir), { recursive: true })
+      .filter((f) => f.endsWith(".css"))
+      .map((f) => path.join(ROOT, dir, f)),
+  );
+/** Does any style file speak of this class, alone or together with others? */
+let spoken;
+export function isStyled(name) {
+  spoken ??= new Set(
+    styleFiles().flatMap((f) =>
+      [...selectorsIn(f)].flatMap((one) => [...one.matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1])),
+    ),
+  );
+  return spoken.has(name);
+}
+/** Which style files dress a class. Styles that are on every page do not count. */
 let classes;
 export function homesOf(name) {
   if (!classes) {
     classes = new Map();
-    const always = dressed(path.join(ROOT, "app/globals.css"));
-    for (const f of readdirSync(path.join(ROOT, "components"), { recursive: true })) {
-      if (!f.endsWith(".css")) continue;
-      const file = path.join(ROOT, "components", f);
+    const always = new Set(ALWAYS.flatMap((f) => [...dressed(path.join(ROOT, f))]));
+    for (const file of styleFiles()) {
       for (const c of dressed(file)) if (!always.has(c)) classes.set(c, (classes.get(c) ?? new Set()).add(file));
     }
   }
   return classes.get(name);
 }
+/** What stands before each block of a style file */
+const selectorsIn = (file) =>
+  [
+    ...text(file)
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .matchAll(/([^{};]*)\{/g),
+  ].map(([, selectors]) => selectors);
 /** In ".stage .phone" only the phone gets the style: naming the stage does not dress it */
 const dressed = (file) =>
   new Set(
-    [
-      ...text(file)
-        .replace(/\/\*[\s\S]*?\*\//g, "")
-        .matchAll(/([^{};]*)\{/g),
-    ].flatMap(([, selectors]) =>
+    selectorsIn(file).flatMap((selectors) =>
       selectors
         .replace(/\([^()]*(\([^()]*\)[^()]*)*\)|\[[^\]]*\]/g, "")
         .split(",")

@@ -78,6 +78,7 @@ Visitors never see that button.
 
 - [product-launch-motion](https://github.com/AbubakrChan/product-launch-motion): a short promo video from the website link.
 - [cinetic](https://github.com/Leonxlnx/cinetic): another option for a promo film.
+- Our own parts in one `@layer`, with `app/calm.css` outside it: then the last seven `!important` can go. Every style file is indented anew for that, so it waits until nobody else works in them.
 
 ## House rules for the site
 
@@ -86,6 +87,7 @@ Visitors never see that button.
 - Real facts only, from the resume and repos. No invented numbers.
 
 ## Change log
+| 1 Jan 2027 | Tailwind is gone. Only our own CSS is left, every shared name has its home in `app/names.css`, and two rules keep it so: a class has to stand in one of our style files, and nothing may bring Tailwind back. Every page is 7 to 8 KB lighter, the home page 76 KB in place of 83. The same browsers as before, from Chrome 111, Firefox 111 and Safari 16.4 on. Compared with the last version that had it, in 13 settings and with the 3D world: nothing looks different | None | `app/names.css`, `app/reset.css`, `eslint-rules/even.mjs`, `eslint-rules/index.mjs`, `package.json` |
 | 1 Jan 2027 | Fourth step without Tailwind, second half: the project pages, the project cards and the drawing of a system have their own styles. No class of Tailwind is left. Compared on all eight pages in 14 settings | None | `app/projects/[slug]/project.css`, `components/projects/project-card.css`, `components/projects/diagram.css` |
 | 1 Jan 2027 | One place for what the device of a visitor asks for, less motion and its own colours, in place of ten copies with !important, which stands nowhere else any more. The engine of the harbour hands its places over as variables now, and the chart reads whether it may turn, so nothing has to be beaten there. Nothing looks or moves differently | None | `app/calm.css`, `components/harbour/pier.ts`, `components/play/voyage.css` |
 | 1 Jan 2027 | Fourth step without Tailwind, first half: the first screen, the frame around every page and the change between pages have their own styles. Compared with the site before in 14 settings | None | `components/sections/hero.css`, `app/page.css`, `app/layout.tsx`, `app/template.tsx` |
@@ -221,10 +223,10 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 
 | What | Rule |
 | --- | --- |
-| Where | All names are defined once in `app/globals.css`. A style file writes `var(--radius-card)`, a component writes `rounded-card` |
-| Text sizes and line heights | 12/16 `text-xs`, 14/24 `text-sm`, 16/24 `text-base`, 20/32 `text-xl`, 24/32 `text-2xl`, 32/40 `text-3xl`, 40/48 `text-4xl`, 56/64 `text-5xl`, and 96/104 `text-6xl` for the name on the first screen. In a style file: `--text-sm` with `--text-sm--line-height`, always both |
+| Where | All names are defined once in `app/names.css`. Every style file writes that name, such as `var(--radius-card)` |
+| Text sizes and line heights | 12/16 `--text-xs`, 14/24 `--text-sm`, 16/24 `--text-base`, 20/32 `--text-xl`, 24/32 `--text-2xl`, 32/40 `--text-3xl`, 40/48 `--text-4xl`, 56/64 `--text-5xl`, and 96/104 `--text-6xl` for the name on the first screen. Always with its line height, and its letter spacing if it has one: `--text-xs--line-height`, `--text-xs--letter-spacing` |
 | Weight | 400 `--font-weight-normal` for reading, 600 `semibold` up to size 20, 700 `bold` from size 24 |
-| Spacing | Steps of 8, with 4 and 12 for small things. The number counts in fours: `--spacing-4` is 16, and so is `p-4` |
+| Spacing | Steps of 8, with 4 and 12 for small things. The number counts in fours: `--spacing-4` is 16 |
 | Corners | 8 `--radius-small`, 16 `--radius-box` inside a card, 24 `--radius-card`, 32 `--radius-stage`, fully round `--radius-full` for buttons |
 | Times | 200 `--time-fast` colours and presses, 300 `--time-normal` small things that arrive, 400 `--time-slow` boxes that move, 700 `--time-long` journeys. Loops, waits and anything over a second keep their own |
 | Easings | `--ease-out-strong` to arrive, `--ease-in-out-strong` to go from one place to another |

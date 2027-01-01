@@ -163,7 +163,7 @@ button; it was measured beside `bun run bench`, with the same brakes.
 
 **Not built, because it cannot bring much:** keeping the shadow of the standing island. Without drawing any shadow again, a frame of the opening takes
 8.4 ms instead of 9.5, one of the map 7.3 instead of 7.6, and Skills and the sunrise stay the same (3 runs each). The boat rocks in the opening, so the real saving would be
-smaller still. Classes that Tailwind makes from words in documents are about 0.3 KB.
+smaller still. Without Tailwind, since 1 Jan 2027, each page is 7 to 8 KB smaller (compressed, counted on the built pages).
 
 **What this Mac cannot show:** its graphics chip is fast and skips hidden surfaces by itself. Work that only helps a weak graphics chip stays inside the noise here.
 
