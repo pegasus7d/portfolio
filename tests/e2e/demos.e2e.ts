@@ -1,5 +1,6 @@
 import { isTour, TOURS } from "@/components/demos/tours";
 import type { TourName } from "@/components/demos/tours";
+import { FACTS } from "@/lib/facts";
 import { bringUp, demoOn, expect, playUntil, POSTS, PROJECTS, test } from "./site";
 
 const tours = Object.keys(TOURS).filter(isTour);
@@ -128,27 +129,46 @@ test("the hand goes on when the place of a result cannot be seen", async ({ page
   await expect(demo.getByRole("button", { name: "Play again" })).toBeVisible();
 });
 
-test("the search demo starts with the numbers of the resume, and every step adds up", async ({ page }) => {
+test("in the race of one search the new way is there first, and the numbers are those of the resume", async ({
+  page,
+}) => {
+  await page.clock.install();
   await page.goto("/");
-  const slider = page.getByRole("slider", { name: "Searches, one after another" });
-  const demo = page.getByRole("figure", { name: "Drag to add slow searches, one after another" });
   await page.getByRole("button", { name: /^Cimba.ai/ }).click();
-  await bringUp(slider);
-  // It plays by itself first. A change before that would be overwritten
-  await expect(slider).toHaveValue("100");
-  /** Every time in the demo in ms: before, after, and what is saved */
-  const times = async () =>
-    [...(await demo.innerText()).matchAll(/([\d.]+) (ms|s)\b/g)].map(([, n, unit]) =>
-      Math.round(Number(n) * (unit === "s" ? 1000 : 1)),
-    );
-  await slider.fill("1");
-  await expect(demo).toContainText("1 search, 155 ms less waiting");
-  expect(await times()).toEqual([210, 55, 155]);
-  for (const searches of [2, 4, 5, 37, 97, 100]) {
-    await slider.fill(String(searches));
-    await expect(demo).toContainText(`${searches} searches`);
-    const [before = 0, after = 0, saved] = await times();
-    expect(saved, `At ${searches} searches the two times and what is saved do not add up`).toBe(before - after);
-    expect(before / after, `At ${searches} searches it is not nearly four times faster`).toBeCloseTo(3.8, 0);
-  }
+  const race = page.getByRole("figure", { name: /^Two things that got better/ });
+  await bringUp(race);
+  const pick = (name: string) => race.getByRole("button", { name }).click();
+  const now = race.locator("[data-lane=new]"), // by class: a way with a dot on it, only drawn
+    before = race.locator("[data-lane=old]"); // by class: the same
+  /** What stands at the end of each way */
+  const at = async () => [await now.innerText(), await before.innerText()];
+  await page.clock.runFor(10_000);
+  await pick("Leo");
+  expect(await at(), "Both set off at the same moment").toEqual([
+    expect.stringContaining("Still looking"),
+    expect.stringContaining("Still looking"),
+  ]);
+  await page.clock.runFor(FACTS.lookupAfter * 20 + 100);
+  expect(await at(), "The new one is there while the old one still looks").toEqual([
+    expect.stringMatching(/Leo\s+Found/),
+    expect.stringContaining("Still looking"),
+  ]);
+  await page.clock.runFor(FACTS.lookupBefore * 20);
+  expect((await at())[1]).toMatch(/Leo\s+155 ms later/);
+  await expect(race).toContainText("55 ms instead of 210 ms for the slowest 1 search in 100.");
+  // Somebody else, while the first search is still on its way: it begins again, and the first one must not end it
+  await pick("Mina");
+  await page.clock.runFor(1000);
+  await pick("Asha");
+  await page.clock.runFor(500);
+  expect((await at())[0], "The search before this one ended it").toContain("Still looking");
+  // The other thing: everything moves, and the ten lamps stay as they are
+  await race.getByRole("button", { name: "Never off" }).click();
+  await race.getByRole("button", { name: "Move them over" }).click();
+  await page.clock.runFor(1200);
+  const lamps = race.locator(".mv-lamps i"); // by class: lamps, only drawn
+  await expect(race).toContainText("Moving, and no lamp goes out.");
+  await expect(lamps).toHaveCount(FACTS.customers);
+  await page.clock.runFor(4000);
+  await expect(race).toContainText("All moved, and no lamp goes out.");
 });

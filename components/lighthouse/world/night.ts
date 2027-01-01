@@ -209,7 +209,7 @@ export async function buildNight(u: Shared, map: Texture, slugs: string[], breat
   group.add(boat.group, ...lights, harbour.group, rain);
   await breathe();
   // The chest stands on a ledge close to the viewer at sunrise. world.ts knows where that is.
-  const chest = buildChest(soft, map),
+  const chest = buildChest({ ...soft, uEdge: { value: 1.25 } } as Shared, map),
     ledge = await rock(soft, breathe, 1.45, LEDGE, 3, 26, 2.5),
     treasure = new Group();
   ledge.position.y = -LEDGE;

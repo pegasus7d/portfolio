@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { Matrix4 } from "three";
 import { plant } from "@/scripts/render/bvh.mjs";
 import { develop } from "@/scripts/render/develop.mjs";
-import { PLACES } from "@/scripts/render/places.mjs";
+import { DECKS } from "@/scripts/render/places.mjs";
 
 /** The same triangles on every run: three corners close to each other, somewhere in a box of ten metres */
 function scattered(count: number) {
@@ -83,7 +83,7 @@ const fact = (slug: string, words: RegExp) => Number(words.exec(pageOf(slug))?.[
 function made(slug: string, kind: string) {
   const parts: string[] = [];
   const thing = (_shape: unknown, of: string) => parts.push(of);
-  const ship = PLACES[slug]?.ship;
+  const ship = DECKS[slug]?.ship;
   if (!ship || !("own" in ship)) throw new Error(`The ship of ${slug} carries nothing of its own`);
   ship.own({
     stand: () => () => new Matrix4(),
@@ -98,7 +98,7 @@ function made(slug: string, kind: string) {
 }
 
 test("the Integrations ship carries one small lamp for each app its page speaks of", () => {
-  const cables = PLACES.integrations?.ship.strings(
+  const cables = DECKS.integrations?.ship.strings(
     () => 2,
     () => 2,
   );
@@ -112,7 +112,7 @@ test("what the other ships carry is as many as their pages say", () => {
   expect(made("usage-insights", "paper"), "One gauge for each customer").toBe(
     fact("usage-insights", /(\d+) enterprise customers/),
   );
-  expect(PLACES["distributed-encode"]?.ship.lanterns, "One lantern for each worker").toHaveLength(
+  expect(DECKS["distributed-encode"]?.ship.lanterns, "One lantern for each worker").toHaveLength(
     fact("distributed-encode", /from 1 to (\d+) on queue depth/),
   );
   expect(pageOf("ai-video-studio")).toContain("### The seven stages");
@@ -121,13 +121,13 @@ test("what the other ships carry is as many as their pages say", () => {
 
 test("every project has a ship, and its crates name only what the project is made with", () => {
   expect(
-    Object.keys(PLACES)
+    Object.keys(DECKS)
       .filter((name) => !name.endsWith("-tall"))
       .sort(),
   ).toEqual(SLUGS.sort());
   for (const slug of SLUGS) {
     const stack = /^stack: (.*)$/m.exec(pageOf(slug))?.[1];
-    for (const [word] of PLACES[slug]?.ship.marks ?? [])
+    for (const [word] of DECKS[slug]?.ship.marks ?? [])
       expect(stack, `A crate on the ship of ${slug}`).toContain(`"${word}"`);
   }
 });

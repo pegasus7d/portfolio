@@ -33,7 +33,7 @@ vec3 skyFull(vec3 d){
     float n = fbm2(q*.9+vec2(uTime*.004,0.)+fbm2(q*.5)*1.4);
     float cl = smoothstep(.44-.26*uStorm,.80-.24*uStorm,n)*smoothstep(.0,.14,d.y);
     float lit = smoothstep(.75,.35,fbm2(q*.9+uSun.xz*.22+fbm2(q*.5)*1.4));
-    vec3 cc = mix(mix(vec3(.008,.014,.026),vec3(.040,.058,.086),lit), mix(vec3(.115,.085,.135),vec3(.92,.36,.19),lit), uDawn);
+    vec3 cc = mix(mix(vec3(.008,.014,.026),vec3(.040,.058,.086),lit), mix(vec3(.115,.085,.150),mix(vec3(.60,.27,.37),vec3(.92,.36,.19),smoothstep(.80,.98,dot(d,uSun))),lit), uDawn);
     c = mix(c,cc,cl*.72);
   }
   return c;
@@ -48,21 +48,21 @@ export function buildSky(u: Shared) {
       depthWrite: false,
       vertexShader:
         "varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-      fragmentShader: /* glsl */ `${COMMON}${CLOUDS} varying vec3 vD;
+      fragmentShader: /* glsl */ `${COMMON}${CLOUDS} varying vec3 vD; uniform mat3 uTurn; uniform float uStars;
       void main(){
         vec3 d=normalize(vD); vec3 c=skyFull(d);
-        vec3 a=abs(d); vec2 q=(a.y>max(a.x,a.z)?d.xz/a.y:a.x>a.z?vec2(d.z/a.x,d.y/a.x):vec2(d.x/a.z,d.y/a.z))*95.;
+        vec3 o3=d*uTurn, a=abs(o3); vec2 q=(a.y>max(a.x,a.z)?o3.xz/a.y:a.x>a.z?vec2(o3.z/a.x,o3.y/a.x):vec2(o3.x/a.z,o3.y/a.z))*95.;
         vec2 id=floor(q); float r=h21(id+.5); vec2 o=vec2(h21(id+3.1),h21(id+7.7))*.6+.2;
         float star=smoothstep(.10*fract(r*57.)+.035,0.,length(fract(q)-o))*step(.93,r);
-        star*=(.6+.4*sin(uTime*(.6+r*2.)+r*40.))*(.3+1.6*fract(r*91.));
-        c+=vec3(.80,.90,1.)*star*(1.-uDawn)*smoothstep(.02,.32,d.y)*smoothstep(.075,.02,c.g)*(1.-uStorm);
+        star*=(.6+.4*sin(uTime*(.6+r*2.)+r*40.))*(.3+1.6*fract(r*91.))*(1.-.50*uStars);
+        c+=vec3(.80,.90,1.)*star*starlight()*smoothstep(.02,.32,d.y)*smoothstep(.075,.02,c.g)*(1.-uStorm);
         // A shooting star every few seconds, somewhere new each time
         float shot=floor(uTime/5.5), t=fract(uTime/5.5)*5.5; vec2 rnd=vec2(h21(vec2(shot,3.1)),h21(vec2(shot,8.7)));
         vec2 sky2=vec2(atan(d.x,-d.z),d.y), head=vec2(rnd.x*2.4-1.2,.34+rnd.y*.3)+vec2(.55,-.26)*t*.9, away=normalize(vec2(.55,-.26));
         vec2 rel=sky2-head; float along=-dot(rel,away), side=abs(dot(rel,vec2(-away.y,away.x)));
-        c+=vec3(.85,.92,1.)*smoothstep(.0035,0.,side)*smoothstep(.22,0.,along)*step(0.,along)*smoothstep(0.,.12,t)*smoothstep(.75,.35,t)*(1.-uDawn)*(1.-uStorm)*1.8;
+        c+=vec3(.85,.92,1.)*smoothstep(.0035,0.,side)*smoothstep(.22,0.,along)*step(0.,along)*smoothstep(0.,.12,t)*smoothstep(.75,.35,t)*starlight()*(1.-uStorm)*1.8;
         float disc=dot(d,uSun);
-        c+=mix(vec3(.85,.92,1.)*smoothstep(.99972,.99980,disc)*1.6, vec3(9.,5.2,2.4)*smoothstep(.9993,.9997,disc), uDawn)*(1.-uStorm);
+        c+=mix(vec3(.85,.92,1.)*smoothstep(.99972,.99980,disc)*1.6, vec3(6.,3.1,1.15)*smoothstep(.99981,.99989,disc)+vec3(1.1,.50,.17)*pow(max(disc,0.),900.), uDawn)*(1.-uStorm);
         gl_FragColor=vec4(c,1.); ${OUTPUT} }`,
     }),
   );
@@ -133,7 +133,9 @@ export function buildSea(u: Shared, shore: Float32Array) {
         vec3 body=mix(deep, mix(vec3(.012,.052,.060),vec3(.10,.17,.17),uDawn), shallow*.8);
         vec3 c=mix(body,mir,clamp(fres,0.,1.));
         // Moon or sun glitter
-        float g=max(dot(rf,uSun),0.); c+=mix(vec3(.55,.70,.90)*pow(g,240.)*1.6, vec3(3.,1.45,.55)*(pow(g,120.)*1.5+pow(g,16.)*.10), uDawn);
+        float g=max(dot(rf,uSun),0.);
+        // From high up the whole road of the moon lies in the picture at once, and would be a white hole in the night
+        float high=smoothstep(40.,160.,cameraPosition.y); c+=mix(vec3(.55,.70,.90)*pow(g,240.)*mix(1.6,.05,high), vec3(3.,1.45,.55)*(pow(g,120.)*1.5+pow(g,16.)*.10), uDawn);
         // The lamp seen in the water, and the pool of light under each beam
         vec3 L=normalize(uLamp-vP); c+=uWarm*pow(max(dot(rf,L),0.),260.)*2.4*uPool*mix(1.,.12,uDawn);
         c+=uWarm*beamOn(vP)*uPool*(.020+.10*w0*w0*.25+.30*pow(max(dot(rf,L),0.),7.));

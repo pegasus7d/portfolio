@@ -63,6 +63,9 @@
   --accent-glow: rgba(59, 130, 246, 0.15);
   --focus: #64a8ff;
   --focus-wash: color-mix(in srgb, var(--focus) 16%, transparent);
+  /* The mark for the keyboard on something that lies in the 3D picture. White beside dark can be seen on the night and on the sunrise */
+  --ring: 2px solid var(--white);
+  --ring-edge: 0 0 0 4px var(--bg);
   --link: #7db4ff;
   --link-soft: #a9c9ff; /* blue words on a blue wash */
   --violet: #a78bfa;
@@ -115,7 +118,6 @@
 
 @theme inline {
   --color-*: initial;
-  --color-bg: var(--bg);
   --color-panel: var(--panel);
   --color-primary: var(--text-primary);
   --color-muted: var(--text-muted);
@@ -290,20 +292,6 @@ body {
   transform: none;
 }
 
-/* important: someone set the colours of their device, and those win over ours. Every button gets the same colours, so the chosen one keeps two of their own */
-@media (forced-colors: active) {
-  button[aria-pressed="true"],
-  [aria-current]:not([aria-current="false"]) {
-    forced-color-adjust: none;
-    background: Highlight !important;
-    color: HighlightText !important;
-  }
-  button[aria-pressed="true"] *,
-  [aria-current]:not([aria-current="false"]) * {
-    color: inherit !important;
-  }
-}
-
 @media (pointer: coarse) {
   a,
   button {
@@ -430,24 +418,7 @@ body {
   }
 }
 
-/* ── Touch and keyboard ─────────────────────────────────────── */
-a,
-button {
-  touch-action: manipulation;
-}
-
-button,
-.btn-primary,
-.btn-secondary {
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
+/* ── Titles ─────────────────────────────────────────────────── */
 h1,
 h2,
 h3 {

@@ -185,8 +185,7 @@
   ::-webkit-outer-spin-button {
     height: auto;
   }
-  /* important: what is hidden stays hidden, whatever look it has */
   [hidden]:where(:not([hidden="until-found"])) {
-    display: none !important;
+    display: none;
   }
 }

@@ -11,7 +11,7 @@ diagram:
   - - { name: "Report", note: "result, cost and time" }
 proof:
   - { label: "Waiting for a pull request build", before: 31, after: 10, from: "31 min", to: "10 min" }
-  - { label: "Question files to look after", before: 55, after: 11, from: "55", to: "11" }
+  - { label: "Question files to look after", before: 55, after: 11, from: "55", to: "11", shows: count }
 story:
   - "Two right answers can look completely different."
   - "Let a second AI compare what they mean."

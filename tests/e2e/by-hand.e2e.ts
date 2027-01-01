@@ -254,28 +254,29 @@ test("a skill can be run again after it has finished", async ({ page }) => {
   await expect(lines).toHaveCount(1);
 });
 
-test("before and after flip by themselves once, and then follow the visitor", async ({ page }) => {
-  await page.goto("/projects/cimba");
-  const proof = page.getByRole("group", { name: "Compare before and after my change" }),
-    now = (name: string) => proof.getByRole("button", { name, pressed: true });
-  await expect(now("Before")).toBeVisible();
-  await bringUp(proof);
-  await expect(now("After")).toBeVisible();
-  await proof.getByRole("button", { name: "Before" }).click();
-  await expect(now("Before")).toBeVisible();
-  await expect(page.getByText("37–39 s")).toBeVisible();
-  await proof.getByRole("button", { name: "After" }).click();
-  await expect(page.getByText("5–7 s")).toBeVisible();
-});
+test("what takes less time is done first, and a share shows what is missing", async ({ page }) => {
+  await page.goto("/projects/usage-insights");
+  const again = page.getByRole("button", { name: "Watch again" });
+  await bringUp(again);
+  const slices = page.locator(".pf-slice"); // by class: two dials, only drawn
+  /** How long each dial runs, in seconds: now, and before */
+  const runs = () => slices.evaluateAll((all) => all.map((el) => parseFloat(getComputedStyle(el).animationDuration)));
+  const share = async () => {
+    const [now = NaN, before = NaN] = await runs();
+    return now / before;
+  };
+  await expect.poll(share, "The new time has to end first, by its true share").toBeCloseTo(55 / 210, 2);
+  await again.click();
+  await expect.poll(() => slices.first().evaluate((el) => el.getAnimations()[0]?.playState)).toBe("running");
+  const lit = (part: string) => page.locator(`.pf ${part} .pf-bit[data-on]`); // by class: squares, only drawn
+  await expect(lit("[data-now]"), "80% must not look like all of it").toHaveCount(80);
+  await expect(lit("dd:not([data-now])")).toHaveCount(10);
 
-test("a visitor who presses first is not flipped away from it", async ({ page }) => {
-  await page.clock.install();
-  await page.goto("/projects/cimba");
-  const proof = page.getByRole("group", { name: "Compare before and after my change" });
-  await bringUp(proof);
-  await proof.getByRole("button", { name: "Before" }).click();
-  await page.clock.runFor(3000);
-  await expect(proof.getByRole("button", { name: "Before", pressed: true })).toBeVisible();
+  // Less waste is not quicker, so nothing runs here and nothing is done first: of a hundred squares 35 are gone
+  await page.goto("/projects/distributed-encode");
+  await expect(lit("[data-now]")).toHaveCount(65);
+  await expect(lit("dd:not([data-now])")).toHaveCount(100);
+  await expect(slices, "Only the time to set up a machine is a time").toHaveCount(2);
 });
 
 test("the story and the chapters of a project stay where the visitor puts them", async ({ page }) => {
@@ -453,33 +454,46 @@ test.describe("on the home page", () => {
     },
     {
       port: /^Ittiam/,
-      slider: "Videos waiting",
-      on: "20 waiting, 5 workers",
-      ends: "0 waiting, 1 worker",
-      value: "20",
-      gives: "20 waiting, 5 workers",
+      press: "Send a rush of videos",
+      on: "5 on, all busy",
+      ends: "5 on for nothing",
+      gives: "3 on for nothing",
     },
     {
       port: /^Cimba.ai/,
-      slider: "Searches, one after another",
-      on: "searches",
-      ends: "100 searches",
-      value: "1",
-      gives: "1 search, 155 ms less waiting",
+      press: "Leo",
+      on: "Still looking",
+      ends: "155 ms later",
+      gives: "Found",
     },
   ];
-  for (const { port, slider, on, ends, value, gives } of PORTS) {
+  for (const { port, slider, press = "", on, ends, value = "", gives } of PORTS) {
     test(`the small demo of the port ${String(port).slice(2, -1)} plays by itself, and then follows the visitor`, async ({
       page,
     }) => {
-      await page.clock.install();
+      // The page's clock stands still between the steps. The race of Cimba.ai is over in four seconds, and on a busy computer
+      // that was sooner than the first look after the click
+      await page.clock.install({ time: 0 });
       await page.goto("/");
+      await page.clock.pauseAt(60_000);
       await jumpTo(page, "#about");
-      await page.getByRole("button", { name: port }).click();
+      // The browser tells the page in real time that the map is on screen. Then the boat goes to the first port
+      await expect(page.getByRole("button", { name: /^IIT/ })).toHaveAttribute("aria-pressed", "true");
+      const mark = page.getByRole("button", { name: port });
+      await mark.click();
       const card = page.getByRole("group", { name: "What I did at each port" }),
-        field = slider
-          ? card.getByRole("slider", { name: slider })
-          : card.getByRole("textbox", { name: "Made-up phone number" });
+        field = press
+          ? card.getByRole("button", { name: press })
+          : slider
+            ? card.getByRole("slider", { name: slider })
+            : card.getByRole("textbox", { name: "Made-up phone number" });
+      await playUntil(
+        page,
+        5,
+        async () => (await mark.getAttribute("aria-pressed")) === "true",
+        "The boat never gets to this port. See components/play/Voyage.tsx.",
+      );
+      // Its card fades in, and a fade takes real time. The page's clock waits for that
       await bringUp(field);
       await playUntil(
         page,
@@ -490,12 +504,15 @@ test.describe("on the home page", () => {
       await playUntil(
         page,
         15,
-        () => card.getByText(ends).isVisible(),
+        () => card.getByText(ends).first().isVisible(),
         `The demo never shows "${ends}". See components/play/JobDemos.tsx.`,
       );
-      await field.fill(value);
+      await (press ? field.click() : field.fill(value));
       await page.clock.runFor(3000);
-      await expect(card.getByText(gives), "The demo goes on by itself over what the visitor chose").toBeVisible();
+      await expect(
+        card.getByText(gives).first(),
+        "The demo goes on by itself over what the visitor chose",
+      ).toBeVisible();
     });
   }
 

@@ -12,7 +12,7 @@ diagram:
   - - { name: "Dashboard", note: "React, ECharts, CSV export" }
 proof:
   - { label: "Finding a user, slowest 1%", before: 210, after: 55, from: "210 ms", to: "55 ms" }
-  - { label: "Backend code covered by tests", before: 10, after: 80, from: "10%", to: "80%" }
+  - { label: "Backend code covered by tests", before: 10, after: 80, from: "10%", to: "80%", shows: share }
 story:
   - "Nobody could see what the AI cost, or why it was slow."
   - "Bring every number into one dashboard."

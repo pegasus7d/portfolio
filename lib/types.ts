@@ -5,6 +5,8 @@ export interface ProofItem {
   after: number;
   from: string;
   to: string;
+  /** What the numbers are: a time if nothing is said, a share of a hundred, how many there are, or waste, where less is better. Each has its own picture. */
+  shows?: "time" | "share" | "count" | "waste" | undefined;
 }
 
 /** One sentence of a project's three-part story */

@@ -18,11 +18,13 @@ words are the comment above each function. Something shared that is missing here
 | `Track` | How far something is: a thin line that fills up. `at` goes from 0 to 1. | `components/ui/Track.tsx` |
 | `again` | Put it inside next/dynamic, around the import, for a part that a visitor would miss: `dynamic(() => again(() => import("./Judge")))`. next/dynamic keeps a failure for ever, so the part would stay away until the page is loaded again. | `components/ui/again.tsx` |
 | `wayBack` | How to ask once more for what is missing. | `components/ui/again.tsx` |
+| `useAuto` | Starts a demo a moment after it comes on show, once `auto` is true. `start` may give back the way to stop it. | `hooks/useAuto.ts` |
 | `useEntrance` | Brings the parts of a section in once, when the section comes on screen. | `hooks/useEntrance.ts` |
 | `useWhileInView` | Starts something when an element comes into view. `start` may give back the way to stop it: that runs when the element leaves the screen, or the page. | `hooks/useInView.ts` |
 | `useInView` | Is it in view? | `hooks/useInView.ts` |
 | `useReducedMotion` | Follows the system setting live. | `hooks/useReducedMotion.ts` |
 | `useScroll` | Calls `onMove` once at the start, and then whenever the page scrolls or the window changes size, as long as `on` is true. | `hooks/useScroll.ts` |
+| `useSteps` | A picture that plays in steps, from 0 to `last`, one every `ms`. | `hooks/useSteps.ts` |
 | `useTimer` | One timer, for a press or for an effect: `start` repeats, `once` waits. | `hooks/useTimer.ts` |
 | `OUT` | As long as --time-out in app/globals.css, and a test compares them: the old words are gone, then the new ones come | `hooks/useTurn.ts` |
 | `useTurn` | For a box whose content is too heavy to keep twice: the old content stays until it has faded out, then the new one takes its place | `hooks/useTurn.ts` |
@@ -83,7 +85,7 @@ words are the comment above each function. Something shared that is missing here
 | `onPage` | The nearest place the page can really be scrolled to | `lib/scroll.ts` |
 | `gently` | For a move that the visitor should see. | `lib/scroll.ts` |
 | `ROOM` | What one picture may cost, in milliseconds. | `lib/sharpness.ts` |
-| `keepSharp` | Keeps a moving picture as sharp as the device can draw it: softer when frames are slow, and sharper again when there is room. | `lib/sharpness.ts` |
+| `keepSharp` | Keeps a moving picture as sharp as the device can draw it. | `lib/sharpness.ts` |
 | `firstSharpness` | How sharp to begin, from what one picture cost at the usual sharpness and at the most. | `lib/sharpness.ts` |
 | `siteFrom` | Canonical origin for Open Graph, sitemap, robots, and JSON-LD. | `lib/site.ts` |
 | `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |

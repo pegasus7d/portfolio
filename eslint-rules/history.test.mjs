@@ -167,6 +167,15 @@ const CASES = [
   ["one-fact", "d9e3139", "components/sections/Hero.tsx", "And two on the first screen", "added", "today"],
   ["one-name", "ded30c0", "app/globals.css", "Fonts that were never used", "added", "today"],
   ["important-reason", "fd8917a", "components/stageshow/posts.css", "Three that did nothing", "added", "today"],
+  [
+    "important-reason",
+    "961456f",
+    "components/harbour/harbour.css",
+    "It beat what its own engine wrote",
+    "added",
+    "today",
+  ],
+  ["important-reason", "961456f", "components/play/voyage.css", "It stopped everything to stop four", "added", "today"],
   ["one-name", "fd8917a", "components/resume/chest.css", "The size of the chest, typed three times", "added", "today"],
 ];
 
@@ -175,7 +184,14 @@ const SMALL = [
   // One home for each value: eslint-rules/one-home.mjs
   [
     "important-reason",
-    "check.css",
+    "components/x/part.css",
+    2,
+    "/* important: for less motion, over every state above */\n.a { color: red !important; } @media (prefers-reduced-motion: reduce) { .b { transition: none !important; } }",
+    ".a { color: red; } @media (prefers-reduced-motion: reduce) { .b { display: none; } }",
+  ],
+  [
+    "important-reason",
+    "app/calm.css",
     2,
     "/* A box */\n.a { color: red !important; } @media (prefers-reduced-motion: reduce) { .b { transition: none !important; } }",
     "/* important: an engine writes this on the element */\n.a { color: red !important; }\n/* important: for less motion, over every state above */\n@media (prefers-reduced-motion: reduce) { .b { transition: none !important; } }",

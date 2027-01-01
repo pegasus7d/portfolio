@@ -114,11 +114,31 @@ test("a reader keeps their place when the graphics chip gives out", async ({ pag
   await harbourIs(page, "list");
 });
 
+test("the names of the ships leave their ships and stand below each other when the sea gives up", async ({ page }) => {
+  await page.goto("/");
+  await worldIs(page, "drawn");
+  await jumpTo(page, "#skills");
+  await harbourIs(page, "sea");
+  const names = page
+    .getByRole("group", { name: "Projects, best match first" })
+    .getByRole("button", { disabled: false });
+  /** How many different left edges the names have: one in a list, several at sea */
+  const edges = () => names.evaluateAll((all) => new Set(all.map((el) => el.getBoundingClientRect().left)).size);
+  await expect.poll(edges).toBeGreaterThan(2);
+  await loseTheChip(page);
+  await harbourIs(page, "list");
+  await expect.poll(edges, "The list still reads the places that pier.ts wrote for the sea. See harbour.css.").toBe(1);
+  for (const name of await names.all()) await expect(name).toBeVisible();
+});
+
 test.describe("the chest with the resume", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
     // The rest of the night loads when a visitor comes near, and the chest is part of it
     await jumpTo(page, "#contact");
+    await worldIs(page, "afloat");
+    // On a phone the panel stands before it. At the end of the page everybody sees the chest
+    await scrollToY(page, 1e6);
     await expect(chest(page)).toBeVisible({ timeout: 20_000 });
     await expect(chest(page), "Nobody has opened it yet, so its lid should be shut").toHaveAttribute(
       "data-chest",
@@ -143,6 +163,46 @@ test.describe("the chest with the resume", () => {
       await expect(box, "Once found, the chest should stay a little open").toHaveAttribute("data-chest", "found");
     });
   }
+
+  /** Every way to close the resume */
+  type Press = (what: Locator) => Promise<void>;
+  const WAYS = {
+    Escape: (page: Page) => page.keyboard.press("Escape"),
+    "the X": (page: Page, press: Press) =>
+      press(page.getByRole("dialog", { name: "Resume" }).getByRole("button", { name: "Close" })),
+    Back: (page: Page) => page.goBack(),
+  };
+  /** Is there a mark around the chest itself, and one on its sign? */
+  const marks = (page: Page) =>
+    chest(page).evaluate((el) => {
+      const mark = (part: Element | null) => (part ? getComputedStyle(part).outlineStyle !== "none" : null);
+      return { chest: mark(el), sign: mark(el.querySelector("span")) };
+    });
+  for (const device of ["a computer", "a phone"] as const)
+    test.describe(`on ${device}`, () => {
+      if (device === "a phone") test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      test("nobody gets a rectangle in the picture, and the keyboard gets its mark on the sign", async ({ page }) => {
+        const box = chest(page),
+          sheet = page.getByRole("dialog", { name: "Resume" }),
+          hand: Press = (what) => (device === "a phone" ? what.tap() : what.click()),
+          keyboard: Press = (what) => what.press("Enter");
+        for (const [name, press] of Object.entries({ hand, keyboard }))
+          for (const [way, close] of Object.entries(WAYS)) {
+            await press(box);
+            await expect(sheet).toBeVisible();
+            await close(page, press);
+            await expect(sheet).toBeHidden();
+            await expect(box).toBeFocused();
+            expect(
+              await marks(page),
+              `Opened with the ${name}, closed with ${way}. See sheet.ts and chest.css.`,
+            ).toEqual({
+              chest: false,
+              sign: name === "keyboard",
+            });
+          }
+      });
+    });
 
   test("the chest is ajar as well after the resume was opened from the menu", async ({ page }) => {
     await page.locator("header").getByRole("link", { name: "Resume", exact: true }).click();
@@ -258,6 +318,7 @@ test("the sign on the chest leaves the links of the footer free", async ({ page 
     [1180, 820],
     [1194, 834],
     [1280, 800],
+    [800, 700],
   ] as const) {
     await resizeTo(page, width, height);
     await scrollToY(page, 1e6);
@@ -267,7 +328,7 @@ test("the sign on the chest leaves the links of the footer free", async ({ page 
     const [a, b] = [await sign.boundingBox(), await link.boundingBox()];
     expect(
       a && b ? Math.round(b.y - a.y - a.height) : "not there",
-      `The sign lies on the links of the footer at ${width}x${height}. See [data-view] of #contact in components/world/scene.css.`,
+      `The sign lies on the links of the footer at ${width}x${height}. See [data-view] of #contact in components/sections/contact.css.`,
     ).toBeGreaterThanOrEqual(0);
   }
 });

@@ -21,6 +21,9 @@ export interface Room {
 }
 /** The free part of the picture in each chapter at this moment, for the camera. Measured from the [data-view] elements. */
 export const rooms: (Room | undefined)[] = [];
+/** The camera may still be slowing down until a title is this far from the top: a share of the screen, but always above the place where links stop */
+const ARRIVED = 0.3,
+  LINKS_STOP = 104;
 /** The sections behind each number above, in the same order */
 const SECTIONS = ["about", "projects", "skills", "graph", "contact"];
 
@@ -54,11 +57,12 @@ export function plotCourse() {
     );
     const chart = document.querySelector<HTMLElement>("[data-landing]")?.parentElement ?? null;
     const stage = document.querySelector<HTMLElement>("[data-stage]");
+    const there = Math.max(LINKS_STOP, high * ARRIVED);
     legs = [
       // Each one ends when the next title is half way up the screen, soon after it begins to show (scene.css)
       // The island is the first port of the map, so it stays there until the map has gone under the menu
-      [end(chart) - Math.max(120, high * 0.2), top(byId("projects")) - high * 0.5],
-      [end(main("projects")) - high * 0.5, top(byId("skills")) - high * 0.5],
+      [end(chart) - Math.max(120, high * 0.34), top(byId("projects")) - there],
+      [end(main("projects")) - high * 0.5, top(byId("skills")) - there],
       [end(stage) - high * 0.3, top(byId("graph")) - high * 0.5],
       [end(main("graph")) - high * 0.6, top(byId("contact")) - high * 0.3],
     ];

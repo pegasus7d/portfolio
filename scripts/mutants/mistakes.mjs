@@ -87,8 +87,8 @@ export const MISTAKES = [
   {
     name: "the resume forgets where the keyboard was",
     file: "components/resume/sheet.ts",
-    from: "?.focus({ preventScroll: true });\n  };\n  let frame",
-    to: "?.blur();\n  };\n  let frame",
+    from: "if (withKeyboard) way?.focus({ preventScroll: true });",
+    to: "if (withKeyboard) way?.blur();",
     test: "the resume keeps the keyboard inside",
   },
   {
@@ -225,11 +225,11 @@ export const MISTAKES = [
     test: "every page is shared under its own title",
   },
   {
-    name: "the search demo does not add up",
-    file: "components/play/JobDemos.tsx",
-    from: "say(before - after)",
-    to: "say(before)",
-    test: "the search demo starts with the numbers of the resume",
+    name: "in the race of one search both are there at the same time",
+    file: "components/play/Race.tsx",
+    from: "timer.once(NEW * SLOWER, () => {",
+    to: "timer.once(OLD * SLOWER, () => {",
+    test: "in the race of one search the new way is there first",
   },
   {
     name: "a box turns under the keyboard",
@@ -261,7 +261,7 @@ export const MISTAKES = [
   },
   {
     name: "the sign of the chest lies on the footer",
-    file: "components/world/scene.css",
+    file: "components/sections/contact.css",
     from: "bottom: 200px;",
     to: "bottom: 128px;",
     test: "the sign on the chest leaves the links",
@@ -275,7 +275,7 @@ export const MISTAKES = [
   },
   {
     name: "the chosen button looks like the others with the colours of the device",
-    file: "app/globals.css",
+    file: "app/calm.css",
     from: 'button[aria-pressed="true"],\n  [aria-current]:not([aria-current="false"]) {\n    forced-color-adjust: none;',
     to: '[aria-current]:not([aria-current="false"]) { forced-color-adjust: none;',
     test: "the chosen button looks different",
@@ -435,6 +435,20 @@ export const MISTAKES = [
     test: "the lighthouse is sharp",
   },
   {
+    name: "a slow phone gets a softer picture and keeps the extras",
+    file: "lib/sharpness.ts",
+    from: "if (shown) shown--;\n        else if (now <= least)",
+    to: "if (now <= least)",
+    test: "logic",
+  },
+  {
+    name: "the harbour wall rises before the eyes of a visitor",
+    file: "components/lighthouse/world/extras/fade.ts",
+    from: "if (waits && goal > much) return { much, moving: false };",
+    to: "",
+    test: "logic",
+  },
+  {
     name: "a picture that got softer never gets sharp again",
     file: "lib/sharpness.ts",
     from: "now = Math.min(most, now / STEP);",
@@ -526,11 +540,11 @@ export const MISTAKES = [
     test: "the boat follows a drag",
   },
   {
-    name: "before and after flip away from the visitor",
+    name: "80 percent looks like all of it",
     file: "components/play/Proof.tsx",
-    from: "touched.current = true;\n    setAfter(to);",
-    to: "setAfter(to);",
-    test: "a visitor who presses first is not flipped away",
+    from: "data-on={i < value || undefined}",
+    to: "data-on",
+    test: "what takes less time is done first",
   },
   {
     name: "the shop sends to people who were not picked",
@@ -589,6 +603,20 @@ export const MISTAKES = [
     test: "on the trip the boat calls at every port once",
   },
   {
+    name: "the chart goes on turning out of sight",
+    file: "components/play/voyage.css",
+    from: "  --run: paused;",
+    to: "  --run: running;",
+    test: "out of sight everything on the chart holds still",
+  },
+  {
+    name: "the list of ships reads the places from the sea",
+    file: "components/harbour/harbour.css",
+    from: "  transform: none;\n  visibility: visible;\n",
+    to: "",
+    test: "the names of the ships leave their ships and stand below each other",
+  },
+  {
     name: "the boat stays at the first port it reaches",
     file: "components/play/Voyage.tsx",
     from: "timer.once(quick ? 2300 : STAY + (to ? 1700 : 2100), next);",
@@ -600,6 +628,34 @@ export const MISTAKES = [
     file: "components/lighthouse/world/grass.ts",
     from: "smooth(NEAR, FAR, metres)",
     to: "(metres > NEAR ? 1 : 0)",
+    test: "logic",
+  },
+  {
+    name: "the camera throws its view around on the way down from the map",
+    file: "components/lighthouse/world/way.ts",
+    from: "up = MathUtils.lerp(from.up, to.up, f),",
+    to: "up = MathUtils.lerp(from.up, to.up, 1 - (1 - f) ** 4),",
+    test: "logic",
+  },
+  {
+    name: "the stars of the night stand still",
+    file: "components/lighthouse/world/extras/hours.ts",
+    from: "(hour - 24) * 1.0027",
+    to: "0",
+    test: "logic",
+  },
+  {
+    name: "something extra in the night is still drawn when it is switched off",
+    file: "components/lighthouse/world/extras/storm.ts",
+    from: "group.visible = now > 0;",
+    to: "",
+    test: "logic",
+  },
+  {
+    name: "the birds have flown past before anybody is there",
+    file: "components/lighthouse/world/extras/flock.ts",
+    from: "else since.value = tall ? 4 : 0;",
+    to: "else since.value += 1;",
     test: "logic",
   },
 ];

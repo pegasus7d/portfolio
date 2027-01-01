@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { backToTop, bringUp, expect, playUntil, scrollToY, test } from "./site";
+import { backToTop, bringUp, expect, jumpTo, playUntil, scrollToY, test } from "./site";
 
 declare global {
   interface Window {
@@ -158,4 +158,28 @@ test("a film fits its card, also after the window changes", async ({ page }) => 
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect.poll(() => film.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(400);
   await expect.poll(spare).toBe(0);
+});
+
+test("out of sight everything on the chart holds still, and it goes on when the reader comes back", async ({
+  page,
+}) => {
+  await page.goto("/");
+  /** How the animations of the chart that never end are doing now */
+  const turning = () =>
+    page.locator("#about").evaluate((el) => [
+      ...new Set(
+        el
+          .getAnimations({ subtree: true })
+          .filter((a) => a.effect?.getComputedTiming().iterations === Infinity)
+          .map((a) => a.playState),
+      ),
+    ]);
+  await jumpTo(page, "#about");
+  await expect.poll(turning).toEqual(["running"]);
+  await jumpTo(page, "#contact");
+  await expect
+    .poll(turning, "The chart costs work that nobody sees. Its animations have to read --run, see voyage.css.")
+    .toEqual(["paused"]);
+  await jumpTo(page, "#about");
+  await expect.poll(turning).toEqual(["running"]);
 });

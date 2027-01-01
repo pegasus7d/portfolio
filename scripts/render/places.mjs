@@ -193,7 +193,7 @@ const ROOM = {
 const KEEPER = { logbook: ROOM, "logbook-tall": { ...ROOM, look: [0.02, 1.2, -1.7], lens: 62 } };
 
 /** Each ship twice: wide, and the same place framed upright for phones */
-const DECKS = Object.fromEntries(
+export const DECKS = Object.fromEntries(
   Object.entries(SHIPS).flatMap(([name, { beam = DECK.beam, ...own }]) => {
     const wide = { ...DECK, beam, ship: { ...SHIP, paint: own.berth, moved: CLEAR[name], ...own } };
     return [

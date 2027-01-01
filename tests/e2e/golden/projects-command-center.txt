@@ -20,7 +20,7 @@
       - paragraph: Try it yourself, or just watch.
       - button "Play it for me"
       - paragraph: One AI worker is busy. Give another one something to do.
-      - paragraph: $0.03 spent
+      - paragraph: $0.03 so far
       - button "Write tests for search"
       - button "Update the setup guide"
       - list:

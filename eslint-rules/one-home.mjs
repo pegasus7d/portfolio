@@ -213,13 +213,22 @@ export const oneHomeCss = {
     {
       why: say(
         "This !important does not say why it is needed.",
-        "It wins over everything, so the next change below it does nothing and nobody sees why. Five of 32 were not needed at all.",
-        "Try it without: a more exact selector is often enough, and the styles of the Stageshow kit never win over ours. Needed for less motion, for the colours of the device, or over a style that an engine writes? Say so above the rule: /* important: <why> */.",
+        "It wins over everything, so the next change below it does nothing and nobody sees why.",
+        "Say so above the rule: /* important: <why> */. It is only for what the device of a visitor asks for.",
+      ),
+      elsewhere: say(
+        "This is an !important outside app/calm.css.",
+        "There were 27 in 13 files on 1 Jan 2027. Twenty said the same about less motion, each a little differently, and the others beat something that should not have been there.",
+        "For less motion, and for the colours of a device, add the part to app/calm.css. Does an engine write a style on the element? Let it write a variable that the style reads, like components/harbour/pier.ts. Otherwise write it after what it has to win over, or with the state it is about. Never make a selector heavier on purpose, with an id that is nowhere or a class said twice: that is !important under another name.",
       ),
     },
     (context) => ({
       Declaration(node) {
         if (!node.important) return;
+        if (!context.filename.endsWith("/app/calm.css")) {
+          context.report({ node, messageId: "elsewhere" });
+          return;
+        }
         for (let n = node; n; n = context.sourceCode.getParent(n))
           if (/^(Rule|Atrule)$/.test(n.type) && reasonAbove(context, n, "important")) return;
         context.report({ node, messageId: "why" });

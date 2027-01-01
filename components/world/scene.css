@@ -428,66 +428,6 @@
       }
     }
 
-    /* Shall we talk? The lighthouse is beside the panel, or below it on a tall screen. The footer lies on the end of it. */
-    & #contact .scene > div {
-      z-index: 1;
-    }
-    & #contact {
-      display: block;
-      min-height: calc(100svh - var(--menu-room));
-      padding-bottom: 0;
-    }
-    & #contact .scene {
-      min-height: calc(100svh - var(--menu-room));
-    }
-    @media (orientation: landscape) {
-      /* by hand: the height of the footer in one row */
-      & #contact .scene {
-        padding-bottom: 208px;
-      }
-      & #contact [data-view]:empty {
-        position: absolute;
-        inset: 0 0 128px 52%;
-        min-height: 0;
-      }
-    }
-    /* by hand: a low window. The panel and the footer still fit on one screen, and the chest with its sign stands above the footer */
-    @media (min-width: 1024px) and (max-height: 799px) {
-      & #contact .scene > div:first-child {
-        padding-block: var(--spacing-6);
-      }
-      & #contact .scene > div:first-child > :is(p, div) {
-        margin-top: var(--spacing-4);
-      }
-      & #contact [data-view]:empty {
-        bottom: 216px;
-      }
-    }
-    /* The page ends on the shore alone: the picture is as high as the screen, so the panel is gone by then and not cut by the menu */
-    @media (orientation: portrait) {
-      /* by hand: the height of the footer on a phone, in three rows */
-      & #contact .scene {
-        padding-bottom: 304px;
-      }
-      & #contact [data-view]:empty {
-        min-height: calc(100svh - var(--menu-room) - 280px);
-      }
-    }
-    /* by hand: a tall window that is not very tall. The sign of the chest stands above the links of the footer and not on them */
-    @media (min-width: 1024px) and (min-height: 800px) and (max-height: 859px) {
-      & #contact [data-view]:empty {
-        bottom: 200px;
-      }
-    }
-    /* by hand: on a low screen, like a phone on its side, only what lies between the menu and the footer can be seen at the end */
-    @media (orientation: landscape) and (max-height: 499px) {
-      & #contact [data-view]:empty {
-        top: auto;
-        bottom: 152px;
-        height: calc(100svh - 224px);
-      }
-    }
-
     /* A low, wide window. Everything keeps its place, but the titles are smaller and the boxes closer, so what a chapter shows is whole above the bar */
     @media (min-width: 1024px) and (min-height: 500px) and (max-height: 699px) {
       & .scene > header h2 {
@@ -560,23 +500,6 @@
       & .fl [data-view]:empty {
         height: 136px;
       }
-      /* by hand: the height of the footer, as above */
-      & #contact .scene {
-        padding-bottom: 168px;
-      }
-      & #contact .scene > div:first-child {
-        padding-block: var(--spacing-4);
-      }
-      & #contact .scene > div:first-child > :is(p, div) {
-        margin-top: var(--spacing-3);
-      }
-      & #contact h2 {
-        font-size: var(--text-2xl);
-        line-height: var(--text-2xl--line-height);
-      }
-      & #contact .contact-link {
-        padding: var(--spacing-1) var(--spacing-4);
-      }
     }
   }
 
@@ -598,10 +521,13 @@
       animation-timeline: --scene-in;
       animation-range: entry 24svh entry 42svh;
     }
-    /* The camera leaves the map late, so this title waits a little longer */
+    /* A long way: these titles wait until the sea is calm behind them */
+    body:has(.world:not([data-world="flat"])) :is(.sw, .hb) :is(.scene > *, .sw-tabs) {
+      animation-range: entry 40svh entry 56svh;
+    }
     @media (min-width: 768px) {
       body:has(.world:not([data-world="flat"])) .sw :is(.scene > *, .sw-tabs, article) {
-        animation-range: entry 36svh entry 52svh;
+        animation-range: entry 46svh entry 62svh;
       }
     }
   }
