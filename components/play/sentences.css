@@ -69,11 +69,3 @@
   text-wrap: balance;
   animation: pl-in var(--time-slow) var(--ease-out-strong);
 }
-/* important: for less motion, over every state above */
-@media (prefers-reduced-motion: reduce) {
-  .st *,
-  .st > div > p {
-    transition: none !important;
-    animation: none !important;
-  }
-}

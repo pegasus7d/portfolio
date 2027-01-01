@@ -693,21 +693,6 @@
   font: inherit;
 }
 
-/* important: for less motion, over every state in this file */
-@media (prefers-reduced-motion: reduce) {
-  .demo *,
-  .demo *::before {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-  .gd *,
-  .gd-steps {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
 /* Workspace: a light app window, so it reads as a real product on a dark page */
 .ws-app {
   display: grid;

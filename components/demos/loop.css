@@ -1,0 +1,51 @@
+/* The same task again and again: an agent that decides as it goes, beside a plan that stays the same */
+.lp {
+  display: grid;
+  gap: var(--spacing-4);
+}
+@media (min-width: 768px) {
+  .lp {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.lp section {
+  min-height: 232px;
+  padding: var(--spacing-6);
+  border-radius: var(--radius-card);
+  background: var(--fill);
+}
+.lp h2 {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: var(--font-weight-semibold);
+}
+.lp section > p {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--text-quiet);
+}
+.lp ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1);
+  margin-top: var(--spacing-4);
+}
+.lp ol:nth-of-type(n + 2) {
+  opacity: 0.5;
+}
+.lp li {
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-small);
+  background: var(--warn-wash);
+  color: var(--gold);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  animation: jd-in var(--time-normal) var(--ease-out-strong) calc(var(--i) * 110ms) backwards;
+}
+.lp li[data-plan] {
+  background: var(--good-wash);
+  color: var(--good);
+}
+.lp + .btn-primary {
+  align-self: flex-start;
+}

@@ -27,17 +27,17 @@ const STOPS = [
   {
     value: MONTH,
     text: "to open a month of questions at Cimba.ai, measured on my own computer.",
-    side: "landscape:ml-auto",
+    right: true,
   },
   {
     value: `${FACTS.integrations} integrations`,
     text: "so one question can reach a company's ads, sales and finance.",
-    side: "",
+    right: false,
   },
   {
     value: `${FACTS.commits} commits`,
     text: "at Cimba.ai since May 2025, across the product, the backend and the AI agents.",
-    side: "landscape:ml-auto",
+    right: true,
   },
 ];
 
@@ -50,39 +50,28 @@ export default function Hero() {
   const follow = useCallback((section: HTMLElement) => followScroll(section, orders.flight, STOPS.length), []);
 
   return (
-    <section id="intro" ref={follow} className="relative -mt-16 h-[480svh] motion-reduce:h-auto">
-      <div
-        ref={stage}
-        data-opening=""
-        className="sticky top-0 flex h-[100svh] flex-col overflow-hidden px-4 pt-28 sm:px-6 motion-reduce:relative landscape:justify-center landscape:pt-16"
-      >
-        <div className="night world-end absolute inset-0" aria-hidden="true" />
+    <section id="intro" ref={follow} className="hero">
+      <div ref={stage} data-opening="" className="hero-stage">
+        <div className="night world-end hero-back" aria-hidden="true" />
         {flat && (
           <Safe>
             <FlatScene />
           </Safe>
         )}
         {/* The flat picture cannot climb, so it goes dark before the map comes. The 3D scene does not need this. */}
-        <div data-dusk className="dusk world-end absolute inset-0 bg-bg" aria-hidden="true" />
-        <div
-          data-ends
-          className="world-end absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-bg via-bg/40 to-transparent landscape:h-40 landscape:via-transparent"
-          aria-hidden="true"
-        />
+        <div data-dusk className="dusk world-end hero-back" aria-hidden="true" />
+        <div data-ends className="world-end hero-ground" aria-hidden="true" />
 
-        <div data-intro className="relative mx-auto w-full max-w-5xl">
-          <h1 className="rise beam-text w-fit text-5xl font-bold lg:text-6xl" style={{ "--rise-from": "16px" }}>
+        <div data-intro className="hero-words">
+          <h1 className="rise beam-text" style={{ "--rise-from": "16px" }}>
             Debayan
             <br />
             Biswas
           </h1>
-          <p
-            className="on-shore rise mt-4 max-w-md text-base text-primary/85 sm:text-xl"
-            style={{ "--rise-delay": "100ms" }}
-          >
+          <p className="on-shore rise hero-job" style={{ "--rise-delay": "100ms" }}>
             Backend engineer specialized in AI systems and integrations.
           </p>
-          <div className="rise mt-8 flex flex-wrap gap-4" style={{ "--rise-delay": "180ms" }}>
+          <div className="rise hero-do" style={{ "--rise-delay": "180ms" }}>
             <Link href="/#projects" className="btn-primary">
               View projects
             </Link>
@@ -91,11 +80,11 @@ export default function Hero() {
             </Link>
           </div>
           {/* The flight shows these one at a time; without it, they are listed here */}
-          <dl className="rise mt-12 hidden gap-6 motion-reduce:flex sm:gap-12" style={{ "--rise-delay": "240ms" }}>
+          <dl className="rise hero-results" style={{ "--rise-delay": "240ms" }}>
             {RESULTS.map((r) => (
-              <div key={r.label} className="flex flex-col-reverse justify-end">
-                <dt className="mt-1 text-xs text-primary/90 sm:text-sm">{r.label}</dt>
-                <dd className="whitespace-nowrap text-base font-semibold sm:text-xl">{r.value}</dd>
+              <div key={r.label}>
+                <dt>{r.label}</dt>
+                <dd>{r.value}</dd>
               </div>
             ))}
           </dl>
@@ -103,30 +92,27 @@ export default function Hero() {
 
         <Highlights stage={stage} />
 
-        <p
-          data-intro
-          className="steer-hint absolute inset-x-0 bottom-40 sm:bottom-28 text-center text-sm text-primary/80"
-          aria-hidden="true"
-        >
-          <span className="pointer-coarse:hidden">Point the light at a star to see what I achieved</span>
-          <span className="hidden pointer-coarse:inline">Tap a star to see what I achieved</span>
+        <p data-intro className="steer-hint hero-hint" aria-hidden="true">
+          <span className="hero-mouse">Point the light at a star to see what I achieved</span>
+          <span className="hero-finger">Tap a star to see what I achieved</span>
         </p>
 
         {STOPS.map((stop, i) => (
           <div
             key={stop.value}
             data-stop
+            data-right={stop.right || undefined}
             style={{
               "--shown": `var(--stop-${i + 1})`,
               "--seen": `var(--stop-${i + 1}-seen)`,
               "--move": `var(--stop-${i + 1}-move)`,
             }}
-            className="absolute inset-x-0 bottom-44 px-4 motion-reduce:hidden sm:px-6 landscape:bottom-auto landscape:top-1/2 landscape:-translate-y-1/2"
+            className="hero-stop"
           >
-            <div className="mx-auto max-w-5xl">
-              <div className={`on-shore max-w-sm ${stop.side}`}>
-                <p className="text-balance text-4xl font-bold sm:text-5xl">{stop.value}</p>
-                <p className="mt-4 text-base text-primary/85 sm:text-xl">{stop.text}</p>
+            <div>
+              <div className="on-shore">
+                <p>{stop.value}</p>
+                <p>{stop.text}</p>
               </div>
             </div>
           </div>

@@ -55,7 +55,7 @@
   bottom: 6px;
   width: 100%;
   height: var(--dot);
-  animation: race-straight var(--race) linear both;
+  animation: race-straight var(--race) linear both var(--run, running);
 }
 .race-lane[data-lane="old"] i {
   animation-name: race-stop;
@@ -126,9 +126,4 @@
 }
 .race-say b {
   color: var(--good);
-}
-@media (prefers-reduced-motion: reduce) {
-  .race-lane i {
-    animation: none;
-  }
 }

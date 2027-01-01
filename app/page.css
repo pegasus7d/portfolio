@@ -1,4 +1,39 @@
 /* What every page is made of */
+body {
+  min-height: 100vh;
+}
+#main-content {
+  padding-top: var(--spacing-16);
+}
+/* Nothing in a page may make it wider than the screen */
+.whole {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Touch and keyboard */
+a,
+button {
+  touch-action: manipulation;
+}
+
+button,
+.btn-primary,
+.btn-secondary {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Somebody came back here without the keyboard, see components/resume/sheet.ts */
+[data-quiet]:focus-visible {
+  outline: none;
+}
 
 /* As wide as a page may be, in the middle of the screen */
 .page {

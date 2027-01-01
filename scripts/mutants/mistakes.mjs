@@ -87,8 +87,8 @@ export const MISTAKES = [
   {
     name: "the resume forgets where the keyboard was",
     file: "components/resume/sheet.ts",
-    from: "?.focus({ preventScroll: true });\n  };\n  let frame",
-    to: "?.blur();\n  };\n  let frame",
+    from: "if (withKeyboard) way?.focus({ preventScroll: true });",
+    to: "if (withKeyboard) way?.blur();",
     test: "the resume keeps the keyboard inside",
   },
   {
@@ -275,7 +275,7 @@ export const MISTAKES = [
   },
   {
     name: "the chosen button looks like the others with the colours of the device",
-    file: "app/globals.css",
+    file: "app/calm.css",
     from: 'button[aria-pressed="true"],\n  [aria-current]:not([aria-current="false"]) {\n    forced-color-adjust: none;',
     to: '[aria-current]:not([aria-current="false"]) { forced-color-adjust: none;',
     test: "the chosen button looks different",
@@ -601,6 +601,20 @@ export const MISTAKES = [
     from: "if (quick && here === last) {\n        timer.once(STAY, next);\n        return;\n      }",
     to: "",
     test: "on the trip the boat calls at every port once",
+  },
+  {
+    name: "the chart goes on turning out of sight",
+    file: "components/play/voyage.css",
+    from: "  --run: paused;",
+    to: "  --run: running;",
+    test: "out of sight everything on the chart holds still",
+  },
+  {
+    name: "the list of ships reads the places from the sea",
+    file: "components/harbour/harbour.css",
+    from: "  transform: none;\n  visibility: visible;\n",
+    to: "",
+    test: "the names of the ships leave their ships and stand below each other",
   },
   {
     name: "the boat stays at the first port it reaches",

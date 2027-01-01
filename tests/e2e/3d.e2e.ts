@@ -114,6 +114,23 @@ test("a reader keeps their place when the graphics chip gives out", async ({ pag
   await harbourIs(page, "list");
 });
 
+test("the names of the ships leave their ships and stand below each other when the sea gives up", async ({ page }) => {
+  await page.goto("/");
+  await worldIs(page, "drawn");
+  await jumpTo(page, "#skills");
+  await harbourIs(page, "sea");
+  const names = page
+    .getByRole("group", { name: "Projects, best match first" })
+    .getByRole("button", { disabled: false });
+  /** How many different left edges the names have: one in a list, several at sea */
+  const edges = () => names.evaluateAll((all) => new Set(all.map((el) => el.getBoundingClientRect().left)).size);
+  await expect.poll(edges).toBeGreaterThan(2);
+  await loseTheChip(page);
+  await harbourIs(page, "list");
+  await expect.poll(edges, "The list still reads the places that pier.ts wrote for the sea. See harbour.css.").toBe(1);
+  for (const name of await names.all()) await expect(name).toBeVisible();
+});
+
 test.describe("the chest with the resume", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
