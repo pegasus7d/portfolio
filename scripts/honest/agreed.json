@@ -471,7 +471,7 @@
  },
  "mayNotFall": {
   "coverage, in percent": 100,
-  "mistakes on purpose": 98
+  "mistakes on purpose": 99
  },
  "mayNotRise": {
   "home page, in KB": 346,

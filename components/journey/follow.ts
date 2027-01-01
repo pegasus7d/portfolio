@@ -27,6 +27,16 @@ function keepPlace() {
  */
 export function followReader() {
   let naming: ReturnType<typeof setTimeout> | undefined;
+  let here: JourneyStepId = CHAPTERS[0].id;
+  /** The address follows the reader, so a copied link opens at the same place */
+  const nameAddress = () => {
+    const hash = here === CHAPTERS[0].id ? "" : `#${here}`;
+    // Someone who presses a link right after scrolling is already on the next page, and its address is not ours to write
+    if (isSettling() || window.location.pathname !== "/") return;
+    keepPlace();
+    if (window.location.hash !== hash)
+      window.history.replaceState(window.history.state, "", `/${window.location.search}${hash}`);
+  };
   // Look sections up on every update: some mount later than this effect runs
   function update() {
     const scrollable = document.documentElement.scrollHeight - window.innerHeight;
@@ -45,21 +55,15 @@ export function followReader() {
     }
     dispatchJourney({ activeId, progress });
 
-    // The address follows the reader, so a copied link opens at the same place
+    here = activeId;
     clearTimeout(naming);
-    naming = setTimeout(() => {
-      const hash = activeId === CHAPTERS[0].id ? "" : `#${activeId}`;
-      // Someone who presses a link right after scrolling is already on the next page, and its address is not ours to write
-      if (isSettling() || window.location.pathname !== "/") return;
-      keepPlace();
-      if (window.location.hash !== hash)
-        window.history.replaceState(window.history.state, "", `/${window.location.search}${hash}`);
-    }, 300);
+    naming = setTimeout(nameAddress, 300);
   }
   // A link to a section, clicked here or opened from somewhere else
   const onClick = (e: MouseEvent) => {
     // The link may lead away, before the timer above has written the place down
     keepPlace();
+    nameAddress();
     const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href*="#"]') : null;
     if (link?.pathname === "/" && link.hash) setTimeout(() => settleOn(link.hash.slice(1)));
   };
@@ -74,7 +78,8 @@ export function followReader() {
 
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update, { passive: true });
-  document.addEventListener("click", onClick);
+  // First of all, before a press opens something that adds a step to the history, such as the menu: the place belongs to this step
+  document.addEventListener("click", onClick, { capture: true });
   // Back on this page itself. The browser would go to the beginning of the section in the address.
   window.addEventListener("popstate", goBack);
   // Wait a frame so the menu and side dots are listening before the first update
@@ -84,7 +89,7 @@ export function followReader() {
     cancelAnimationFrame(frame);
     clearTimeout(naming);
     letGo();
-    document.removeEventListener("click", onClick);
+    document.removeEventListener("click", onClick, { capture: true });
     window.removeEventListener("popstate", goBack);
     window.removeEventListener("scroll", update);
     window.removeEventListener("resize", update);

@@ -349,6 +349,55 @@ test.describe("the menu on a phone", () => {
     await page.clock.runFor(1000);
     await expect(menu).toBeHidden();
   });
+  test("keeps the keyboard inside and gives it back, and Back closes it", async ({ page }) => {
+    await page.goto("/blog");
+    await page.goto("/");
+    const menu = page.locator("#mobile-menu"),
+      button = page.locator("button[aria-controls=mobile-menu]");
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(menu).toBeVisible();
+    for (const key of ["Tab", "Shift+Tab"])
+      for (let i = 1; i <= 10; i++) {
+        await page.keyboard.press(key);
+        expect(
+          await page.evaluate(() => Boolean(document.activeElement?.closest("header"))),
+          `The keyboard left the open menu after ${i} times ${key}`,
+        ).toBe(true);
+      }
+    await menu.getByRole("link", { name: "Skills" }).focus();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(button, "The keyboard should be back on the button of the menu").toBeFocused();
+    await button.click();
+    await expect(menu).toBeVisible();
+    await page.goBack();
+    await expect(menu, "Back should close the menu").toBeHidden();
+    await expect(page, "Back should not leave the page while the menu is open").toHaveURL(/\/$/);
+    // Nothing is left behind that would need an extra Back
+    await page.goBack();
+    await expect(page).toHaveURL(/\/blog$/);
+  });
+  test("leads to a section, and one Back returns to the very place, also for somebody quick", async ({ page }) => {
+    await page.goto("/blog");
+    await page.goto("/");
+    const menu = page.locator("#mobile-menu"),
+      button = page.locator("button[aria-controls=mobile-menu]");
+    await jumpTo(page, "#about h2");
+    await scrollToY(page, await page.evaluate(() => window.scrollY + 200));
+    // The section, not its title: that one rises a little as it comes in
+    const section = page.locator("#about"),
+      was = await section.evaluate((e) => e.getBoundingClientRect().top);
+    await button.click();
+    await menu.getByRole("link", { name: "Skills" }).click();
+    await landsOn(page, "skills");
+    await page.goBack();
+    await expect(page).toHaveURL(/\/#about$/);
+    await staysAt(section, was, 8);
+    await expect(menu).toBeHidden();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/blog$/);
+  });
   test.describe("for someone who wants less motion", () => {
     test.use({ contextOptions: { reducedMotion: "reduce" } });
     test("only fades", async ({ page }) => {

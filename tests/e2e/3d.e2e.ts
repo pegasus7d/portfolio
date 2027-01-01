@@ -48,6 +48,25 @@ test("words on night glass can always be read, also while the beam passes", asyn
   }
 });
 
+test("the single skills can be read over the lighthouse and the bright water", async ({ page }) => {
+  await page.goto("/");
+  await bringUp(page.getByRole("group", { name: "What are you hiring for?" }));
+  await harbourIs(page, "sea");
+  await page.getByText("Need something else? Pick single skills").click();
+  const groups = page.locator("#skills details [role=group]");
+  for (const width of [390, 714, 1440]) {
+    await resizeTo(page, width, 900);
+    for (const group of await groups.all()) {
+      await bringUp(group);
+      const name = await group.getAttribute("aria-label");
+      expect(
+        await lowest(page, `#skills details [role=group][aria-label="${name}"]`),
+        `The words under ${name} are too weak in a window ${width} wide. See .hb-picks in harbour.css.`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
 /**
  * Waits until the beam runs along the edge of a box. The page notes every move by itself, so none is missed between two looks.
  * The lamp sends its light past every 9 seconds, and the page's own clock brings it: half a turn, and not a moment longer.

@@ -75,6 +75,7 @@ words are the comment above each function. Something shared that is missing here
 | `CALM` | What a visitor set on their device who wants less motion | `lib/motion.ts` |
 | `wantsCalm` | True when this visitor asked their device for less motion. | `lib/motion.ts` |
 | `whileMotionIsFine` | Runs something that moves only while motion is allowed. `build` gives back the way to undo it, for when that changes or the part goes. | `lib/motion.ts` |
+| `keepOnTop` | For everything that lies over the page, such as the resume and the phone menu. | `lib/on-top.ts` |
 | `penFor` | A square to draw on that is not on the page, for pictures made in code. | `lib/pen.ts` |
 | `report` | Sends one line about a problem to our own server log (app/api/problem). | `lib/report.ts` |
 | `runScene` | Runs a 3D scene: loads it shortly before it is needed, draws only while it is on screen, lowers its own sharpness to stay smooth, and gives up politely. | `lib/scene.ts` |

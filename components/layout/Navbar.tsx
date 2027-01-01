@@ -9,6 +9,8 @@ import Lit from "@/components/world/Lit";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { JOURNEY_EVENT } from "@/lib/journey";
 import type { JourneyDetail } from "@/lib/journey";
+import { keepOnTop } from "@/lib/on-top";
+import { SCREENS } from "@/lib/screens";
 import { ABOVE, dropDown } from "./drop";
 import { glide } from "./light";
 import "@/components/world/boxes.css";
@@ -49,7 +51,11 @@ export default function Navbar() {
     mobileOpen = menu === "open",
     shown = menu !== "shut";
   const close = () => setMenu((now) => (now === "open" ? "leaving" : now));
-  const panel = useRef<HTMLDivElement>(null),
+  /** A link was picked, and its address takes the place of the menu's step in the history. So there is no step to take back. */
+  const picked = useRef(false);
+  const room = useRef<HTMLDivElement>(null),
+    button = useRef<HTMLButtonElement>(null),
+    panel = useRef<HTMLDivElement>(null),
     shade = useRef<HTMLButtonElement>(null),
     drop = useRef<ReturnType<typeof dropDown>>(undefined);
   const reduced = useReducedMotion();
@@ -73,6 +79,29 @@ export default function Navbar() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
+  // The keyboard, Back and the page behind: the same way as for the resume
+  useEffect(() => {
+    if (!mobileOpen || !room.current) return;
+    let open = true;
+    const wide = window.matchMedia(SCREENS.desktop),
+      top = keepOnTop({
+        name: "menu",
+        box: room.current,
+        alone: true,
+        otherwise: () => [button.current],
+        isOpen: () => open,
+        close,
+        onClosed: () => top.stop(),
+      });
+    picked.current = false;
+    wide.addEventListener("change", close);
+    return () => {
+      open = false;
+      wide.removeEventListener("change", close);
+      if (picked.current) top.stop();
+      else top.shut();
+    };
   }, [mobileOpen]);
 
   useEffect(() => {
@@ -102,12 +131,13 @@ export default function Navbar() {
           type="button"
           className="menu-shade"
           aria-label="Close menu"
+          tabIndex={-1}
           onClick={close}
           style={{ opacity: 0 }}
         />
       )}
 
-      <div className="menu-room">
+      <div ref={room} className="menu-room">
         <nav className="box menu-bar">
           <Lit round="bar" over />
 
@@ -143,6 +173,7 @@ export default function Navbar() {
           </noscript>
 
           <button
+            ref={button}
             type="button"
             onClick={() => (mobileOpen ? close() : setMenu("open"))}
             className="pressable menu-button"
@@ -170,7 +201,11 @@ export default function Navbar() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      onClick={close}
+                      replace
+                      onClick={() => {
+                        picked.current = true;
+                        close();
+                      }}
                       className="pressable"
                       data-here={linkIsActive(link.sectionId) || undefined}
                     >
