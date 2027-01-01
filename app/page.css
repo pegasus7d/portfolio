@@ -86,23 +86,6 @@ button,
     letter-spacing: var(--text-4xl--letter-spacing);
   }
 }
-/* The small words on a page: what it was built with, or what it is about */
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-2);
-  margin-top: var(--spacing-4);
-}
-.tags > span {
-  padding: var(--spacing-1) var(--spacing-2);
-  border-radius: var(--radius-full);
-  background: var(--surface);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-  letter-spacing: var(--text-xs--letter-spacing);
-  color: var(--text-muted);
-}
-
 /* Only for a screen reader */
 .sr-only {
   position: absolute;

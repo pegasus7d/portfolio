@@ -56,6 +56,17 @@ project does. Nothing on board may claim a thing the project page does not say. 
 All eight are seen from the same place on deck, so they belong together. The beam of the lighthouse has turned a little further on each:
 it is one night, and time goes on. A small lamp under the roof of the wheelhouse stands opposite the eye, so the wet deck between them shines.
 
+## The keeper's room
+
+Halfway up the tower, round, lined with dark oak. One deep window looks over the harbour. It is ten past two at night, it rains, the keeper has just left.
+
+- **The blog** is the whole room: the window with the lights of the ships, the desk, one oil lamp, the logbook open. The title lies on the dark wall on the
+  left, and the posts begin where the desk ends. Only the flame of the lamp moves.
+- **A post** is an entry on an empty page of that book: date, title and what it is about, in dark ink on paper in lamplight. Its lower end sinks into the night, and
+  everything that is read for long stands below it on the quiet night, as on every page. Nothing moves there at all.
+- The handwriting on the other page cannot be read, on purpose: nothing in a picture may say something that is not on the site.
+- Cold light comes only through the window, warm light only from the lamp. Indoors wood is dry and rubbed smooth, and glass has no drops, except the window.
+
 ## Materials
 
 Everything here has been at sea. Nothing is new, nothing is a ruin: somebody takes care of it.

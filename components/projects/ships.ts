@@ -1,11 +1,7 @@
+import type { Picture } from "@/components/ui/Still";
+
 /** The picture at the top of each project page: the deck of that project's ship, made by scripts/render.mjs. */
-interface Ship {
-  /** What the picture shows, for someone who cannot see it */
-  seen: string;
-  /** In sizes: wide for computers, upright for phones, and one for browsers without AVIF. In full, so `bun run dead` sees what is used. */
-  wide: string;
-  tall: string;
-  old: string;
+interface Ship extends Picture {
   /** The middle of the nearest lamp in the wide picture, in percent from the left and from the top. Its light flickers there. */
   flame: [number, number];
   /** How far down the lamp of the lighthouse is, in percent */

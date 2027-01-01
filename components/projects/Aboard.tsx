@@ -1,4 +1,4 @@
-import Still from "@/components/ui/Still";
+import Scene from "@/components/ui/Scene";
 import { holds } from "@/lib/invariant";
 import { SHIPS } from "./ships";
 import "./aboard.css";
@@ -18,12 +18,9 @@ export default function Aboard({ slug }: { slug: string }) {
     return null;
   const [x, y] = ship.flame;
   return (
-    <div className="ab-scene">
-      <div className="ab-frame" style={{ "--x": `${x}%`, "--y": `${y}%`, "--light": `${ship.light}%` }}>
-        <Still wide={ship.wide} tall={ship.tall} old={ship.old} seen={ship.seen} width={1440} height={900} />
-        <i className="ab-flame" aria-hidden="true" />
-        <i className="ab-lamp" aria-hidden="true" />
-      </div>
-    </div>
+    <Scene picture={ship} places={{ "--x": `${x}%`, "--y": `${y}%`, "--light": `${ship.light}%` }}>
+      <i className="ab-flame" aria-hidden="true" />
+      <i className="ab-lamp" aria-hidden="true" />
+    </Scene>
   );
 }
