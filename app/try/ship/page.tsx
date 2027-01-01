@@ -5,6 +5,7 @@ import Demo from "@/components/demos";
 import PageBar from "@/components/layout/PageBar";
 import Story from "@/components/play/Story";
 import SystemDiagram from "@/components/projects/SystemDiagram";
+import SmallPicture from "@/components/ui/SmallPicture";
 import { getProjectBySlug } from "@/lib/content";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
@@ -55,7 +56,7 @@ const View = ({ seen, wide, tall, old, high }: Look) => (
   <picture className="sh-view">
     <source media="(max-width: 1023px)" type="image/avif" srcSet={tall} sizes="100vw" />
     <source type="image/avif" srcSet={wide} sizes="100vw" />
-    <img src={old} alt={seen} width={1440} height={high} fetchPriority="high" />
+    <SmallPicture loading="eager" src={old} alt={seen} width={1440} height={high} fetchPriority="high" />
   </picture>
 );
 

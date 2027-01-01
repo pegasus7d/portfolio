@@ -1,3 +1,4 @@
+import SmallPicture from "@/components/ui/SmallPicture";
 import { holds } from "@/lib/invariant";
 import { SHIPS } from "./ships";
 import "./aboard.css";
@@ -22,7 +23,7 @@ export default function Aboard({ slug }: { slug: string }) {
         <picture>
           <source media="(max-width: 1023px)" type="image/avif" srcSet={ship.tall} sizes="100vw" />
           <source type="image/avif" srcSet={ship.wide} sizes="100vw" />
-          <img src={ship.old} alt={ship.seen} width={1440} height={900} fetchPriority="high" />
+          <SmallPicture loading="eager" src={ship.old} alt={ship.seen} width={1440} height={900} fetchPriority="high" />
         </picture>
         <i className="ab-flame" aria-hidden="true" />
         <i className="ab-lamp" aria-hidden="true" />
