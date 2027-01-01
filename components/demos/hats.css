@@ -136,6 +136,7 @@
   line-height: var(--text-base--line-height);
 }
 .ht-print p {
+  white-space: nowrap;
   margin-inline: var(--spacing-1);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);

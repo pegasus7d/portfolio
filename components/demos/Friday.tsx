@@ -34,7 +34,7 @@ const BEGIN: Scene = {
 };
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
-async function tell({ show, wait, ask }: Telling<Scene>) {
+async function tell({ show, wait, read, ask }: Telling<Scene>) {
   let repair: Helper = { at: "Looking for the fault", works: true, cents: 0 },
     note: Helper = { at: "Writing", works: true, cents: 0 };
   show({
@@ -42,6 +42,7 @@ async function tell({ show, wait, ask }: Telling<Scene>) {
     note,
     says: "One looks for the fault, one writes to the shop. You see what each of them does and costs.",
   });
+  await read(0);
   for (let n = 0; n < 4; n++) {
     await wait(350);
     repair = { ...repair, cents: repair.cents + 3 };
@@ -67,6 +68,7 @@ async function tell({ show, wait, ask }: Telling<Scene>) {
       </>
     ),
   });
+  await read(400);
   for (let n = 0; n < 6; n++) {
     await wait(400);
     repair = { ...repair, cents: repair.cents + 3 };

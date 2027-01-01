@@ -99,7 +99,7 @@
   box-shadow: 0 0 0 2px var(--gold);
 }
 .ph-desk[data-photos="twins"] .ph-photo:not([data-twin]) {
-  opacity: 0.18;
+  opacity: 0.1;
 }
 .ph-folder {
   position: absolute;

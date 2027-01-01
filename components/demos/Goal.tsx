@@ -34,9 +34,9 @@ const BEGIN: Scene = {
   done: 0,
 };
 
-async function tell({ show, wait, ask }: Telling<Scene>) {
+async function tell({ show, wait, read, ask }: Telling<Scene>) {
   show({ sent: true, waiting: VIDEOS, state: "In the queue", says: "Everybody sends at the same moment." });
-  await wait(900);
+  await read(900);
   show({
     waiting: VIDEOS - 1,
     state: "In four pieces",
@@ -55,7 +55,7 @@ async function tell({ show, wait, ask }: Telling<Scene>) {
     await wait(450);
     show({ done });
   }
-  await wait(300);
+  await read(300);
   show({
     state: "Ready",
     yours: false,
@@ -71,6 +71,7 @@ async function tell({ show, wait, ask }: Telling<Scene>) {
   }
   await ask("And when all have gone home?");
   show({ says: "No more videos in the queue." });
+  await read(600);
   for (let on = FACTS.workers - 1; on >= 1; on--) {
     await wait(550);
     show({ on });
@@ -78,7 +79,7 @@ async function tell({ show, wait, ask }: Telling<Scene>) {
   show({
     says: (
       <>
-        <b>Four machines sleep again.</b> Before, all {FACTS.workers} stayed on, for nothing.
+        <b>Four machines sleep again.</b> Before, they all stayed on, for nothing.
       </>
     ),
   });
@@ -115,7 +116,11 @@ export default function Goal() {
       story={story}
       picture={
         <div className="go-bench">
-          <div className="go-queue" role="img" aria-label={`${waiting} videos are waiting`}>
+          <div
+            className="go-queue"
+            role="img"
+            aria-label={waiting === 1 ? "1 video is waiting" : `${waiting} videos are waiting`}
+          >
             {Array.from({ length: VIDEOS }, (_, i) => {
               const state = sent ? (i >= VIDEOS - waiting ? "here" : undefined) : i ? "phone" : "here";
               return <i key={i} data-state={state} data-mine={!i || undefined} style={{ "--n": i }} />;
@@ -128,7 +133,7 @@ export default function Goal() {
                 {i >= on
                   ? "asleep"
                   : yours && i < PIECES && i >= done
-                    ? "your piece"
+                    ? "yours"
                     : sent && waiting
                       ? "working"
                       : "awake"}

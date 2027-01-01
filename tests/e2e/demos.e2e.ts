@@ -35,6 +35,30 @@ for (const tour of tours) {
   });
 }
 
+test("on a phone the end of a guided run can be read, and the next button is there", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  await page.goto("/projects/ask-cimba-tests");
+  const demo = demoOn(page),
+    meaning = demo.getByText("What this means");
+  await bringUp(demo);
+  await demo.getByRole("button", { name: "Play it for me" }).click();
+  await playUntil(page, 60, () => meaning.isVisible(), "The guided run never got to its end.");
+  await page.clock.runFor(1000);
+  for (const part of [meaning, demo.getByRole("button", { name: "Start again" })])
+    await expect
+      .poll(
+        () =>
+          part.evaluate((el) => {
+            const { left, top, width, height } = el.getBoundingClientRect(),
+              there = document.elementFromPoint(left + width / 2, top + height / 2);
+            return there !== null && (el.contains(there) || there.contains(el));
+          }),
+        "It lies behind the menu or below the screen. See .gd-bar in demos.css and reveal() in player.ts.",
+      )
+      .toBe(true);
+});
+
 test("a press on the demo stops the hand", async ({ page }) => {
   await page.goto("/projects/cimba");
   const demo = demoOn(page);

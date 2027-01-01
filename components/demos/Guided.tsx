@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import Safe from "@/components/ui/Safe";
 import { MacPointer } from "@/components/stageshow/kit/pointer";
 import { useWhileInView } from "@/hooks/useInView";
-import { playTour } from "./player";
+import { playTour, showEnd } from "./player";
 import { isTour, TOURS } from "./tours";
 import type { TourName } from "./tours";
 // Both files, for every demo. A demo is loaded from the home page and from its project page, and the bundler
@@ -31,8 +31,15 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
     going.current?.abort();
     setAt((now) => (now === "end" ? now : null));
   };
-  // Leaving the page or scrolling the demo away ends the run
-  useWhileInView(root, () => stop);
+  // Leaving the page or scrolling the demo away ends the run, and then the caption gives its place back
+  useWhileInView(root, () => () => {
+    stop();
+    setAt(null);
+  });
+
+  useEffect(() => {
+    if (at === "end" && root.current) void showEnd(root.current, plan);
+  }, [at, plan]);
 
   const play = async () => {
     going.current?.abort();
@@ -44,7 +51,7 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
       root.current &&
       hand.current &&
       (await playTour({ root: root.current, hand: hand.current, tour: plan, onMoment: setAt, signal: mine.signal }));
-    if (!mine.signal.aborted) setAt(done ? "end" : null);
+    if (!mine.signal.aborted && !done) setAt(null);
   };
 
   return (

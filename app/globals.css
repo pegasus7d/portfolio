@@ -683,7 +683,7 @@ canvas:not([data-scene]) ~ .steer-hint {
 }
 
 /* While a demo plays by itself, its caption takes the place of the back bar */
-body:has(.gd-bar[data-playing]) .pb {
+body:has(.gd-bar[data-on]) .pb {
   transform: translateY(-64px);
   opacity: 0;
   pointer-events: none;

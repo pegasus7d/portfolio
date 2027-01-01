@@ -34,11 +34,19 @@ async function reveal(things: (HTMLElement | null | undefined)[]) {
   await wait(Math.min(900, 420 + Math.abs(move) * 0.6));
 }
 
+/** What a step brings: in a story also the button that comes next, which stands at its lower end */
+const resultOf = (root: HTMLElement, tour: Tour) => [
+  root.querySelector<HTMLElement>(".tale-keys"),
+  root.querySelector<HTMLElement>(tour.shows),
+];
+/** At the end. The last caption says more than the others and takes more room, so call it once that one is on the page. */
+export const showEnd = (root: HTMLElement, tour: Tour) => reveal(resultOf(root, tour));
+
 interface Stage {
   root: HTMLElement;
   hand: HTMLElement;
   tour: Tour;
-  onMoment: (i: number) => void;
+  onMoment: (i: number | "end") => void;
   signal: AbortSignal;
 }
 
@@ -77,7 +85,7 @@ export async function playTour({ root, hand, tour, onMoment, signal }: Stage) {
         base = root.getBoundingClientRect();
       hand.style.transform = `translate(${to.left - base.left + Math.min(to.width / 2, 72)}px, ${to.top - base.top + to.height / 2}px)`;
     };
-    await reveal([button, root.querySelector<HTMLElement>(tour.shows)]);
+    await reveal([button, ...resultOf(root, tour)]);
     point();
     await wait(900);
     if (stopped()) return false;
@@ -88,8 +96,10 @@ export async function playTour({ root, hand, tour, onMoment, signal }: Stage) {
     button.click();
     // Some results only appear, or grow, once the button was pressed
     await wait(260);
-    await reveal([root.querySelector<HTMLElement>(tour.shows)]);
+    await reveal(resultOf(root, tour));
     await wait(look);
   }
-  return !stopped();
+  if (stopped()) return false;
+  onMoment("end");
+  return true;
 }

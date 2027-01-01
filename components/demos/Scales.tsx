@@ -53,11 +53,11 @@ const BEGIN: Scene = {
   again: false,
 };
 
-async function tell({ show, wait, ask }: Telling<Scene>, first: number) {
+async function tell({ show, wait, read, ask }: Telling<Scene>, first: number) {
   let marks: Scene["marks"] = {};
   const weigh = async (i: number, says: string, right: boolean) => {
     show({ pan: says, tilt: "swings", verdict: "", says: "A second AI compares what they mean." });
-    await wait(900);
+    await read(900);
     show({ tilt: right ? "level" : "wrong" });
     await wait(800);
     marks = { ...marks, [i]: right ? "right" : "wrong" };
@@ -69,7 +69,12 @@ async function tell({ show, wait, ask }: Telling<Scene>, first: number) {
     const i = left[pressed] ?? 0,
       answer = itemAt(ANSWERS, i);
     await weigh(i, answer.says, answer.right);
-    if (!answer.right) break;
+    if (!answer.right) {
+      // Every answer is judged, also the ones that nobody weighed by hand
+      marks = { 0: "right", 1: "wrong", 2: "right" };
+      show({ marks });
+      break;
+    }
     left = left.filter((k) => k !== i);
     show({ says: answer.why });
     const [a = 0, b = 0] = left;
@@ -78,7 +83,7 @@ async function tell({ show, wait, ask }: Telling<Scene>, first: number) {
   show({
     says: (
       <>
-        <b>Caught.</b> Two digits changed places, and it sounded so sure of itself. The baker never saw it.
+        <b>Caught.</b> Two digits changed places, and it sounded so sure of itself. The other two passed.
       </>
     ),
   });

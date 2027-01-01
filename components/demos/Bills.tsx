@@ -23,6 +23,8 @@ const HELPERS = [
   { name: "Menus", cost: 2, done: 51 },
   { name: "Nights", cost: 1, done: 20 },
 ];
+/** The other four together */
+const OTHERS = HELPERS.reduce((sum, { cost, done }) => (done ? sum + cost : sum), 0);
 const TRIES = 312;
 /** When the alert comes, a week later */
 const SOON = 20;
@@ -47,7 +49,7 @@ const BEGIN: Scene = {
   later: false,
 };
 
-async function tell({ show, wait, ask }: Telling<Scene>) {
+async function tell({ show, wait, read, ask }: Telling<Scene>) {
   /** The helper asks again and again */
   const askUntil = async (end: number, step: number) => {
     for (let tries = step; tries < end; tries += step) {
@@ -67,21 +69,21 @@ async function tell({ show, wait, ask }: Telling<Scene>) {
   await wait(500);
   await ask("Then who was it?");
   show({ shown: "helpers", stuck: true, says: "Five AI helpers work here. Four did their job." });
-  await wait(700);
+  await read(700);
   await askUntil(TRIES, 24);
   show({
     says: (
       <>
-        <b>The stock helper got no answer, so it asked again. {TRIES} times.</b> It never complained.
+        <b>The stock helper asked {TRIES} times and got no answer.</b>
       </>
     ),
   });
   await ask("Alert me next time");
-  show({ alert: "on", stuck: false, tries: 0, says: "The alert is on. You can go back to your own work." });
+  show({ alert: "on", stuck: false, says: "The alert is on. You can go back to your own work." });
   await wait(500);
   await ask("One week later");
-  show({ later: true, stuck: true, says: "The stock helper gets no answer again." });
-  await wait(600);
+  show({ later: true, stuck: true, tries: 0, says: "The stock helper gets no answer again." });
+  await read(600);
   await askUntil(SOON, 2);
   show({
     alert: "came",
@@ -99,6 +101,8 @@ export default function Bills() {
   const story = useStory(BEGIN, ["Look at Thursday"], tell);
   const { says, shown, tries, stuck, alert, later } = story.scene;
   const helpers = shown === "helpers";
+  /** What the stock helper cost on the Thursday that is on the screen: ten questions are a dollar */
+  const stock = later ? Math.floor(tries / 10) : 33;
   return (
     <Tale
       who="The AI bill is far too high. Everybody blames the two new people."
@@ -135,7 +139,7 @@ export default function Bills() {
                 </svg>
                 <b>{name}</b>
                 <span>{done ? `${done} tasks done` : tries ? `asked ${tries} times` : "waiting"}</span>
-                <em>{done || !alert ? `$${cost}` : alert === "came" ? "$2" : "$0"}</em>
+                <em>${done ? cost : stock}</em>
               </li>
             ))}
           </ul>
@@ -153,7 +157,7 @@ export default function Bills() {
         </thead>
         <tbody>
           {[
-            { what: "Cost", wed: "$10", thu: later ? "$10" : "$41", on: true, bad: !later },
+            { what: "Cost", wed: "$10", thu: `$${OTHERS + stock}`, on: true, bad: !later },
             { what: "People", wed: "46", thu: "46", on: shown !== "week" },
             { what: "Failed tasks", wed: "2", thu: String(later ? tries : TRIES), on: helpers, bad: true },
           ].map(({ what, wed, thu, on, bad }) => (
@@ -169,7 +173,7 @@ export default function Bills() {
         {alert === "came" && (
           <>
             <b>Alert, just now</b>
-            Stock asked {SOON} times and got no answer.
+            Stock: {SOON} questions, no answer.
           </>
         )}
       </p>

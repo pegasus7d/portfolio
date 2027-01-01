@@ -16,7 +16,7 @@
       - paragraph: Try it yourself, or just watch.
       - button "Play it for me"
       - paragraph: The whistle blows. Twelve parents filmed the winning goal, and all send it now.
-      - img "1 videos are waiting"
+      - img "1 video is waiting"
       - list:
         - listitem: awake
         - listitem: asleep

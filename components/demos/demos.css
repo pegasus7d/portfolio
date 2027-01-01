@@ -186,7 +186,8 @@
   transform-origin: 0 50%;
   transition: transform var(--time-slow) var(--ease-out-strong);
 }
-.gd-bar[data-playing] {
+/* While it plays, and after it has ended until somebody scrolls on */
+.gd-bar[data-on] {
   position: sticky;
   top: 80px;
   z-index: var(--layer-bar);

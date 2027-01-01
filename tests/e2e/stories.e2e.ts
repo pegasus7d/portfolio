@@ -1,10 +1,11 @@
+import type { Locator, Page } from "@playwright/test";
 import { FACTS } from "@/lib/facts";
 import { bringUp, demoOn, expect, test } from "./site";
 
 /** The stories on the project pages, told by keyboard alone. The guided runs are in demos.e2e.ts. */
 
 /** Each way through a story: the button that is pressed, and what can be read when the next one is there */
-type Way = [press: string, then: string, times?: number][];
+type Way = [press: string, then: string | RegExp, times?: number][];
 const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
   {
     name: "Integrations",
@@ -18,7 +19,7 @@ const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
       ],
       [
         ["The plain photo", "Google Ads does not agree."],
-        ["Ask my shop as well", "2 kept, 10 sent back"],
+        ["Ask my shop as well", "2 kept, 10 back"],
         ["Make all hats free today", "Change the shop"],
       ],
     ],
@@ -35,10 +36,10 @@ const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
         ["Look again on Saturday", "Back again", 4],
       ],
       [
-        ["Who stopped coming?", "Last here", 6],
+        ["Who stopped coming?", /^\d weeks ago$/, 6],
         ["To all six", "All six, then. Still nothing has been sent."],
         ["Yes, send 6", "Got it, once", 6],
-        ["Look again on Saturday", "5 mugs are warm again."],
+        ["Look again on Saturday", "4 mugs are warm again. Elena writes that she has moved away."],
       ],
     ],
   },
@@ -49,9 +50,9 @@ const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
     ways: [
       [
         ["Look at Thursday", "So it was not the new ones."],
-        ["Then who was it?", "asked 312 times"],
-        ["Alert me next time", "The alert is on."],
-        ["One week later", "Stock asked 20 times and got no answer."],
+        ["Then who was it?", "The stock helper asked 312 times and got no answer."],
+        ["Alert me next time", "$41", 2],
+        ["One week later", "Stock: 20 questions, no answer."],
       ],
     ],
   },
@@ -61,7 +62,7 @@ const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
     begins: "sort my holiday photos into folders and clear out the doubles",
     ways: [
       [
-        ["Make a plan", "3 Put 1 double in the bin"],
+        ["Make a plan", "3 Put doubles in the bin"],
         ["No, keep both", "Stopped. Nothing was touched."],
         ["Yes, do it", "Done. No photo was lost."],
       ],
@@ -80,7 +81,7 @@ const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
       ],
       [
         ["The second", "Far too much"],
-        ["Ask only this one again", "Means the same"],
+        ["Ask only this one again", "Passed", 3],
       ],
     ],
   },
@@ -120,16 +121,41 @@ const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
   },
 ];
 
+/** Opens a story with the page's clock standing still, so nothing happens that the test did not ask for */
+async function openStory(page: Page, path: string) {
+  await page.clock.install({ time: 0 });
+  await page.goto(path);
+  const story = demoOn(page),
+    keys = story.getByRole("group", { name: "What to do next" }).getByRole("button");
+  await bringUp(keys.first());
+  await page.clock.pauseAt(60_000);
+  return { story, keys };
+}
+
+/** The smallest phones, one in the middle, an upright tablet, and the narrowest wide window */
+const WIDTHS = [344, 375, 768, 1024];
+/** How high a story is at each width, and how many pixels of it stick out of its card */
+async function sizes(page: Page, story: Locator) {
+  const all: string[] = [];
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 844 });
+    // by class: the card of a story, and what stands in it
+    const size = await story.locator(".tale").evaluate((card) => {
+      const { left, right, height } = card.getBoundingClientRect(),
+        parts = [...card.querySelectorAll(".tale-app, .tale-app :not(svg, svg *), .tale-picture :is(li, p)")];
+      const out = parts.map((part) => part.getBoundingClientRect()).filter((part) => part.width);
+      return `${Math.round(height)} high, ${Math.max(0, ...out.map((part) => Math.round(Math.max(part.right - right, left - part.left))))} out`;
+    });
+    all.push(`${width} wide: ${size}`);
+  }
+  return all;
+}
+
 for (const { name, path, begins, ways } of STORIES)
   for (const way of ways) {
     const turn = way.find(([press]) => ways.every((other) => other === way || !other.some(([p]) => p === press)));
     test(`the story of ${name}, by keyboard: ${turn?.[0] ?? "to its end"}`, async ({ page }) => {
-      await page.clock.install({ time: 0 });
-      await page.goto(path);
-      const story = demoOn(page),
-        keys = story.getByRole("group", { name: "What to do next" }).getByRole("button");
-      await bringUp(keys.first());
-      await page.clock.pauseAt(60_000);
+      const { story, keys } = await openStory(page, path);
       const start = await keys.allInnerTexts();
       for (const [press, then, times = 1] of way) {
         await keys.filter({ hasText: press }).press("Enter");
@@ -166,3 +192,52 @@ test("the number of apps is the number of logos, and every one is there", async 
     logos.evaluateAll((all) => all.filter((logo) => logo instanceof HTMLImageElement && !logo.naturalWidth).length);
   await expect.poll(empty, "A logo is missing in public/icons/apps/").toBe(0);
 });
+
+for (const { name, path } of STORIES) {
+  test(`the story of ${name} keeps its height, and nothing sticks out of its card`, async ({ page }) => {
+    const { story, keys } = await openStory(page, path),
+      next = keys.first();
+    const begin = await sizes(page, story);
+    for (const size of begin) expect(size, "Something is wider than the card. See tale.css.").toContain(" 0 out");
+    while ((await next.innerText()) !== "Start again") {
+      await next.click();
+      for (const ms of [0, 1500, 2500, 9000]) {
+        await page.clock.runFor(ms);
+        expect(await sizes(page, story), "The page below jumps while the story is told").toEqual(begin);
+      }
+    }
+  });
+
+  test(`with less motion there is time to read every sentence of ${name}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const { story, keys } = await openStory(page, path),
+      next = keys.first();
+    while ((await next.innerText()) !== "Start again") {
+      const said = await story.evaluateHandle((el) => {
+        const all: { at: number; words: string }[] = [];
+        // by class: the words of the story itself, and not the caption of the guided run above it
+        const now = () => [...el.querySelectorAll(".tale [aria-live]")].map((part) => part.textContent).join(" "),
+          before = now();
+        const seen = new MutationObserver(() => {
+          const words = now();
+          // What stood there before the press has been read: the visitor sent it away
+          if (words !== (all.at(-1)?.words ?? before)) all.push({ at: Date.now(), words });
+        });
+        seen.observe(el, { subtree: true, childList: true, characterData: true });
+        return { all, seen };
+      });
+      await next.click();
+      await page.clock.runFor(40_000);
+      const gone = await said.evaluate(({ all, seen }) => {
+        seen.disconnect();
+        return all.filter(({ at, words }, i) => {
+          const after = all[i + 1];
+          return after && !after.words.includes(words) && after.at - at < 3000;
+        });
+      });
+      expect(gone, "These words left before anybody could read them. Use read() and not wait() after them.").toEqual(
+        [],
+      );
+    }
+  });
+}

@@ -28,14 +28,15 @@ const BEGIN: Scene = {
   screen: "No film yet",
 };
 
-async function tell({ show, wait, ask }: Telling<Scene>) {
+async function tell({ show, wait, read, ask }: Telling<Scene>) {
   show({ works: true, screen: "Working on it", says: "The notes become a script, shots and a voice." });
+  await read(0);
   for (let done = 1; done <= DARK; done++) {
     await wait(620);
     show({ done });
   }
   show({ says: "Now the pictures. They take the longest." });
-  await wait(1300);
+  await read(1300);
   show({
     power: false,
     works: false,
@@ -57,7 +58,7 @@ async function tell({ show, wait, ask }: Telling<Scene>) {
       </>
     ),
   });
-  await wait(1100);
+  await read(1100);
   show({ works: true });
   for (let done = DARK + 1; done <= STEPS.length; done++) {
     await wait(850);

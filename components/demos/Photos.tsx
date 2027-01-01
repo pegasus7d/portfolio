@@ -45,16 +45,16 @@ async function tell({ show, wait, ask }: Telling<Scene>) {
     await wait(380);
   };
   await print("says", "Planned, nothing has run yet:");
-  await print("step", "1  Find the photos");
-  await print("step", "2  Sort them into 3 folders");
-  await print("bin", "3  Put 1 double in the bin", { photos: "twins" });
+  await print("step", "1  List the photos");
+  await print("step", "2  Sort them into folders");
+  await print("bin", "3  Put doubles in the bin", { photos: "twins" });
   await print("asks", "Run this? y/n");
   await ask("No, keep both");
   await print("says", "Stopped. Nothing was touched.", { photos: "mess" });
   await print("typed", SECOND);
   await print("says", "Planned, nothing has run yet:");
-  await print("step", "1  Find the photos");
-  await print("step", "2  Sort them into 3 folders");
+  await print("step", "1  List the photos");
+  await print("step", "2  Sort them into folders");
   await print("asks", "Run this? y/n");
   await ask("Yes, do it");
   await print("done", "✓  Found 12 photos");
@@ -146,8 +146,7 @@ export default function Photos() {
             </span>
           ))}
           <p className="ph-look" aria-live="polite">
-            {photos === "twins" &&
-              "The computer thinks they are the same. But only in one of them does Rufus look at you."}
+            {photos === "twins" && "These two would count as doubles. But only in one of them does Rufus look at you."}
           </p>
         </div>
       }

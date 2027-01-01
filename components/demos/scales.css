@@ -229,6 +229,6 @@
   }
   /* The longest answer needs two lines, and the one that takes its place keeps them */
   .sc-answers li:nth-child(2) {
-    min-height: var(--spacing-16);
+    min-height: calc(var(--spacing-16) + 1px);
   }
 }

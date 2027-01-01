@@ -81,7 +81,6 @@
 }
 .tale-keys {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--spacing-2);
   margin-top: auto;
 }
@@ -124,13 +123,19 @@
   .tale-foot {
     bottom: var(--spacing-6);
   }
+  /* Two or three choices stand in one row, also on the smallest phone */
+  .tale-keys .btn-secondary {
+    padding-inline: var(--spacing-2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
 }
 @media (min-width: 768px) {
   .tale-who {
     padding-inline: var(--spacing-8);
   }
   .tale-stage {
-    min-height: 566px;
+    min-height: 616px;
   }
   .tale-picture,
   .tale-app {
@@ -144,5 +149,11 @@
     width: 44%;
     margin: var(--spacing-6) 0 0 var(--spacing-8);
     border-radius: var(--radius-box) var(--radius-box) 0 0;
+  }
+}
+/* A wide window needs fewer lines */
+@media (min-width: 1024px) {
+  .tale-stage {
+    min-height: 566px;
   }
 }

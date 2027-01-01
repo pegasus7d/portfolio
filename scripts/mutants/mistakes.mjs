@@ -561,6 +561,20 @@ export const MISTAKES = [
     test: "the story of AI Workspace, by keyboard: Not Elena",
   },
   {
+    name: "a story that has ended does not begin again",
+    file: "components/demos/useStory.ts",
+    from: "    setScene(begin);\n",
+    to: "",
+    test: "the story of AI Video Studio",
+  },
+  {
+    name: "one of the 28 apps is missing",
+    file: "components/projects/Apps.tsx",
+    from: '  ["GitHub", "github-2.svg"],\n',
+    to: "",
+    test: "the number of apps is the number of logos",
+  },
+  {
     name: "a plan runs without a yes",
     file: "components/demos/Photos.tsx",
     from: '  await ask("Yes, do it");\n',

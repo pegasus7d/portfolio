@@ -31,7 +31,7 @@ const BEGIN: Scene = {
   rules: false,
 };
 
-async function tell({ show, wait, ask }: Telling<Scene>, guess: number) {
+async function tell({ show, wait, read, ask }: Telling<Scene>, guess: number) {
   let talk = BEGIN.talk;
   /** Somebody says something, and what it is about happens at the same moment */
   const say = (mine: boolean, says: ReactNode, change: Partial<Scene> = {}) => {
@@ -52,7 +52,7 @@ async function tell({ show, wait, ask }: Telling<Scene>, guess: number) {
   say(true, "Ask my shop as well.");
   await wait(600);
   say(false, "The shop counts hats, not taps. So far the beach still wins.", { look: "sold" });
-  await wait(2200);
+  await read(2200);
   say(
     false,
     <>
@@ -135,9 +135,9 @@ export default function Hats() {
                 <b>{ad.name}</b>
                 <p>
                   {look === "nothing" && "The same hat"}
-                  {look === "taps" && `${ad.taps} people tapped`}
+                  {look === "taps" && `${ad.taps} taps`}
                   {look === "sold" && `${ad.sold} sold`}
-                  {look === "kept" && `${ad.kept} kept, ${ad.sold - ad.kept} sent back`}
+                  {look === "kept" && `${ad.kept} kept, ${ad.sold - ad.kept} back`}
                 </p>
               </div>
               <div className="ht-hats" aria-hidden="true">

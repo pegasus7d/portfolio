@@ -3,11 +3,11 @@ import { curve, pull, slab, wire } from "../shapes.mjs";
 import { V } from "../ship/tools.mjs";
 
 const PAGE = { wide: 0.27, high: 0.37 },
-  PAPER = [0.62, 0.52, 0.36],
+  PAPER = [0.74, 0.65, 0.49],
   INK = [0.022, 0.028, 0.05];
 
 /** How high a page lies at a share of its width, seen from the fold: it comes up out of the fold, and sinks to its edge */
-const curved = (t, thick) => thick * (0.25 + 0.75 * Math.sin(Math.min(1, t * 3.2) * (Math.PI / 2))) - 0.006 * t * t;
+const curved = (t, thick) => thick * (0.25 + 0.75 * Math.sin(Math.min(1, t * 9) * (Math.PI / 2))) - 0.006 * t * t;
 const across = (side, thick, steps) =>
   Array.from({ length: steps + 1 }, (_, i) => V(((side * i) / steps) * PAGE.wide, curved(i / steps, thick), 0));
 
@@ -71,8 +71,8 @@ export function logbook(on, { thing, varied, chance }, { ribbon = true } = {}) {
   for (let k = 0; k < 15; k++) {
     const z = -PAGE.high / 2 + 0.05 + k * 0.0205;
     draw(
-      Array.from({ length: 18 }, (_, i) => -0.018 - (i / 17) * (PAGE.wide - 0.03)).map((x) =>
-        V(x, top(x, -1) - 0.0003, z + 0.0035),
+      Array.from({ length: 120 }, (_, i) => -0.018 - (i / 119) * (PAGE.wide - 0.03)).map((x) =>
+        V(x, top(x, -1) - 0.0001, z + 0.0035),
       ),
       0.00022,
       [0.2, 0.14, 0.1],

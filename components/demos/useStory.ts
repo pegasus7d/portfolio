@@ -11,6 +11,8 @@ export interface Telling<Scene> {
   show: (change: Partial<Scene>) => void;
   /** Lets the visitor look. Without movement there is nothing to wait for. */
   wait: (ms: number) => Promise<void>;
+  /** Leaves words on the screen that are about to go. Without movement too: then it is the only time there is to read them. */
+  read: (ms: number) => Promise<void>;
   /** Puts these words on the buttons, and waits for a press. Gives back which one it was. */
   ask: (...words: Filled<string>) => Promise<number>;
 }
@@ -20,6 +22,9 @@ export interface Story<Scene> {
   busy: boolean;
   press: (which: number) => void;
 }
+
+/** Two short sentences, read slowly */
+const CALM_READING = 4000;
 
 /**
  * A small story that is told from top to bottom and stops at each button. It begins with the first press, and its last button begins it
@@ -42,14 +47,16 @@ export function useStory<Scene extends object>(
       setBusy(false);
       goOn.current = pressed;
     });
+  const after = (ms: number) =>
+    new Promise<void>((done) => {
+      timer.once(ms, done);
+    });
   const whole = async (pressed: number) => {
     await tell(
       {
         show: (change) => setScene((now) => ({ ...now, ...change })),
-        wait: (ms) =>
-          new Promise((done) => {
-            timer.once(wantsCalm() ? 0 : ms, done);
-          }),
+        wait: (ms) => after(wantsCalm() ? 0 : ms),
+        read: (ms) => after(wantsCalm() ? CALM_READING : ms),
         ask,
       },
       pressed,

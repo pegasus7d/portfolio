@@ -118,7 +118,7 @@
 }
 .go-lamps {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--spacing-2);
 }
 .go-lamps li {
@@ -154,7 +154,7 @@
     letter-spacing: var(--text-xs--letter-spacing);
   }
   .go-lamps .lantern {
-    width: 60px;
+    width: min(60px, 100%);
   }
   .go-video svg {
     aspect-ratio: 2.1;

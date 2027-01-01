@@ -58,7 +58,7 @@ const BEGIN: Scene = {
   server: "",
 };
 
-async function tell({ show, wait, ask }: Telling<Scene>) {
+async function tell({ show, wait, read, ask }: Telling<Scene>) {
   show({ asked: true });
   await wait(700);
   show({
@@ -86,7 +86,7 @@ async function tell({ show, wait, ask }: Telling<Scene>) {
   await wait(500);
   await ask(`Yes, send ${to.length}`);
   show({ server: "A", says: "Sending, one by one." });
-  await wait(500);
+  await read(500);
   for (const [i, who] of to.entries()) {
     if (i === 2) {
       show({
@@ -97,9 +97,9 @@ async function tell({ show, wait, ask }: Telling<Scene>) {
           </>
         ),
       });
-      await wait(1700);
+      await read(1700);
       show({ server: "B", says: "Server B goes on with the next one." });
-      await wait(700);
+      await read(1200);
     }
     show({ got: to.slice(0, i + 1) });
     await wait(480);
@@ -113,7 +113,7 @@ async function tell({ show, wait, ask }: Telling<Scene>) {
     ),
   });
   await ask("Look again on Saturday");
-  const back = to.filter((who) => who !== "Dev");
+  const back = to.filter((who) => who !== "Dev" && who !== MOVED);
   for (let n = 1; n <= back.length; n++) {
     show({ back: back.slice(0, n), server: "" });
     await wait(320);
@@ -121,7 +121,8 @@ async function tell({ show, wait, ask }: Telling<Scene>) {
   show({
     says: (
       <>
-        <b>{back.length} mugs are warm again.</b> Dev needs a little longer.
+        <b>{back.length} mugs are warm again.</b>{" "}
+        {all ? "Elena writes that she has moved away." : "Dev needs a little longer."}
       </>
     ),
   });
@@ -195,7 +196,7 @@ export default function Mugs() {
                     ? "Back again"
                     : got.includes(who)
                       ? "Got it, once"
-                      : `Last here ${since}`}
+                      : since}
               </span>
             </li>
           ))}
