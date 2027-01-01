@@ -7,7 +7,7 @@
     "styles": 600,
     "app/globals.css": 716,
     "components/demos/Workspace.tsx": 410,
-    "components/demos/demos.css": 1316,
+    "components/demos/demos.css": 600,
     "components/demos/more.css": 600,
     "components/harbour/ship.ts": 411,
     "components/lighthouse/world/world.ts": 816,

@@ -3,19 +3,20 @@
  * own. What a visitor would stand next to is made here: deck boards with nails, ropes, lamps, crates, the wheelhouse.
  * All places on the ship are in its own measure: z runs from the stern (-5.6) to the bow (6.2), x to its port side.
  */
-import { BufferAttribute, BufferGeometry, Group, Matrix4, Texture } from "three";
+import { BufferAttribute, BufferGeometry, Group, Texture } from "three";
 import { WIDE } from "@/components/harbour/harbour";
 import { shipyard } from "@/components/harbour/ship";
 import { shared } from "@/components/lighthouse/world/glsl";
 import { LAMP_Y, buildIsland } from "@/components/lighthouse/world/island";
 import { CLOSE_BY } from "@/components/lighthouse/world/grass";
 import { inHarbour } from "@/components/lighthouse/world/places";
-import { ball, sea } from "./shapes.mjs";
+import { fleet } from "./fleet.mjs";
+import { sea } from "./shapes.mjs";
 import { cargo, ropes } from "./ship/cargo.mjs";
 import { deck, mast, side } from "./ship/deck.mjs";
 import { lanterns, overDeck, strings } from "./ship/lights.mjs";
-import { V, WARM, atOnce, toolbox } from "./ship/tools.mjs";
-import { table, wheelhouse } from "./ship/wheelhouse.mjs";
+import { V, atOnce, toolbox } from "./ship/tools.mjs";
+import { wheelhouse } from "./ship/wheelhouse.mjs";
 
 /** What the live ship already knows about its own shape: half its width, and the height of its side, along the ship */
 function measure(body) {
@@ -55,29 +56,18 @@ export async function aboard(all, { ship, turned, eye, look }) {
       z: (ship.moved?.[i] ?? WIDE[i])[1],
     })),
     mine = berths[ship.berth],
-    frame = new Group(),
-    rest = (x) => Math.PI + (x > 2 ? 0.62 : x < -2 ? -0.62 : 0.5);
+    frame = new Group();
   inHarbour(mine.x, 0, mine.z, frame.position);
   frame.rotation.y = Math.atan2(frame.position.x, frame.position.z) + turned;
   frame.rotation.z = 0.018;
   frame.updateMatrixWorld(true);
   const world = frame.matrixWorld.clone();
-  for (const other of berths) {
-    if (other === mine || Number.isNaN(other.x)) continue;
-    const { group, rock } = build(other.paint);
-    inHarbour(other.x, 0, other.z, group.position);
-    group.rotation.y = rest(other.x);
-    rock.rotation.z = Math.sin(other.x) * 0.03;
-    all.addObject(group);
-    for (const [x, y, z, power] of [
-      [0, 2.7, -1.9, 9],
-      [0, 6.36, -1.75, 5],
-    ]) {
-      const p = V(x, y, z).applyMatrix4(group.matrixWorld);
-      lamps.push({ p, r: 0.12, light: WARM.map((c) => c * power) });
-      all.add(ball(0.09, 10), "bulb", { matrix: new Matrix4().setPosition(p), colour: WARM.map((c) => c * 45) });
-    }
-  }
+  fleet(
+    all,
+    build,
+    berths.filter((other) => other !== mine),
+    lamps,
+  );
 
   const own = build(ship.paint),
     [body, gear] = own.rock.children,
@@ -117,7 +107,6 @@ export async function aboard(all, { ship, turned, eye, look }) {
   deck(tools);
   side(tools);
   wheelhouse(tools);
-  if (ship.room) table(tools);
   mast(tools);
   const stand = cargo(tools);
   ropes(tools);

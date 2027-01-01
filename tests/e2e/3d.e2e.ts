@@ -322,7 +322,9 @@ test("two presses on two links open one resume", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Resume" }), "A second resume lay under the first").toHaveCount(0);
 });
 
-test("the sign on the chest leaves the links of the footer free", async ({ page }) => {
+test("at the end of the page the sign on the chest leaves the footer free, and the panel the menu", async ({
+  page,
+}) => {
   await page.clock.install();
   await page.goto("/#contact");
   await worldIs(page, "afloat");
@@ -334,6 +336,7 @@ test("the sign on the chest leaves the links of the footer free", async ({ page 
     [1194, 834],
     [1280, 800],
     [800, 700],
+    [1170, 700],
   ] as const) {
     await resizeTo(page, width, height);
     await scrollToY(page, 1e6);
@@ -345,6 +348,14 @@ test("the sign on the chest leaves the links of the footer free", async ({ page 
       a && b ? Math.round(b.y - a.y - a.height) : "not there",
       `The sign lies on the links of the footer at ${width}x${height}. See [data-view] of #contact in components/sections/contact.css.`,
     ).toBeGreaterThanOrEqual(0);
+    const [menu, panel] = [
+      await page.locator("header nav").first().boundingBox(),
+      await page.getByRole("heading", { name: "Shall we talk?" }).locator("..").boundingBox(),
+    ];
+    expect(
+      menu && panel ? Math.round(panel.y - menu.y - menu.height) : "not there",
+      `The panel lies against the menu at ${width}x${height}. The room below it in contact.css may not be higher than the footer.`,
+    ).toBeGreaterThanOrEqual(16);
   }
 });
 

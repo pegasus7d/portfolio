@@ -11,7 +11,7 @@ const ways = new WeakMap<object, () => Promise<void>>();
 
 /**
  * Put it inside next/dynamic, around the import, for a part that a visitor would miss:
- * `dynamic(() => again(() => import("./Judge")))`. next/dynamic keeps a failure for ever, so the part would stay away until the
+ * `dynamic(() => again(() => import("./Scales")))`. next/dynamic keeps a failure for ever, so the part would stay away until the
  * page is loaded again. With this, the <Safe> around it can say so and bring it back in its place. Leave it out for a picture.
  */
 export async function again<P extends object = object>(load: () => Promise<{ default: ComponentType<P> }>) {

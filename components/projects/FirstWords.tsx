@@ -2,12 +2,13 @@
 import { ViewTransition } from "react";
 import { GithubIcon } from "@/components/icons";
 import type { ProjectMeta } from "@/lib/types";
+import "@/components/ui/scene.css";
 import "./aboard.css";
 
 /** What a project is, in a few words. They lie on the picture from Aboard.tsx, on its quiet water. */
 export default function FirstWords({ project }: { project: ProjectMeta }) {
   return (
-    <header className="ab-words">
+    <header className="sn-words ab-words">
       <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
         <h1>{project.title}</h1>
       </ViewTransition>

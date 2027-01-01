@@ -15,30 +15,19 @@
     - region "Try AI Workspace":
       - paragraph: Try it yourself, or just watch.
       - button "Play it for me"
-      - paragraph: Connect the shop's apps.
-      - paragraph: Step 1 of 5
-      - navigation "Demo steps":
-        - paragraph: Maple & Co
-        - button "Connect"
-        - button "Ask" [disabled]
-        - button "Approve" [disabled]
-        - button "Send" [disabled]
-        - button "Results" [disabled]
-      - heading "Connections" [level=2]
+      - paragraph: In Mina's café every regular has a mug. Lately it has been quiet.
+      - paragraph: A made-up café. Nothing is really sent.
+      - text: Mina's café Server A Server B
+      - paragraph: Fewer coffees every week. Six mugs on your shelf are cold.
       - list:
-        - listitem:
-          - text: Shopify Orders and customers
-          - emphasis: Not connected
-        - listitem:
-          - text: QuickBooks Payments
-          - emphasis: Not connected
-        - listitem:
-          - text: WhatsApp Messages to customers
-          - emphasis: Not connected
-      - button "Connect all three"
-      - group: Every look at the data is on record 0
-      - paragraph: My part I built the integrations pages and the first import, with live progress.
-      - paragraph: A simplified copy with a made-up shop and made-up numbers. Nothing is really sent.
+        - listitem: 5 weeks ago 231 coffees
+        - listitem: 4 weeks ago 224 coffees
+        - listitem: 3 weeks ago 207 coffees
+        - listitem: 2 weeks ago 189 coffees
+        - listitem: Last week 166 coffees
+        - listitem: This week 158 coffees
+      - group "What to do next":
+        - button "Who stopped coming?"
     - region "The story in short":
       - group "The story in three steps":
         - button "The problem" [pressed]

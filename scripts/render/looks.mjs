@@ -49,6 +49,8 @@ const IRON = /* glsl */ `
 
 const NEW_LOOKS = {
   wood: `${WOOD}${WET}${SALT}`,
+  // Indoors: dry, and rubbed smooth by hands and wax
+  desk: `${WOOD} bumpH*=.45; rough=.34+.22*grain;`,
   planks: `${WOOD}${WET}${SALT}`,
   tar: /* glsl */ `float t=fbm3(P*30.); diffuseColor.rgb=vec3(.010,.009,.009)*(.7+.8*t); rough=.28+.3*t; bumpH=t*.0012;${WET}`,
   rope: /* glsl */ `float f=vn(vec2(Q.x*900.+Q.y*700.,Q.z*900.)), d=fbm3(Q*16.+own*9.); diffuseColor.rgb*=(.55+.6*f)*(.55+.75*d); rough=.92; bumpH=f*.0008;`,

@@ -1,0 +1,234 @@
+/* Ask Cimba Tests: three answers in a test run, and the brass scales that compare what they mean */
+.sc-when {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  color: var(--text-quiet);
+}
+.sc-question,
+.sc-answers {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+.sc-question {
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-box);
+  background: var(--fill);
+}
+.sc-question span {
+  display: block;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  color: var(--text-quiet);
+}
+.sc-answers {
+  counter-reset: answer;
+}
+.sc-answers li {
+  counter-increment: answer;
+  display: grid;
+  grid-template-columns: var(--spacing-6) 1fr auto;
+  gap: var(--spacing-2);
+  align-items: baseline;
+  min-height: var(--spacing-14);
+  padding-block: var(--spacing-3);
+  border-bottom: 1px solid var(--line);
+}
+.sc-answers li::before {
+  content: counter(answer);
+  color: var(--text-quiet);
+}
+.sc-answers span {
+  min-width: 52px;
+  text-align: end;
+  font-weight: var(--font-weight-semibold);
+}
+.sc-answers [data-mark="right"] span {
+  color: var(--good);
+}
+.sc-answers [data-mark="wrong"] span {
+  color: var(--bad-soft);
+}
+/* by hand: the wall of a bakery before it opens */
+.tale-picture:has(.sc-scales) {
+  background:
+    radial-gradient(60% 70% at 72% 20%, color-mix(in srgb, var(--gold) 40%, transparent), transparent 85%),
+    linear-gradient(#5d4229, #24170d 78%, #6b4528 78%, #3d2614);
+}
+.sc-scales {
+  --lean: 0deg;
+  --sink: 0px;
+  position: relative;
+  height: 100%;
+  margin-right: var(--spacing-4);
+}
+.sc-scales[data-tilt="wrong"] {
+  --lean: 9deg;
+  --sink: 27px;
+}
+.sc-scales[data-tilt="swings"] {
+  --lean: 4deg;
+  --sink: 12px;
+}
+/* by hand: polished brass */
+.sc-pole,
+.sc-foot,
+.sc-beam {
+  position: absolute;
+  background: linear-gradient(90deg, #8a6430, #f6dca4 45%, #7a5526);
+}
+.sc-pole {
+  left: calc(50% - 6px);
+  top: var(--spacing-16);
+  bottom: 84px;
+  width: 12px;
+  border-radius: var(--radius-small);
+}
+.sc-foot {
+  left: calc(50% - 72px);
+  bottom: 72px;
+  width: 144px;
+  height: 18px;
+  border-radius: var(--radius-small) var(--radius-small) 0 0;
+}
+.sc-beam {
+  left: 22%;
+  right: 22%;
+  top: 72px;
+  height: 10px;
+  border-radius: var(--radius-small);
+  background: linear-gradient(#f6dca4, #8a6430); /* by hand: the same brass, lit from above */
+  transform: rotate(var(--lean));
+}
+/* by hand: it comes to rest with a little swing, as scales do */
+.sc-beam,
+.sc-pan {
+  transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.sc-pan {
+  position: absolute;
+  top: 78px;
+  display: grid;
+  justify-items: center;
+  width: 40%;
+  transform: translateY(var(--sink));
+}
+.sc-pan[data-side="left"] {
+  left: 2%;
+  transform: translateY(calc(-1 * var(--sink)));
+}
+.sc-pan[data-side="right"] {
+  right: 2%;
+}
+.sc-pan svg {
+  width: 150px;
+  height: 86px;
+  fill: #f0cf8c; /* by hand: a chain of brass, and the ring that holds it */
+}
+.sc-pan path {
+  fill: none;
+  stroke: #d8b06a; /* by hand: the same chain */
+  stroke-width: 2.5;
+}
+.sc-pan p {
+  width: 100%;
+  min-height: 112px;
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-small) var(--radius-small) var(--radius-stage) var(--radius-stage);
+  background: linear-gradient(#a87a42, #5f4020); /* by hand: a pan of brass, in the shade below */
+  box-shadow: 0 12px 20px -6px rgba(0, 0, 0, 0.6);
+  text-align: center;
+  text-wrap: balance;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: var(--font-weight-semibold);
+  transition: box-shadow var(--time-normal) ease;
+}
+.sc-pan span {
+  display: block;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  font-weight: var(--font-weight-normal);
+  color: var(--gold-bright);
+}
+.sc-pan[data-verdict="Means the same"] p {
+  box-shadow: 0 0 0 3px var(--good);
+}
+.sc-pan[data-verdict="Far too much"] p {
+  box-shadow: 0 0 0 3px var(--bad);
+}
+.sc-verdict {
+  position: absolute;
+  inset: auto 0 108px;
+  width: max-content;
+  margin-inline: auto;
+  padding: var(--spacing-1) var(--spacing-4);
+  border-radius: var(--radius-full);
+  background: var(--bg);
+  font-weight: var(--font-weight-semibold);
+  opacity: 0;
+}
+.sc-verdict[data-on] {
+  opacity: 1;
+}
+@media (max-width: 767px) {
+  .sc-scales {
+    height: 304px;
+    margin-right: 0;
+  }
+  .sc-pole {
+    top: var(--spacing-6);
+    bottom: 64px;
+  }
+  .sc-foot {
+    bottom: 52px;
+  }
+  .sc-beam {
+    top: 32px;
+    left: 24%;
+    right: 24%;
+  }
+  .sc-pan {
+    top: 36px;
+    width: 46%;
+  }
+  .sc-pan[data-side="left"] {
+    left: 1%;
+  }
+  .sc-pan[data-side="right"] {
+    right: 1%;
+  }
+  .sc-pan svg {
+    width: 104px;
+    height: 60px;
+  }
+  .sc-pan p {
+    min-height: 104px;
+    padding-inline: var(--spacing-2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  .sc-scales[data-tilt="wrong"] {
+    --sink: 15px;
+  }
+  .sc-scales[data-tilt="swings"] {
+    --sink: 7px;
+  }
+  .sc-verdict {
+    bottom: 72px;
+  }
+  /* The question stands above the story already */
+  .sc-question {
+    display: none;
+  }
+  .sc-answers li {
+    min-height: 0;
+    padding-block: var(--spacing-2);
+  }
+  /* The longest answer needs two lines, and the one that takes its place keeps them */
+  .sc-answers li:nth-child(2) {
+    min-height: calc(var(--spacing-16) + 1px);
+  }
+}

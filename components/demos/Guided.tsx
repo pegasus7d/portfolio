@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import Safe from "@/components/ui/Safe";
+import { MacPointer } from "@/components/stageshow/kit/pointer";
 import { useWhileInView } from "@/hooks/useInView";
-import { playTour } from "./player";
+import { playTour, showEnd } from "./player";
 import { isTour, TOURS } from "./tours";
 import type { TourName } from "./tours";
 // Both files, for every demo. A demo is loaded from the home page and from its project page, and the bundler
@@ -30,8 +31,15 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
     going.current?.abort();
     setAt((now) => (now === "end" ? now : null));
   };
-  // Leaving the page or scrolling the demo away ends the run
-  useWhileInView(root, () => stop);
+  // Leaving the page or scrolling the demo away ends the run, and then the caption gives its place back
+  useWhileInView(root, () => () => {
+    stop();
+    setAt(null);
+  });
+
+  useEffect(() => {
+    if (at === "end" && root.current) void showEnd(root.current, plan);
+  }, [at, plan]);
 
   const play = async () => {
     going.current?.abort();
@@ -43,13 +51,17 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
       root.current &&
       hand.current &&
       (await playTour({ root: root.current, hand: hand.current, tour: plan, onMoment: setAt, signal: mine.signal }));
-    if (!mine.signal.aborted) setAt(done ? "end" : null);
+    if (!mine.signal.aborted && !done) setAt(null);
   };
 
   return (
     <div
       className="gd"
       ref={root}
+      onClickCapture={(e) => {
+        // Whoever goes on by hand, with a finger or a key, needs the picture and not the last caption
+        if (at === "end" && !(e.target instanceof Element && e.target.closest(".gd-bar"))) setAt(null);
+      }}
       onPointerDownCapture={(e) => {
         if (playing && !(e.target instanceof Element && e.target.closest(".gd-bar"))) stop();
       }}
@@ -84,16 +96,8 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
           <i className="gd-steps" aria-hidden="true" style={{ transform: `scaleX(${(at + 1) / moments.length})` }} />
         )}
       </div>
-      <span ref={hand} className="ws-hand" data-on={playing || undefined} aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24">
-          <path
-            d="M5 2l14 11-6.4 1L9.4 20z"
-            fill="var(--paper-ink)"
-            stroke="var(--white)"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-        </svg>
+      <span ref={hand} className="gd-hand" data-on={playing || undefined} aria-hidden="true">
+        <MacPointer />
       </span>
       {/* A new key puts the demo back to its beginning before each run */}
       <Safe key={run} room={`demo-${tour}`} say="This demo stopped working">

@@ -57,14 +57,12 @@
   --accent: #0a84ff;
   --accent-glow: rgba(59, 130, 246, 0.15);
   --focus: #64a8ff;
-  --focus-wash: color-mix(in srgb, var(--focus) 16%, transparent);
   /* The mark for the keyboard on something that lies in the 3D picture. White beside dark can be seen on the night and on the sunrise */
   --ring: 2px solid var(--white);
   --ring-edge: 0 0 0 4px var(--bg);
   --link: #7db4ff;
   --link-soft: #a9c9ff; /* blue words on a blue wash */
   --violet: #a78bfa;
-  --violet-deep: #8b5cf6; /* the glow around it */
 
   /* Good is green, bad is red. "strong" can carry white words, and can be read on paper. */
   --good: #5fe083;
@@ -80,17 +78,10 @@
   /* Paper: the light screens in the demos, and the resume */
   --paper: #f5f7fb;
   --paper-fill: #f3f5f9;
-  --paper-fill-strong: #e4e9f2;
-  --paper-line: #c8d0dc;
   --paper-ink: #16202c;
   --paper-quiet: #55606f;
   --paper-blue: #1f5fe0;
   --paper-blue-soft: #5f8df0;
-  --paper-blue-wash: #dfe9fd;
-  --paper-blue-ink: #1b3f86;
-  --paper-good: #1fa463;
-  --paper-good-wash: #e6f6ed;
-  --paper-bad-wash: #fbe9e8;
 
   /* Words on a strong colour, and the sheet itself */
   --white: #fff;
@@ -216,7 +207,6 @@
   :root {
     --gold-line: var(--gold);
     --gold-wash: var(--gold);
-    --focus-wash: var(--focus);
     --good-wash: var(--good);
     --warn-wash: var(--warn);
     --bad-wash: var(--bad);

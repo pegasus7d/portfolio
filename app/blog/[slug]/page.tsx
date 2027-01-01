@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { shortDate } from "@/lib/date";
+import Entry from "@/components/blog/Entry";
 import Fold from "@/components/ui/Fold";
 import PageBar from "@/components/layout/PageBar";
 import Ideas from "@/components/play/Ideas";
@@ -44,19 +44,9 @@ export default async function BlogPost({ params }: Props) {
         />
       </div>
       <article className="page post">
-        <header>
-          <time>{shortDate(post.date)}</time>
-          <h1 className="page-title">{post.title}</h1>
-          <div className="tags">
-            {post.tags.map((tag) => (
-              <span key={tag}>{tag}</span>
-            ))}
-          </div>
-        </header>
+        <Entry post={post} />
 
-        <div className="post-demo">
-          <PostDemo slug={slug} />
-        </div>
+        <PostDemo slug={slug} />
 
         {post.ideas && <Ideas ideas={post.ideas} />}
         <Fold look="words" title="Read the technical version" className="post-long">

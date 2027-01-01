@@ -25,6 +25,7 @@ export const MADE_OF = {
   paper: 18,
   rubber: 19,
   ink: 20,
+  desk: 21,
 };
 
 export function gather() {

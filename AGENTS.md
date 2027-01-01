@@ -94,6 +94,10 @@ belongs (`here`) and how much of it is there (`show`, nothing drawn at 0). It fa
 with the dearest: that one leaves first on a slow device, before the picture gets softer. In no chapter more than 6 draw calls and 20,000 triangles;
 `tests/logic/extras.test.ts` counts them. North is where the opening looks, the sun comes up in the east, and the hours are in `extras/hours.ts`.
 
+**The demos are stories.** A person with a problem, one press, a surprise, an end you can see. `useStory()` tells one from top to bottom (`show`, `wait`, `ask`), and
+`<Tale>` frames it: a screen of the product in front of what it is about. Say only what the project page says it can do, and say that the story is made up. Nothing
+changes its height while it plays, and on a phone the picture and the button fit on one screen. Each has its words in `tests/e2e/stories.e2e.ts` and its guided run in `tours.ts`.
+
 **Better has to feel better.** A time is never shown as a growing bar. What is better is shown as done first, calmer or emptier, and a share shows what
 is missing as well. Cover the words and look for two seconds: does the picture say the same as the sentence? See `Race.tsx`, `Machines.tsx` and
 `Proof.tsx` in `components/play/`.
@@ -107,6 +111,8 @@ The place of the reader is kept with the address in `components/journey/follow.t
 on board that the page does not say. A new project needs a ship: add it to `scripts/render/places.mjs` and `components/projects/ships.ts`, draw it with
 `busy run browser:2 -- bun run render <place> 2880x1800 110 <picture.png>` (again and again until it is done: it goes on where it stopped), and save the
 sizes with `bun run render:sizes`. A change in `components/harbour/ship.ts` or `world/island.ts` does not change the pictures by itself. Words lie only on quiet water.
+Such a picture is `<Scene>` from `components/ui/Scene.tsx`, and the words on it get the class `sn-words`. The blog is the keeper's room (`scripts/render/keeper/`), and a
+new post needs nothing: it begins on the same empty page of the logbook.
 
 **Boxes are night glass.** A new box on the home page gets the class `box` and `<Lit />` from `components/world/Lit.tsx` as its first child, and no
 background, line or shadow of its own. `over` is for a box that lies on other words, `fit` for one whose content changes height. Small things, such as tabs, take
@@ -355,7 +361,7 @@ workers: more pages at once make the whole computer slow. After a new Playwright
 | Which kind? | The lowest that proves it. Logic: `tests/logic`, in milliseconds. Needs a page: `tests/e2e`. Needs the graphics chip: `3d*.e2e.ts` |
 | Which file? | One for each subject: `by-hand` what a visitor presses, `demos` the guided runs, `films`, `trip`, `links`, `resume`, `flat`, `trouble` what breaks |
 | Same steps, other data? | One test over a list, as in `films.e2e.ts`. Same steps in two files: a helper in `site.ts` or `world.ts` |
-| What do I run now? | After a change `bun run test:near`: the quick tests, and only the browser tests that your change can reach. Before a push everything runs by itself |
+| What do I run now? | After a change `bun run test:near`: the quick tests, and only the browser tests that your change can reach. Before a push everything runs by itself. Only when exactly this commit passed a full run less than 24 hours ago, the tests are not run again |
 | How long may it take? | All checks before a push: 4 minutes on a quiet computer, or the push stops. `bun run health` names the ten slowest tests |
 | It failed once and passed the second time? | Repair it the same day, or take it out and say what is unguarded now. There is no second try |
 | The code of a part must not arrive, or a device must be weak? | `loseTheCode`, `slowFrames`, `loseTheChip`: break what a visitor could really meet, not our own functions |
