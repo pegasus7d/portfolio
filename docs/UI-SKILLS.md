@@ -86,6 +86,27 @@ Visitors never see that button.
 - Every box is night glass, from `components/world/boxes.css`. The resume is paper.
 - Real facts only, from the resume and repos. No invented numbers.
 
+## A browser inside Herdr, to look at the site
+
+For the owner to look, beside the chat. Agentation checks stay as they are: invisible, with `agent-browser`.
+
+It is the browser of [Cockpit](https://github.com/quaresc/cockpit/blob/main/docs/browser.md), a real Chromium window laid over a column of Herdr. In this order, each step from its documentation:
+
+1. Install Cockpit with its `install.sh` and `COCKPIT_NO_SETUP=1`, then `cockpit browser install`.
+2. Put `"frontend": "app"` in `~/.config/cockpit/config.json`. Without it the column says "The Chromium side browser is off" whenever the older Herdr for the terminal runs too.
+3. `cockpit app install`. It switches the window to Cockpit's own view once: `layout.switch` goes back.
+4. Copy `packages/browser/mods/cockpit-browser` into Herdr's `mods`, clone the layout `main`, and add the block `web` from the recipe of that package, hidden. A key with `layout.toggle {id: "web"}` opens and closes it.
+5. The owner runs `cockpit options set sideBrowser chromium`. Cockpit takes this only from a person, so an agent asks and never works around it.
+6. End the hub once (`pkill -f '(^|/)cockpit hub$'`), then `cockpit browse http://localhost:3000`.
+
+What does not fit, tried on 2 January 2027:
+
+- **Deck Browser** sends pictures of a page: about 19 a second while scrolling, half as sharp on a Retina screen. Good for a remote machine, not for judging this site.
+- **Lusor Phones** shows Android phones. An iPhone needs Xcode or an account there.
+- **A real iPhone**: iPhone Mirroring shows and controls it without a cable, and the phone may stay locked. It does not show how smooth a page is. For that, a finger on the phone.
+
+Lesson: read the documentation of a tool from top to bottom before the first try.
+
 ## Many agents on one project
 
 From the talk [Multiplayer Software Factories](https://www.youtube.com/watch?v=jff02Et8VvA) by Patrick Debois (AI Engineer, 32 minutes), compared on
