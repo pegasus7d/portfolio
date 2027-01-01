@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import BusyButton from "@/components/ui/BusyButton";
 import Choices from "@/components/ui/Choices";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
@@ -120,14 +121,9 @@ export default function ClaudeSkills() {
               </li>
             ))}
           </ol>
-          <button
-            type="button"
-            className="btn-secondary"
-            disabled={shown > 1 && shown < skill.lines.length}
-            onClick={() => run(at)}
-          >
+          <BusyButton className="btn-secondary" busy={shown > 1 && shown < skill.lines.length} onClick={() => run(at)}>
             {shown > 1 ? "Run again" : "Run it"}
-          </button>
+          </BusyButton>
         </div>
       </div>
       <p className="demo-foot">

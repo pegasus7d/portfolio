@@ -71,6 +71,7 @@
   transform: none;
 }
 
+/* important: for less motion, over every state above */
 @media (prefers-reduced-motion: reduce) {
   .pf * {
     animation: none !important;

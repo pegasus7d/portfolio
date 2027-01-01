@@ -148,7 +148,11 @@ export function startTrip(onEnd: () => void) {
 
 const OFFERED = "trip-offered";
 /** Quiet time at the top of the page before the trip starts by itself */
-const WAIT = 7000;
+const WAIT = 7000,
+  /** Only after this does the button begin to fill, so a mouse that rests for a moment starts nothing */
+  STILL = 600;
+/** How long the button fills, until the trip starts. guide.css draws it in the same time. */
+export const FILLS = WAIT - STILL;
 
 /**
  * Offers the trip once per visit: at the top of the page, on a computer, after a quiet moment.
@@ -191,7 +195,7 @@ export function offerTrip(onArm: (armed: boolean) => void, onStart: () => void) 
     clearTimeout(show);
     clearTimeout(go);
     onArm(false);
-    show = setTimeout(() => onArm(true), 600);
+    show = setTimeout(() => onArm(true), STILL);
     go = setTimeout(() => {
       done();
       onStart();

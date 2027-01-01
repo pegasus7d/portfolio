@@ -21,12 +21,13 @@ import type { Texture } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { itemAt, pairs } from "@/lib/list";
-import type { Filled } from "@/lib/list";
 import { COMMON } from "@/components/lighthouse/world/glsl";
 import type { Shared } from "@/components/lighthouse/world/glsl";
 import { surface } from "@/components/lighthouse/world/materials";
 import { halo } from "@/components/lighthouse/world/life";
 import type { Breathe } from "@/components/lighthouse/world/breathe";
+import { COAT } from "@/components/lighthouse/world/paints";
+import { BUFF, CREAM, DARK, MAST, PAINTS, RAIL, STEEL } from "./paints";
 
 const { lerp, clamp, smoothstep } = MathUtils;
 const STERN = -5.6,
@@ -172,11 +173,6 @@ function rod(a: [number, number, number], b: [number, number, number], r: number
 const block = (w: number, h: number, d: number, x: number, y: number, z: number, hex: number, r = 0.05) =>
   tint(new RoundedBoxGeometry(w, h, d, 2, r).translate(x, y, z), hex);
 
-const STEEL = 0x3a3f48,
-  DARK = 0x1c1f25,
-  CREAM = 0xe6dfcf,
-  BUFF = 0xb8854a;
-
 /** Everything bolted to the deck. Shared by the whole fleet. */
 async function fittings(breathe: Breathe) {
   const parts: BufferGeometry[] = [];
@@ -195,14 +191,14 @@ async function fittings(breathe: Breathe) {
       ),
     );
     const rail = [2.6, 3.4, 4.2, 4.9, 5.5].map((z) => [s * (beam(z) - 0.1), edge(z), z] as [number, number, number]);
-    rail.forEach(([x, y, z]) => parts.push(rod([x, y, z], [x, y + 0.62, z], 0.022, 0xc9ccd2)));
+    rail.forEach(([x, y, z]) => parts.push(rod([x, y, z], [x, y + 0.62, z], 0.022, RAIL)));
     parts.push(
       tube(
         [...rail, [0, edge(6), 6.02] as [number, number, number]].map(
           ([x, y, z]) => [x, y + 0.62, z] as [number, number, number],
         ),
         0.026,
-        0xc9ccd2,
+        RAIL,
       ),
     );
     // Old tyres over the side, on short ropes
@@ -235,7 +231,7 @@ async function fittings(breathe: Breathe) {
     block(2.7, 0.75, 2.7, 0, 1.36, -3.35, 0x2f3b4d),
     block(2.5, 1.62, 2.4, 0, 2.5, -3.4, CREAM, 0.09),
     block(2.95, 0.13, 3.0, 0, 3.4, -3.25, DARK, 0.05),
-    block(2.2, 0.1, 2.1, 0, 3.5, -3.4, 0xcfc7b8),
+    block(2.2, 0.1, 2.1, 0, 3.5, -3.4, COAT.plaster),
   );
   parts.push(
     block(0.72, 1.5, 0.06, 0.55, 2.4, -4.62, 0x6a4a2c),
@@ -255,7 +251,7 @@ async function fittings(breathe: Breathe) {
   parts.push(
     rod([-0.55, 3.5, -3.7], [-0.55, 4.5, -3.7], 0.045, STEEL),
     block(1.15, 0.14, 0.2, -0.55, 4.55, -3.7, CREAM, 0.04),
-    rod([-0.95, 3.5, -4.3], [-1.0, 5.6, -4.4], 0.014, 0xc9ccd2),
+    rod([-0.95, 3.5, -4.3], [-1.0, 5.6, -4.4], 0.014, RAIL),
     tint(new CylinderGeometry(0.16, 0.2, 0.26, 14).rotateX(Math.PI / 2).translate(0.1, 3.72, -2.1), STEEL),
   );
   // Mast with a cargo crane, and the lines that hold it
@@ -263,9 +259,9 @@ async function fittings(breathe: Breathe) {
     head: [number, number, number] = [0, 6.3, -1.75],
     tip: [number, number, number] = [0.35, 5.0, 2.5];
   parts.push(
-    rod(foot, head, 0.085, 0x8d6a42),
-    rod([0, 1.7, -1.55], tip, 0.055, 0x8d6a42),
-    rod([-0.7, 5.35, -1.72], [0.7, 5.35, -1.72], 0.035, 0x8d6a42),
+    rod(foot, head, 0.085, MAST),
+    rod([0, 1.7, -1.55], tip, 0.055, MAST),
+    rod([-0.7, 5.35, -1.72], [0.7, 5.35, -1.72], 0.035, MAST),
     rod(head, tip, 0.014, DARK),
     rod(tip, [tip[0], 4.2, tip[2]], 0.012, DARK),
     tint(new TorusGeometry(0.1, 0.028, 6, 10).translate(tip[0], 4.1, tip[2]), DARK),
@@ -315,8 +311,6 @@ export const PLANKS = /* glsl */ `
   diffuseColor.rgb*=.62+.62*grain; diffuseColor.rgb*=1.-.62*max(gap,butt);
   diffuseColor.rgb=mix(diffuseColor.rgb, diffuseColor.rgb*.5, smoothstep(.52,.75,fbm2(Q.xz*.8+3.)));
   bumpH=grain*.02-max(gap,butt)*.03;`;
-
-const PAINTS: Filled<number> = [0x24405e, 0x2f5a49, 0x7b2f29, 0x3a3f4a, 0x2a5f73, 0x5b4636, 0x44527e, 0x6d6a3c];
 
 export async function shipyard(u: Shared, glow: Texture, breathe: Breathe) {
   const worn = surface(u, "worn", { vertexColors: true, roughness: 0.62, metalness: 0.08 }, WORN);

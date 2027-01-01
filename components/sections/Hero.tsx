@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import Highlights from "@/components/play/Highlights";
 import Safe from "@/components/ui/Safe";
+import { FACTS } from "@/lib/facts";
 import { followScroll } from "@/components/lighthouse/flight";
 import { orders } from "@/components/world/orders";
 import { useWorldMode } from "@/components/world/useWorldMode";
@@ -13,22 +14,28 @@ import "./hero.css";
 
 const FlatScene = dynamic(() => import("@/components/lighthouse/FlatScene"), { ssr: false });
 
+/** How long it took to open a month of questions, and how long it takes now */
+const MONTH = "8 s → 0.1 s";
 const RESULTS = [
-  { value: "8 s → 0.1 s", label: "to open a month of questions" },
-  { value: "28", label: "integrations" },
-  { value: "719", label: "commits at Cimba.ai" },
+  { value: MONTH, label: "to open a month of questions" },
+  { value: String(FACTS.integrations), label: "integrations" },
+  { value: String(FACTS.commits), label: "commits at Cimba.ai" },
 ];
 
 /** One per stop on the flight. The lighthouse changes sides each time, and so do the words. */
 const STOPS = [
   {
-    value: "8 s → 0.1 s",
+    value: MONTH,
     text: "to open a month of questions at Cimba.ai, measured on my own computer.",
     side: "landscape:ml-auto",
   },
-  { value: "28 integrations", text: "so one question can reach a company's ads, sales and finance.", side: "" },
   {
-    value: "719 commits",
+    value: `${FACTS.integrations} integrations`,
+    text: "so one question can reach a company's ads, sales and finance.",
+    side: "",
+  },
+  {
+    value: `${FACTS.commits} commits`,
     text: "at Cimba.ai since May 2025, across the product, the backend and the AI agents.",
     side: "landscape:ml-auto",
   },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { FACTS } from "@/lib/facts";
 import SmallPicture from "@/components/ui/SmallPicture";
 import { useTimer } from "@/hooks/useTimer";
 import { APPS, question } from "./apps";
@@ -58,7 +59,7 @@ export default function Switchboard() {
     <div className="demo" ref={board}>
       <div className="demo-bar">
         <p className="demo-hint">Plug in an app. Try two together, like Google Ads and Shopify.</p>
-        <p className="demo-count">28 integrations, up to 4 at a time</p>
+        <p className="demo-count">{`${FACTS.integrations} integrations, up to 4 at a time`}</p>
       </div>
 
       <div className="sb-apps">

@@ -1,3 +1,5 @@
+import { TOUCH } from "./screens";
+
 /** One broken thing can fail on every frame. More than this from one page says nothing new. */
 const MOST = 3;
 const told = new Set<string>();
@@ -19,7 +21,7 @@ export function report(problem: unknown) {
     const where = file ? file + spot : "";
     navigator.sendBeacon(
       "/api/problem",
-      JSON.stringify({ what, where, page: location.pathname, phone: matchMedia("(pointer: coarse)").matches }),
+      JSON.stringify({ what, where, page: location.pathname, phone: matchMedia(TOUCH).matches }),
     );
     return true;
   } catch {

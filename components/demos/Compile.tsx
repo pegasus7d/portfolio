@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import BusyButton from "@/components/ui/BusyButton";
 import Choices from "@/components/ui/Choices";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
@@ -120,6 +121,14 @@ const SAY: Record<Phase, string> = {
   done: "Done. Steps that didn't depend on each other ran at the same time.",
   stopped: "Stopped. No files were touched.",
 };
+const PRESS: Record<Phase, string> = {
+  ready: "Compile",
+  planning: "Compiling…",
+  asking: "Run it",
+  running: "Running…",
+  done: "Compile again",
+  stopped: "Compile again",
+};
 
 /** One sentence becomes a plan you can read, and it waits for your yes. */
 export default function Compile() {
@@ -130,7 +139,8 @@ export default function Compile() {
   const timer = useTimer();
   const root = useRef<HTMLDivElement>(null);
   const plan = itemAt(PLANS, which);
-  const last = Math.max(...plan.steps.map((s) => s.col));
+  const last = Math.max(...plan.steps.map((s) => s.col)),
+    asking = phase === "asking";
 
   const count = (ms: number, until: number, each: (n: number) => void, end: () => void) => {
     let n = 0;
@@ -149,9 +159,11 @@ export default function Compile() {
     setShown(0);
     setWave(-1);
   };
+  /** The keyboard goes to the whole demo, so that y and n work there */
+  const hold = () => root.current?.focus({ preventScroll: true });
   const compile = () => {
-    // The button is about to be replaced; keep the keyboard here so y and n work
-    root.current?.focus({ preventScroll: true });
+    // Safari gives a button no keyboard when a mouse presses it
+    if (!root.current?.contains(document.activeElement)) hold();
     setShown(0);
     setWave(-1);
     setPhase("planning");
@@ -252,29 +264,24 @@ export default function Compile() {
       </div>
 
       <div className="cp-keys">
-        {phase === "asking" ? (
-          <>
-            <button type="button" className="btn-primary" onClick={() => answer(true)}>
-              <kbd>y</kbd> Run it
-            </button>
-            <button type="button" className="btn-secondary" onClick={() => answer(false)}>
-              <kbd>n</kbd> Stop
-            </button>
-          </>
-        ) : (
+        {/* One button all the time, whatever it says: a new one would not have the keyboard */}
+        <BusyButton
+          className="btn-primary"
+          busy={phase === "planning" || phase === "running"}
+          onClick={() => (asking ? answer(true) : compile())}
+        >
+          {asking && <kbd>y</kbd>} {PRESS[phase]}
+        </BusyButton>
+        {asking && (
           <button
             type="button"
-            className="btn-primary"
-            disabled={phase === "planning" || phase === "running"}
-            onClick={compile}
+            className="btn-secondary"
+            onClick={() => {
+              hold(); // this button goes away
+              answer(false);
+            }}
           >
-            {phase === "done" || phase === "stopped"
-              ? "Compile again"
-              : phase === "planning"
-                ? "Compiling…"
-                : phase === "running"
-                  ? "Running…"
-                  : "Compile"}
+            <kbd>n</kbd> Stop
           </button>
         )}
       </div>

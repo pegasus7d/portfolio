@@ -11,7 +11,7 @@
   position: relative;
   z-index: 1;
 }
-/* The chosen tab empties as its time runs out */
+/* The chosen tab empties as its time runs out. --stay and --hurry come from Showcase.tsx, which turns the card. */
 .sw-tabs i {
   position: absolute;
   inset: 0;
@@ -20,10 +20,10 @@
   transform-origin: 0 50%;
 }
 .sw[data-running] .sw-tabs [aria-pressed="true"] i {
-  animation: sw-time 8s linear forwards;
+  animation: sw-time var(--stay) linear forwards;
 }
 [data-trip-on] .sw[data-running] .sw-tabs [aria-pressed="true"] i {
-  animation-duration: 4.4s;
+  animation-duration: var(--hurry);
 }
 @keyframes sw-time {
   to {
@@ -141,6 +141,7 @@
 .more-work + .more-work {
   margin-top: var(--spacing-2);
 }
+/* important: for less motion, over every state above */
 @media (prefers-reduced-motion: reduce) {
   .sw article,
   .sw-tabs i {

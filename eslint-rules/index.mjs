@@ -579,6 +579,11 @@ export const rules = {
         "It keeps running after the part has left the page. The map's animations leaked like this until cd89a05.",
         "{{fix}}",
       ),
+      goesOn: say(
+        "This effect starts {{name}} and does not stop it.",
+        "useTimer stops only when the part leaves the page. When the effect ends before that, because something left the screen or was switched off, the timer goes on and changes what nobody watches any more.",
+        "Give back the way to stop it from the effect: return {{name}}.stop;",
+      ),
     },
     (context) => {
       const text = (n) => context.sourceCode.getText(n),
@@ -654,6 +659,25 @@ export const rules = {
         if (loop?.type === "CallExpression" && nameOf(loop.callee) === "forEach") names.push(text(loop.callee.object));
         return names;
       };
+      /** A timer from useTimer() that an effect starts has to end with that effect, not only with the part */
+      const startsShared = ({ callee }) => {
+        if (!["start", "once"].includes(nameOf(callee)) || bare(callee.object)?.type !== "Identifier") return;
+        const name = callee.object.name;
+        let from;
+        for (let s = context.sourceCode.getScope(callee); s && !from; s = s.upper)
+          from = s.set.get(name)?.defs[0]?.node;
+        if (from?.type !== "VariableDeclarator" || nameOf(from.init?.callee) !== "useTimer") return;
+        for (let f = around(callee); f; f = around(f)) {
+          const hook = f.parent.type === "CallExpression" ? (nameOf(f.parent.callee) ?? "") : "";
+          if (!/^use[A-Z]/.test(hook) || hook === "useCallback") continue;
+          let ends = false;
+          own(f, (n) => {
+            if (n.type === "ReturnStatement" && n.argument && text(n.argument).includes(`${name}.stop`)) ends = true;
+          });
+          if (!ends) context.report({ node: callee, messageId: "goesOn", data: { name } });
+          return;
+        }
+      };
       /** Next.js runs this one file once per page. What it listens for outside any function lasts as long as the page, on purpose. */
       const forLife = (node) => /(^|\/)instrumentation-client\.ts$/.test(context.filename) && !around(node);
       return {
@@ -664,6 +688,7 @@ export const rules = {
         CallExpression(node) {
           const f = nameOf(node.callee),
             on = node.callee.type === "MemberExpression" ? text(node.callee.object) : "";
+          startsShared(node);
           if (Object.hasOwn(UNDO, f)) {
             const maker = around(node),
               promise = maker?.parent?.type === "NewExpression" && nameOf(maker.parent.callee) === "Promise";
@@ -742,34 +767,44 @@ export const rules = {
   "shared-effect": rule(
     {
       own: say(
-        "This component has its own {{what}}.",
+        "This {{part}} has its own {{what}}.",
         "There were 13 copies of the same observer and 6 of the same timer until c450df9, each with its own way to stop. A repair in one never reached the others.",
         "Use {{hook}}. If it has to measure or move things in its own way, make it an engine: a plain .ts file that returns the way to stop it, like components/demos/cables.ts.",
       ),
     },
     (context) => {
-      if (!/\.(t|j)sx$/.test(context.filename)) return {};
+      const isHook = /\/hooks\/use\w+\.ts$/.test(context.filename);
+      if (context.filename.endsWith("/hooks/useTimer.ts") || !(isHook || /\.(t|j)sx$/.test(context.filename)))
+        return {};
       const HOOKS = {
         IntersectionObserver:
           "useInView to know whether something is in view, or useWhileInView to start and stop something. Both are in @/hooks/useInView",
         ResizeObserver: "useWidth from @/hooks/useWidth",
         setInterval:
           "useTimer from @/hooks/useTimer: timer.start(ms, tick). It stops by itself when the part leaves the page",
+        setTimeout:
+          "useTimer from @/hooks/useTimer: timer.once(ms, then). It stops by itself when the part leaves the page",
         scroll: "useScroll from @/hooks/useScroll",
         resize: "useScroll from @/hooks/useScroll, which also follows the size of the window",
       };
       const tell = (node, key, what = key) => {
         if (Object.hasOwn(HOOKS, key ?? ""))
-          context.report({ node, messageId: "own", data: { what, hook: HOOKS[key] } });
+          context.report({
+            node,
+            messageId: "own",
+            data: { what, hook: HOOKS[key], part: isHook ? "hook" : "component" },
+          });
       };
       return {
         NewExpression(node) {
-          tell(node, nameOf(node.callee));
+          // The hooks are where the observers live
+          if (!isHook) tell(node, nameOf(node.callee));
         },
         CallExpression(node) {
           const f = nameOf(node.callee),
             type = node.arguments[0]?.value;
-          if (f === "setInterval") tell(node, f);
+          if (f === "setInterval" || f === "setTimeout") tell(node, f);
+          if (isHook) return;
           if (f === "addEventListener" && ["scroll", "resize"].includes(type)) tell(node, type, `${type} listener`);
         },
       };

@@ -1,4 +1,5 @@
 import type { Filled } from "@/lib/list";
+import { FACTS } from "@/lib/facts";
 
 /** What a recruiter might be hiring for, and the skills that go with it */
 export const ROLES: Filled<{ name: string; needs: string[] }> = [
@@ -55,7 +56,7 @@ const WHY: Partial<Record<string, Partial<Record<string, string>>>> = {
   },
   "usage-insights": {
     Java: "The server behind the numbers.",
-    React: "The dashboard that 10 customers use.",
+    React: `The dashboard that ${FACTS.customers} customers use.`,
     ECharts: "Draws the charts.",
     Redis: "Keeps signing in quick.",
     DuckDB: "Reads data brought in from Google Sheets.",

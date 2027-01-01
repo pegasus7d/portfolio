@@ -7,13 +7,13 @@ import FirstWords from "@/components/projects/FirstWords";
 import SystemDiagram from "@/components/projects/SystemDiagram";
 import Demo, { SkillsDemo } from "@/components/demos";
 import { hasDemo } from "@/components/demos/slugs";
+import Fold from "@/components/ui/Fold";
 import Chapters from "@/components/play/Chapters";
 import Proof from "@/components/play/Proof";
 import Story from "@/components/play/Story";
 import FilmStory from "@/components/story";
 import { getAllProjects, getProjectBySlug, getProjectSlugs } from "@/lib/content";
 import { shared } from "@/lib/site";
-import "@/components/ui/full-story.css";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -132,10 +132,9 @@ export default async function ProjectPage({ params }: Props) {
       <div className="mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6">
         <div className="prose-custom mt-10 max-w-3xl" dangerouslySetInnerHTML={{ __html: short }} />
         {long && (
-          <details className="full-story mt-6">
-            <summary>Read the full story</summary>
+          <Fold look="words" title="Read the full story" className="mt-6">
             <div className="prose-custom mt-4 max-w-3xl" dangerouslySetInnerHTML={{ __html: long }} />
-          </details>
+          </Fold>
         )}
 
         {next && (

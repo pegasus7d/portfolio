@@ -71,12 +71,12 @@ Every 3D scene ends with `clear(scene)` and then `renderer.dispose()`.
 | --- | --- |
 | Is it on the screen? | `useInView` |
 | Start when it comes into view, stop when it leaves | `useWhileInView`, in `hooks/useInView.ts` |
-| Something every few moments | `useTimer`: `start(ms, tick)`, `stop()` |
+| Something every few moments, or once after a while | `useTimer`: `start(ms, tick)`, `once(ms, then)`, `stop()` |
 | How wide is it? | `useWidth` |
 | Follow the scroll or the window size | `useScroll` |
 | Let the old content fade out before the new one comes | `useTurn` |
 | Move, measure or draw in its own way | An engine in a `.ts` file, started in one effect |
-| Wait once, or listen to a key | `useEffect` by hand, with a list and a way to stop |
+| Listen to a key | `useEffect` by hand, with a list and a way to stop |
 
 **Scroll scenes.** What is visible follows from where the page is. An animation that holds on to elements goes on
 moving the old ones after React has swapped them. Write numbers on the section and let the styles read them, like
@@ -90,7 +90,7 @@ page has to be complete without it. A weak device gets that mark before the firs
 asks in CSS, `body:has(.world[data-world="flat"])`, and never `useWorldMode()`. Everything after the map loads later, in `world/night.ts`: keep it out of `world/world.ts`.
 
 **For everyone.** The words of a page come with the page: no `loading.tsx` and no `next/dynamic` around words, or someone without scripts sees
-nothing. A button that is busy gets `aria-disabled`, not `disabled`, because the browser takes the keyboard away from a disabled one. What turns by
+nothing. A button that is busy is `<BusyButton busy={…}>`, never `disabled`: the browser takes the keyboard away from a disabled one. What turns by
 itself stops when the keyboard goes inside. There is one resume, `components/resume/Resume.tsx`; a link only asks for it with `tell()`.
 The place of the reader is kept with the address in `components/journey/follow.ts`, so Back returns to it.
 
@@ -172,6 +172,16 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | One library for movement: GSAP, with CSS and `lib/spring.ts` beside it | `one-motion-library` |
 | Only `lib/scroll.ts` scrolls the page | `one-scroller` |
 | One row for choosing one of several: `<Choices>` | `one-choice-row` |
+| My name, email, LinkedIn and GitHub come from `lib/address.ts` | `one-address`, `one-home.test.ts` |
+| A number about my work that is told twice comes from `lib/facts.ts`, and the texts and the resume say the same | `one-fact`, `one-home.test.ts` |
+| A time that a scene uses twice has a name at its top, such as `--step`. A time that code and styles share: the code hands it over, as `Showcase.tsx` does | `one-rhythm`, `one-home.test.ts` |
+| A screen size is one of the list in `lib/screens.ts`, in styles and in `matchMedia` | `named-screen` |
+| A paint that two things in the 3D world wear is in `world/paints.ts`, a colour of the page for where no style can be read in `lib/site.ts` | `one-paint`, `one-home.test.ts` |
+| One name for one value, and a variable gets its first value once | `one-name`, `real-variable` |
+| `!important` only with a reason above it: `/* important: … */` | `important-reason` |
+| No file grows without an end: 400 lines of code, 600 of styles, and a ceiling of its own for seven older ones | `file-size`, `scripts/health/limits.json` |
+| A busy button keeps the keyboard: `<BusyButton>` | `busy-button` |
+| One part for what is folded away: `<Fold>` | `one-fold` |
 | Links to a section are `/#about`; no long dashes, no "Click", no old names in the words | `section-links`, `house-words`, `links.e2e.ts` |
 | One form for all files, and nothing kept out of it | `bun run format:check`, the commit hook, `bun run honest` |
 | Nothing unused, nothing twice, no name in a text that leads nowhere | `bun run dead`, `bun run twice` |
@@ -222,8 +232,8 @@ and no more: the scale, names by use, and a component's own variables where it r
 By hand is right for 0, 1px lines, percentages, widths and heights, loops, waits, and a negative margin that centres
 something: half the width or height in the same rule. A part of a colour is `color-mix(in srgb, var(--gold) 30%, transparent)`. Another value in a drawing needs a reason
 above it: `/* by hand: the paint of the lighthouse */`. The same goes for a size in em, and a colour with a name of its own needs
-a comment that says what it is for. Media queries cannot read variables: use 360, 640, 768, 1024 or
-1280, and one less for `max-width`. `bun run lint:fix` writes the names for you.
+a comment that says what it is for. Media queries cannot read variables:
+type a condition from `lib/screens.ts`. `bun run lint:fix` writes the names for you.
 
 **How to find dead code.** Run `bun run dead`. It takes about two seconds, changes nothing, and is part of `bun run check`.
 The first line is the verdict. Below it are short lists with file and line, and what to do: files, functions, types, packages,
@@ -286,7 +296,7 @@ a check for less motion, "is it on screen yet": it is probably there. `bun run t
 places, and the shared one to use if there is one.
 
 - New or changed in `lib/`, `hooks/` or `components/ui/`? Write one sentence above it, then run `bun run twice --write` and commit the list.
-- One way for each job: a row where one is chosen is `<Choices>`, a line that fills up is `<Track>`, a fold is `<details className="fold">` with `components/ui/fold.css`.
+- One way for each job: a row where one is chosen is `<Choices>`, a line that fills up is `<Track>`, what is folded away is `<Fold>`.
   Scrolling is in `lib/scroll.ts`, and "one step nearer to the goal" or "between 0 and 1" in `lib/smooth.ts`.
 - After a merge conflict in `docs/SHARED.md`, do not repair it by hand: run the same command.
 - Two that are alike by chance, or on purpose? Add both to `scripts/twice/known.mjs`, with the reason.

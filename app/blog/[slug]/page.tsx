@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { shortDate } from "@/lib/date";
+import Fold from "@/components/ui/Fold";
 import PageBar from "@/components/layout/PageBar";
 import Ideas from "@/components/play/Ideas";
 import PostDemo from "@/components/demos/Posts";
 import { getAllPosts, getPostBySlug, getPostSlugs } from "@/lib/content";
 import { shared } from "@/lib/site";
-import "@/components/ui/full-story.css";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -60,10 +60,9 @@ export default async function BlogPost({ params }: Props) {
         </div>
 
         {post.ideas && <Ideas ideas={post.ideas} />}
-        <details className="full-story mt-6">
-          <summary>Read the technical version</summary>
+        <Fold look="words" title="Read the technical version" className="mt-6">
           <div className="prose-custom mt-4" dangerouslySetInnerHTML={{ __html: post.html }} />
-        </details>
+        </Fold>
       </article>
     </div>
   );
