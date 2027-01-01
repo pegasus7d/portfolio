@@ -600,10 +600,13 @@
       animation-timeline: --scene-in;
       animation-range: entry 24svh entry 42svh;
     }
-    /* The camera leaves the map late, so this title waits a little longer */
+    /* The way to these two is long, so their titles wait until the sea is calm behind them */
+    body:has(.world:not([data-world="flat"])) :is(.sw, .hb) :is(.scene > *, .sw-tabs) {
+      animation-range: entry 40svh entry 56svh;
+    }
     @media (min-width: 768px) {
       body:has(.world:not([data-world="flat"])) .sw :is(.scene > *, .sw-tabs, article) {
-        animation-range: entry 36svh entry 52svh;
+        animation-range: entry 46svh entry 62svh;
       }
     }
   }

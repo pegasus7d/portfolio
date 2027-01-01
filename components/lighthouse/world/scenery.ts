@@ -133,7 +133,9 @@ export function buildSea(u: Shared, shore: Float32Array) {
         vec3 body=mix(deep, mix(vec3(.012,.052,.060),vec3(.10,.17,.17),uDawn), shallow*.8);
         vec3 c=mix(body,mir,clamp(fres,0.,1.));
         // Moon or sun glitter
-        float g=max(dot(rf,uSun),0.); c+=mix(vec3(.55,.70,.90)*pow(g,240.)*1.6, vec3(3.,1.45,.55)*(pow(g,120.)*1.5+pow(g,16.)*.10), uDawn);
+        float g=max(dot(rf,uSun),0.);
+        // From high up the whole road of the moon lies in the picture at once, and would be a white hole in the night
+        float high=smoothstep(40.,160.,cameraPosition.y); c+=mix(vec3(.55,.70,.90)*pow(g,240.)*mix(1.6,.05,high), vec3(3.,1.45,.55)*(pow(g,120.)*1.5+pow(g,16.)*.10), uDawn);
         // The lamp seen in the water, and the pool of light under each beam
         vec3 L=normalize(uLamp-vP); c+=uWarm*pow(max(dot(rf,L),0.),260.)*2.4*uPool*mix(1.,.12,uDawn);
         c+=uWarm*beamOn(vP)*uPool*(.020+.10*w0*w0*.25+.30*pow(max(dot(rf,L),0.),7.));

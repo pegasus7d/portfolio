@@ -595,4 +595,32 @@ export const MISTAKES = [
     to: "(metres > NEAR ? 1 : 0)",
     test: "logic",
   },
+  {
+    name: "the camera throws its view around on the way down from the map",
+    file: "components/lighthouse/world/way.ts",
+    from: "up = MathUtils.lerp(from.up, to.up, f),",
+    to: "up = MathUtils.lerp(from.up, to.up, 1 - (1 - f) ** 4),",
+    test: "logic",
+  },
+  {
+    name: "the stars of the night stand still",
+    file: "components/lighthouse/world/extras/hours.ts",
+    from: "(hour - 24) * 1.0027",
+    to: "0",
+    test: "logic",
+  },
+  {
+    name: "something extra in the night is still drawn when it is switched off",
+    file: "components/lighthouse/world/extras/storm.ts",
+    from: "group.visible = now > 0;",
+    to: "",
+    test: "logic",
+  },
+  {
+    name: "the birds have flown past before anybody is there",
+    file: "components/lighthouse/world/extras/flock.ts",
+    from: "else since.value = 0;",
+    to: "else since.value += 1;",
+    test: "logic",
+  },
 ];

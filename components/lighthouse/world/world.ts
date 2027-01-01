@@ -25,6 +25,7 @@ import { buildBirds, buildBoat, buildMist, halo } from "./life";
 import { slices } from "./breathe";
 import { clear } from "./clear";
 import { buildLightning, swell } from "./weather";
+import { around, boatAt, cameraAt } from "./way";
 import { LOOKOUT, STATIONS, inHarbour, seenFrom, spot } from "./places";
 import type { Night } from "./night";
 import type { Extra } from "./extras";
@@ -331,14 +332,16 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     }
     const i = Math.min(Math.floor(at), last - 1);
     // Hold still where there are words, travel in between
+    // The head turns first and the body follows, as people do
     // Except at the very start, where the camera sets off with the first bit of scrolling: standing still there feels broken.
     const s = Math.min(1, (at - i) / 0.8),
-      f = i === 0 ? 0.5 * s + 2 * s ** 2 - 1.5 * s ** 3 : smooth(0.2, 0.8, at - i);
+      f = i === 0 ? 0.5 * s + 2 * s ** 2 - 1.5 * s ** 3 : smooth(0.24, 0.84, at - i),
+      look = i === 0 ? f : smooth(0.16, 0.74, at - i);
     const k = (i + f) / last;
     const tall = width < height,
       paths = tall ? upright : wide;
     paths.from.getPoint(k, camera.position);
-    paths.to.getPoint(k, target);
+    paths.to.getPoint((i + look) / last, target);
     if (tall)
       camera.position
         .sub(target)
@@ -448,12 +451,10 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   /** Puts the camera where it stands for a place in the night */
   const stand = (place: number) => {
     const i = Math.min(SUNRISE - 1, Math.floor(place)),
-      f = smooth(0, 1, place - i),
+      f = cameraAt(place - i),
       from = rest(i),
       to = rest(i + 1),
-      p = mixed(from, to, f);
-    // Coming down from the map, the view lifts to the horizon early. Straight down there is only dark water to see.
-    if (i === MAP) p.pitch = MathUtils.lerp(from.pitch, to.pitch, 1 - (1 - f) ** 2.6);
+      p = { ...mixed(from, to, f), ...around(LAMP_Y, from, to, f) };
     spot(p.angle, p.far, p.high, camera.position);
     camera.rotation.set(up(p.pitch), up(p.yaw), 0, "YXZ");
     camera.fov = p.lens;
@@ -513,7 +514,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     next = new Vector3();
   const voyage = ({ boat: ship }: Night, place: number, seconds: number, step: number) => {
     const i = Math.min(SUNRISE - 1, Math.floor(place)),
-      f = smooth(0, 1, place - i);
+      f = boatAt(place - i);
     const home = { x: world.route.x, z: world.route.z };
     // From above the angle of a boat close to the island means little, so the first leg starts from the chart's last port
     const here = bearing();
@@ -646,6 +647,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       height = h;
       renderer.setPixelRatio(ratio);
       renderer.setSize(w, h, false);
+      renderer.getDrawingBufferSize(u.uRes.value);
       camera.aspect = w / h;
       settle();
     },
@@ -669,6 +671,11 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
         // The viewer is at sea as well
         camera.position.y += swell(u, camera.position.x, camera.position.z) * 0.45;
         camera.rotation.z += Math.sin(seconds * 0.62) * 0.014 * storm;
+      }
+      if (place > HARBOUR && place < STORM) {
+        // The first gust leans on the boat before the rain is there
+        const gust = place - HARBOUR - 0.12;
+        camera.rotation.z -= 0.022 * smooth(0, 0.1, gust) * (1 - smooth(0.1, 0.34, gust));
       }
 
       if (world.reading > 0) besideThePaper(world.reading);
@@ -791,7 +798,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
         }
       }
       turnSky(hourAt(world.progress, place), u.uTurn.value);
-      const now = { place, progress: world.progress, seconds, storm, boat: night?.boat.rock };
+      const now = { place, progress: world.progress, seconds, storm, boat: night?.boat.rock, free: rooms[STORM] };
       extras.forEach((e, i) => {
         const goal = extras.length - i <= world.extras ? 1 : 0;
         e.much = Math.abs(goal - e.much) < 0.01 ? goal : nearer(e.much, goal, 2.5, step);
