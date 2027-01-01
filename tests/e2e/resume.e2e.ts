@@ -36,6 +36,27 @@ test("the resume keeps the keyboard inside and gives it back", async ({ page }) 
   await keyboardStaysInside(page, page.locator("header").getByRole("link", { name: "Resume", exact: true }));
 });
 
+test("the keyboard comes back also when the link shows itself only a moment after the resume is closed", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const link = page.locator("header").getByRole("link", { name: "Resume", exact: true });
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Resume" })).toBeVisible();
+  // Like the chest, which is out of the picture for a few frames while the browser steps back in its history
+  await link.evaluate((el: HTMLElement) => {
+    el.style.visibility = "hidden";
+    const showSoon = () => {
+      el.style.visibility = "";
+      el.animate({ visibility: ["hidden", "hidden"] }, 70);
+    };
+    addEventListener("popstate", showSoon, { once: true });
+  });
+  await page.keyboard.press("Escape");
+  await expect(link, "The link came back into the picture, but the keyboard did not go to it").toBeFocused();
+});
+
 test("a press beside the paper closes the resume, a press on it does not", async ({ page }) => {
   await page.goto("/blog");
   await page.locator("header").getByRole("link", { name: "Resume", exact: true }).click();
