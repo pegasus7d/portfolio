@@ -99,8 +99,8 @@ export default defineConfig([
       // The texts of the site
       files: ["content/**/*.md"],
       languageOptions: { parser: plainText },
-      plugins: { house: { rules } },
-      rules: { "house/house-words": "error" },
+      plugins: { house: { rules: { ...rules, ...oneHomeRules } } },
+      rules: { "house/house-words": "error", "house/one-fact": "error" },
     },
     { linterOptions: { reportUnusedDisableDirectives: "error" } },
   ]),

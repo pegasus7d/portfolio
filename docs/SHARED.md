@@ -39,6 +39,7 @@ words are the comment above each function. Something shared that is missing here
 | `agreed` | Gives the fields back with their type, or stops with every problem in the file | `lib/contract.ts` |
 | `shortDate` | One way to write a date everywhere: 1 Mar 2026 | `lib/date.ts` |
 | `enter` | Hides the parts of an element, and brings them in one after another as soon as it comes on screen. | `lib/entrance.ts` |
+| `FACTS` | Facts about my work that are told in more than one place. | `lib/facts.ts` |
 | `inter` | Fonts live in the project, so a build never has to download them. | `lib/fonts.ts` |
 | `jetbrainsMono` |  | `lib/fonts.ts` |
 | `whenMotionAllowed` | For a scene with many steps, like FilmStory.tsx. | `lib/gsap.ts` |

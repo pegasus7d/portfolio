@@ -110,6 +110,7 @@
    "house/no-zero-shown": "",
    "house/one-address": "",
    "house/one-choice-row": "",
+   "house/one-fact": "",
    "house/one-motion-library": "",
    "house/one-picture-part": "",
    "house/one-scroller": "",
@@ -186,7 +187,8 @@
    "@typescript-eslint/ban-ts-comment": "[{\"ts-nocheck\":true,\"ts-ignore\":true,\"ts-expect-error\":true}]"
   },
   "texts": {
-   "house/house-words": ""
+   "house/house-words": "",
+   "house/one-fact": ""
   },
   "scripts": {
    "@next/next/inline-script-id": "",
@@ -295,6 +297,7 @@
    "house/no-zero-shown": "",
    "house/one-address": "",
    "house/one-choice-row": "",
+   "house/one-fact": "",
    "house/one-motion-library": "",
    "house/one-picture-part": "",
    "house/one-scroller": "",

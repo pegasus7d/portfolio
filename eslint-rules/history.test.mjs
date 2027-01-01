@@ -140,11 +140,19 @@ const CASES = [
   ["one-address", "ded30c0", "components/layout/Footer.tsx", "My addresses, typed a second time", "added", "today"],
   ["one-address", "ded30c0", "components/sections/Contact.tsx", "And a third time", "added", "today"],
   ["one-address", "ded30c0", "lib/jsonld.ts", "And for search engines", "added", "today"],
+  ["one-fact", "9f006ad", "content/projects/integrations.md", "15 apps here, 28 on the home page", "added", "today"],
 ];
 
 /** [rule, file name, how many problems, wrong, right] */
 const SMALL = [
   // One home for each value: eslint-rules/one-home.mjs
+  [
+    "one-fact",
+    "check.md",
+    6,
+    '27 built-in integrations, and 719 commits for 11 enterprise customers\n\n- { label: "Finding a user", before: 200, after: 55, from: "210 ms", to: "50 ms" }\n\nIdle 30% less, builds take 10 minutes instead of 32',
+    '28 built-in integrations, 2 connections\n\n- { label: "Time", before: 100, after: 65, from: "100%", to: "65%" }\n\nIt went from 9 to 5 ms',
+  ],
   [
     "one-address",
     "check.tsx",
@@ -582,7 +590,12 @@ const count = (name, file, text) => {
         ...only,
       }
     : file.endsWith(".md")
-      ? { files: ["**/*.md"], languageOptions: { parser: plainText }, plugins: { house: { rules } }, ...only }
+      ? {
+          files: ["**/*.md"],
+          languageOptions: { parser: plainText },
+          plugins: { house: { rules: { ...rules, ...oneHomeRules } } },
+          ...only,
+        }
       : {
           files: ["**/*.{ts,tsx}"],
           languageOptions: {

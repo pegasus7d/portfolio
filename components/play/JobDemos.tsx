@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
+import { FACTS } from "@/lib/facts";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { share } from "@/lib/smooth";
@@ -30,8 +31,8 @@ function useAuto(auto: boolean, start: () => void | (() => void)) {
 }
 
 /** Milliseconds for one slow search, before and after: the p99 in the resume */
-const BEFORE = 210,
-  AFTER = 55,
+const BEFORE = FACTS.lookupBefore,
+  AFTER = FACTS.lookupAfter,
   MOST = 100;
 /** What a fifth of a second means once many people are waiting */
 function Lookup({ auto }: DemoProps) {
@@ -100,7 +101,7 @@ function Scale({ auto }: DemoProps) {
     });
     return timer.stop;
   });
-  const workers = Math.max(1, Math.min(5, Math.ceil(jobs / 4)));
+  const workers = Math.max(1, Math.min(FACTS.workers, Math.ceil(jobs / 4)));
   return (
     <div className="jb">
       <div className="jb-jobs" aria-hidden="true">
@@ -109,7 +110,7 @@ function Scale({ auto }: DemoProps) {
         ))}
       </div>
       <div className="jb-workers" aria-hidden="true">
-        {Array.from({ length: 5 }, (_, i) => (
+        {Array.from({ length: FACTS.workers }, (_, i) => (
           <span key={i} data-on={i < workers || undefined}>
             <i />
           </span>

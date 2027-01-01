@@ -1,13 +1,14 @@
 import { ImageResponse } from "next/og";
+import { FACTS } from "@/lib/facts";
 
 export const alt = "Debayan Biswas, backend engineer specialized in AI systems and integrations";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const RESULTS = [
-  ["210 to 55 ms", "p99 lookup latency"],
-  ["10", "enterprise customers"],
-  ["104", "LLM tests, 5 providers"],
+  [`${FACTS.lookupBefore} to ${FACTS.lookupAfter} ms`, "p99 lookup latency"],
+  [String(FACTS.customers), "enterprise customers"],
+  [String(FACTS.tests), `LLM tests, ${FACTS.providers} providers`],
 ];
 
 /** The picture shown when a link to the site is shared. */

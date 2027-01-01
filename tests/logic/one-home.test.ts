@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import resume from "@/components/resume/resume.json";
+import { factsIn } from "@/eslint-rules/one-home.mjs";
 import { EMAIL, GITHUB, LINKEDIN, plainAddress } from "@/lib/address";
+import { FACTS } from "@/lib/facts";
 
 /** Values that also stand in a file which cannot read them from their home: the resume and the texts */
 
@@ -23,4 +25,14 @@ test("every project on GitHub is in my own account", () => {
 test("an address is shown without https:// and www.", () => {
   expect(plainAddress("https://www.example.com/me")).toBe("example.com/me");
   expect(plainAddress("https://example.com")).toBe("example.com");
+});
+test("the resume tells the same facts as the page, and every fact is found in the resume or in content/", () => {
+  const texts = ["projects", "blog"].flatMap((kind) =>
+    readdirSync(`content/${kind}`).map((f) => readFileSync(`content/${kind}/${f}`, "utf8")),
+  );
+  const inResume = factsIn(JSON.stringify(resume).replaceAll("**", ""));
+  for (const { all, said, real } of inResume) expect(said, `The resume says "${all}". Compare lib/facts.ts`).toBe(real);
+  const found = new Set([...inResume, ...factsIn(texts.join("\n"))].map((f) => f.name));
+  // A fact that nobody finds any more is compared with nothing: teach TOLD in eslint-rules/one-home.mjs the new words
+  expect([...found].sort()).toEqual(Object.keys(FACTS).sort());
 });
