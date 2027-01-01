@@ -143,12 +143,14 @@
   .ab-words {
     --high: max(44rem, min(100svh, 62.5vw));
   }
+  /* Starts behind the menu, so the lamp of the lighthouse stands free below it */
   .ab-scene {
-    mask-image: linear-gradient(black 88%, transparent);
+    height: calc(var(--high) + 2.5rem);
+    mask-image: linear-gradient(transparent 2.5rem, black 5rem, black 88%, transparent);
   }
   /* As large as it has to be to fill the scene, so a place on it is always the same place in the picture */
   .ab-frame {
-    inset: 50% auto auto 50%;
+    inset: calc(50% + 1.25rem) auto auto 50%;
     width: max(100%, var(--high) * 1.6);
     aspect-ratio: 1.6;
     transform: translate(-50%, -50%);
