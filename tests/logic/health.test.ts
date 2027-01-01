@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import { covered, measured, packages, rules, tests, twice, verdict } from "@/scripts/health/read.mjs";
+import { covered, measured, packages, rules, slowest, tests, twice, verdict } from "@/scripts/health/read.mjs";
 
 /** A health screen that says Good when something is wrong is worse than none */
-const half = { percent: 80, lines: 100, files: [{ ran: 0 }, { ran: 80 }] };
+const most = { percent: 98, lines: 100, files: [{ file: "lib/a.ts", missed: [] }, { file: "lib/b.ts", missed: [3, 7] }] };
 
 test("a check that could not run is broken, never good", () => {
   expect(tests(false, "command not found", "bun run test").word).toBe("Broken");
@@ -20,9 +20,16 @@ test("the number of tests is read from both test programs", () => {
   expect(tests(false, "  2 failed\n  105 passed (50s)", "x").says).toBe("2 of 107 failed");
   expect(tests(true, "  2 skipped\n  105 passed (50s)", "x").word).toBe("Look at this");
 });
-test("coverage may wobble, but not fall", () => {
-  expect(covered(half, 80.9).word).toBe("Good");
-  expect(covered(half, 81.1)).toMatchObject({ word: "Broken", says: "80% of 100 lines ran, 1 file never. It was 81.1%" });
+test("the slowest tests come first, in seconds", () => {
+  const said = "  ✓  1 [flat] › tests/e2e/a.e2e.ts:3:1 › opens (900ms)\n  ✓  2 [3d] › tests/e2e/b.e2e.ts:9:1 › sails (1.2m)\n  ✓  3 [flat] › tests/e2e/a.e2e.ts:7:1 › closes (4.5s)\n";
+  expect(slowest(said)).toEqual([{ name: "b.e2e.ts:9:1 › sails", seconds: 72 }, { name: "a.e2e.ts:7:1 › closes", seconds: 4.5 }, { name: "a.e2e.ts:3:1 › opens", seconds: 0.9 }]);
+});
+test("one line without a test is enough to stop, and it is named", () => {
+  expect(covered(most, 98).word).toBe("Good");
+  const less = covered(most, 98.1);
+  expect(less).toMatchObject({ word: "Broken", says: "2 lines without a test, 98% of 100 ran instead of 98.1%" });
+  expect(less.fix).toContain("lib/b.ts:3,7.");
+  expect(less.fix).not.toContain("lib/a.ts");
 });
 test("no answer from the internet is not the same as no problems", () => {
   expect(packages("error: could not connect")).toBeUndefined();

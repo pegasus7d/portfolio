@@ -1,4 +1,5 @@
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import { basename, join } from "node:path";
 import { expect, test as plain } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { noteTroubles } from "@/scripts/troubles.mjs";
@@ -28,16 +29,18 @@ export interface Visitor {
 export const test = plain.extend<Visitor & { troubles: string[] }>({
   device: ["weak", { option: true }],
   offerTrip: [false, { option: true }],
-  troubles: [async ({ page, device, offerTrip, javaScriptEnabled }, run, { testId }) => {
+  troubles: [async ({ page, device, offerTrip, javaScriptEnabled }, run, { testId, file }) => {
     const troubles: string[] = [];
     noteTroubles(page, troubles);
+    // Our server takes five reports a minute from one visitor, and every test is another visitor
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": testId });
     await page.addInitScript(({ memory, quiet }) => {
       Object.defineProperty(navigator, "hardwareConcurrency", { value: 8 });
       Object.defineProperty(navigator, "deviceMemory", { value: memory });
       if (quiet) sessionStorage.setItem("trip-offered", "1");
     }, { memory: device === "weak" ? 2 : 8, quiet: !offerTrip });
     // Without scripts no line can run, and the browser refuses to count
-    if (javaScriptEnabled) await noteWhatRan(page, testId, () => run(troubles)); else await run(troubles);
+    if (javaScriptEnabled) await noteWhatRan(page, `${basename(file, ".ts")}.${testId}`, () => run(troubles)); else await run(troubles);
     expect(troubles, "The page reported problems. A visitor may see something broken. Open the page and read the console.").toEqual([]);
   }, { auto: true }],
 });
@@ -119,6 +122,32 @@ export const readDown = (page: Page) => page.evaluate(async () => {
 });
 /** Goes to the top of the page at once */
 export const backToTop = (page: Page) => page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+
+/**
+ * The code that holds these words never arrives, as with a bad connection. Gives back the way to let it through again,
+ * and how often it was lost. With `late` it waits for that way instead.
+ */
+export async function loseTheCode(page: Page, words: string, late = false) {
+  const files = readdirSync(".next/static", { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".js") && readFileSync(join(".next/static", file), "utf8").includes(words)).map((file) => basename(file));
+  if (!files.length) throw new Error(`No built file holds "${words}", so nothing can be lost. Choose other words from that part.`);
+  let lost = 0, off = false, open = () => {};
+  const opened = new Promise<void>((done) => { open = done; });
+  await page.route((url) => files.includes(basename(decodeURIComponent(url.pathname))), async (route) => {
+    if (off) return route.continue();
+    lost++;
+    if (!late) return route.abort();
+    await opened;
+    return route.continue();
+  });
+  return { back: () => { off = true; open(); }, times: () => lost };
+}
+
+/** Every frame says that it took 40 ms, as on a weak phone. Call it before opening the page. */
+export const slowFrames = (page: Page) => page.addInitScript(() => {
+  const real = window.requestAnimationFrame.bind(window);
+  let now = 0;
+  Object.assign(window, { requestAnimationFrame: (then: FrameRequestCallback) => real(() => { now = Math.max(now + 40, performance.now()); then(now); }) });
+});
 
 /** A demo with its "Play it for me" bar */
 export const demoOn = (page: Page, which = 0) => page.locator(".gd").nth(which); // by class: only some demos stand in a region with a name
