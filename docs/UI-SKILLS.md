@@ -121,22 +121,68 @@ Lesson: read the documentation of a tool from top to bottom before the first try
 
 ## An editor inside Herdr
 
-For the owner to read and change a text beside the chat. Agents edit as before.
-
-It is [File Editor](https://github.com/stefanoginella/herdr-powertools/tree/main/packages/file-editor) of the Herdr Power Tools, installed alone: copy `mods/file-editor` and `mods/editor-links` into Herdr's `mods`, merge its `keys.json`, and name `editor-links` in `link_handlers` of the layout.
+For the owner to read, change and practise beside the chat. Agents edit as before.
 
 | Keys | What they do |
 | --- | --- |
+| `⌘⌥E` | Opens and closes the editor column |
+| `⌘⌥B` | Opens and closes the browser column |
 | `⌘` + click on a path in the chat | Opens that file in the editor |
-| `⌘⇧E` | Opens the editor empty. Our own key, for the layout `main-browser` |
 | `⌘S` | Saves. Nothing is saved by itself |
 | `⌘F`, `⌘⌥F` | Find, find and replace |
+| `⌘/` | Comments a line out or in |
+| `⌥↑`, `⌥↓` | Moves a line |
 | `⌘⇧V` | Markdown, pictures and PDF as they look |
 | `⌘W` | Closes the file |
 
-Two changes of ours in its `main.js`, marked with "Changed here", so an update of the mod has to get them again: the code colours of the owner's study pages (blue words, turquoise types, orange numbers, green texts, grey comments, on `#141821`, in JetBrains Mono), and a pane made with `{ open: "/a/file" }` shows that file at once. A path that ends with a slash is a folder, and a folder shows its newest `.cpp` file. A column of the layout may hold this editor and a terminal below it, hidden, with a key for `layout.toggle`: ours is `⌘⌥E`. Not `⌘⌥D`, which macOS keeps for the Dock. Such a key has to stand in the sections `mod:file-editor` and `mod:file-editor > Input` of `keys.json` too, because the editor takes keys first.
-
 If an agent changes an open file, the new text appears. If there is unsaved text, the editor asks which one to keep.
+
+### Set it up again, step by step
+
+All paths are in `~/.config/herdr-app`. Save `keys.json` and the layout first.
+
+1. Get [File Editor](https://github.com/stefanoginella/herdr-powertools/tree/main/packages/file-editor) of the Herdr Power Tools. Copy its `mods/file-editor` and `mods/editor-links` into `mods`, then run `herdr-app check` on both.
+2. Our own layout is a copy of Herdr's: `herdr-app do layout.clone '{"name":"main","as":"main-browser"}'`.
+3. In `layouts/main-browser.json`, name both link handlers: `"link_handlers": ["cockpit-browser", "editor-links"]`.
+4. In the same file, find the row `work-body` and put this column behind `sheet`. The terminal is optional, `t7` stands for the address of a running one:
+
+   ```json
+   {
+     "id": "code",
+     "type": "column",
+     "size": { "px": 620 },
+     "min": 360,
+     "hidden": true,
+     "children": [
+       {
+         "id": "code-editor",
+         "type": "block",
+         "size": { "weight": 3 },
+         "content": { "mod": "file-editor", "props": { "tab": "side", "open": "/full/path/to/a/folder/" } }
+       },
+       { "id": "code-result", "type": "block", "size": { "weight": 1 }, "content": { "terminal": "t7" } }
+     ]
+   }
+   ```
+
+5. Merge the `keys.json` of the package into ours. Then add the two keys to three sections, because the editor takes keys before the window does:
+
+   ```json
+   {
+     "layout:main-browser": { "cmd-alt-e": "layout.toggle:code", "cmd-alt-b": "layout.toggle:web" },
+     "mod:file-editor": { "cmd-alt-e": "layout.toggle:code", "cmd-alt-b": "layout.toggle:web" },
+     "mod:file-editor > Input": { "cmd-alt-e": "layout.toggle:code", "cmd-alt-b": "layout.toggle:web" }
+   }
+   ```
+
+6. `herdr-app status` must show `"errors": []`. Press `⌘⌥E` in the chat and inside the editor.
+
+Two changes of ours in `mods/file-editor/main.js`, marked with "Changed here". An update of the mod has to get them again:
+
+- `codeColors` has the colours of the owner's study pages. Dark: words `#9db8ff`, types `#6fd6d6`, numbers `#ffb07a`, texts `#6fd3a0`, comments `#8d94a3`, all other code `#c3c6cf`, background `#141821`. The font is JetBrains Mono.
+- `props.open` shows a file at once. A path that ends with a slash is a folder, and a folder shows its newest `.cpp` file.
+
+Mistakes already made: `⌘⌥D` cannot be a key here, macOS keeps it for the Dock. A long path that breaks into two lines in a terminal cannot be clicked. A new column needs a second before `layout.show` finds it.
 
 ## Many agents on one project
 
