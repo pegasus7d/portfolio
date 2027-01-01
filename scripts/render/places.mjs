@@ -180,8 +180,20 @@ const CLEAR = {
   "command-center": {},
 };
 
+/** The keeper's room, halfway up the lighthouse. `lamp` is how strong the oil lamp burns. */
+const ROOM = {
+  lamp: 1.5,
+  eye: [-0.12, 1.5, 1.05],
+  look: [-0.38, 1.13, -1.7],
+  lens: 46,
+  focus: 2.5,
+  open: 0.004,
+  beam: [-0.5, 0.05, -0.86],
+};
+const KEEPER = { logbook: ROOM, "logbook-tall": { ...ROOM, look: [0.02, 1.2, -1.7], lens: 62 } };
+
 /** Each ship twice: wide, and the same place framed upright for phones */
-export const PLACES = Object.fromEntries(
+const DECKS = Object.fromEntries(
   Object.entries(SHIPS).flatMap(([name, { beam = DECK.beam, ...own }]) => {
     const wide = { ...DECK, beam, ship: { ...SHIP, paint: own.berth, moved: CLEAR[name], ...own } };
     return [
@@ -190,3 +202,5 @@ export const PLACES = Object.fromEntries(
     ];
   }),
 );
+
+export const PLACES = { ...DECKS, ...KEEPER };

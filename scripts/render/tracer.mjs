@@ -134,7 +134,7 @@ vec3 path(vec3 ro, vec3 rd){
     }
     if(kind==${MADE_OF.glass}){
       // Old glass with rain on it. Drops bend what is behind them, and hold a little light.
-      vec3 bend=vec3(0.); for(int k=0;k<3;k++){ float fine=k==0?16.:k==1?37.:80.; vec2 q=(Q.xy+Q.z*.7)*fine, id=floor(q); float r=h21(id+float(k)*9.); vec2 o=q-id-.5-.5*(vec2(h21(id+1.7),h21(id+5.3))-.5); o.y*=.8; float size=.10+.24*fract(r*13.); if(r>.52){ float in1=1.-dot(o,o)/(size*size); if(in1>0.) bend=vec3(o/size,sqrt(in1)); } }
+      vec3 bend=vec3(0.); bool dry=o3.y>.5; for(int k=0;k<3&&!dry;k++){ float fine=k==0?16.:k==1?37.:80.; vec2 q=(Q.xy+Q.z*.7)*fine, id=floor(q); float r=h21(id+float(k)*9.); vec2 o=q-id-.5-.5*(vec2(h21(id+1.7),h21(id+5.3))-.5); o.y*=.8; float size=.10+.24*fract(r*13.); if(r>.52){ float in1=1.-dot(o,o)/(size*size); if(in1>0.) bend=vec3(o/size,sqrt(in1)); } }
       if(bend.z>0.){ vec3 tx=normalize(cross(g,vec3(0.,1.,.001))), ty=cross(tx,g); n=normalize(g*(.35+bend.z)+tx*bend.x+ty*bend.y); rd=normalize(rd-n*.42*(1.-bend.z)*1.6); left*=.86; }
       float f=.045+.955*pow(1.-abs(dot(v,n)),5.); if(rnd()<f){ rd=reflect(-v,n); ro=p+g*.002; } else { ro=p-g*.002; left*=vec3(.93,.97,.95); }
       if(++bounce>6) break; continue;

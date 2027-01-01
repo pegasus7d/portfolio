@@ -2,6 +2,7 @@
 import { Matrix4, Vector3 } from "three";
 import { aboard } from "./aboard.mjs";
 import { gather } from "./gather.mjs";
+import { indoors } from "./indoors.mjs";
 import { live } from "./live.mjs";
 import { PLACES } from "./places.mjs";
 import { ACROSS, FRAGMENT, MOST_LAMPS, MOST_MARKS } from "./tracer.mjs";
@@ -102,7 +103,7 @@ window.build = async (name, wide, high, change = {}, before) => {
   const place = { ...PLACES[name], ...change },
     began = performance.now(),
     all = gather(),
-    scene = await aboard(all, place),
+    scene = await (place.ship ? aboard : indoors)(all, place),
     packed = all.pack(),
     lens = Math.tan((place.lens * Math.PI) / 360);
   size = [wide, high];
@@ -132,7 +133,7 @@ window.build = async (name, wide, high, change = {}, before) => {
   numbers(packed.frames, 3, "uFrames");
   picture(scene.shore, scene.shore.length, 1, gl.R32F, gl.RED, 4, "uShore");
 
-  await stencils(place.ship.marks);
+  await stencils(place.ship?.marks ?? []);
 
   if (scene.lamps.length > MOST_LAMPS)
     throw new Error(
