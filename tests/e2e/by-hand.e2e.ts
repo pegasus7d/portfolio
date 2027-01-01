@@ -271,6 +271,12 @@ test("what takes less time is done first, and a share shows what is missing", as
   const lit = (part: string) => page.locator(`.pf ${part} .pf-bit[data-on]`); // by class: squares, only drawn
   await expect(lit("[data-now]"), "80% must not look like all of it").toHaveCount(80);
   await expect(lit("dd:not([data-now])")).toHaveCount(10);
+
+  // Less waste is not quicker, so nothing runs here and nothing is done first: of a hundred squares 35 are gone
+  await page.goto("/projects/distributed-encode");
+  await expect(lit("[data-now]")).toHaveCount(65);
+  await expect(lit("dd:not([data-now])")).toHaveCount(100);
+  await expect(slices, "Only the time to set up a machine is a time").toHaveCount(2);
 });
 
 test("the story and the chapters of a project stay where the visitor puts them", async ({ page }) => {

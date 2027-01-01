@@ -120,9 +120,9 @@ export async function buildSwellLines(u: Shared, breathe: Breathe): Promise<Extr
     name: "swell",
     group: lines,
     here: ({ place, progress }) => (place > 0 ? 1 - smooth(0.1, 0.4, place) : smooth(0.84, 0.98, progress)),
-    // On an upright screen the map is smaller, and the same lines would be louder
+    // The ports and the route come first. A wide screen shows much more water around them, so there each line has to be quieter
     move: ({ tall }) => {
-      strength = tall ? 0.75 : 1;
+      strength = tall ? 0.75 : 0.6;
     },
     show(now) {
       lines.visible = now > 0;

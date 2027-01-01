@@ -91,7 +91,7 @@ export const PROJECT = group<Written<ProjectMeta>>({
         after: number,
         from: text,
         to: text,
-        shows: maybe(oneOf("time", "share", "count")),
+        shows: maybe(oneOf("time", "share", "count", "waste")),
       }),
     ),
   ),
