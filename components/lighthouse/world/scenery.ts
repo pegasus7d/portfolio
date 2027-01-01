@@ -48,13 +48,13 @@ export function buildSky(u: Shared) {
       depthWrite: false,
       vertexShader:
         "varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-      fragmentShader: /* glsl */ `${COMMON}${CLOUDS} varying vec3 vD;
+      fragmentShader: /* glsl */ `${COMMON}${CLOUDS} varying vec3 vD; uniform mat3 uTurn; uniform float uStars;
       void main(){
         vec3 d=normalize(vD); vec3 c=skyFull(d);
-        vec3 a=abs(d); vec2 q=(a.y>max(a.x,a.z)?d.xz/a.y:a.x>a.z?vec2(d.z/a.x,d.y/a.x):vec2(d.x/a.z,d.y/a.z))*95.;
+        vec3 o3=d*uTurn, a=abs(o3); vec2 q=(a.y>max(a.x,a.z)?o3.xz/a.y:a.x>a.z?vec2(o3.z/a.x,o3.y/a.x):vec2(o3.x/a.z,o3.y/a.z))*95.;
         vec2 id=floor(q); float r=h21(id+.5); vec2 o=vec2(h21(id+3.1),h21(id+7.7))*.6+.2;
         float star=smoothstep(.10*fract(r*57.)+.035,0.,length(fract(q)-o))*step(.93,r);
-        star*=(.6+.4*sin(uTime*(.6+r*2.)+r*40.))*(.3+1.6*fract(r*91.));
+        star*=(.6+.4*sin(uTime*(.6+r*2.)+r*40.))*(.3+1.6*fract(r*91.))*(1.-.50*uStars);
         c+=vec3(.80,.90,1.)*star*(1.-uDawn)*smoothstep(.02,.32,d.y)*smoothstep(.075,.02,c.g)*(1.-uStorm);
         // A shooting star every few seconds, somewhere new each time
         float shot=floor(uTime/5.5), t=fract(uTime/5.5)*5.5; vec2 rnd=vec2(h21(vec2(shot,3.1)),h21(vec2(shot,8.7)));

@@ -1,4 +1,4 @@
-import { Color, Vector2, Vector3 } from "three";
+import { Color, Matrix3, Vector2, Vector3 } from "three";
 import type { IUniform } from "three";
 
 /** Shared by every material, so one change moves the light everywhere at once. */
@@ -17,6 +17,10 @@ export const shared = () => ({
   uFlash: { value: 0 },
   /** How bright the beam lies on the water. Less where words stand on it. */
   uPool: { value: 1 },
+  /** How far the sky has turned. The stars go around with the hours. */
+  uTurn: { value: new Matrix3() },
+  /** 1 when the real stars are there, and the made up ones step back */
+  uStars: { value: 0 },
 });
 export type Shared = ReturnType<typeof shared> & Record<string, IUniform>;
 

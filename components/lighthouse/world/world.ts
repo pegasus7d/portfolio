@@ -27,6 +27,8 @@ import { clear } from "./clear";
 import { buildLightning, swell } from "./weather";
 import { LOOKOUT, STATIONS, inHarbour, seenFrom, spot } from "./places";
 import type { Night } from "./night";
+import type { Extra } from "./extras";
+import { hourAt, turnSky } from "./extras/hours";
 
 /**
  * Where the camera stands for each scene, what it looks at, and where the
@@ -168,8 +170,12 @@ export interface World {
   /** Brings in what the boat meets after the map */
   welcome(night: Night): Promise<void>;
   night(): Night | undefined;
+  /** More to look at, once everything else is there. The dearest first. */
+  join(extras: Extra[]): Promise<void>;
+  /** How many of the extras may be shown, counted from the cheapest */
+  extras: number;
   /** What a night place needs to be built with */
-  kit: { u: Shared; glow: Texture };
+  kit: { u: Shared; glow: Texture; shore: Float32Array };
   /** Where the island has to lie at the end of the climb: its middle and width, as shares of the frame's width and height */
   landing: { x: number; y: number; wide: number } | null;
   pointer: { x: number; y: number };
@@ -566,6 +572,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     toCamera.divideScalar(away);
     return out.multiplyScalar((-away / Math.min(-0.2, out.dot(toCamera))) * 0.78).add(camera.position);
   };
+  let extras: { extra: Extra; much: number }[] = [];
   let spots: { stop: number; x: number; y: number }[] = [];
   let places: Vector3[] = [];
   const settle = () => {
@@ -598,8 +605,17 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     },
     route: { x: 0, z: 0, turn: 0 },
     window: { x: 0.5, y: 0.5, high: 0.5, tall: false },
-    kit: { u, glow: map },
+    kit: { u, glow: map, shore },
     night: () => night,
+    extras: Infinity,
+    async join(made) {
+      for (const extra of made) {
+        extra.show(0);
+        scene.add(extra.group);
+      }
+      await renderer.compileAsync(scene, camera);
+      extras = made.map((extra) => ({ extra, much: 0 }));
+    },
     async welcome(made) {
       // Everything is made ready for the graphics chip before it is shown, or the first look would stutter
       await renderer.compileAsync(made.group, camera, scene);
@@ -763,6 +779,14 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
           night.harbour.update(seconds, step, camera);
         }
       }
+      turnSky(hourAt(world.progress, place), u.uTurn.value);
+      const now = { place, progress: world.progress, seconds, storm, boat: night?.boat.rock };
+      extras.forEach((e, i) => {
+        const goal = extras.length - i <= world.extras ? 1 : 0;
+        e.much = Math.abs(goal - e.much) < 0.01 ? goal : nearer(e.much, goal, 2.5, step);
+        e.extra.move?.(now);
+        e.extra.show(e.much * e.extra.here(now));
+      });
       toCamera.copy(camera.position).sub(u.uLamp.value);
       const near = toCamera.length();
       toCamera.divideScalar(near);

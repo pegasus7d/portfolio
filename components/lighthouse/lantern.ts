@@ -61,6 +61,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     scrolled = -1,
     heard = -1,
     asked = false,
+    more = false,
     gone = false;
   /** Asked again after every wait: the visitor can leave in the meantime */
   const left = () => gone;
@@ -85,6 +86,15 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       report(error);
       if (!left()) onMode("flat");
     }
+  };
+
+  /** ROUGH BUILD: the extras come when the first picture has been there for a while. `?extras=0` leaves them out, `?extras=sky` shows one. */
+  const sendForExtras = async (world: World) => {
+    const [{ buildExtras }, { slices }] = await Promise.all([import("./world/extras"), import("./world/breathe")]);
+    const only = new URLSearchParams(window.location.search).get("extras"),
+      made = await buildExtras(world.kit.u, world.kit.glow, world.kit.shore, slices());
+    if (!left()) await world.join(made.filter((e) => only === null || only.split(",").includes(e.name)));
+    host.dataset.extras = "there";
   };
 
   const scene = runScene<World>({
@@ -120,6 +130,11 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       if (Math.abs(goal - place) < 0.0004) place = goal;
       world.progress = orders.flight.current;
       if (!asked && (world.progress > 0.2 || place > 0)) void sendForNight(world);
+
+      if (!more && seconds > 4.5) {
+        more = true;
+        sendForExtras(world).catch(report);
+      }
 
       // While someone reads and nothing happens, the water slowly comes to rest and nothing is drawn
       const still = y === scrolled && heard === told() && place === goal && !world.busy();
@@ -178,6 +193,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
           tall: window.innerWidth < 768,
         };
       boxes.find(width, height);
+      if (host.dataset.show) world.extras = Number(host.dataset.show);
       world.place = place;
       world.project = orders.project;
       world.mood = orders.mood;
