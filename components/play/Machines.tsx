@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { useAuto } from "@/hooks/useAuto";
-import { useTimer } from "@/hooks/useTimer";
+import { useSteps } from "@/hooks/useSteps";
 import { FACTS } from "@/lib/facts";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
@@ -17,19 +16,10 @@ const SAYS = { work: "busy", idle: "idle", ready: "ready", off: "" };
 
 /** The same rush twice: five machines that are always on, and machines that are switched on only for work */
 export default function Machines({ auto }: { auto: boolean }) {
-  const [at, setAt] = useState(LAST);
-  const timer = useTimer();
-  const play = () => {
-    setAt(0);
-    let n = 0;
-    timer.start(STEP, () => {
-      setAt(++n);
-      if (n === LAST) timer.stop();
-    });
-  };
+  const { at, play, stop } = useSteps(LAST, STEP);
   useAuto(auto, () => {
     play();
-    return timer.stop;
+    return stop;
   });
   const busy = itemAt(RUSH, at),
     // One stays on, ready for the next video

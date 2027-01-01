@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useTimer } from "@/hooks/useTimer";
+import { useSteps } from "@/hooks/useSteps";
 import { FACTS } from "@/lib/facts";
 import "./jobs.css";
 import "./move.css";
@@ -12,16 +11,7 @@ const PARTS = 6,
 
 /** Ten customers, each with a lamp that burns while their search works. The search under them moves to a new home, and no lamp goes out. */
 export default function Move() {
-  const [moved, setMoved] = useState(PARTS);
-  const timer = useTimer();
-  const play = () => {
-    setMoved(0);
-    let n = 0;
-    timer.start(STEP, () => {
-      setMoved(++n);
-      if (n === PARTS) timer.stop();
-    });
-  };
+  const { at: moved, play } = useSteps(PARTS, STEP);
   const home = (name: string, count: number) => (
     <div data-full={count === PARTS || undefined}>
       {name}
