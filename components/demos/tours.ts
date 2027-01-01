@@ -79,11 +79,10 @@ export const TOURS = {
     meaning: "You can hand work to several AI helpers and still know what they do and what they cost.",
   },
   "distributed-encode": {
-    shows: ".ec-farm",
+    shows: ".tale-stage",
     moments: [
-      { press: "Rush hour", say: "Many videos arrive at once, so more machines switch on.", look: 5200 },
-      { press: "Off", say: "Without this, all five stay on, even with nothing to do.", look: 5200 },
-      { press: "Scaling on", say: "Switched back on, the extra machines turn themselves off.", look: 3600 },
+      { press: "Send my goal", say: "Many videos arrive at once, so more machines switch on.", look: 7600 },
+      { press: "And when", say: "And when there is nothing to do?", look: 4200 },
     ],
     meaning: `The work gets done, and nobody pays for machines that sit and wait. Idle time fell by ${FACTS.idleLess}%.`,
   },

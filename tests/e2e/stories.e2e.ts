@@ -84,6 +84,17 @@ const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
       ],
     ],
   },
+  {
+    name: "Distributed Encode",
+    path: "/projects/distributed-encode",
+    begins: "Your video is the gold one.",
+    ways: [
+      [
+        ["Send my goal", "The four pieces are one video again"],
+        ["And when all have gone home?", "asleep", 4],
+      ],
+    ],
+  },
 ];
 
 for (const { name, path, begins, ways } of STORIES)

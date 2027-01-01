@@ -47,7 +47,7 @@ const DEMOS: Filled<{ slug: TourName; name: string; Play: ComponentType; hash?: 
   {
     slug: "distributed-encode",
     name: "Handle a rush of videos",
-    Play: dynamic(() => again(() => import("@/components/demos/Encode")), { ssr: false }),
+    Play: dynamic(() => again(() => import("@/components/demos/Goal")), { ssr: false }),
   },
   {
     slug: "ai-video-studio",

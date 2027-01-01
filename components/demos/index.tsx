@@ -14,7 +14,7 @@ const DEMOS: Partial<Record<string, ComponentType>> = {
   "usage-insights": dynamic(() => again(() => import("./Bills"))),
   intentflow: dynamic(() => again(() => import("./Photos"))),
   "command-center": dynamic(() => again(() => import("./Cockpit"))),
-  "distributed-encode": dynamic(() => again(() => import("./Encode"))),
+  "distributed-encode": dynamic(() => again(() => import("./Goal"))),
   "ai-video-studio": dynamic(() => again(() => import("./Rerun"))),
 };
 const ClaudeSkills = dynamic(() => again(() => import("./ClaudeSkills")));
