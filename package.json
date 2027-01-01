@@ -31,7 +31,6 @@
     "hooks": "git config core.hooksPath .githooks && echo 'Quick checks now run before a commit, and all checks before a push.'"
   },
   "dependencies": {
-    "framer-motion": "^12.38.0",
     "gray-matter": "^4.0.3",
     "gsap": "^3.14.2",
     "lucide-react": "^1.8.0",

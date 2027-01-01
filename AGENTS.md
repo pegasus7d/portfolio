@@ -42,8 +42,12 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | `components/journey/hold.ts` | Keeps the reader at the same place when the window changes size |
 | `components/resume/sheet.ts` | Opening and closing the resume, and where the keyboard goes |
 | `components/play/glide.ts` | The boat sailing from port to port |
+| `lib/spring.ts` | Anything that follows the visitor as if it hung on a spring. It moves the three below |
+| `components/layout/drop.ts` | The phone menu coming down and going away |
+| `components/layout/light.ts` | The light that glides from link to link in the menu |
+| `components/projects/tilt.ts` | A project card leaning towards the mouse |
 
-An engine may use types from React, but not React itself, Framer Motion or a component. A `.ts` file
+An engine may use types from React, but not React itself or a component. A `.ts` file
 that uses React is a hook: name it `use….ts`. A component may not have a loop that asks for the next frame.
 
 **What starts must stop.** Keep every timer, observer and listener in a variable or a ref, and undo that
@@ -142,6 +146,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | Styles are imported where they are used, and only cheap things are animated | `own-styles`, `cheap-motion` |
 | One set of names for colours, text, corners, space, times and widths | `shared-colour`, `type-scale`, `corner-scale`, `shared-step`, `real-variable`, `screen-widths` |
 | Imports in one order and one way, events with a name | `import-order`, `named-events` |
+| One library for movement: GSAP, with CSS and `lib/spring.ts` beside it | `one-motion-library` |
 | Only `lib/scroll.ts` scrolls the page | `one-scroller` |
 | One row for choosing one of several: `<Choices>` | `one-choice-row` |
 | Links to a section are `/#about`; no long dashes, no "Click", no old names in the words | `section-links`, `house-words`, `links.e2e.ts` |

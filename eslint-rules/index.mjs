@@ -226,7 +226,7 @@ export const rules = {
       if (!node.source || node.importKind === "type" || node.exportKind === "type") return;
       if (node.specifiers?.length && node.specifiers.every((s) => s.importKind === "type" || s.exportKind === "type")) return;
       const target = resolve(file, node.source.value);
-      if (engine && (target === "react" || target === "framer-motion" || target.endsWith(".tsx"))) context.report({ node, messageId: "engine", data: { what: path.isAbsolute(target) ? `the component ${short(target)}` : target } });
+      if (engine && (target === "react" || target.endsWith(".tsx"))) context.report({ node, messageId: "engine", data: { what: path.isAbsolute(target) ? `the component ${short(target)}` : target } });
       const seen = reach([target], file), heavy = isPage && [...seen.keys()].find((f) => HEAVY.test(short(f)));
       if (heavy) context.report({ node, messageId: "heavy", data: { what: short(heavy), trail: trailTo(heavy, seen) } });
       if (!browser) return;

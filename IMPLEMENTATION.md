@@ -14,7 +14,7 @@ For product and UX intent, see [DESIGN.md](./DESIGN.md).
 |------|------------|
 | Framework | Next.js (App Router), React, TypeScript |
 | Styling | Tailwind CSS |
-| Motion | GSAP + ScrollTrigger (`lib/gsap.ts`), Framer Motion (SVG career graph) |
+| Motion | GSAP + ScrollTrigger (`lib/gsap.ts`), springs (`lib/spring.ts`), CSS |
 | 2D graph (full knowledge map) | `react-force-graph-2d` |
 | Content | Markdown in `content/` with gray-matter, remark (GFM → HTML) |
 | SEO | `app/sitemap.ts`, `app/robots.ts`, JSON-LD Person schema (`lib/jsonld.ts`) |

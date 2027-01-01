@@ -7,6 +7,9 @@ const inList = (node) => { for (let n = node.parent; n; n = n.parent) if (isFunc
 /** picked.includes(x), also with a ! before it: several can be on at once, so it is no choice of one */
 const severalCanBeOn = (n) => (n?.type === "UnaryExpression" ? severalCanBeOn(n.argument) : n?.type === "CallExpression" && n.callee.property?.name === "includes");
 
+/** Libraries that move things, other than gsap */
+const MOVERS = /^(framer-motion|motion|motion-dom|motion-v|popmotion|animejs|velocity-animate|react-motion|react-move|react-transition-group|@react-spring\/.+|react-spring|@formkit\/auto-animate|lottie-.+|@lottiefiles\/.+)(\/|$)/;
+
 export const oneWayRules = {
   "one-choice-row": rule({
     row: say("This is a row of its own in which one button is chosen.", "There were eight of them on 1 Jan 2027, each with its own copy of the same 48 px, round corners and gold, and small differences that nobody had chosen.", "Use <Choices label=\"…\" className=\"…\" names={…} at={…} onPick={…} /> from @/components/ui/Choices. Does it have to look like something else, such as a ship or a port? Say why above it: // own look: and the reason."),
@@ -37,5 +40,12 @@ export const oneWayRules = {
       },
       AssignmentExpression({ left }) { if (left.type === "MemberExpression" && /^scroll(Top|Left)$/.test(left.property.name) && isPage(left.object)) tell(left, left.property.name); },
     };
+  }),
+
+  "one-motion-library": rule({
+    second: say("{{name}} is a second library for movement.", "framer-motion added 43 KB to the first load of every page until 1 Jan 2027, for a menu and a card. The rest of the site moves with GSAP and CSS.", "For a simple change use a CSS transition. For scroll scenes and entrances use gsap and whenMotionAllowed from @/lib/gsap. For something that follows the visitor or turns round on its way use spring from @/lib/spring."),
+  }, (context) => {
+    const look = ({ source }) => { const name = source?.value; if (typeof name === "string" && MOVERS.test(name)) context.report({ node: source, messageId: "second", data: { name } }); };
+    return { ImportDeclaration: look, ExportNamedDeclaration: look, ExportAllDeclaration: look, ImportExpression: look };
   }),
 };

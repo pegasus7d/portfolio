@@ -10,7 +10,6 @@ words are the comment above each function. Something shared that is missing here
 | `GithubIcon` | The GitHub logo, in the colour of the words around it | `components/icons.tsx` |
 | `LinkedinIcon` | The LinkedIn logo, in the colour of the words around it | `components/icons.tsx` |
 | `Choices` | A row of buttons where one is chosen. | `components/ui/Choices.tsx` |
-| `MotionProvider` | Makes every Framer Motion animation follow the system reduced-motion setting. | `components/ui/MotionProvider.tsx` |
 | `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |
 | `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |
 | `useEntrance` | Brings the parts of a section in once, when the section comes on screen. | `hooks/useEntrance.ts` |
@@ -69,6 +68,8 @@ words are the comment above each function. Something shared that is missing here
 | `shared` | What a page says about itself, in the browser tab and when its link is shared. | `lib/site.ts` |
 | `nightBlue` | --bg from app/globals.css, for the places that cannot read a style: the browser bar and the manifest | `lib/site.ts` |
 | `smooth` | Goes from 0 to 1 while x goes from a to b, softly at both ends. | `lib/smooth.ts` |
+| `arrivesIn` | A spring that is there after this many seconds. `bounce` says how far it goes past its place, from 0 to 1. | `lib/spring.ts` |
+| `spring` | Moves a few numbers as if each hung on a spring, and hands them to `draw` on every frame until they are at rest. | `lib/spring.ts` |
 
 ## For tests
 

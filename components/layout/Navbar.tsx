@@ -1,13 +1,8 @@
 "use client";
 
-import {
-  useState,
-  useEffect,
-  useMemo,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import ResumeLink from "@/components/resume/ResumeLink";
 import { RESUME_HREF } from "@/components/resume/file";
 import Lit from "@/components/world/Lit";
@@ -16,6 +11,8 @@ import {
   JOURNEY_EVENT,
 } from "@/lib/journey";
 import type { JourneyDetail } from "@/lib/journey";
+import { ABOVE, dropDown } from "./drop";
+import { glide } from "./light";
 import "@/components/world/boxes.css";
 
 const NAV_LINKS = [
@@ -49,7 +46,10 @@ function useHomeJourney() {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  /** "leaving": closed, but still to be seen for a moment */
+  const [menu, setMenu] = useState<"shut" | "open" | "leaving">("shut"), mobileOpen = menu === "open", shown = menu !== "shut";
+  const close = () => setMenu((now) => (now === "open" ? "leaving" : now));
+  const panel = useRef<HTMLDivElement>(null), shade = useRef<HTMLButtonElement>(null), drop = useRef<ReturnType<typeof dropDown>>(undefined);
   const reduced = useReducedMotion();
   const { activeSection, scrollProgress } = useHomeJourney();
 
@@ -68,11 +68,18 @@ export default function Navbar() {
   useEffect(() => {
     if (!mobileOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
+      if (e.key === "Escape") close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!panel.current || !shade.current) return;
+    const { stop } = drop.current = dropDown(panel.current, shade.current);
+    return stop;
+  }, [shown]);
+  useEffect(() => { if (mobileOpen) drop.current?.come(); else drop.current?.leave(() => setMenu("shut")); }, [mobileOpen]);
 
   const showProgress = pathname === "/";
 
@@ -90,21 +97,7 @@ export default function Navbar() {
         </div>
       )}
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.button
-            key="scrim"
-            type="button"
-            className="pointer-events-auto fixed inset-0 bg-black/60 lg:hidden"
-            aria-label="Close menu"
-            onClick={() => setMobileOpen(false)}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          />
-        )}
-      </AnimatePresence>
+      {shown && <button ref={shade} type="button" className="pointer-events-auto fixed inset-0 bg-black/60 lg:hidden" aria-label="Close menu" onClick={close} style={{ opacity: 0 }} />}
 
       <div className="pointer-events-auto relative mx-auto max-w-5xl">
         <nav className="box flex h-14 items-center justify-between gap-6 pl-6 pr-1 lg:pr-2">
@@ -131,16 +124,7 @@ export default function Navbar() {
                       }`}
                     >
                       {active && (
-                        <motion.span
-                          layoutId="nav-pill"
-                          className="absolute inset-0 -z-10 rounded-full bg-fill-strong shadow-shine"
-                          aria-hidden
-                          transition={
-                            reduced
-                              ? { duration: 0 }
-                              : { type: "spring", bounce: 0.15, visualDuration: 0.35 }
-                          }
-                        />
+                        <span ref={reduced ? undefined : glide} className="absolute inset-0 -z-10 rounded-full bg-fill-strong shadow-shine" aria-hidden />
                       )}
                       {link.label}
                     </Link>
@@ -161,7 +145,7 @@ export default function Navbar() {
 
           <button
             type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
+            onClick={() => (mobileOpen ? close() : setMenu("open"))}
             className="pressable flex h-12 w-12 flex-col items-center justify-center gap-2 rounded-full lg:hidden"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
@@ -185,21 +169,8 @@ export default function Navbar() {
           </button>
         </nav>
 
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div
-              key="menu"
-              id="mobile-menu"
-              className="box absolute inset-x-0 top-full mt-2 origin-top-right lg:hidden"
-              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={
-                reduced
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.97, y: -4, transition: { duration: 0.15 } }
-              }
-              transition={{ type: "spring", bounce: 0.15, visualDuration: 0.3 }}
-            >
+          {shown && (
+            <div ref={panel} id="mobile-menu" className="box absolute inset-x-0 top-full mt-2 origin-top-right lg:hidden" style={{ opacity: 0, transform: reduced ? undefined : ABOVE }}>
               <Lit round="card" over />
               <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto p-2">
               <ul>
@@ -207,7 +178,7 @@ export default function Navbar() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      onClick={() => setMobileOpen(false)}
+                      onClick={close}
                       className={`pressable flex h-12 items-center rounded-box px-4 text-base font-semibold ${
                         linkIsActive(link.sectionId)
                           ? "bg-fill-strong text-white"
@@ -221,9 +192,8 @@ export default function Navbar() {
               </ul>
               <ResumeLink className="pressable mt-2 flex h-12 items-center justify-center rounded-box bg-white text-base font-semibold text-black" />
               </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
       </div>
     </header>
   );

@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import { SYSTEMS } from "@/components/graph/systems";
 import { itemAt } from "@/lib/list";
 import { backToTop, bringUp, expect, jumpTo, landsOn, MENU, playUntil, scrollToY, staysAt, test } from "./site";
@@ -95,6 +96,25 @@ test("a link to a section that is gone opens the page at its beginning", async (
   await expect(page.getByRole("heading", { level: 1, name: "Debayan Biswas" })).toBeInViewport();
 });
 
+test("the light in the menu glides to the next section and stays there", async ({ page }) => {
+  await page.goto("/");
+  await jumpTo(page, "#about");
+  const light = page.locator("header li a span"); // by class: a light has no words
+  await expect(light).toHaveCSS("transform", "none");
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
+  const links = page.locator("header nav"), middle = (part: Locator) => part.evaluate((el) => { const { left, width } = el.getBoundingClientRect(); return Math.round(left + width / 2); });
+  const from = await middle(links.getByRole("link", { name: "About" })), to = await middle(links.getByRole("link", { name: "Skills" }));
+  await jumpTo(page, "#skills");
+  await expect(links.getByRole("link", { name: "Skills" })).toHaveAttribute("aria-current", "location");
+  await page.clock.runFor(120);
+  const at = await middle(light);
+  expect(at).toBeGreaterThan(from);
+  expect(at).toBeLessThan(to);
+  await page.clock.runFor(1500);
+  expect(Math.abs(await middle(light) - to)).toBeLessThanOrEqual(1);
+});
+
 test.describe("the menu on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test("closes with a tap beside it, and after a link was picked", async ({ page }) => {
@@ -108,6 +128,42 @@ test.describe("the menu on a phone", () => {
     await menu.getByRole("link", { name: "Skills" }).click();
     await landsOn(page, "skills");
     await expect(menu).toBeHidden();
+  });
+  test("comes back when it is opened again on its way out, and Escape closes it", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/blog");
+    const menu = page.locator("#mobile-menu"), button = page.locator("button[aria-controls=mobile-menu]");
+    await button.click();
+    await page.clock.runFor(1000);
+    await expect(menu).toHaveCSS("transform", "none");
+    await page.clock.pauseAt(Date.now() + 60_000);
+    await page.keyboard.press("Escape");
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await button.click();
+    await page.clock.runFor(1000);
+    await expect(menu).toHaveCSS("opacity", "1");
+    await expect(menu).toHaveCSS("transform", "none");
+    await page.keyboard.press("Escape");
+    await page.clock.runFor(1000);
+    await expect(menu).toBeHidden();
+  });
+  test.describe("for someone who wants less motion", () => {
+    test.use({ contextOptions: { reducedMotion: "reduce" } });
+    test("only fades", async ({ page }) => {
+      await page.clock.install();
+      await page.goto("/blog");
+      const menu = page.locator("#mobile-menu"), button = page.locator("button[aria-controls=mobile-menu]");
+      await page.clock.pauseAt(Date.now() + 60_000);
+      for (const open of [true, false]) {
+        await button.click();
+        await page.clock.runFor(100);
+        // Half way: it can be seen a little, and it stands in its place
+        expect(Number(await menu.evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(0.95);
+        await expect(menu).toHaveCSS("transform", "none");
+        await page.clock.runFor(1000);
+        await expect(menu).toHaveCount(open ? 1 : 0);
+      }
+    });
   });
 });
 
