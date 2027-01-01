@@ -158,7 +158,7 @@ test("the keyboard stays in the shop from the first button to the last", async (
   await expect(button("Write to them for me")).toBeVisible();
   await staysIn("when the answer came");
   await button("Write to them for me").press("Enter");
-  await button(/^Approve/).press("Enter");
+  await button("Approve and send 6").press("Enter");
   await button("Switch off server A").press("Enter");
   await expect(button("Server A is off")).toBeFocused();
   await page.clock.runFor(10_000);
