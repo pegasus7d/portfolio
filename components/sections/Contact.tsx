@@ -12,6 +12,7 @@ import Safe from "@/components/ui/Safe";
 import { EMAIL, GITHUB, LINKEDIN, plainAddress } from "@/lib/address";
 import "@/components/world/boxes.css";
 import "@/components/world/scene.css";
+import "./contact.css";
 
 const FlatScene = dynamic(() => import("@/components/lighthouse/FlatScene"), { ssr: false });
 
@@ -49,10 +50,7 @@ const [WRITE, ...PROFILES] = LINKS;
 export default function Contact() {
   const flat = useWorldMode() === "flat";
   return (
-    <section
-      id="contact"
-      className="relative flex min-h-[150svh] items-start overflow-hidden px-4 py-24 sm:px-6 md:min-h-[100svh] md:items-center"
-    >
+    <section id="contact" className="contact">
       <Safe>
         <Chest />
       </Safe>
@@ -61,24 +59,22 @@ export default function Contact() {
           <FlatScene dawn={1} />
         </Safe>
       )}
-      <div className="scene relative mx-auto w-full max-w-5xl">
-        <div className="box max-w-md px-6 py-10 sm:px-10">
+      <div className="scene">
+        <div className="box contact-box">
           <Lit />
-          <h2 className="relative z-10 inline-block text-3xl font-bold sm:text-4xl">Shall we talk?</h2>
+          <h2>Shall we talk?</h2>
 
-          <p className="relative z-10 mt-4 text-primary/75">
-            Would love to chat about AI systems, APIs and integrations.
-          </p>
+          <p>Would love to chat about AI systems, APIs and integrations.</p>
 
-          <div className="relative z-10 mt-8">
-            <a href={WRITE.href} className="btn-primary w-full justify-center sm:w-auto">
+          <div className="contact-mail">
+            <a href={WRITE.href} className="btn-primary">
               <Mail size={16} />
               Email me
             </a>
-            <p className="mt-2 text-sm text-primary/70">{WRITE.display}</p>
+            <p>{WRITE.display}</p>
           </div>
 
-          <div className="relative z-10 mt-8 grid gap-2">
+          <div className="contact-others">
             {PROFILES.map((link) => {
               const Icon = link.icon;
               return (
@@ -87,14 +83,14 @@ export default function Contact() {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="contact-link pressable group flex items-center gap-4 rounded-box bg-fill p-4 text-left text-sm"
+                  className="contact-link pressable group"
                 >
-                  <Icon size={20} className="shrink-0 text-primary/80" />
-                  <span className="min-w-0">
-                    <span className="block font-semibold">{link.label}</span>
-                    <span className="block truncate text-xs text-primary/70">{link.display}</span>
+                  <Icon size={20} />
+                  <span>
+                    <b>{link.label}</b>
+                    <small>{link.display}</small>
                   </span>
-                  <span className="card-arrow ml-auto text-primary/75" aria-hidden="true">
+                  <span className="card-arrow" aria-hidden="true">
                     &rarr;
                   </span>
                 </a>

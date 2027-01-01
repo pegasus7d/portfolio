@@ -6,7 +6,7 @@ import { PageError } from "@/components/ui/Safe";
 export default function GlobalError({ error }: { error: unknown }) {
   return (
     <html lang="en">
-      <body className="bg-background font-sans text-foreground">
+      <body>
         <PageError error={error} />
       </body>
     </html>

@@ -106,15 +106,15 @@ export default function FilmStory() {
         <div className="fs-titles">
           {SCENES.map((scene) => (
             <div key={scene.title} className="fs-scene">
-              <h2 className="text-3xl font-bold sm:text-5xl">{scene.title}</h2>
-              <p className="mt-2 text-base text-primary/70">{scene.note}</p>
+              <h2>{scene.title}</h2>
+              <p>{scene.note}</p>
             </div>
           ))}
         </div>
 
         <div className="fs-set" aria-hidden="true">
           <div className="fs-topic">
-            <span className="text-primary/50">Topic</span>
+            <span>Topic</span>
             {TOPIC}
             <i />
           </div>

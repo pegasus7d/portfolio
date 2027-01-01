@@ -361,3 +361,14 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The line under it, which leads to the posts */
+.fl-more {
+  margin-top: var(--spacing-10);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  color: var(--text-muted);
+}
+.fl-more a {
+  color: var(--link);
+}
