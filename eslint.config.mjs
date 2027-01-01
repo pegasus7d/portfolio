@@ -4,11 +4,12 @@ import tseslint from "typescript-eslint";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { cssRules, plainText, pluginRules, rules } from "./eslint-rules/index.mjs";
+import { oneWayRules } from "./eslint-rules/one-way.mjs";
 import { partRules } from "./eslint-rules/parts.mjs";
 import { testRules } from "./eslint-rules/tests.mjs";
 
 const a11y = nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"];
-const code = { ...rules, ...partRules, ...pluginRules(a11y) };
+const code = { ...rules, ...partRules, ...oneWayRules, ...pluginRules(a11y) };
 const TS = ["**/*.{ts,tsx}"];
 const on = (names, prefix) => Object.fromEntries(Object.keys(names).map((n) => [`${prefix}/${n}`, "error"]));
 

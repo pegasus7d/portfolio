@@ -13,10 +13,11 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import ts from "typescript";
 import tseslint from "typescript-eslint";
 import { cssRules, plainText, pluginRules, rules } from "./index.mjs";
+import { oneWayRules } from "./one-way.mjs";
 import { partRules } from "./parts.mjs";
 import { testRules } from "./tests.mjs";
 
-const code = { ...rules, ...pluginRules(nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"]), ...partRules, ...testRules };
+const code = { ...rules, ...pluginRules(nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"]), ...partRules, ...oneWayRules, ...testRules };
 
 /** [rule, commit that fixed it, file, what went wrong]. "added" and "today": it came with that commit and was only fixed later. */
 const CASES = [
@@ -56,6 +57,8 @@ const CASES = [
   ["read-before-write", "eb3645b", "components/harbour/pier.ts", "The harbour laid out the page for every ship"],
   ["read-before-write", "eb3645b", "components/lighthouse/lantern.ts", "The opening laid out the page several times a frame"],
   ["test-no-way-out", "25eb820", "tests/logic/harbour.test.ts", "Stepped over checks without saying why", "added", "today"],
+  ["one-choice-row", "8ccb9ac", "components/play/Proof.tsx", "Its own Before and After buttons", "added", "today"],
+  ["one-choice-row", "8ccb9ac", "components/harbour/SkillHarbour.tsx", "Its own row of roles", "added", "today"],
 ];
 
 /** [rule, file name, how many problems, wrong, right] */
@@ -109,6 +112,7 @@ const SMALL = [
   ["no-zero-shown", "zero.tsx", 3, "const a = <p>{list.length && <b />}</p>; const b = <p>{open && set.size && <b />}</p>; const c = () => list.length && <b />;", "const a = <p data-n={list.length && 1}>{list.length > 0 && <b />}{!!set.size && <b />}{open && <b>{list.length}</b>}</p>;"],
   ["no-zero-shown", "typed.tsx", 3, "const count: number = 0; const some = count > 0 ? count : undefined; const a = <p>{count && <b />}{some && <b />}</p>; const b = <p>{count > 1 && count && \"x\"}</p>;", "const count: number = 0; const name: string | undefined = \"a\"; const a = <p>{count > 0 && <b />}{name && <b />}{Boolean(count) && <b />}</p>;"],
   ["engine-is-given", "components/x/engine.ts", 5, "const all = document.getElementsByClassName(\"lit\"); document.querySelectorAll<HTMLElement>(\".a\").forEach(f); const box = document.querySelector<HTMLElement>(\"[data-a]\"); if (box) box.style.color = \"red\"; document.getElementById(\"b\")?.setAttribute(\"x\", \"1\"); const c = document.querySelector(\".c\")!; c.classList.add(\"on\");", "export function start(box: HTMLElement) { box.style.color = \"red\"; box.querySelectorAll(\"i\").forEach(f); const top = document.getElementById(\"about\")?.getBoundingClientRect().top; const bar = document.querySelector(\".gu\"); return bar?.clientHeight; }\n// on purpose: only after a visitor moved\nconst stage = document.querySelector<HTMLElement>(\"[data-b]\"); if (stage) stage.dataset.on = \"\";"],
+  ["one-choice-row", "row.tsx", 6, "const a = list.map((x, i) => <button key={x} type='button' aria-pressed={i === at} />); const b = <p><button aria-pressed={!on} /><button aria-pressed={on} /></p>; const c = all.map((x) => <button key={x.id} aria-pressed={x.on && ready} />); const d = <i role='tab' />; const e = <button aria-pressed={at === 'now'} />;", "const a = <Choices className='a' label='Pick one' names={NAMES} at={at} onPick={setAt} />; const b = <button aria-pressed={on} />; const c = all.map((x) => <button key={x} aria-pressed={!off.includes(x)} />); const d = <button role='switch' aria-checked={on} />;\n// own look: a ship on the water\nconst e = <button aria-pressed={ship === 'a'} />;"],
 ];
 
 const show = (ref, file) => execFileSync("git", ["show", `${ref}:${file}`], { encoding: "utf8", maxBuffer: 1e8 });

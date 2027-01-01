@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Choices from "@/components/ui/Choices";
 import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
 import "./more.css";
@@ -37,7 +38,7 @@ export default function Encode() {
     <div className="demo">
       <div className="demo-bar">
         <p className="demo-hint">Add videos. Then switch scaling off and compare the waste.</p>
-        <div className="demo-tabs" role="group" aria-label="Scaling"><button type="button" aria-pressed={auto} onClick={() => swap(true)}>Scaling on</button><button type="button" aria-pressed={!auto} onClick={() => swap(false)}>Off</button></div>
+        <Choices className="choices-tray demo-tabs" label="Scaling" names={["Scaling on", "Off"]} at={auto ? 0 : 1} onPick={(i) => swap(i === 0)} />
       </div>
       <div className="ec-queue" aria-label={`${farm.queue} pieces waiting`} role="img">{Array.from({ length: 40 }, (_, i) => <i key={i} data-on={i < farm.queue || undefined} />)}</div>
       <div className="ec-farm">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Choices from "@/components/ui/Choices";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { useTimer } from "@/hooks/useTimer";
@@ -35,9 +36,7 @@ export default function ClaudeSkills() {
     <div className="demo">
       <div className="demo-bar"><p className="demo-hint">Pick a skill and watch it work.</p><p className="demo-count">{skill.who}</p></div>
       <div className="cs">
-        <div className="cs-list" role="group" aria-label="Claude Code skills">
-          {SKILLS.map((s, i) => <button key={s.name} type="button" aria-pressed={i === at} onClick={() => run(i)}>{s.name}</button>)}
-        </div>
+        <Choices className="cs-list" label="Claude Code skills" names={SKILLS.map((s) => s.name)} at={at} onPick={run} />
         <div className="cs-screen">
           <p>{skill.does}</p>
           <ol aria-live="polite" key={at}>

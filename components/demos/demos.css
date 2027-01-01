@@ -10,9 +10,7 @@
 .demo-hint { font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: var(--font-weight-semibold); max-width: 34rem; }
 .demo-count { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .demo-foot { font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: var(--text-muted); }
-.demo-tabs { display: flex; padding: var(--spacing-1); border-radius: var(--radius-box); background: var(--fill); }
-.demo-tabs button { min-height: 48px; padding: 0 var(--spacing-4); border-radius: var(--radius-full); font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--text-muted); transition: background-color var(--time-fast) ease, color var(--time-fast) ease; }
-.demo-tabs button[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); }
+.demo-tabs button { padding: 0 var(--spacing-4); color: var(--text-muted); }
 .demo button { cursor: pointer; }
 .demo button:disabled { opacity: .45; cursor: default; }
 .demo button:focus-visible, .demo input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Choices from "@/components/ui/Choices";
 import { useWhileInView } from "@/hooks/useInView";
 import type { ProofItem } from "@/lib/types";
 import "./play.css";
@@ -19,10 +20,7 @@ export default function Proof({ items }: { items: ProofItem[] }) {
 
   return (
     <div className="pf" ref={root} data-after={after || undefined}>
-      <div className="pl-tabs" role="group" aria-label="Compare before and after my change">
-        <button type="button" aria-pressed={!after} onClick={() => flip(false)}>Before</button>
-        <button type="button" aria-pressed={after} onClick={() => flip(true)}>After</button>
-      </div>
+      <Choices className="choices-tray pl-tabs" label="Compare before and after my change" names={["Before", "After"]} at={after ? 1 : 0} onPick={(i) => flip(i === 1)} />
       <dl>
         {items.map((item) => {
           const most = Math.max(item.before, item.after);

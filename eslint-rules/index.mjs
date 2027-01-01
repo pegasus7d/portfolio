@@ -1,7 +1,7 @@
 import path from "node:path";
 import { homesOf, importsOf, reach, resolve, short } from "./imports.mjs";
 import { classFor, closest, CORNERS, EASES, everyone, filled, LAYERS, shared, SHADOWS, SPACE, stepFor, TEXT, tidy, TIMES, toMs, toPx, WEIGHTS } from "./names.mjs";
-import { childrenOf, excused, isFunction, rule, say } from "./tree.mjs";
+import { attribute, childrenOf, excused, isFunction, rule, say } from "./tree.mjs";
 
 /**
  * House rules. Each one exists because of a bug that really happened here; the commit that
@@ -31,8 +31,7 @@ const within = (node, names) => { for (let n = node.parent; n; n = n.parent) if 
 
 /** Does this file use React itself, or only its types? */
 const usesReact = (program) => program.body.some((n) => n.type === "ImportDeclaration" && n.source.value === "react" && n.importKind !== "type" && n.specifiers.some((s) => s.importKind !== "type"));
-/** An attribute of a JSX element, and whether anything is spread into it */
-const attribute = (el, name) => el.attributes.find((a) => a.type === "JSXAttribute" && a.name.name === name);
+/** Is anything spread into a JSX element? */
 const spreads = (el) => el.attributes.some((a) => a.type === "JSXSpreadAttribute");
 
 /** What starts something that keeps running, and what stops it */

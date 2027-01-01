@@ -184,6 +184,7 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
         {/* The lighthouse island comes down here at the end of the flight */}
         <i className="vy-landing" data-landing="" aria-hidden="true" style={lies(0)} />
         {jobs.map((job, i) => (
+          // own look: a port on the map
           <button
             key={job.id} type="button" className="vy-port" aria-pressed={i === at} onClick={() => { setTouring(false); sail(i); }}
             style={lies(i)}

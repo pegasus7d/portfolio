@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { tell } from "@/components/world/orders";
 import { useWorldMode } from "@/components/world/useWorldMode";
+import { itemAt } from "@/lib/list";
+import Choices from "@/components/ui/Choices";
 import Lit from "@/components/world/Lit";
 import { useTurn } from "@/hooks/useTurn";
 import { FACES, ROLES, SHORT, hasWhy, why } from "./cargo";
@@ -58,6 +60,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
   const card = (s: (typeof fleet)[number]) => {
     const place = s.crates.length ? matches.indexOf(s) + 1 : 0;
     return (
+      // own look: the name over a ship at sea
       <button key={s.slug} type="button" data-ship={s.slug} data-place={place || undefined} data-low={place > 3 || undefined} aria-pressed={ship?.slug === s.slug} disabled={!place} style={{ order: s.rank }} onClick={() => setAsked(s.slug)}>
         {place > 0 && <i aria-hidden="true">{place}</i>}<b>{s.title}</b>{place > 0 && <span>{s.crates.length} of {picks.length}</span>}
       </button>
@@ -68,10 +71,11 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
     <div className="hb" data-trip>
       <div className="scene">
       {children}
-      <div className="hb-roles" role="group" aria-label="What are you hiring for?">
-        <span className="on-sea">I need someone for</span>
-        {ROLES.map((r) => <button key={r.name} type="button" aria-pressed={r.needs.length === picks.length && r.needs.every((n) => picks.includes(n))} onClick={() => { setAsked(null); setPicks(r.needs); }}>{r.name}</button>)}
-      </div>
+      <Choices
+        className="choices-press hb-roles" label="What are you hiring for?" names={ROLES.map((r) => r.name)} before={<span className="on-sea">I need someone for</span>}
+        at={ROLES.findIndex((r) => r.needs.length === picks.length && r.needs.every((n) => picks.includes(n)))}
+        onPick={(i) => { setAsked(null); setPicks(itemAt(ROLES, i).needs); }}
+      />
 
       <div className="hb-stage" ref={stage} data-mode={mode} data-stage="" data-view="">
         <div className="hb-names" role="group" aria-label="Projects, best match first">{projects.flatMap((p) => fleet.filter((s) => s.slug === p.slug)).map(card)}</div>

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import Guided from "@/components/demos/Guided";
+import Choices from "@/components/ui/Choices";
 import { useInView } from "@/hooks/useInView";
 import type { TourName } from "@/components/demos/tours";
 import "./play.css";
@@ -29,9 +30,7 @@ export default function Playground() {
   const { slug, name, Play, hash = "" } = itemAt(DEMOS, at);
   return (
     <div className="pg mt-10" ref={root}>
-      <div className="pg-tabs" role="group" aria-label="Choose a demo">
-        {DEMOS.map((d, i) => <button key={d.name} type="button" aria-pressed={i === at} onClick={() => setAt(i)}>{d.name}</button>)}
-      </div>
+      <Choices className="pg-tabs" label="Choose a demo" names={DEMOS.map((d) => d.name)} at={at} onPick={setAt} />
       <div className="pg-stage">{near && <Guided key={name} tour={hash ? "skills" : slug}><Play /></Guided>}</div>
       <Link href={`/projects/${slug}${hash}`} className="pg-more">How I built this <span aria-hidden="true">&rarr;</span></Link>
     </div>

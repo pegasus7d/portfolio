@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { itemAt } from "@/lib/list";
+import Choices from "@/components/ui/Choices";
 import { useWhileInView } from "@/hooks/useInView";
 import { useTimer } from "@/hooks/useTimer";
 import { wantsCalm } from "@/lib/motion";
@@ -43,9 +44,7 @@ export default function Story({ lines }: { lines: StoryLine[] }) {
         })}
       </svg>
       <div>
-        <div className="st-tabs" role="group" aria-label="The story in three steps">
-          {NAMES.map((name, i) => <button key={name} type="button" aria-pressed={i === at} onClick={() => { held.current = true; setAt(i); }}>{name}</button>)}
-        </div>
+        <Choices className="st-tabs" label="The story in three steps" names={NAMES} at={at} onPick={(i) => { held.current = true; setAt(i); }} />
         <p key={at} aria-live="polite">{lines[at]}</p>
       </div>
     </div>

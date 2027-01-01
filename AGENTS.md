@@ -142,6 +142,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | Styles are imported where they are used, and only cheap things are animated | `own-styles`, `cheap-motion` |
 | One set of names for colours, text, corners, space, times and widths | `shared-colour`, `type-scale`, `corner-scale`, `shared-step`, `real-variable`, `screen-widths` |
 | Imports in one order and one way, events with a name | `import-order`, `named-events` |
+| One row for choosing one of several: `<Choices>` | `one-choice-row` |
 | Links to a section are `/#about`; no long dashes, no "Click", no old names in the words | `section-links`, `house-words`, `links.e2e.ts` |
 | Nothing unused, nothing twice, no name in a text that leads nowhere | `bun run dead`, `bun run twice` |
 | The resume says what the PDF says, and every icon is the same drawing | `bun run check` |

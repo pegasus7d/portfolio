@@ -32,6 +32,7 @@ export default function Chapters() {
     <div className="ch" ref={root}>
       <div className="ch-line" role="group" aria-label="Chapters">
         {CHAPTERS.map((c, i) => (
+          // own look: points on a line of time
           <button key={c.when} type="button" aria-pressed={i === at} data-past={i <= at || undefined} onClick={() => { held.current = true; setAt(i); }}>
             <i aria-hidden="true" /><span>{c.when}</span>
           </button>

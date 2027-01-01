@@ -57,6 +57,7 @@ export default function Week() {
 
       <div className="wk-tiles" role="group" aria-label="Choose what the chart shows">
         {METRICS.map((m) => (
+          // own look: each tile also shows its number
           <button key={m.key} type="button" aria-pressed={key === m.key} onClick={() => setKey(m.key)}>
             <span>{m.name}</span>
             <b>{now && m.show(now[m.key])}</b>
