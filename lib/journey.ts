@@ -1,3 +1,5 @@
+import type { Filled } from "./list";
+
 /**
  * Single-page guided flow: section order, questions, and the pace of the guided trip.
  */
@@ -15,7 +17,7 @@ export type JourneyStepId =
  * `say` is read out on the guided trip, and `stay` is how many seconds the trip spends there. The opening has
  * no fixed time: trip.ts sails through it.
  */
-export const CHAPTERS: { id: JourneyStepId; hour: string; question: string; say: string; stay: number }[] = [
+export const CHAPTERS: Filled<{ id: JourneyStepId; hour: string; question: string; say: string; stay: number }> = [
   { id: "intro", hour: "Dusk", question: "Who is this?", say: "I build AI systems, and the backend behind them.", stay: 0 },
   { id: "about", hour: "Night", question: "Where have I worked?", say: "Two internships during my degree, then Cimba.ai.", stay: 9 },
   { id: "projects", hour: "Midnight", question: "What have I built?", say: "Three projects to remember.", stay: 13.5 },
@@ -27,10 +29,10 @@ export const CHAPTERS: { id: JourneyStepId; hour: string; question: string; say:
 /** Sections the menu and the address follow */
 export const SCROLL_SPY_IDS: JourneyStepId[] = CHAPTERS.map((c) => c.id);
 
-export type JourneyDetail = {
+export interface JourneyDetail {
   activeId: JourneyStepId | "";
   progress: number;
-};
+}
 
 export const JOURNEY_EVENT = "portfolio:journey";
 
@@ -61,6 +63,16 @@ export function restOf(id: JourneyStepId) {
   return el ? Math.min(last, Math.max(0, window.scrollY + offBy(el))) : null;
 }
 
+/** The chapter the reader is in: the last one whose top is above the middle of the screen */
+export const chapterHere = () => CHAPTERS.findLast(({ id }) => { const el = document.getElementById(id); return el && el.getBoundingClientRect().top <= window.innerHeight * 0.45; });
+/** Where the reader stands: a chapter, and how many pixels past its beginning. Parts above it that load late do not change this. */
+export interface Place { id: JourneyStepId; past: number }
+/** The place of the reader right now */
+export function placeNow(): Place | null {
+  const here = chapterHere(), el = here && document.getElementById(here.id);
+  return here && el ? { id: here.id, past: -Math.round(offBy(el)) } : null;
+}
+
 let settling: (() => void) | null = null;
 /** True while a jump to a section is still finding its place */
 export const isSettling = () => settling !== null;
@@ -68,30 +80,37 @@ export const isSettling = () => settling !== null;
 /**
  * Demos above a section load late and push it down. For a few seconds after a jump, keep
  * the section where it was asked for, until the page is still or the visitor takes over.
+ * With `past` it is not a jump but a return: the page goes at once to that many pixels past the beginning of the section.
  */
-export function settleOn(id: string) {
+export function settleOn(id: string, past?: number) {
   settling?.();
   if (!document.getElementById(id)) return;
+  const back = past !== undefined, root = document.documentElement;
   let quiet: ReturnType<typeof setTimeout> | undefined;
   const fix = () => {
     // Asked again each time: a placeholder may have been replaced by the real section
     const el = document.getElementById(id);
     if (!el) return;
-    const off = offBy(el);
-    if (Math.abs(off) > 4) el.scrollIntoView({ behavior: "instant", block: "start" });
+    const off = offBy(el) + (past ?? 0);
+    if (Math.abs(off) > (back ? 1 : 4)) window.scrollBy({ top: off, behavior: "instant" });
   };
-  // Wait for a smooth scroll to finish before correcting it
-  const later = () => { clearTimeout(quiet); quiet = setTimeout(fix, 160); };
+  // Wait for a smooth scroll to finish before correcting it. A return does not glide: the browser may still go to the
+  // section in the address by itself, and that is put right before anyone sees it.
+  const later = () => { if (back) { fix(); return; } clearTimeout(quiet); quiet = setTimeout(fix, 160); };
+  if (back) root.style.scrollBehavior = "auto";
   const grown = new ResizeObserver(later);
-  const taken = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+  // popstate: Back, on the same page. The browser puts the reader back by itself then
+  const taken = ["wheel", "touchstart", "pointerdown", "keydown", "popstate"] as const;
   const stop = () => {
     clearTimeout(quiet); clearTimeout(end); grown.disconnect();
     window.removeEventListener("scroll", later);
     taken.forEach((t) => window.removeEventListener(t, stop));
+    if (back) root.style.scrollBehavior = "";
     settling = null;
   };
   const end = setTimeout(stop, 4000);
   settling = stop;
+  if (back) fix();
   grown.observe(document.body);
   window.addEventListener("scroll", later, { passive: true });
   taken.forEach((t) => window.addEventListener(t, stop, { passive: true }));

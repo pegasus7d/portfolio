@@ -5,6 +5,8 @@ import {
 import type { Texture } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { itemAt, pairs } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { COMMON } from "@/components/lighthouse/world/glsl";
 import type { Shared } from "@/components/lighthouse/world/glsl";
 import { surface } from "@/components/lighthouse/world/materials";
@@ -18,7 +20,7 @@ const edge = (z: number) => 1.5 + 1.35 * clamp(z / BOW, 0, 1) ** 2.1 + 0.28 * cl
 const DECK = 1.02;
 
 function tint(g: BufferGeometry, hex: number | ((x: number, y: number, z: number) => number)) {
-  const flat = g.index ? g.toNonIndexed() : g, p = flat.attributes.position, colors = new Float32Array(p.count * 3), c = new Color();
+  const flat = g.index ? g.toNonIndexed() : g, p = flat.getAttribute("position"), colors = new Float32Array(p.count * 3), c = new Color();
   for (let i = 0; i < p.count; i++) { c.set(typeof hex === "number" ? hex : hex(p.getX(i), p.getY(i), p.getZ(i))); colors.set([c.r, c.g, c.b], i * 3); }
   flat.setAttribute("color", new BufferAttribute(colors, 3));
   flat.deleteAttribute("uv");
@@ -27,11 +29,11 @@ function tint(g: BufferGeometry, hex: number | ((x: number, y: number, z: number
 
 /** The hull as a skin over ribs: narrow and deep at the waterline, flaring out to the deck, sharp at the bow */
 function hull(paint: number) {
-  const ribs = 44, rows = [-0.95, -0.55, -0.2, 0.1, 0.24, 0.25, 0.4, 0.41, 0.62, 0.86, 1];
-  const point = (i: number, j: number, side: number) => {
+  const ribs = 44, level = 0.41, rows = [-0.95, -0.55, -0.2, 0.1, 0.24, 0.25, 0.4, level, 0.62, 0.86, 1];
+  const point = (i: number, row: number, side: number) => {
     const z = lerp(STERN, BOW, i / ribs), b = beam(z), top = edge(z);
     // The first rows sit at fixed heights so the painted waterline is level; the rest follow the edge
-    const y = j < 8 ? rows[j] : lerp(0.41, top, (rows[j] - 0.41) / 0.59);
+    const y = row <= level ? row : lerp(level, top, (row - level) / (1 - level));
     const up = clamp((y + 0.95) / (top + 0.95), 0, 1), lean = z > 0 ? (z / BOW) ** 1.6 : 0;
     const wide = b * lerp(lerp(0.42, 0.86, Math.sqrt(up)), 1, up ** (1 + lean * 1.8));
     // The stem leans forward
@@ -39,22 +41,22 @@ function hull(paint: number) {
   };
   const at: number[] = [];
   const quad = (a: number[], b: number[], c: number[], d: number[]) => at.push(...a, ...b, ...c, ...a, ...c, ...d);
-  for (const side of [1, -1]) for (let i = 0; i < ribs; i++) for (let j = 0; j < rows.length - 1; j++) {
-    const a = point(i, j, side), b = point(i + 1, j, side), c = point(i + 1, j + 1, side), d = point(i, j + 1, side);
+  for (const side of [1, -1]) for (let i = 0; i < ribs; i++) for (const [low, high] of pairs(rows)) {
+    const a = point(i, low, side), b = point(i + 1, low, side), c = point(i + 1, high, side), d = point(i, high, side);
     if (side > 0) quad(a, d, c, b); else quad(a, b, c, d);
   }
-  for (let j = 0; j < rows.length - 1; j++) quad(point(0, j, 1), point(0, j, -1), point(0, j + 1, -1), point(0, j + 1, 1));
+  for (const [low, high] of pairs(rows)) quad(point(0, low, 1), point(0, low, -1), point(0, high, -1), point(0, high, 1));
   const g = new BufferGeometry();
   g.setAttribute("position", new BufferAttribute(new Float32Array(at), 3));
   // Smooth along the ship, from the shape itself
-  const p = g.attributes.position, normals = new Float32Array(p.count * 3), n = new Vector3();
+  const p = g.getAttribute("position"), normals = new Float32Array(p.count * 3), n = new Vector3();
   for (let i = 0; i < p.count; i += 3) {
     const a = new Vector3().fromBufferAttribute(p, i), b = new Vector3().fromBufferAttribute(p, i + 1), c = new Vector3().fromBufferAttribute(p, i + 2);
     n.copy(b).sub(a).cross(c.sub(a)).normalize();
     for (let k = 0; k < 3; k++) normals.set([n.x, n.y, n.z], (i + k) * 3);
   }
   const sum = new Map<string, Vector3>(), key = (i: number) => `${p.getX(i).toFixed(2)},${p.getY(i).toFixed(2)},${p.getZ(i).toFixed(2)}`;
-  for (let i = 0; i < p.count; i++) { if (p.getZ(i) < STERN + 0.4) continue; const k = key(i), s = sum.get(k) ?? new Vector3(); s.x += normals[i * 3]; s.y += normals[i * 3 + 1]; s.z += normals[i * 3 + 2]; sum.set(k, s); }
+  for (let i = 0; i < p.count; i++) { if (p.getZ(i) < STERN + 0.4) continue; const k = key(i), s = sum.get(k) ?? new Vector3(); sum.set(k, s.add(n.fromArray(normals, i * 3))); }
   for (let i = 0; i < p.count; i++) { const s = sum.get(key(i)); if (s) { n.copy(s).normalize(); normals.set([n.x, n.y, n.z], i * 3); } }
   g.setAttribute("normal", new BufferAttribute(normals, 3));
   return tint(g, (_x, y) => (y < 0.245 ? 0x6d2a22 : y < 0.405 ? 0xd9d2c2 : paint));
@@ -72,14 +74,14 @@ function inside() {
   g.setAttribute("position", new BufferAttribute(new Float32Array(at), 3));
   g.computeVertexNormals();
   // Facing up whichever way the triangles were wound
-  const m = g.attributes.normal; for (let i = 0; i < m.count; i++) if (m.getY(i) < 0) m.setXYZ(i, -m.getX(i), -m.getY(i), -m.getZ(i));
+  const m = g.getAttribute("normal"); for (let i = 0; i < m.count; i++) if (m.getY(i) < 0) m.setXYZ(i, -m.getX(i), -m.getY(i), -m.getZ(i));
   return tint(g, 0x8a6a48);
 }
 /** An invisible lid over the inside of the hull. The ship is drawn first, then the lid, then the sea: so waves never show inside. */
 function lid() {
-  const at: number[] = [], n = 30;
+  const at: number[] = [], n = 30, rib = (i: number) => { const z = lerp(STERN + 0.05, BOW - 0.1, i / n); return { z, x: beam(z) - 0.06, y: edge(z) }; };
   for (let i = 0; i < n; i++) {
-    const [a, b] = [i / n, (i + 1) / n].map((t) => { const z = lerp(STERN + 0.05, BOW - 0.1, t); return { z, x: beam(z) - 0.06, y: edge(z) }; });
+    const a = rib(i), b = rib(i + 1);
     at.push(-a.x, a.y, a.z, b.x, b.y, b.z, a.x, a.y, a.z, -a.x, a.y, a.z, -b.x, b.y, b.z, b.x, b.y, b.z);
   }
   const g = new BufferGeometry();
@@ -134,7 +136,7 @@ function fittings() {
   parts.push(rod(head, [0, 3.25, 5.85], 0.013, DARK));
   // Winch, rope coils, life rings and a hatch
   parts.push(tint(new CylinderGeometry(0.24, 0.24, 0.8, 14).rotateZ(Math.PI / 2).translate(0, 1.95, 4.6), STEEL), block(1.0, 0.3, 0.6, 0, 1.68, 4.6, DARK));
-  for (const [x, z] of [[1.15, -1.5], [-1.2, -5.0]]) for (let k = 0; k < 3; k++) parts.push(tint(new TorusGeometry(0.3 - k * 0.02, 0.055, 6, 18).rotateX(Math.PI / 2).translate(x, 1.1 + k * 0.09, z), 0xb79c6c));
+  for (const [x, z] of [[1.15, -1.5], [-1.2, -5.0]] as const) for (let k = 0; k < 3; k++) parts.push(tint(new TorusGeometry(0.3 - k * 0.02, 0.055, 6, 18).rotateX(Math.PI / 2).translate(x, 1.1 + k * 0.09, z), 0xb79c6c));
   for (const s of [1, -1]) parts.push(tint(new TorusGeometry(0.27, 0.075, 8, 20).rotateY(Math.PI / 2).translate(s * 1.33, 1.95, -3.35), (_x, y, z) => (Math.sin(Math.atan2(y - 1.95, z + 3.35) * 4) > 0.3 ? 0xf0ebe0 : 0xd2562f)));
   parts.push(block(2.3, 0.2, 4.4, 0, 1.08, 2.05, STEEL, 0.05));
   return mergeGeometries(parts);
@@ -156,7 +158,7 @@ export const PLANKS = /* glsl */ `
   diffuseColor.rgb=mix(diffuseColor.rgb, diffuseColor.rgb*.5, smoothstep(.52,.75,fbm2(Q.xz*.8+3.)));
   bumpH=grain*.02-max(gap,butt)*.03;`;
 
-const PAINTS = [0x24405e, 0x2f5a49, 0x7b2f29, 0x3a3f4a, 0x2a5f73, 0x5b4636, 0x44527e, 0x6d6a3c];
+const PAINTS: Filled<number> = [0x24405e, 0x2f5a49, 0x7b2f29, 0x3a3f4a, 0x2a5f73, 0x5b4636, 0x44527e, 0x6d6a3c];
 
 export function shipyard(u: Shared, glow: Texture) {
   const worn = surface(u, "worn", { vertexColors: true, roughness: 0.62, metalness: 0.08 }, WORN);
@@ -177,7 +179,7 @@ export function shipyard(u: Shared, glow: Texture) {
 
   return (index: number) => {
     const group = new Group(), rock = new Group();
-    const body = new Mesh(hull(PAINTS[index % PAINTS.length]), lining);
+    const body = new Mesh(hull(itemAt(PAINTS, index % PAINTS.length)), lining);
     const metal = new Mesh(gear, worn), floor = new Mesh(deck, planks);
     for (const m of [body, metal, floor]) m.castShadow = m.receiveShadow = true;
     const top = new Mesh(cover, unseen);

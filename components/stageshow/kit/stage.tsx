@@ -524,7 +524,7 @@ export function Stage<S extends object>({
     const markOffscreen = () => stage.toggleAttribute('data-offscreen', !onScreen || document.hidden)
     markOffscreen()
     const io = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting
+      onScreen = entry?.isIntersecting ?? false
       // Off screen its CSS animations pause too, so nothing runs out of view
       markOffscreen()
       onScreen ? start() : stop()

@@ -62,7 +62,7 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
       </div>
       <article className="box" data-rest="">
         <Lit fit={at} />
-        <div className="sw-film box-one" aria-hidden="true" data-on="" data-leaving={turn.leaving || undefined}>{near && (film.slug === "ai-video-studio"
+        <div className="sw-film box-one" aria-hidden="true" data-on="" data-leaving={turn.leaving || undefined}>{near && film && (film.slug === "ai-video-studio"
           // The film itself says more than its steps
           ? <video src="/videos/lighthouse-loop.mp4" poster="/videos/lighthouse-loop.webp" autoPlay={!isLight()} preload={isLight() ? "none" : "auto"} muted loop playsInline />
           : <Safe key={film.slug}><ProjectScene slug={film.slug} /></Safe>)}</div>

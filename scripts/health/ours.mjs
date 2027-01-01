@@ -3,7 +3,7 @@ import { globSync, readFileSync } from "node:fs";
 import ts from "typescript";
 
 /** Not counted, and why. Packages and made files are never in these folders. */
-const LEFT_OUT = [
+export const LEFT_OUT = [
   ["components/stageshow/kit/", "copied from the Stageshow kit"],
   ["components/DevAnnotations.tsx", "only for us, never in the real site"],
   ["lib/fonts.ts", "Next.js turns it into styles while building, so nothing in it runs"],

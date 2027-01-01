@@ -14,7 +14,7 @@ const DROPS = 1100, ROOM = 46;
 export function buildRain(u: Shared) {
   const next = random(31), quad = new PlaneGeometry(1, 1), g = new InstancedBufferGeometry();
   g.index = quad.index;
-  g.setAttribute("position", quad.attributes.position);
+  g.setAttribute("position", quad.getAttribute("position"));
   g.setAttribute("aAt", new InstancedBufferAttribute(new Float32Array(Array.from({ length: DROPS * 3 }, () => next() * ROOM)), 3));
   const rain = new Mesh(g, new ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, side: DoubleSide,

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import type { Mock } from "bun:test";
 import { POST } from "@/app/api/problem/route";
 
 /**
@@ -11,8 +12,8 @@ let from = 0;
 /** Each call comes from another visitor, unless `who` says otherwise */
 const send = (body: unknown, { origin = site, who = `visitor ${from++}` } = {}) => POST(new Request(`${site}/api/problem`, { method: "POST", headers: { host: "example.com", origin, "x-forwarded-for": who }, body: typeof body === "string" ? body : JSON.stringify(body) }));
 
-let log: ReturnType<typeof spyOn>;
-const logged = () => log.mock.calls.map((c: unknown[]) => c.join(" "));
+let log: Mock<typeof console.error>;
+const logged = () => log.mock.calls.map((c) => c.join(" "));
 beforeEach(() => { log = spyOn(console, "error").mockImplementation(() => {}); });
 afterEach(() => { log.mockRestore(); });
 
@@ -49,7 +50,7 @@ test("a page reports a problem once, three at most, without the end of an addres
     const { report } = await import("@/lib/report");
     const at = (message: string, stack = "") => Object.assign(new Error(message), { stack });
     expect(report(at("Failed /x?name=Ann", "at https://example.com/_next/static/chunks/abc.js?v=1:3:14"))).toBe(true);
-    expect(JSON.parse(sent[0])).toEqual({ what: "Failed /x", where: "static/chunks/abc.js:3:14", page: "/blog", phone: false });
+    expect(JSON.parse(sent[0] ?? "")).toEqual({ what: "Failed /x", where: "static/chunks/abc.js:3:14", page: "/blog", phone: false });
     expect(report(at("Failed /x?name=Bob"))).toBe(false);
     // Not ours: a film that was called off, and a browser extension
     expect(report(new DOMException("stopped", "AbortError"))).toBe(false);

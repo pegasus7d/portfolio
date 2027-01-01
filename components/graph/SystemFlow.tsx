@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { itemAt } from "@/lib/list";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { orders, tell } from "@/components/world/orders";
 import Lit from "@/components/world/Lit";
@@ -31,16 +32,18 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
   const [beat, setBeat] = useState<Beat | null>(null);
   const [seen, setSeen] = useState<number[]>([]);
   const [playing, setPlaying] = useState<"run" | "twist" | null>(null);
-  const system = SYSTEMS[which], turn = useTurn(which);
+  const system = itemAt(SYSTEMS, which), turn = useTurn(which);
 
   const play = (n: number, kind: "run" | "twist") => {
     clearTimeout(timer.current);
-    const beats = kind === "run" ? SYSTEMS[n].run : SYSTEMS[n].twist.run;
+    const { run, twist } = itemAt(SYSTEMS, n), beats = kind === "run" ? run : twist.run;
     setPlaying(kind);
     setSeen([]);
     const next = (i: number) => {
-      setBeat(beats[i]);
-      setSeen((all) => [...all, beats[i].at]);
+      const now = beats[i];
+      if (!now) return;
+      setBeat(now);
+      setSeen((all) => [...all, now.at]);
       if (i + 1 < beats.length) timer.current = setTimeout(() => later(i + 1), STEP);
       else setPlaying(null);
     };
@@ -76,14 +79,14 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
         {SYSTEMS.map((s, i) => <button key={s.slug} type="button" aria-pressed={i === which} onClick={() => pick(i)}>{s.name}</button>)}
       </div>
       <div ref={box} className="fl-card" data-rest="">
-      <div className="fl-sky box" data-mood={beat?.mood} style={{ "--at": at } as CSSProperties}>
+      <div className="fl-sky box" data-mood={beat?.mood} style={{ "--at": at }}>
         <Lit />
         <i className="fl-line" aria-hidden="true" />
         <i className="fl-done" aria-hidden="true" />
         {beat && <span key={which} className="fl-light" aria-hidden="true"><i /></span>}
         <ol className="box-one" data-leaving={turn.leaving || undefined}>
-          {SYSTEMS[turn.shown].stops.map((stop, i) => (
-            <li key={stop.name} data-here={(beat && at === i) || undefined} data-seen={seen.includes(i) || undefined}>
+          {itemAt(SYSTEMS, turn.shown).stops.map((stop, i) => (
+            <li key={stop.name} data-here={(beat !== null && at === i) || undefined} data-seen={seen.includes(i) || undefined}>
               <button type="button" onClick={() => show(i)} aria-label={`${stop.name}: ${stop.note}`} aria-current={beat && at === i ? "step" : undefined}>
                 <span className="fl-icon">
                   {stop.glyph

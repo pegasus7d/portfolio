@@ -1,6 +1,8 @@
 import type { Page } from "@playwright/test";
 import { backToTop, bringUp, expect, playUntil, scrollToY, test } from "./site";
 
+declare global { interface Window { /** The timers that run now, noted by a test below */ going?: Set<unknown> } }
+
 /** The shared hooks, seen by a visitor. scripts/mutants.mjs breaks each hook and shows that one of these notices. */
 
 const PROJECT = "/projects/cimba", MINUTE = 60_000;
@@ -39,8 +41,8 @@ for (const path of [PROJECT, "/blog/building-intentflow"]) {
 test("a page opened half way has its name in the bar at once", async ({ page }) => {
   // The code arrives after the browser has jumped, as on a slow phone. The jump is over, so nobody reports a scroll to it.
   await page.addInitScript(() => {
-    const listen = window.addEventListener.bind(window) as (...all: unknown[]) => void;
-    window.addEventListener = (...all: unknown[]) => { if (all[0] !== "scroll" && all[0] !== "resize") listen(...all); };
+    const listen = window.addEventListener.bind(window);
+    Object.assign(window, { addEventListener: (what: string, ...rest: [EventListener, AddEventListenerOptions?]) => { if (what !== "scroll" && what !== "resize") listen(what, ...rest); } });
   });
   let arrive = () => {};
   const jumped = new Promise<void>((done) => { arrive = done; });
@@ -95,11 +97,13 @@ test("a timer stops when its part leaves the page", async ({ page }) => {
   await page.clock.install({ time: 0 });
   await page.addInitScript(() => {
     const going = new Set<unknown>(), { setInterval: start, clearInterval: stop } = window;
-    window.setInterval = ((...all: Parameters<typeof start>) => { const id = start(...all); if (all[1] === 620) going.add(id); return id; }) as typeof start;
-    window.clearInterval = ((id: number) => { going.delete(id); stop(id); }) as typeof stop;
-    Object.assign(window, { going });
+    Object.assign(window, {
+      setInterval: (...all: Parameters<typeof start>) => { const id = start(...all); if (all[1] === 620) going.add(id); return id; },
+      clearInterval: (id: number) => { going.delete(id); stop(id); },
+      going,
+    });
   });
-  const going = () => page.evaluate(() => (window as unknown as { going: Set<unknown> }).going.size);
+  const going = () => page.evaluate(() => window.going?.size);
   await page.goto(PROJECT);
   // The clock stands still, so the demo cannot end by itself: a forgotten timer stays on the list for ever
   await page.clock.pauseAt(MINUTE);

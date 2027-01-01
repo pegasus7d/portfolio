@@ -56,7 +56,7 @@ const run = (args) => new Promise((done) => {
     if (!stopped && name === "test:e2e") save("browser", tests(code === 0, said, "bun run test:e2e"), env.HEALTH_PRINT);
     if (!stopped && name === "test:dev" && code) save("browser", { word: BROKEN, says: "the server and the browser do not make the same page", fix: "Run `bun run test:dev`. React names the part and shows both versions.", numbers: {} }, env.HEALTH_PRINT);
     if (!stopped && name === "next" && code) save("browser", { word: BROKEN, says: "the site could not be built", fix: "Run `bun run build` and read the first message.", numbers: {} }, env.HEALTH_PRINT);
-    if (code === 0) console.log(`ok    ${name}  ${seconds(start)}`);
+    if (code === 0) console.log([`ok    ${name}  ${seconds(start)}`, ...said.match(/^New since main.*$/gm) ?? []].join("\n"));
     else if (!stopped) {
       console.error(`\n${said.trim()}\n\nFAIL  ${name}  ${seconds(start)}`);
       stop(`Stopped: "${name}" failed, so the checks after it did not run.\n    Fix: read the message above, repair it, then run \`bun ${args}\` alone until it passes.`);

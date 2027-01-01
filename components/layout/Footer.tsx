@@ -36,7 +36,7 @@ export default function Footer() {
           </Link>
           <span className="text-xs text-fill-strong">/</span>
           <p className="text-xs text-[var(--text-soft)]">
-            &copy; 2025 Debayan Biswas
+            &copy; 2027 Debayan Biswas
           </p>
         </div>
 

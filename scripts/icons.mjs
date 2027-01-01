@@ -1,8 +1,8 @@
 /**
  * Draws the site's icon, a blue d on black, and writes every size of it.
- * Run `bun run icons` after changing the drawing here.
+ * Run `bun run icons` after changing the drawing here. With --check it only looks if every file is this drawing.
  */
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
@@ -40,10 +40,37 @@ async function ico(sizes) {
   return Buffer.concat([head, ...pictures]);
 }
 
-writeFileSync(at("app/icon.svg"), `${framed}\n`);
-writeFileSync(at("app/favicon.ico"), await ico([16, 32, 48]));
-await png(full, 180).removeAlpha().toFile(at("app/apple-icon.png"));
-await png(framed, 192).toFile(at("public/icons/site-192.png"));
-await png(framed, 512).toFile(at("public/icons/site-512.png"));
-await png(full, 512).removeAlpha().toFile(at("public/icons/site-maskable-512.png"));
-console.log("Drew the icon in every size.");
+/** Every file of the icon. All of them come from the drawing above, so none can be changed alone. */
+const SIZES = [16, 32, 48];
+const FILES = {
+  "app/icon.svg": Buffer.from(`${framed}\n`),
+  "app/favicon.ico": await ico(SIZES),
+  "app/apple-icon.png": await png(full, 180).removeAlpha().toBuffer(),
+  "public/icons/site-192.png": await png(framed, 192).toBuffer(),
+  "public/icons/site-512.png": await png(framed, 512).toBuffer(),
+  "public/icons/site-maskable-512.png": await png(full, 512).removeAlpha().toBuffer(),
+};
+
+/** The pictures in a file: an .ico holds several, one behind the other */
+const picturesIn = (file, data) => (file.endsWith(".ico") ? Array.from({ length: data.readUInt16LE(4) }, (_, i) => data.subarray(data.readUInt32LE(18 + 16 * i), data.readUInt32LE(18 + 16 * i) + data.readUInt32LE(14 + 16 * i))) : [data]);
+/** Two pictures that nobody can tell apart. Another version of sharp may pack the same picture in other bytes. */
+async function looksSame(file, one, other) {
+  if (one.equals(other)) return true;
+  if (file.endsWith(".svg")) return false;
+  try {
+    const [a, b] = await Promise.all([one, other].map((data) => Promise.all(picturesIn(file, data).map((p) => sharp(p).ensureAlpha().raw().toBuffer()))));
+    return a.length === b.length && a.every((p, i) => p.length === b[i].length && p.every((v, k) => Math.abs(v - b[i][k]) <= 3));
+  } catch { return false; /* not a picture we know, so not ours */ }
+}
+
+if (process.argv.includes("--check")) {
+  const other = [];
+  for (const [file, data] of Object.entries(FILES)) if (!existsSync(at(file)) || !(await looksSame(file, readFileSync(at(file)), data))) other.push(file);
+  if (other.length) {
+    console.error(`The site's icon is not the same everywhere: ${other.join(", ")}.\n    Why: a tab, a phone and a search result would show different icons. favicon.ico was still the triangle of Next.js long after the others had changed.\n    Fix: change the drawing in scripts/icons.mjs, run \`bun run icons\` and commit every file it writes.`);
+    process.exit(1);
+  }
+} else {
+  for (const [file, data] of Object.entries(FILES)) writeFileSync(at(file), data);
+  console.log("Drew the icon in every size.");
+}

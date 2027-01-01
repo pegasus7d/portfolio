@@ -1,6 +1,23 @@
-import { SCROLL_SPY_IDS, dispatchJourney, isSettling, settleOn } from "@/lib/journey";
-import type { JourneyStepId } from "@/lib/journey";
+import { itemAt } from "@/lib/list";
+import { CHAPTERS, SCROLL_SPY_IDS, dispatchJourney, isSettling, placeNow, settleOn } from "@/lib/journey";
+import type { JourneyStepId, Place } from "@/lib/journey";
 import { holdPlace } from "./hold";
+
+/** The place that was written down with this address, if the reader has been here before */
+function placeKept(): Place | undefined {
+  const state: unknown = window.history.state;
+  if (typeof state !== "object" || !state || !("reader" in state)) return undefined;
+  const { reader } = state;
+  if (typeof reader !== "object" || !reader || !("id" in reader) || !("past" in reader)) return undefined;
+  const { id, past } = reader, chapter = CHAPTERS.find((c) => c.id === id);
+  return chapter && typeof past === "number" ? { id: chapter.id, past } : undefined;
+}
+/** Writes down where the reader stands, with this address. Back, Forward and loading again find it there. */
+function keepPlace() {
+  // After Back the address is already the next page, while this one is still shown for a moment
+  if (window.location.pathname !== "/") return;
+  window.history.replaceState({ ...window.history.state, reader: placeNow() }, "");
+}
 
 /**
  * Follows the reader through the home page: tells the menu where they are, keeps the address up to date, and brings
@@ -14,9 +31,9 @@ export function followReader() {
     const progress =
       scrollable <= 0 ? 1 : Math.min(1, Math.max(0, window.scrollY / scrollable));
 
-    let activeId: JourneyStepId = SCROLL_SPY_IDS[0];
+    let activeId: JourneyStepId = CHAPTERS[0].id;
     if (progress > 0.995) {
-      activeId = SCROLL_SPY_IDS[SCROLL_SPY_IDS.length - 1];
+      activeId = itemAt(CHAPTERS, CHAPTERS.length - 1).id;
     } else {
       const line = window.innerHeight * 0.4;
       for (const id of SCROLL_SPY_IDS) {
@@ -30,17 +47,23 @@ export function followReader() {
     // The address follows the reader, so a copied link opens at the same place
     clearTimeout(naming);
     naming = setTimeout(() => {
-      const hash = activeId === SCROLL_SPY_IDS[0] ? "" : `#${activeId}`;
-      if (!isSettling() && window.location.hash !== hash) window.history.replaceState(window.history.state, "", `/${window.location.search}${hash}`);
+      const hash = activeId === CHAPTERS[0].id ? "" : `#${activeId}`;
+      if (isSettling()) return;
+      keepPlace();
+      if (window.location.hash !== hash) window.history.replaceState(window.history.state, "", `/${window.location.search}${hash}`);
     }, 300);
   }
   // A link to a section, clicked here or opened from somewhere else
   const onClick = (e: MouseEvent) => {
+    // The link may lead away, before the timer above has written the place down
+    keepPlace();
     const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href*="#"]') : null;
-    if (link && link.pathname === "/" && link.hash) setTimeout(() => settleOn(link.hash.slice(1)));
+    if (link?.pathname === "/" && link.hash) setTimeout(() => settleOn(link.hash.slice(1)));
   };
   const letGo = holdPlace();
-  if (window.location.hash) settleOn(window.location.hash.slice(1));
+  const kept = placeKept();
+  if (kept) settleOn(kept.id, kept.past);
+  else if (window.location.hash) settleOn(window.location.hash.slice(1));
 
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update, { passive: true });

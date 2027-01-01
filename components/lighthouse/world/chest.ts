@@ -16,7 +16,7 @@ const SWING = 1.75, AJAR = 0.2;
 
 /** The same colour for a whole part. Planks differ a little from each other, as real ones do. */
 function paint(g: BufferGeometry, hex: number, light = 1) {
-  const flat = g.index ? g.toNonIndexed() : g, c = new Color(hex).multiplyScalar(light), n = flat.attributes.position.count, colors = new Float32Array(n * 3);
+  const flat = g.index ? g.toNonIndexed() : g, c = new Color(hex).multiplyScalar(light), n = flat.getAttribute("position").count, colors = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) colors.set([c.r, c.g, c.b], i * 3);
   flat.setAttribute("color", new BufferAttribute(colors, 3));
   flat.deleteAttribute("uv");
@@ -35,8 +35,8 @@ const STRAPS = [-0.56, 0.56];
 export function buildChest(u: Shared, glow: Texture) {
   const oak = surface(u, "planks", { vertexColors: true, roughness: 0.8 }, PLANKS), iron = surface(u, "worn", { vertexColors: true, roughness: 0.55, metalness: 0.25 }, WORN);
   const wood: BufferGeometry[] = [], metal: BufferGeometry[] = [];
-  for (let i = 0; i < 3; i++) {
-    const y = 0.1 + i * 0.2, shade = [0.86, 1.06, 0.95][i];
+  for (const [i, shade] of [0.86, 1.06, 0.95].entries()) {
+    const y = 0.1 + i * 0.2;
     for (const s of [1, -1]) wood.push(board(WIDE, 0.19, 0.05, 0, y, s * (ROUND - 0.025), shade), board(0.05, 0.19, DEEP - 0.1, s * (WIDE / 2 - 0.025), y, 0, shade * 0.94));
   }
   wood.push(board(WIDE - 0.08, 0.05, DEEP - 0.08, 0, 0.03, 0, 0.6));
@@ -63,9 +63,10 @@ export function buildChest(u: Shared, glow: Texture) {
 
   const lid = new Group(), group = new Group();
   lid.position.set(0, HIGH, -ROUND);
-  lid.add(new Mesh(mergeGeometries(slats), oak), new Mesh(mergeGeometries(bands), iron));
+  const planks = new Mesh(mergeGeometries(slats), oak), straps = new Mesh(mergeGeometries(bands), iron);
+  lid.add(planks, straps);
   const body = new Mesh(mergeGeometries(wood), oak), fittings = new Mesh(mergeGeometries(metal), iron);
-  for (const m of [body, fittings, ...lid.children as Mesh[]]) m.castShadow = m.receiveShadow = true;
+  for (const m of [body, fittings, planks, straps]) m.castShadow = m.receiveShadow = true;
 
   // What is inside: a rolled sheet, and light
   const paper = new Mesh(new CylinderGeometry(0.075, 0.075, 1.02, 18).rotateZ(Math.PI / 2).translate(0, HIGH - 0.12, 0.06), new MeshBasicMaterial({ color: new Color(1.5, 1.32, 0.98) }));

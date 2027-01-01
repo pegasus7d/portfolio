@@ -14,7 +14,7 @@ for (const { name, box, contents, buttons, still, room } of CASES) {
   test(`one content at a time in the box: ${name}`, async ({ page }) => {
     await page.goto("/");
     await jumpTo(page, box);
-    const seen = await page.evaluate(async ([box, contents, buttons]) => {
+    const seen = await page.evaluate(async ({ box, contents, buttons }) => {
       const press = [...document.querySelectorAll<HTMLElement>(buttons)], pane = document.querySelector<HTMLElement>(box);
       if (!pane || press.length < 2) throw new Error(`${box} or its buttons are not on the page`);
       const visible = (el: Element) => Number(getComputedStyle(el).opacity);
@@ -25,7 +25,7 @@ for (const { name, box, contents, buttons, still, room } of CASES) {
       const waits = [900, 90, 150, 900], places = new Set<number>(), pages = new Set<number>(), jumps: string[] = [];
       let most = 0, before = "", turns = 0, next = 0, n = 0;
       for (const end = performance.now() + 4000; performance.now() < end;) {
-        if (performance.now() > next) { press[(n + 1) % press.length].click(); next = performance.now() + waits[n++ % waits.length]; }
+        if (performance.now() > next) { press[(n + 1) % press.length]?.click(); next = performance.now() + (waits[n++ % waits.length] ?? 0); }
         await new Promise(requestAnimationFrame);
         const now = shown(), words = now.map((el) => el.innerText.split("\n")[0]).join();
         most = Math.max(most, now.length);
@@ -37,7 +37,7 @@ for (const { name, box, contents, buttons, still, room } of CASES) {
         pages.add(document.documentElement.scrollHeight);
       }
       return { most, jumps, turns, places: places.size, pages: pages.size, choices: press.length };
-    }, [box, contents, buttons]);
+    }, { box, contents, buttons });
     expect(seen.turns, "The buttons changed nothing, so this test saw nothing").toBeGreaterThan(3);
     expect(seen.most, "Two contents were visible at once, with their words on top of each other. See .box-each in components/world/boxes.css.").toBe(1);
     expect(seen.jumps, "New words replaced old ones that could still be read. The old ones leave first, see hooks/useTurn.ts.").toEqual([]);

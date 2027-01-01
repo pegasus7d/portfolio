@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { itemAt } from "@/lib/list";
 import { useWhileInView } from "@/hooks/useInView";
 import { useTimer } from "@/hooks/useTimer";
 import { wantsCalm } from "@/lib/motion";
@@ -33,12 +34,13 @@ export default function Story({ lines }: { lines: StoryLine[] }) {
   return (
     <div className="st" ref={root} data-at={at}>
       <svg viewBox="0 0 400 200" aria-hidden="true">
-        {DOTS.map((spots, i) => (
-          <g key={i} style={{ transform: `translate(${spots[at][0]}px, ${spots[at][1]}px)`, transitionDelay: `${i * 14}ms` }}>
+        {DOTS.map((spots, i) => {
+          const [x, y] = itemAt(spots, at);
+          return <g key={i} style={{ transform: `translate(${x}px, ${y}px)`, transitionDelay: `${i * 14}ms` }}>
             <rect x="-13" y="-13" width="26" height="26" rx={at === 2 ? 8 : 13} style={{ transform: `scale(${at === 2 ? 1 : at === 1 ? 0.42 : 0.3 + ((i * 7) % 5) * 0.12})` }} />
             <path d="M-5 0.5L-1.5 4L5.5 -4" />
-          </g>
-        ))}
+          </g>;
+        })}
       </svg>
       <div>
         <div className="st-tabs" role="group" aria-label="The story in three steps">

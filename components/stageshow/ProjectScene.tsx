@@ -1,6 +1,8 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { isLight } from "@/lib/light";
 import { PREVIEWS } from "@/components/demos/Preview";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -43,8 +45,8 @@ function Scene({
   const [ref, width] = useWidth();
   const height = width >= 640 ? wideHeight : HEIGHT;
   const script = async (a: Act<Step>) => {
-    for (let i = 0; i < beats.length; i++) {
-      await a.wait(beats[i]);
+    for (const [i, beat] of beats.entries()) {
+      await a.wait(beat);
       const target = clicks?.[i + 1];
       if (target) await a.click(target);
       await a.set({ step: i + 1 });
@@ -62,7 +64,7 @@ function Scene({
           poster={{ step: beats.length }}
           play="once"
           script={script}
-          cursor={clicks ? { at: { x: width * 0.72, y: height * 0.8 }, style: "real", idle: 1200 } : undefined}
+          {...(clicks && { cursor: { at: { x: width * 0.72, y: height * 0.8 }, style: "real", idle: 1200 } })}
           className="pj"
         >
           {(s) => children(s.step, width)}
@@ -86,10 +88,10 @@ function CommandCenter() {
           <Window url="localhost:5757" className="pj-win" style={{ width: width - 48 }}>
             <div className="pj-cockpit">
               <div className="pj-rail">
-                {["Needs review", "CI", "Cost"].map((name, i) => (
+                {([["Needs review", 16], ["CI", 12], ["Cost", 20]] as const).map(([name, wide]) => (
                   <span key={name} className="pj-kpi">
                     <span className="pj-label">{name}</span>
-                    <Bar w={[16, 12, 20][i]} h={8} r={4} tone={5} />
+                    <Bar w={wide} h={8} r={4} tone={5} />
                   </span>
                 ))}
               </div>
@@ -160,7 +162,7 @@ function IntentFlow() {
 }
 
 const METRICS = ["Latency", "Tokens", "Failures", "Users"];
-const SHAPES = [
+const SHAPES: Filled<number[]> = [
   [52, 58, 50, 62, 55, 48, 51, 42, 44, 36, 38, 30],
   [22, 28, 26, 38, 36, 48, 52, 50, 64, 70, 78, 88],
   [40, 34, 46, 30, 32, 24, 28, 18, 20, 12, 14, 9],
@@ -179,7 +181,7 @@ function UsageInsights() {
             </div>
             <Tabs items={METRICS} targets={["latency", "tokens", "failures", "users"]} value={metric} className="pj-tabs" />
             <div className="pj-plot">
-              <Chart data={SHAPES[metric]} max={100} width={width - 80} height={112} show={step >= 1} />
+              <Chart data={itemAt(SHAPES, metric)} max={100} width={width - 80} height={112} show={step >= 1} />
             </div>
           </div>
         );
@@ -188,8 +190,8 @@ function UsageInsights() {
   );
 }
 
-const QUEUED = [2, 6, 8, 8, 4, 1];
-const WORKERS = [1, 1, 3, 5, 5, 1];
+const QUEUED: Filled<number> = [2, 6, 8, 8, 4, 1];
+const WORKERS: Filled<number> = [1, 1, 3, 5, 5, 1];
 
 function EncodePipeline() {
   return (
@@ -203,8 +205,8 @@ function EncodePipeline() {
                 <span
                   key={i}
                   className="pj-chunk"
-                  data-on={i < QUEUED[step] || undefined}
-                  style={{ "--i": i } as CSSProperties}
+                  data-on={i < itemAt(QUEUED, step) || undefined}
+                  style={{ "--i": i }}
                 />
               ))}
             </div>
@@ -217,9 +219,9 @@ function EncodePipeline() {
             <span className="pj-label">Encode workers</span>
             <div className="pj-workers">
               {Array.from({ length: 5 }, (_, i) => {
-                const on = i < WORKERS[step];
+                const on = i < itemAt(WORKERS, step);
                 return (
-                  <span key={i} className="pj-pod" data-on={on || undefined} style={{ "--i": i } as CSSProperties}>
+                  <span key={i} className="pj-pod" data-on={on || undefined} style={{ "--i": i }}>
                     <Spinner size={16} />
                   </span>
                 );

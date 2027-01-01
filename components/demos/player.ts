@@ -35,16 +35,18 @@ interface Stage { root: HTMLElement; hand: HTMLElement; tour: Tour; onMoment: (i
  * visitor reads. Resolves true when it got to the end, false when it was stopped or got lost.
  */
 export async function playTour({ root, hand, tour, onMoment, signal }: Stage) {
+  // Asked again after every wait: the visitor can stop it in the meantime
+  const stopped = () => signal.aborted;
   await wait(700);
   for (const [i, { press = "", slide, look, shows = tour.shows }] of tour.moments.entries()) {
-    if (signal.aborted) return false;
+    if (stopped()) return false;
     onMoment(i);
     const sliding = slide !== undefined, any = press === "@edit";
     const find = () => [...root.querySelectorAll<HTMLElement>(sliding ? "input[type=range]" : any ? ".ck-ideas button" : "button:not(.gd-play)")]
       .find((b) => !b.matches(":disabled, [aria-disabled=true]") && (sliding || any || b.textContent.trim().startsWith(press)));
     // Wait until the button is there and ready, as a person would
     let target = find();
-    for (let k = 0; !target && k < 220; k++) { await wait(100); if (signal.aborted) return false; target = find(); }
+    for (let k = 0; !target && k < 220; k++) { await wait(100); if (stopped()) return false; target = find(); }
     if (!target) { holds(false, `"Play it for me" got stuck: ${press ? `no button starts with "${press}"` : "there is no slider"} at step ${i + 1} for ${tour.shows}. Fix the step in components/demos/tours.ts.`); return false; }
     const button = target, input = button instanceof HTMLInputElement ? button : null;
     const point = () => {
@@ -55,7 +57,7 @@ export async function playTour({ root, hand, tour, onMoment, signal }: Stage) {
     await reveal([button, root.querySelector<HTMLElement>(shows)]);
     point();
     await wait(900);
-    if (signal.aborted) return false;
+    if (stopped()) return false;
     hand.dataset.press = "";
     if (input && sliding) {
       const goal = Math.round((slide < 0 ? TROUBLE : slide) * Number(input.max));
@@ -63,13 +65,13 @@ export async function playTour({ root, hand, tour, onMoment, signal }: Stage) {
         slideTo(input, Number(input.value) + Math.sign(goal - Number(input.value)));
         point();
         await wait(36);
-        if (signal.aborted) break;
+        if (stopped()) break;
       }
       delete hand.dataset.press;
     } else {
       await wait(140);
       delete hand.dataset.press;
-      if (signal.aborted) return false;
+      if (stopped()) return false;
       button.click();
       // Some results only appear, or grow, once the button was pressed
       await wait(260);
@@ -77,5 +79,5 @@ export async function playTour({ root, hand, tour, onMoment, signal }: Stage) {
     }
     await wait(look);
   }
-  return !signal.aborted;
+  return !stopped();
 }

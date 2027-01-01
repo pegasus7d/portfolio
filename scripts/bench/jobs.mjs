@@ -1,4 +1,6 @@
 /** One visit for each kind of measurement. Every job gives back its numbers, and says in `wrong` why they may not count. */
+import { noteTroubles } from "../troubles.mjs";
+
 const CHAPTERS = ["intro", "about", "projects", "skills", "graph", "contact"];
 const PAGES = { home: "/", project: "/projects/cimba", post: "/blog/building-intentflow" };
 /** Real loading, held back by the browser itself. The first is Lighthouse's phone network, "slow 4G"; the second its slow 3G. */
@@ -12,9 +14,7 @@ const round = (n, to = 1) => Number((Math.round(n / to) * to).toFixed(2));
 
 async function open({ browser, probe }, device, slower = 1) {
   const context = await browser.newContext(DEVICES[device]), page = await context.newPage(), chrome = await context.newCDPSession(page), wrong = [];
-  page.on("pageerror", (e) => wrong.push(`error: ${e.message}`));
-  page.on("console", (m) => { if (m.type() === "error") wrong.push(`console: ${m.text()}`); });
-  page.on("response", (r) => { if (r.status() >= 400) wrong.push(`${r.status()}: ${r.url()}`); });
+  noteTroubles(page, wrong);
   await page.addInitScript(probe);
   await chrome.send("Performance.enable");
   if (slower > 1) await chrome.send("Emulation.setCPUThrottlingRate", { rate: slower });
@@ -156,11 +156,13 @@ async function press(tools, { slower }) {
   await answer("whatIf", whatIf, () => page.locator(".fl-twist:disabled").waitFor({ timeout: 8000 }));
   await at("contact");
   const chest = page.locator("[data-chest]");
-  await chest.waitFor({ state: "attached", timeout: 8000 }).catch(() => undefined);
+  // Only the afloat world has a chest: not the old version, and not the flat page of a device that gave up. `world` says which it was.
+  const world = await page.waitForFunction(() => ["afloat", "flat"].includes(window.speed.world()) && window.speed.world(), null, { timeout: 20_000 }).then((found) => found.jsonValue());
+  if (world === "afloat" && (await page.locator(".world").count())) await chest.waitFor({ state: "attached", timeout: 8000 });
   // On a phone the chest shows a little further down, once it is clear of the bar at the foot
   for (let y = 0; y < 14 && (await chest.count()) && !(await chest.isVisible()); y++) { await page.evaluate(() => window.scrollBy(0, 60)); await wait(400); }
   await answer("chest", chest, () => page.getByRole("dialog", { name: "Resume" }).waitFor({ timeout: 8000 }));
-  return { presses: out, world: await page.evaluate(() => window.speed.world()), wrong };
+  return { presses: out, world, wrong };
 }
 
 /** Memory at the start, after the whole page, and after ten walks from home to a project, the blog and home again */

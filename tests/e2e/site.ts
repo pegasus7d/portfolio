@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 import { expect, test as plain } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { noteTroubles } from "@/scripts/troubles.mjs";
 import { noteWhatRan } from "./ran";
 
 const slugs = (kind: string) => readdirSync(`content/${kind}`).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();
@@ -29,9 +30,7 @@ export const test = plain.extend<Visitor & { troubles: string[] }>({
   offerTrip: [false, { option: true }],
   troubles: [async ({ page, device, offerTrip }, run, { testId }) => {
     const troubles: string[] = [];
-    page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") troubles.push(`The console says: ${m.text()}`); });
-    page.on("pageerror", (e) => troubles.push(`Uncaught error: ${e.message}`));
-    page.on("response", (r) => { if (r.status() >= 400) troubles.push(`Missing file (${r.status()}): ${r.url()}`); });
+    noteTroubles(page, troubles);
     await page.addInitScript(({ memory, quiet }) => {
       Object.defineProperty(navigator, "hardwareConcurrency", { value: 8 });
       Object.defineProperty(navigator, "deviceMemory", { value: memory });
@@ -69,6 +68,17 @@ export async function landsOn(page: Page, id: string) {
     } while (performance.now() - began < 500);
     return "in place";
   }, id), { message: `The link to #${id} does not stay on its section. Parts above it load late and push it away; see settleOn() in lib/journey.ts.`, intervals: [100] }).toBe("in place");
+}
+
+/** Waits until a part has stood at this height of the screen for half a second, give or take a few pixels */
+export async function staysAt(part: Locator, top: number, near: number) {
+  await expect.poll(async () => {
+    let worst = 0;
+    for (const began = Date.now(); Date.now() - began < 500;) {
+      worst = Math.max(worst, Math.abs(await part.evaluate((e) => new Promise<number>((say) => { requestAnimationFrame(() => { say(e.getBoundingClientRect().top); }); })) - top));
+    }
+    return Math.round(worst);
+  }, { message: "The page does not stand where the reader left it. See followReader() in components/journey/follow.ts.", intervals: [100] }).toBeLessThanOrEqual(near);
 }
 
 /** Puts a part of the page on screen at once, without the smooth scroll */

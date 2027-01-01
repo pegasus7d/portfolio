@@ -1,3 +1,5 @@
+import type { Filled } from "@/lib/list";
+
 /** Glyphs for stops that are not a product with a logo */
 export type Glyph = "ask" | "shield" | "film" | "pieces" | "yes" | "judge" | "report" | "done";
 
@@ -7,7 +9,7 @@ export interface Beat { at: number; say: string; mood?: "good" | "bad"; waiting?
 export interface System { slug: string; name: string; send: string; stops: Stop[]; run: Beat[]; twist: { ask: string; run: Beat[] } }
 
 /** Four systems from my projects. Every step here is described on the project's own page. */
-export const SYSTEMS: System[] = [
+export const SYSTEMS: Filled<System> = [
   {
     slug: "integrations", name: "Answer a question", send: "Ask the question",
     stops: [

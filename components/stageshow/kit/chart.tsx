@@ -43,12 +43,13 @@ export function chartPoints({ data, kind = 'line', width, height, dot = true, ma
 
 /** A smooth path through the points (Catmull-Rom as cubic Béziers), never overshooting the ends. */
 function smooth(p: { x: number; y: number }[]) {
-  if (!p.length) return ''
-  let d = `M${p[0].x} ${p[0].y}`
-  for (let i = 0; i < p.length - 1; i++) {
-    const a = p[i - 1] ?? p[i]
-    const b = p[i]
+  const first = p[0]
+  if (!first) return ''
+  let d = `M${first.x} ${first.y}`
+  for (const [i, b] of p.entries()) {
+    const a = p[i - 1] ?? b
     const c = p[i + 1]
+    if (!c) break
     const e = p[i + 2] ?? c
     d += `C${b.x + (c.x - a.x) / 6} ${b.y + (c.y - a.y) / 6} ${c.x - (e.x - b.x) / 6} ${c.y - (e.y - b.y) / 6} ${c.x} ${c.y}`
   }
@@ -81,9 +82,10 @@ function ease(t: number) {
 /** The curve's height at x, from its sampled points. */
 function yAt(p: { x: number; y: number }[], x: number) {
   let i = 1
-  while (i < p.length - 1 && p[i].x < x) i++
+  while (i < p.length - 1 && (p[i]?.x ?? x) < x) i++
   const a = p[i - 1]
   const c = p[i]
+  if (!a || !c) return 0
   const t = c.x === a.x ? 0 : Math.max(0, Math.min(1, (x - a.x) / (c.x - a.x)))
   return a.y + (c.y - a.y) * t
 }
@@ -95,9 +97,10 @@ function resample(p: { x: number; y: number }[]) {
     const u = (s / SAMPLES) * (p.length - 1)
     const i = Math.min(Math.floor(u), p.length - 2)
     const t = u - i
-    const a = p[i - 1] ?? p[i]
     const b = p[i]
     const c = p[i + 1]
+    if (!b || !c) break
+    const a = p[i - 1] ?? b
     const e = p[i + 2] ?? c
     // The Bézier segment smooth() draws between b and c
     const c1 = { x: b.x + (c.x - a.x) / 6, y: b.y + (c.y - a.y) / 6 }
@@ -131,9 +134,10 @@ export function Chart({ data, kind = 'line', width, height, show = true, area = 
     if (!show || was || !g) return
     const c = dotRef.current
     const p = samples.current
-    if (reduced || p.length < 2) return
-    const x0 = p[0].x
-    const x1 = p[p.length - 1].x
+    const first = p[0], final = p.at(-1)
+    if (reduced || p.length < 2 || !first || !final) return
+    const x0 = first.x
+    const x1 = final.x
     const wipe = wipeRef.current
     if (!wipe) return
     // The clip is a rect in the chart's own units, so its edge is exactly the dot's x
@@ -191,12 +195,13 @@ export function Chart({ data, kind = 'line', width, height, show = true, area = 
       </svg>
     )
   }
-  const pts = chartPoints({ data, kind, width, height, dot, max })
+  const pts = chartPoints({ data, kind, width, height, dot, max: top })
+  const begin = pts[0], end = pts.at(-1)
+  if (!begin || !end) return null
   const curve = resample(pts)
   samples.current = curve
   const line = smooth(curve)
-  const fill = `${line}L${pts[pts.length - 1].x} ${height}L${pts[0].x} ${height}Z`
-  const end = pts[pts.length - 1]
+  const fill = `${line}L${end.x} ${height}L${begin.x} ${height}Z`
   return (
     <svg className={`ss-chart${className ? ` ${className}` : ''}`} data-kind="line" data-still={reduced || undefined} data-show={show || undefined} width={width} height={height} style={style} aria-hidden>
       <defs>

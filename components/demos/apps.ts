@@ -60,10 +60,9 @@ const TWO: [Kind, Kind, string][] = [
   ["files", "finance", "Do these invoices match the contracts?"],
 ];
 
-/** The kind of question these apps can answer together */
-export function question(apps: App[]) {
-  const last = apps[apps.length - 1];
-  for (const other of apps.slice(0, -1).reverse())
+/** The kind of question the newest app can answer together with the ones before it */
+export function question(last: App, before: App[]) {
+  for (const other of before.toReversed())
     for (const [a, b, text] of TWO)
       if ((a === last.kind && b === other.kind) || (b === last.kind && a === other.kind)) return text;
   return ONE[last.kind];

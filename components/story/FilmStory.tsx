@@ -1,13 +1,14 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import type { Filled } from "@/lib/list";
 import { gsap, whenMotionAllowed } from "@/lib/gsap";
 import { isLight } from "@/lib/light";
 import "./story.css";
 
 /** From one real run of the studio: its topic, voice and pictures. The narration is shortened to three lines. */
 const TOPIC = "how a lighthouse works";
-const SHOTS = [
+const SHOTS: Filled<{ line: string; image: string }> = [
   { line: "A lighthouse is a tall tower with a powerful light at the top.", image: "/videos/shots/1.webp" },
   { line: "The light is magnified and projected by a Fresnel lens.", image: "/videos/shots/2.webp" },
   { line: "Mechanical systems control the flashing of the light.", image: "/videos/shots/3.webp" },

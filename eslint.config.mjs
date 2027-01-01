@@ -1,5 +1,6 @@
 import css from "@eslint/css";
 import { defineConfig, globalIgnores } from "eslint/config";
+import tseslint from "typescript-eslint";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { cssRules, plainText, pluginRules, rules } from "./eslint-rules/index.mjs";
@@ -11,7 +12,13 @@ const code = { ...rules, ...partRules, ...pluginRules(a11y) };
 const TS = ["**/*.{ts,tsx}"];
 const on = (names, prefix) => Object.fromEntries(Object.keys(names).map((n) => [`${prefix}/${n}`, "error"]));
 
+/** Copied from the Stageshow kit. It keeps its own way of writing, but it may not switch TypeScript off either: our code uses it */
+const KIT = "components/stageshow/kit/**";
+/** Every part of this list is for our own code */
+const ours = (list) => list.map((c) => ({ ...c, ignores: [...(c.ignores ?? []), KIT] }));
+
 export default defineConfig([
+  ...ours([
   ...nextVitals.map((c) => ({ ...c, files: c.files ?? ["**/*.{ts,tsx,js,jsx,mjs}"] })),
   ...nextTs.map((c) => ({ ...c, files: c.files ?? TS })),
   {
@@ -27,6 +34,20 @@ export default defineConfig([
       "@typescript-eslint/no-non-null-assertion": "error",
       "@typescript-eslint/no-unnecessary-type-assertion": "error",
       "@typescript-eslint/no-unused-vars": "error",
+      // Types that cannot lie. Data from outside is checked once, where it comes in: see lib/contract.ts
+      "@typescript-eslint/no-unsafe-type-assertion": "error",
+      "@typescript-eslint/no-unnecessary-condition": "error",
+      // Not for true and false: data-on={on || undefined} leaves the attribute out, and ?? would write data-on="false"
+      "@typescript-eslint/prefer-nullish-coalescing": ["error", { ignorePrimitives: { boolean: true } }],
+      "@typescript-eslint/prefer-optional-chain": "error",
+      "@typescript-eslint/consistent-type-definitions": "error",
+      "@typescript-eslint/no-unsafe-member-access": "error",
+      "@typescript-eslint/no-unsafe-argument": "error",
+      "@typescript-eslint/no-unsafe-assignment": "error",
+      "@typescript-eslint/no-unsafe-return": "error",
+      "@typescript-eslint/no-unsafe-call": "error",
+      "@typescript-eslint/only-throw-error": "error",
+      "@typescript-eslint/use-unknown-in-catch-callback-variable": "error",
       // An option that no longer does anything: SectionWrapper passed one on for months
       "@typescript-eslint/no-deprecated": "error",
       // Types leave the bundle, and the import rules can tell them from real code
@@ -69,5 +90,15 @@ export default defineConfig([
     rules: { "house/house-words": "error" },
   },
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".agents/**", /* Copied from the Stageshow kit, kept as published */ "components/stageshow/kit/**",]),
+  ]),
+  {
+    // Also for the kit, and without a way out: @ts-nocheck in four of its files once hid every mistake in them
+    files: TS,
+    languageOptions: { parser: tseslint.parser },
+    plugins: { "@typescript-eslint": tseslint.plugin },
+    rules: { "@typescript-eslint/ban-ts-comment": ["error", { "ts-nocheck": true, "ts-ignore": true, "ts-expect-error": true }] },
+  },
+  // Its own comments name a rule for hooks, so that rule has to be known here
+  { files: [KIT], plugins: { "react-hooks": nextVitals.find((c) => c.plugins?.["react-hooks"]).plugins["react-hooks"] }, linterOptions: { reportUnusedDisableDirectives: "off" } },
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".agents/**"]),
 ]);

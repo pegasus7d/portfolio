@@ -53,6 +53,8 @@ const CASES = [
   ["test-steps", "25eb820", "tests/e2e/pages.e2e.ts", "Its own way to scroll", "added", "today"],
   ["test-finds", "25eb820", "tests/e2e/hero.e2e.ts", "Found a button by its class", "added", "today"],
   ["test-checks", "25eb820", "tests/e2e/resume.e2e.ts", "A test whose helper did not say that it checks", "added", "today"],
+  ["read-before-write", "eb3645b", "components/harbour/pier.ts", "The harbour laid out the page for every ship"],
+  ["read-before-write", "eb3645b", "components/lighthouse/lantern.ts", "The opening laid out the page several times a frame"],
   ["test-no-way-out", "25eb820", "tests/logic/harbour.test.ts", "Stepped over checks without saying why", "added", "today"],
 ];
 
@@ -102,6 +104,7 @@ const SMALL = [
   ["test-steps", "tests/e2e/a.e2e.ts", 5, "import { expect, test } from \"@playwright/test\"; page.goto(\"https://debayan.vercel.app/\"); part.scrollIntoViewIfNeeded(); page.evaluate(() => window.scrollTo(0, 0));", "import { devices, type Page } from \"@playwright/test\"; import { expect, jumpTo, test } from \"./site\"; page.goto(\"/blog\"); jumpTo(page, \"#about\"); page.mouse.wheel(0, 200);"],
   ["import-order", "components/play/a.tsx", 4, "import \"./a.css\"; import { b } from \"../demos/b\"; import React from \"react\"; import { c } from \"@/components/play/c\"; import { d } from \"./d\"; export * from \"../e\";", "import React from \"react\";\n// a note about b\nimport { b } from \"@/components/demos/b\";\nimport { d } from \"./d\";\nimport \"@/components/world/world.css\";\nimport \"./a.css\"; const lazy = () => import(\"./sub/e\");"],
   ["layers", "app/x/page.tsx", 3, "import { Scene } from \"three\"; import { runTrip } from \"@/components/lighthouse/world/world\"; import Judge from \"@/components/demos/Judge\";", "import type { Scene } from \"three\"; import type { World } from \"@/components/lighthouse/world/world\"; import Demo from \"@/components/demos\"; const World = dynamic(() => import(\"@/components/lighthouse/world/world\"));"],
+  ["read-before-write", "components/x/engine.ts", 4, "export function start(all, box) { box.style.width = \"4px\"; const a = box.offsetWidth; for (const el of all) { const r = el.getBoundingClientRect(); el.style.left = `${r.left}px`; } all.forEach((el) => { el.style.top = `${el.clientHeight}px`; }); } const f = (el) => { el.textContent = \"a\"; return el.scrollHeight; };", "export function start(all, box) { const sizes = all.map((el) => el.offsetWidth); all.forEach((el, i) => { el.style.left = `${sizes[i]}px`; }); box.style.setProperty(\"--at\", 1); return () => { box.style.left = \"0\"; const later = () => box.offsetWidth; }; }"],
   ["steady-keys", "keys.tsx", 3, "const a = list.map((x, i) => <li key={i}>{x}</li>); const b = Array.from(names, (x, i) => <li key={`row-${i}`} />); const c = all.filter(Boolean).map((x, n) => <i key={n} />);", "const a = Array.from({ length: n }, (_, i) => <i key={i} />); const b = DOTS.map((d, i) => <i key={i} />); const c = [1, 2].map((d, i) => <i key={i} />); const d = list.map((x, i) => <i key={x.id} style={{ order: i }} />); const e = rows.map((r) => <b key={r.id}>{CHART.ports.map((p, i) => <i key={i} />)}</b>);\n// never changes: the words of one sentence\nconst f = words.map((w, i) => <i key={i} />);"],
   ["no-zero-shown", "zero.tsx", 3, "const a = <p>{list.length && <b />}</p>; const b = <p>{open && set.size && <b />}</p>; const c = () => list.length && <b />;", "const a = <p data-n={list.length && 1}>{list.length > 0 && <b />}{!!set.size && <b />}{open && <b>{list.length}</b>}</p>;"],
   ["no-zero-shown", "typed.tsx", 3, "const count: number = 0; const some = count > 0 ? count : undefined; const a = <p>{count && <b />}{some && <b />}</p>; const b = <p>{count > 1 && count && \"x\"}</p>;", "const count: number = 0; const name: string | undefined = \"a\"; const a = <p>{count > 0 && <b />}{name && <b />}{Boolean(count) && <b />}</p>;"],
@@ -142,4 +145,42 @@ for (const name of new Set([...Object.keys(code), ...Object.keys(cssRules)])) if
 // The rules for tests must also be switched on, together with the one that finds a forgotten await
 const { rules: on } = await new ESLint().calculateConfigForFile("tests/e2e/pages.e2e.ts");
 for (const name of [...Object.keys(testRules).map((n) => `tests/${n}`), "@typescript-eslint/no-floating-promises"]) if (on[name]?.[0] !== 2) { bad++; console.log(`OFF     ${name} is not switched on for tests/. See eslint.config.mjs`); }
+
+/**
+ * Types that cannot lie: [rule or setting of TypeScript, wrong, right]. Checked with the real settings of this project, so a
+ * rule that is switched off, or a file that is left out, shows here as well.
+ */
+const outside = "const outside: unknown = JSON.parse(\"{}\");";
+const TYPES = [
+  ["no-unsafe-type-assertion", `${outside} export const a = outside as { b: string };`, `${outside} export const a = typeof outside === "string" ? outside : "";`],
+  ["no-unsafe-type-assertion", "export const a = 1 as unknown as string;", "export const a = String(1);"],
+  ["no-unnecessary-condition", "export const a = (b: { c: string }) => b?.c;", "export const a = (b?: { c: string }) => b?.c;"],
+  ["prefer-nullish-coalescing", "export const a = (b?: number) => b || 8;", "export const a = (b?: number, on?: boolean) => [b ?? 8, on || undefined];"],
+  ["prefer-optional-chain", "export const a = (b?: { c: string }) => b && b.c === \"d\";", "export const a = (b?: { c: string }) => b?.c === \"d\";"],
+  ["consistent-type-definitions", "export type A = { b: string };", "export interface A { b: string }"],
+  ["no-unsafe-member-access", "export const a: unknown = JSON.parse(\"{}\").b;", outside],
+  ["no-unsafe-assignment", "export const a = JSON.parse(\"{}\");", outside],
+  ["no-unsafe-argument", "export const a = Number.parseInt(JSON.parse(\"1\"));", "export const a = Number.parseInt(\"1\");"],
+  ["no-unsafe-return", "export const a = () => JSON.parse(\"1\");", "export const a = (): unknown => JSON.parse(\"1\");"],
+  ["no-unsafe-call", "JSON.parse(\"1\")();", "String(1);"],
+  ["only-throw-error", "export const a = () => { throw \"no\"; };", "export const a = () => { throw new Error(\"no\"); };"],
+  ["use-unknown-in-catch-callback-variable", "void Promise.resolve().catch((e) => { console.error(e); });", "void Promise.resolve().catch((e: unknown) => { console.error(e); });"],
+  ["no-non-null-assertion", "export const a = (b?: string) => b!.length;", "export const a = (b?: string) => b?.length;"],
+  ["ban-ts-comment", "// @ts-nocheck -- a reason\nexport const a = 1;", "export const a = 1;"],
+  ["ban-ts-comment", "// @ts-ignore -- a reason\nexport const a = 1;", "export const a = 1;"],
+  ["ban-ts-comment", "// @ts-expect-error -- a reason\nexport const a: string = 1;", "export const a = 1;"],
+];
+const real = new ESLint(), OWN = "lib/date.ts", KIT = "components/stageshow/kit/ease.ts";
+const found = async (name, file, text) => (await real.lintText(text, { filePath: file }))[0].messages.filter((m) => m.ruleId === `@typescript-eslint/${name}`).length;
+for (const [name, wrong, right] of TYPES) for (const file of name === "ban-ts-comment" ? [OWN, KIT] : [OWN]) {
+  const old = await found(name, file, wrong), now = await found(name, file, right);
+  tell(old > 0 && now === 0, name, "types", old, now, file);
+}
+/** The two settings of tsconfig.json that find a missing item, and an option that was given nothing */
+const { options } = ts.parseJsonConfigFileContent(ts.readConfigFile("tsconfig.json", ts.sys.readFile).config, ts.sys, process.cwd());
+const errors = (text) => { const file = `${process.cwd()}/lib/proof.ts`, host = ts.createCompilerHost(options), tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), get = host.getSourceFile.bind(host); return ts.createProgram([file], { ...options, incremental: false, types: [] }, { ...host, getSourceFile: (name, ...rest) => (name === file ? tree : get(name, ...rest)) }).getSemanticDiagnostics(tree).length; };
+for (const [name, wrong, right] of [
+  ["noUncheckedIndexedAccess", "export const a = (list: string[]) => list[0].length;", "export const a = (list: string[]) => list[0]?.length;"],
+  ["exactOptionalPropertyTypes", "export const a: { b?: string } = { b: undefined };", "export const a: { b?: string } = {};"],
+]) { const old = errors(wrong), now = errors(right); tell(old === 1 && now === 0, name, "types", old, now, "tsconfig.json"); }
 process.exit(bad ? 1 : 0);

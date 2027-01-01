@@ -1,4 +1,4 @@
-import { backToTop, expect, jumpTo, landsOn, MENU, test } from "./site";
+import { backToTop, bringUp, expect, jumpTo, landsOn, MENU, staysAt, test } from "./site";
 
 for (const [name, id] of MENU) {
   test.describe(`the link to ${name}`, () => {
@@ -6,7 +6,7 @@ for (const [name, id] of MENU) {
       await page.goto(`/#${id}`);
       await landsOn(page, id);
     });
-    for (const [where, path] of [["the home page", "/"], ["the blog", "/blog"]]) {
+    for (const [where, path] of [["the home page", "/"], ["the blog", "/blog"]] as const) {
       test(`lands from the menu on ${where}`, async ({ page }) => {
         await page.goto(path);
         await page.locator("header").getByRole("link", { name, exact: true }).click();
@@ -32,7 +32,7 @@ test.describe("without the glide", () => {
 });
 
 test("the buttons in the opening land on their sections", async ({ page }) => {
-  for (const [name, id] of [["View projects", "projects"], ["Contact", "contact"]]) {
+  for (const [name, id] of [["View projects", "projects"], ["Contact", "contact"]] as const) {
     await page.goto("/");
     await page.locator("#intro").getByRole("link", { name, exact: true }).click();
     await landsOn(page, id);
@@ -80,10 +80,65 @@ test.describe("on a phone, without the glide", () => {
           bar = document.querySelector(".gu")?.getBoundingClientRect(), menu = document.querySelector("header nav")?.getBoundingClientRect();
         if (!el || !bar || !menu || !el.closest("main") || el.closest("#intro")) return "";
         const { top, bottom } = el.getBoundingClientRect(), middle = (top + bottom) / 2;
-        return middle > bar.top || middle < menu.bottom ? (el.textContent || el.getAttribute("aria-label") || el.tagName).trim().slice(0, 40) : "";
+        return middle > bar.top || middle < menu.bottom ? [el.textContent, el.getAttribute("aria-label"), el.tagName].find(Boolean)?.trim().slice(0, 40) : "";
       });
       if (lost) hidden.add(lost);
     }
     expect([...hidden], "Someone who uses the keyboard cannot see where they are. See scroll-padding in components/journey/guide.css.").toEqual([]);
   });
+});
+
+for (const [device, width, height] of [["a computer", 1280, 800], ["a phone", 390, 844]] as const) {
+  test.describe(`Back on ${device}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: width < 500, isMobile: width < 500 });
+    for (const id of ["projects", "skills", "graph"]) {
+      test(`from a project returns to the link that was pressed in #${id}, and so does Forward`, async ({ page }) => {
+        // A pressed link that moves by a few pixels is still where the reader looks
+        const near = 8;
+        await page.goto("/");
+        await jumpTo(page, `#${id}`);
+        await expect(page).toHaveURL(new RegExp(`/#${id}$`));
+        const link = page.locator(`#${id}`).locator("a[href^='/projects/']:visible").first();
+        await bringUp(link);
+        // Measured in the moment of the press: Playwright may still move the page until the link can be pressed
+        const pressed = link.evaluate((e) => new Promise<number>((say) => { e.addEventListener("click", () => { say(Math.round(e.getBoundingClientRect().top)); }, { once: true }); }));
+        await link.click();
+        const was = await pressed;
+        await expect(page).toHaveURL(/\/projects\//);
+        // A new page first glides to its top
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+        const next = page.getByRole("link", { name: /^Next project/ });
+        await bringUp(next);
+        const read = await next.evaluate((e) => Math.round(e.getBoundingClientRect().top));
+        await page.goBack();
+        await staysAt(link, was, near);
+        await page.goForward();
+        await staysAt(next, read, near);
+      });
+    }
+  });
+}
+
+test("loading the page again keeps the reader where they were", async ({ page }) => {
+  await page.goto("/#skills");
+  await landsOn(page, "skills");
+  await page.mouse.wheel(0, 300);
+  const title = page.locator("#skills h2").first();
+  await expect.poll(() => title.evaluate((e) => e.getBoundingClientRect().top)).toBeLessThan(-100);
+  const kept = () => page.evaluate(() => JSON.stringify(window.history.state));
+  await expect.poll(kept, "The place of the reader is not kept with the address. See keepPlace() in components/journey/follow.ts.").toMatch(/"id":"skills","past":[2-9]\d\d/);
+  const was = await title.evaluate((e) => Math.round(e.getBoundingClientRect().top));
+  await page.reload();
+  await staysAt(title, was, 8);
+});
+
+test("Back between two sections returns to the first one, also right after the jump", async ({ page }) => {
+  await page.goto("/");
+  const menu = page.locator("header");
+  await menu.getByRole("link", { name: "About", exact: true }).click();
+  await landsOn(page, "about");
+  await menu.getByRole("link", { name: "Skills", exact: true }).click();
+  await landsOn(page, "skills");
+  await page.goBack();
+  await landsOn(page, "about");
 });

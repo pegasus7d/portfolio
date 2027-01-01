@@ -16,5 +16,4 @@ export const KNOWN = [
   { places: ["components/lighthouse/world/island.ts#tint", "components/lighthouse/world/life.ts#buildBoat"], why: WORLD },
   { places: ["components/demos/Posts.tsx#MergeFiles", "components/stageshow/PostScene.tsx#Merge"], why: "A demo to play with and a film of it on the card. Four lines of drawing, and the film has its own sizes and may change alone" },
   { places: ["components/demos/more.css#.ck-bar", "components/play/play.css#.jb-track"], why: "Two progress bars, in style files of different pages. Shared, they would go into app/globals.css, and every page would carry them. For the job \"sameness\" to decide" },
-  { places: ["scripts/bench/jobs.mjs#open", "tests/e2e/site.ts#test"], why: "Both listen for errors on the page. A test must fail on one, a measurement must count it and go on, and scripts cannot import TypeScript" },
 ];

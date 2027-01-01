@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
+import { itemAt } from "@/lib/list";
+import type { Filled } from "@/lib/list";
 import { useTimer } from "@/hooks/useTimer";
 import { wantsCalm } from "@/lib/motion";
 import "./play.css";
@@ -19,8 +21,8 @@ function useAuto(auto: boolean, start: () => void | (() => void)) {
   }, [auto]);
 }
 
-/** Seconds for one slow search, before and after: the p99 of 210 ms and 55 ms */
-const BEFORE = 0.21, AFTER = 0.055, MOST = 100;
+/** Milliseconds for one slow search, before and after: the p99 in the resume */
+const BEFORE = 210, AFTER = 55, MOST = 100;
 /** What a fifth of a second means once many people are waiting */
 function Lookup({ auto }: DemoProps) {
   const [searches, setSearches] = useState(1);
@@ -35,19 +37,22 @@ function Lookup({ auto }: DemoProps) {
     });
     return timer.stop;
   });
-  const saved = searches * (BEFORE - AFTER);
+  // Below a second in ms, then in seconds. What is saved is counted from the two numbers on show, so it always adds up.
+  const short = searches * BEFORE < 1000, shown = (ms: number) => (short ? ms : Math.round(ms / 10) * 10);
+  const say = (ms: number) => (short ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`);
+  const before = shown(searches * BEFORE), after = shown(searches * AFTER);
   return (
     <div className="jb">
-      {([["old", "Before", BEFORE], ["new", "After", AFTER]] as const).map(([id, name, each]) => (
+      {([["old", "Before", before], ["new", "After", after]] as const).map(([id, name, all]) => (
         <div key={id} className="jb-lane" data-done={id === "new" || undefined}>
           <span>{name}</span>
-          <span className="jb-track"><i style={{ transform: `scaleX(${(searches * each) / (MOST * BEFORE)})` }} /></span>
-          <b>{(searches * each).toFixed(1)} s</b>
+          <span className="jb-track"><i style={{ transform: `scaleX(${all / (MOST * BEFORE)})` }} /></span>
+          <b>{say(all)}</b>
         </div>
       ))}
       <label className="jb-foot">
         <input type="range" min={1} max={MOST} value={searches} onChange={(e) => { timer.stop(); setSearches(Number(e.target.value)); }} aria-label="Searches, one after another" />
-        <output>{searches} {searches === 1 ? "search" : "searches"}, {saved.toFixed(1)} s less waiting</output>
+        <output>{searches} {searches === 1 ? "search" : "searches"}, {say(before - after)} less waiting</output>
       </label>
     </div>
   );
@@ -83,7 +88,7 @@ function Scale({ auto }: DemoProps) {
 }
 
 /** Checks as you type, and keeps what you typed */
-const TYPED = ["9", "98", "987", "9876", "9876x", "9876x", "9876x", "9876", "98765", "987650", "9876501", "98765012", "987650123", "9876501234"];
+const TYPED: Filled<string> = ["9", "98", "987", "9876", "9876x", "9876x", "9876x", "9876", "98765", "987650", "9876501", "98765012", "987650123", "9876501234"];
 function Check({ auto }: DemoProps) {
   const [value, setValue] = useState("");
   const timer = useTimer();
@@ -91,7 +96,7 @@ function Check({ auto }: DemoProps) {
     // Types a made-up number, with one slip on the way
     let i = 0;
     timer.start(260, () => {
-      setValue(TYPED[i++]);
+      setValue(itemAt(TYPED, i++));
       if (i >= TYPED.length) timer.stop();
     });
     return timer.stop;

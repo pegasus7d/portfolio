@@ -39,7 +39,7 @@ export const twice = cleanUp("Twice", (said) => { const known = number(said, /\(
 /** `said` is what `bun audit --json` prints: a list of problems for each package. Undefined when there was no answer. */
 export function packages(said) {
   let found;
-  try { found = Object.entries(JSON.parse(said.slice(said.indexOf("{")))); } catch { return undefined; }
+  try { found = Object.entries(JSON.parse(said.slice(said.indexOf("{")))); } catch { return undefined; /* no answer from the service: the health page says so */ }
   const all = found.flatMap(([name, list]) => list.map((one) => ({ name, bad: ["high", "critical"].includes(one.severity) }))), bad = all.filter((p) => p.bad);
   if (!all.length) return { word: GOOD, says: "no known problems", numbers: { problems: 0 } };
   const names = [...new Set((bad.length ? bad : all).map((p) => p.name))].slice(0, 3).join(", ");

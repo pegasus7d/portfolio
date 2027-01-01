@@ -41,6 +41,8 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
   const course = plotCourse(), boxes = lightBoxes();
   let fleet: typeof orders.ships | undefined;
   let place = -1, before = 0, clock = 3, pace = 1, quiet = 0, scrolled = -1, heard = -1, asked = false, gone = false;
+  /** Asked again after every wait: the visitor can leave in the meantime */
+  const left = () => gone;
   /** Where the button over the chest stands now, in pixels */
   let sign: { on?: HTMLElement; x: number; y: number; wide: number } = { x: 0, y: 0, wide: 0 };
 
@@ -50,10 +52,10 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     try {
       const [{ buildNight }, { slices }] = await Promise.all([import("./world/night"), import("./world/breathe")]);
       const night = await buildNight(world.kit.u, world.kit.glow, orders.ships.map((s) => s.slug), slices());
-      if (gone) return;
+      if (left()) return;
       await world.welcome(night);
-      if (!gone) onMode("afloat");
-    } catch (error) { report(error); if (!gone) onMode("flat"); }
+      if (!left()) onMode("afloat");
+    } catch (error) { report(error); if (!left()) onMode("flat"); }
   };
 
   const scene = runScene<World>({
@@ -113,16 +115,16 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       const harbour = world.night()?.harbour;
       if (harbour && orders.ships.length) { if (fleet !== orders.ships) { fleet = orders.ships; harbour.load(fleet); } harbour.choose(orders.chosen); }
       world.render(clock);
-      boxes.light(world.light());
+      const { chestButton: button, paper } = orders, around = button?.offsetParent?.getBoundingClientRect(), sheet = orders.reading ? paper?.getBoundingClientRect() : undefined;
+      const bar = document.querySelector(".gu")?.getBoundingClientRect().top ?? 0;
+      // From here on it only writes. The names read their own place first.
       if (harbour?.group.visible) orders.names?.(harbour);
-      // The button lies over the chest it opens
-      const button = orders.chestButton, at = world.chestAt, across = at.wide * width;
-      // The sign hangs below the chest. While it would lie under the guide bar, it waits.
-      const bar = document.querySelector(".gu")?.getBoundingClientRect().top ?? 0, floor = bar > height / 2 ? bar - 24 : height;
+      boxes.light(world.light());
+      // The button lies over the chest it opens. Its sign hangs below the chest, and waits while it would lie under the guide bar.
+      const at = world.chestAt, across = at.wide * width, floor = bar > height / 2 ? bar - 24 : height;
       const inView = place > 3.3 && at.seen, seen = inView && at.y * height + Math.max(80, across) / 2 + across * 0.28 + 16 < floor;
       orders.chestAt = inView ? { x: at.x * width, y: at.y * height } : undefined;
       if (button) {
-        const around = button.offsetParent?.getBoundingClientRect();
         button.style.visibility = seen ? "visible" : "hidden";
         if (seen && around) {
           const x = Math.round(at.x * width - around.left), y = Math.round(at.y * height - around.top), wide = Math.round(at.wide * width);
@@ -135,10 +137,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
         }
       }
       // The light falls on the paper from where the lamp stands
-      if (orders.reading) {
-        const { paper } = orders, box = paper?.getBoundingClientRect();
-        if (paper && box?.width) paper.style.setProperty("--lamp-x", `${Math.round(Math.min(100, Math.max(0, ((world.lampX() * width - box.left) / box.width) * 100)))}%`);
-      }
+      if (paper && sheet?.width) paper.style.setProperty("--lamp-x", `${Math.round(Math.min(100, Math.max(0, ((world.lampX() * width - sheet.left) / sheet.width) * 100)))}%`);
       name?.style.setProperty("--beam-x", world.beamX().toFixed(3));
       stars.forEach((el, i) => {
         const spot = world.found[i];

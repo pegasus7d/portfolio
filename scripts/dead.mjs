@@ -10,6 +10,7 @@ import { deadInside } from "./dead/inside.mjs";
 import { unusedPictures } from "./dead/pictures.mjs";
 import { lineOf } from "./dead/read.mjs";
 import { unusedStyles } from "./dead/styles.mjs";
+import { lostNames } from "./dead/names.mjs";
 
 const KNIP = "node_modules/knip/bin/knip.js";
 const { stdout, stderr } = spawnSync(process.execPath, [KNIP, "--reporter", "json", "--no-exit-code", "--include", "files,exports,types,dependencies,unlisted,unresolved,binaries,duplicates,cycles"], { encoding: "utf8", maxBuffer: 1e8 });
@@ -30,6 +31,7 @@ const GROUPS = [
   { title: "Packages and files that are used but missing", fix: "Run bun add and the name (with --dev for a tool), or correct the import.", found: from(["unlisted", "not in package.json"], ["unresolved", "cannot be found"], ["binaries", "a program that is not in package.json"]) },
   { title: "Style names and variables nobody uses", fix: "Delete it. If the name is put together in code, write it out in full there.", found: unusedStyles() },
   { title: "Pictures nobody uses", fix: "Ask the owner first, then delete the picture.", found: unusedPictures() },
+  { title: "Names in texts that lead nowhere", fix: "Write the name of today, or take the sentence away. People and agents follow it.", found: lostNames() },
   { title: "Files that import each other in a circle", fix: "Move what both need into a third file.", found: circles },
 ];
 

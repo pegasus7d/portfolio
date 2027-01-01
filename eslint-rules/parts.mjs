@@ -2,7 +2,7 @@
 import path from "node:path";
 import ts from "typescript";
 import { ROOT } from "./imports.mjs";
-import { excused, isFunction, rule, say } from "./tree.mjs";
+import { childrenOf, excused, isFunction, rule, say } from "./tree.mjs";
 
 const KINDS = ["packages", "@/ for other folders", "./ for this folder", "styles"];
 const kindOf = (name) => (name.endsWith(".css") ? 3 : name.startsWith("@/") ? 1 : name.startsWith(".") ? 2 : 0);
@@ -31,7 +31,39 @@ const SEARCH_ONE = ["querySelector", "getElementById"], SEARCH_ALL = ["querySele
 /** document.querySelector(…), and the same with a ! or a type behind it */
 const searches = (n, names) => { while (["TSAsExpression", "TSNonNullExpression", "ChainExpression"].includes(n?.type)) n = n.expression; return n?.type === "CallExpression" && n.callee.type === "MemberExpression" && n.callee.object.name === "document" && names.includes(n.callee.property.name); };
 
+/** Asks the browser where something is or how large. After a style was written it has to lay out the page to answer. */
+const SIZES = ["offsetWidth", "offsetHeight", "offsetTop", "offsetLeft", "offsetParent", "clientWidth", "clientHeight", "scrollWidth", "scrollHeight"];
+const asks = (n) => n.type === "MemberExpression" && !n.computed && (SIZES.includes(n.property.name) || (n.property.name === "getBoundingClientRect" && n.parent.type === "CallExpression"));
+const isStyle = (n) => n?.type === "MemberExpression" && n.object.type === "MemberExpression" && n.object.property.name === "style";
+/** Writes a style that can move something. A variable such as --beam-x does not say what it does, so it does not count. */
+const writes = (n) => (n.type === "AssignmentExpression" && isStyle(n.left)) || (n.type === "AssignmentExpression" && n.left.type === "MemberExpression" && ["textContent", "innerHTML", "className"].includes(n.left.property.name));
+const LOOPS = /^(For|ForOf|ForIn|While|DoWhile)Statement$/;
+/** A function that a list calls at once, as in list.forEach(…), belongs to the step it stands in */
+const runsAtOnce = (fn) => fn.parent.type === "CallExpression" && fn.parent.callee.type === "MemberExpression" && ["forEach", "map", "flatMap", "filter", "some", "every", "find"].includes(fn.parent.callee.property.name) && fn.parent.arguments[0] === fn;
+
 export const partRules = {
+  "read-before-write": rule({
+    late: say("This asks for a size or a place after a style was written.", "The browser then has to lay out the whole page again at once, on every frame. Phones lost frames to this in the opening (fixed in eb3645b), and later in the names over the ships.", "First read everything, then write. In a loop, read all sizes before the loop starts, or let a ResizeObserver keep them, as in components/harbour/pier.ts."),
+  }, (context) => {
+    if (!isEngine(context.filename)) return {};
+    const check = (body) => {
+      const found = [], look = (n, loop) => {
+        if (asks(n)) found.push({ n, loop, read: true });
+        if (writes(n)) found.push({ n, loop, read: false });
+        const inside = LOOPS.test(n.type) || (isFunction(n) && n !== body && runsAtOnce(n)) ? n : loop;
+        for (const c of childrenOf(n)) if (!isFunction(c) || runsAtOnce(c)) look(c, inside);
+      };
+      look(body);
+      const wrote = found.filter((f) => !f.read), within = (n, loop) => n.range[0] >= loop.range[0] && n.range[1] <= loop.range[1];
+      for (const { n, loop } of found.filter((f) => f.read)) {
+        // The next turn of the loop reads after this one has written
+        if (wrote.some((w) => w.n.range[1] <= n.range[0] || (loop && within(w.n, loop)))) context.report({ node: n, messageId: "late" });
+      }
+    };
+    const each = (fn) => { if (!runsAtOnce(fn)) check(fn.body); };
+    return { FunctionDeclaration: each, FunctionExpression: each, ArrowFunctionExpression: each };
+  }),
+
   "import-order": rule({
     order: say("This import stands in the wrong place: {{late}} come after {{early}}.", "With one order everybody finds an import at once, and two branches that add one do not get in each other's way. Styles come last, because a later style wins.", "Packages first, then @/, then ./, then styles. `bun run lint:fix` does it."),
     path: say("Write this import as \"{{want}}\".", "With several ways to write it, a search for who uses a file misses some. A path with ../ breaks when a file moves.", "./ for this folder and what lies in it, @/ for everything else. `bun run lint:fix` does it."),
