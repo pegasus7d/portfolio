@@ -267,6 +267,13 @@ export const MISTAKES = [
     test: "one Back returns to the very place, also for somebody quick",
   },
   {
+    name: "somebody quick comes back to the address of the chapter before",
+    file: "components/journey/follow.ts",
+    from: "    keepPlace();\n    nameAddress();\n",
+    to: "    keepPlace();\n",
+    test: "one Back returns to the very place, also for somebody quick",
+  },
+  {
     name: "Back leaves the page while the resume is open",
     file: "lib/on-top.ts",
     from: "  if (!onOwnStep()) addStep();\n",

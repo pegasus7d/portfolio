@@ -383,12 +383,14 @@ test.describe("the menu on a phone", () => {
     await page.goto("/");
     const menu = page.locator("#mobile-menu"),
       button = page.locator("button[aria-controls=mobile-menu]");
-    await jumpTo(page, "#about h2");
-    await scrollToY(page, await page.evaluate(() => window.scrollY + 200));
+    const { x, y, width, height } = (await button.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
     // The section, not its title: that one rises a little as it comes in
-    const section = page.locator("#about"),
-      was = await section.evaluate((e) => e.getBoundingClientRect().top);
-    await button.click();
+    const section = page.locator("#about");
+    await standsStill(section);
+    // There in one go and pressed at once, before the page names the place by itself. button.click() would first wait until everything is still
+    await scrollToY(page, await section.evaluate((e) => window.scrollY + e.getBoundingClientRect().top + 200));
+    const was = await section.evaluate((e) => e.getBoundingClientRect().top);
+    await page.mouse.click(x + width / 2, y + height / 2);
     await menu.getByRole("link", { name: "Skills" }).click();
     await landsOn(page, "skills");
     await page.goBack();
