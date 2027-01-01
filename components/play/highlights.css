@@ -46,6 +46,8 @@
   display: grid;
   justify-items: center;
   opacity: max(var(--light), var(--kept));
+  /* Where there is room for them. See components/lighthouse/starwords.ts */
+  translate: var(--words, 0 0);
   text-shadow: 0 1px 16px var(--bg);
   transition: opacity var(--time-fast) ease;
 }
@@ -229,6 +231,12 @@
   .hl-box {
     right: 16px;
     bottom: 96px;
+  }
+}
+/* by hand: the room beside the tower on an upright phone. Three short lines there, instead of two that run into it */
+@media (max-width: 639px) and (orientation: portrait) {
+  .hl {
+    width: 152px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
