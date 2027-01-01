@@ -257,6 +257,8 @@ a check for less motion, "is it on screen yet": it is probably there. `bun run t
 places, and the shared one to use if there is one.
 
 - New or changed in `lib/`, `hooks/` or `components/ui/`? Write one sentence above it, then run `bun run twice --write` and commit the list.
+- One way for each job: a row where one is chosen is `<Choices>`, a line that fills up is `<Track>`, a fold is `<details className="fold">` with `components/ui/fold.css`.
+  Scrolling is in `lib/scroll.ts`, and "one step nearer to the goal" or "between 0 and 1" in `lib/smooth.ts`.
 - After a merge conflict in `docs/SHARED.md`, do not repair it by hand: run the same command.
 - Two that are alike by chance, or on purpose? Add both to `scripts/twice/known.mjs`, with the reason.
 - It cannot see two functions that do the same thing in a different way. Only reading the list helps against that.
