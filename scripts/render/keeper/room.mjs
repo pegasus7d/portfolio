@@ -8,7 +8,7 @@ import { COLOUR, V } from "../ship/tools.mjs";
 const ROUND = 2,
   HIGH = 2.5;
 /** The opening in the wall, and how thick the tower is there */
-export const WINDOW = { half: 0.5, sill: 0.9, head: 2.12, deep: 0.62 };
+const WINDOW = { half: 0.5, sill: 0.9, head: 2.12, deep: 0.62 };
 
 export function room({ all, put, thing, varied }) {
   const dark = (a = 0.42, b = 0.66) => varied(COLOUR.oak, a, b),

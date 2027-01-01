@@ -1,5 +1,5 @@
 /** The keeper's logbook: thick, bound in dark red, open in the middle. The left page is full of writing that nobody can read, the right one is empty. */
-import { pull, slab, wire } from "../shapes.mjs";
+import { curve, pull, slab, wire } from "../shapes.mjs";
 import { V } from "../ship/tools.mjs";
 
 const PAGE = { wide: 0.27, high: 0.37 },
@@ -8,7 +8,7 @@ const PAGE = { wide: 0.27, high: 0.37 },
 
 /** How high a page lies at a share of its width, seen from the fold: it comes up out of the fold, and sinks to its edge */
 const curved = (t, thick) => thick * (0.25 + 0.75 * Math.sin(Math.min(1, t * 3.2) * (Math.PI / 2))) - 0.006 * t * t;
-const across = (side, thick, steps = 26) =>
+const across = (side, thick, steps) =>
   Array.from({ length: steps + 1 }, (_, i) => V(((side * i) / steps) * PAGE.wide, curved(i / steps, thick), 0));
 
 /** One line of handwriting: loops of different heights, with gaps between the words */
@@ -56,7 +56,9 @@ export function logbook(on, { thing, varied, chance }, { ribbon = true } = {}) {
             [h, 0],
             [-h, 0],
           ],
-          across(side, thick).map((p) => p.setX(p.x * (1 + less / PAGE.wide)).setY(p.y + 0.006)),
+          across(side, thick, k === LEAVES - 1 ? 110 : 30).map((p) =>
+            p.setX(p.x * (1 + less / PAGE.wide)).setY(p.y + 0.006),
+          ),
         ),
         "paper",
         k === LEAVES - 1 ? PAPER : varied(PAPER, 0.7, 0.95),
@@ -79,7 +81,10 @@ export function logbook(on, { thing, varied, chance }, { ribbon = true } = {}) {
     for (const word of written(chance, -PAGE.wide + 0.022, -0.03 - (k % 4 === 3 ? 0.11 : chance() * 0.03), z))
       if (word.length > 2)
         draw(
-          word.map(([x, zz]) => V(x, top(x, -1), zz)),
+          curve(
+            word.map(([x, zz]) => [x, top(x, -1), zz]),
+            word.length * 3,
+          ),
           0.00042,
         );
   }
