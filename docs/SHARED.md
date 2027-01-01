@@ -66,6 +66,7 @@ words are the comment above each function. Something shared that is missing here
 | `scrollToPart` | Brings the beginning of a part to the top, just below the menu | `lib/scroll.ts` |
 | `onPage` | The nearest place the page can really be scrolled to | `lib/scroll.ts` |
 | `gently` | For a move that the visitor should see. | `lib/scroll.ts` |
+| `keepSharp` | Keeps a moving picture as sharp as the device can draw it: softer when frames are slow, and sharper again when there is room. | `lib/sharpness.ts` |
 | `siteFrom` | Canonical origin for Open Graph, sitemap, robots, and JSON-LD. | `lib/site.ts` |
 | `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
 | `siteUrlObject` | The same, for places that want a URL and not a text | `lib/site.ts` |
