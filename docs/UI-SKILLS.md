@@ -94,7 +94,7 @@ It is the browser of [Cockpit](https://github.com/quaresc/cockpit/blob/main/docs
 1. Install Cockpit with its `install.sh` and `COCKPIT_NO_SETUP=1`, then `cockpit browser install`.
 2. Put `"frontend": "app"` in `~/.config/cockpit/config.json`. Without it the column says "The Chromium side browser is off" whenever the older Herdr for the terminal runs too.
 3. `cockpit app install`. It switches the window to Cockpit's own view once: `layout.switch` goes back.
-4. Copy `packages/browser/mods/cockpit-browser` into Herdr's `mods`, clone the layout `main`, and add the block `web` from the recipe of that package, hidden. A key with `layout.toggle {id: "web"}` opens and closes it.
+4. Copy `packages/browser/mods/cockpit-browser` into Herdr's `mods`, clone the layout `main`, and add the block `web` from the recipe of that package, hidden, at the end of the row `sheet`, so that it can be dragged wider. A key with `layout.toggle {id: "web"}` opens and closes it.
 5. The owner runs `cockpit options set sideBrowser chromium`. Cockpit takes this only from a person, so an agent asks and never works around it.
 6. End the hub once (`pkill -f '(^|/)cockpit hub$'`), then `cockpit browse http://localhost:3000`.
 
@@ -127,6 +127,7 @@ For the owner to read, change and practise beside the chat. Agents edit as befor
 | --- | --- |
 | `⌘⌥E` | Opens and closes the editor column |
 | `⌘⌥B` | Opens and closes the browser column |
+| Drag the line beside a column | Makes it wider or narrower. Between code and result: higher or lower |
 | `⌘` + click on a path in the chat | Opens that file in the editor |
 | `⌘S` | Saves. Nothing is saved by itself |
 | `⌘F`, `⌘⌥F` | Find, find and replace |
@@ -144,7 +145,7 @@ All paths are in `~/.config/herdr-app`. Save `keys.json` and the layout first.
 1. Get [File Editor](https://github.com/stefanoginella/herdr-powertools/tree/main/packages/file-editor) of the Herdr Power Tools. Copy its `mods/file-editor` and `mods/editor-links` into `mods`, then run `herdr-app check` on both.
 2. Our own layout is a copy of Herdr's: `herdr-app do layout.clone '{"name":"main","as":"main-browser"}'`.
 3. In `layouts/main-browser.json`, name both link handlers: `"link_handlers": ["cockpit-browser", "editor-links"]`.
-4. In the same file, find the row `work-body` and put this column behind `sheet`. The terminal is optional, `t7` stands for the address of a running one:
+4. In the same file, find the row `sheet` and put this column at its end, beside `main` and `panel`. Only there can it be dragged wider: the row around it, `work-body`, has `"resizable": false`. The terminal is optional, `t7` stands for the address of a running one:
 
    ```json
    {
@@ -152,6 +153,8 @@ All paths are in `~/.config/herdr-app`. Save `keys.json` and the layout first.
      "type": "column",
      "size": { "px": 620 },
      "min": 360,
+     "max": 1100,
+     "divider": { "width": 1, "color": "border", "hover": "accent" },
      "hidden": true,
      "children": [
        {
