@@ -245,12 +245,12 @@ test("without its paper the resume still opens as a PDF, and we hear of it", asy
   const reports = reportsOf(page);
   await loseTheCode(page, "rs-title");
   await page.goto("/blog");
+  // The browser stays here. One that is busy with a PDF is never ready for the look that Playwright takes after a test: that took 5 seconds
+  await newPages(page);
   const asked = page.waitForRequest("**/assets/resume-new.pdf");
   await page.getByRole("banner").getByRole("link", { name: "Resume", exact: true }).click();
   expect((await asked).url()).toContain("/assets/resume-new.pdf");
   expect(reports.join()).toContain("Failed to load chunk");
-  // Playwright looks at the page after the test, and waits 5 seconds for one that is busy with a PDF
-  await page.goto("about:blank");
   troubles.length = 0;
 });
 
@@ -261,6 +261,6 @@ test("a visitor who opens the resume in a new tab gets the PDF", async ({ page, 
     .getByRole("banner")
     .getByRole("link", { name: "Resume", exact: true })
     .click({ modifiers: ["ControlOrMeta"] });
-  await (await tab).close(); // as above: nobody has to wait for its PDF
+  await (await tab).close(); // Nobody has to wait for its PDF, see above
   await expect(page.getByRole("dialog", { name: "Resume" })).toHaveCount(0);
 });
