@@ -23,6 +23,20 @@ const missing = (part: Locator) => ({
 const mark = (page: Page) => page.evaluate(() => void Reflect.set(window, "samePage", true));
 const isMarked = (page: Page) => page.evaluate(() => Reflect.get(window, "samePage") === true);
 
+/** Counts how often the browser asks for a whole new page. It is told "nothing new", so it stays, and we can see what ran on this one. */
+async function newPages(page: Page) {
+  let asked = 0;
+  await page.route(
+    () => true,
+    (route) => {
+      if (!route.request().isNavigationRequest()) return route.fallback();
+      asked++;
+      return route.fulfill({ status: 204 });
+    },
+  );
+  return () => asked;
+}
+
 /** The parts that load later, and something a visitor can use in each once it is there */
 const LATE = [
   { part: "a demo", path: "/projects/cimba", words: SHOP, place: "Try AI Workspace", back: "Connect all three" },
@@ -167,16 +181,13 @@ test("a file that is lost only once comes back without a word", async ({ page, t
 });
 
 test("a demo that a newer version of the site took away brings a new page", async ({ page, troubles }) => {
-  const code = await loseTheCode(page, SHOP, false, 404);
+  await loseTheCode(page, SHOP, false, 404);
   await page.goto("/projects/cimba");
   const shop = page.getByRole("region", { name: "Try AI Workspace" });
   await expect(missing(shop).words).toBeVisible();
-  code.back();
-  // Only the file is gone for good. The page that comes now asks for it under another name.
-  await loseTheCode(page, SHOP, false, 404);
-  const again = page.waitForRequest((r) => r.isNavigationRequest());
+  const asked = await newPages(page);
   await missing(shop).button.click();
-  await again;
+  await expect.poll(asked, "The file is gone for good, so only a new page helps").toBe(1);
   troubles.length = 0;
 });
 
@@ -218,9 +229,9 @@ for (const { what, lacks, link, menu } of BREAKS) {
     await expect(page.getByRole("heading", { name: "This page hit rough water" })).toBeVisible();
     await expect(page.getByRole("banner")).toHaveCount(menu);
     await expect(page.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
-    const again = page.waitForRequest((r) => r.isNavigationRequest());
+    const asked = await newPages(page);
     await page.getByRole("button", { name: "Try again" }).click();
-    await again;
+    await expect.poll(asked, "The button does not load the page again").toBe(1);
     troubles.length = 0;
   });
 }
