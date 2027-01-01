@@ -26,6 +26,7 @@ import { COMMON } from "@/components/lighthouse/world/glsl";
 import type { Shared } from "@/components/lighthouse/world/glsl";
 import { surface } from "@/components/lighthouse/world/materials";
 import { halo } from "@/components/lighthouse/world/life";
+import type { Breathe } from "@/components/lighthouse/world/breathe";
 
 const { lerp, clamp, smoothstep } = MathUtils;
 const STERN = -5.6,
@@ -177,10 +178,11 @@ const STEEL = 0x3a3f48,
   BUFF = 0xb8854a;
 
 /** Everything bolted to the deck. Shared by the whole fleet. */
-function fittings() {
+async function fittings(breathe: Breathe) {
   const parts: BufferGeometry[] = [];
   // Capping rail along both edges, and an iron railing at the bow
   for (const s of [1, -1]) {
+    await breathe();
     parts.push(
       tube(
         Array.from({ length: 14 }, (_, i) => {
@@ -227,6 +229,7 @@ function fittings() {
       ),
     );
   }
+  await breathe();
   // Wheelhouse: base, slanted front, roof with a visor, door
   parts.push(
     block(2.7, 0.75, 2.7, 0, 1.36, -3.35, 0x2f3b4d),
@@ -242,6 +245,7 @@ function fittings() {
   for (const x of [-0.76, 0, 0.76]) parts.push(block(0.74, 0.8, 0.07, x, 2.66, -2.2, STEEL, 0.03));
   for (const s of [1, -1])
     for (const z of [-2.9, -3.8]) parts.push(block(0.07, 0.74, 0.72, s * 1.25, 2.66, z, STEEL, 0.03));
+  await breathe();
   // On the roof: funnel, radar, search light, aerials
   parts.push(
     tint(new CylinderGeometry(0.3, 0.36, 1.35, 18).translate(0.62, 4.1, -4.15), BUFF),
@@ -269,6 +273,7 @@ function fittings() {
   for (const s of [1, -1])
     parts.push(rod(head, [s * 1.8, 1.7, -0.6], 0.013, DARK), rod(head, [s * 1.85, 1.7, -2.6], 0.013, DARK));
   parts.push(rod(head, [0, 3.25, 5.85], 0.013, DARK));
+  await breathe();
   // Winch, rope coils, life rings and a hatch
   parts.push(
     tint(new CylinderGeometry(0.24, 0.24, 0.8, 14).rotateZ(Math.PI / 2).translate(0, 1.95, 4.6), STEEL),
@@ -313,12 +318,12 @@ export const PLANKS = /* glsl */ `
 
 const PAINTS: Filled<number> = [0x24405e, 0x2f5a49, 0x7b2f29, 0x3a3f4a, 0x2a5f73, 0x5b4636, 0x44527e, 0x6d6a3c];
 
-export function shipyard(u: Shared, glow: Texture) {
+export async function shipyard(u: Shared, glow: Texture, breathe: Breathe) {
   const worn = surface(u, "worn", { vertexColors: true, roughness: 0.62, metalness: 0.08 }, WORN);
   const planks = surface(u, "planks", { vertexColors: true, roughness: 0.78 }, PLANKS);
   // The deck and the inner side of the hull are seen from above
   const lining = surface(u, "lining", { vertexColors: true, roughness: 0.7, side: DoubleSide }, WORN);
-  const gear = fittings(),
+  const gear = await fittings(breathe),
     deck = inside(),
     cover = lid(),
     unseen = new MeshBasicMaterial({ colorWrite: false, side: DoubleSide });
@@ -400,7 +405,7 @@ export function shipyard(u: Shared, glow: Texture) {
   };
 }
 
-export type Shipyard = ReturnType<typeof shipyard>;
+export type Shipyard = Awaited<ReturnType<typeof shipyard>>;
 
 /** Wooden crates. The picture is lit by the scene, but keeps enough light of its own to be read at night. */
 export const crateShape = () => new RoundedBoxGeometry(1.5, 1.5, 1.5, 2, 0.06);

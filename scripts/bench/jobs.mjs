@@ -279,7 +279,9 @@ async function press(tools, { slower }) {
   await answer("role", role, pressed(role));
   await at("graph");
   const whatIf = page.locator(".fl-twist");
-  await answer("whatIf", whatIf, () => page.locator(".fl-twist:disabled").waitFor({ timeout: 8000 }));
+  await answer("whatIf", whatIf, () =>
+    page.locator(".fl-twist:is(:disabled, [aria-disabled=true])").waitFor({ timeout: 8000 }),
+  );
   await at("contact");
   const chest = page.locator("[data-chest]");
   // Only the afloat world has a chest: not the old version, and not the flat page of a device that gave up. `world` says which it was.

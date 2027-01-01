@@ -9,7 +9,7 @@ import Guided from "@/components/demos/Guided";
 import Choices from "@/components/ui/Choices";
 import { useInView } from "@/hooks/useInView";
 import type { TourName } from "@/components/demos/tours";
-import "./play.css";
+import "./playground.css";
 
 const DEMOS: Filled<{ slug: TourName; name: string; Play: ReturnType<typeof dynamic>; hash?: string }> = [
   { slug: "cimba", name: "Run a shop", Play: dynamic(() => import("@/components/demos/Workspace"), { ssr: false }) },

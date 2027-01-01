@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import "./play.css";
+import "./ideas.css";
 
 /** A post as a handful of plain sentences. Tap one for the detail behind it. */
 export default function Ideas({ ideas }: { ideas: { say: string; more: string }[] }) {

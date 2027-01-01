@@ -56,7 +56,7 @@ The main Taste Skill was used as a checklist only. It is not installed, because 
 1. **Look:** Agentation with `agent-browser`, without a window, on computer and phone sizes. Write a note on the page for
    everything that looks wrong, and repair each one.
 2. **Positions:** `bun run scroll` looks at every stop on eight screen sizes, also for covered logos and buttons.
-3. **Code:** `bun run check`: types, the rules, dead code, and the same thing written twice.
+3. **Code:** `bun run check`: types, one form for all files, the rules, dead code, and the same thing written twice.
 4. **Everything:** `bun run ci` adds the build, all tests and the coverage. A push runs it too.
 5. **Speed:** Lighthouse, when the computer is quiet. Aim for 100. Stageshow's filming tool for the product demos.
 
@@ -159,6 +159,7 @@ History only. To make a change you need the rules below, not this table.
 | 1 Jan 2027 | The scroll of the home page, at every point and on every screen. Each chapter opens with a view that fits above the guide bar, and the camera looks for the free part of the picture. The map and its card, and buttons and what they change, are seen together. The trip moves 0.1 s after a press instead of after 3 s. A phone turned sideways has the guide in its menu. A turned phone keeps its place. `bun run scroll` takes pictures of every stop and lists words, logos and buttons that are faint, cut or covered | `agentation-self-driving` (three rounds and a last look that found nothing, 16 notes: 14 repaired, 1 was wrong, 1 left on purpose), `mobile-native` (small screen heights, safe areas, feedback on the press), `choreograph` (a title comes when the world has arrived, a longer way takes longer), `accessible-animation` (everything of this only where motion is wanted, the plain page stays whole) | `components/world/scene.css`, `components/journey/`, `components/world/course.ts`, `scripts/scroll.mjs`, `tests/e2e/scroll.e2e.ts` |
 | 1 Jan 2027 | One way to know what is in view, to repeat something, to measure a width and to follow the scroll: four small hooks instead of copies in 23 components. Two new checks stop another copy, and an effect that does not say when it runs. The bar on project and blog pages now names the page once its title has scrolled away; it never did before | None | `hooks/`, `components/demos/cables.ts`, `components/journey/follow.ts`, `components/world/fit.ts`, `components/layout/PageBar.tsx`, `eslint-rules/`, `tests/e2e/effects.e2e.ts` |
 | 1 Jan 2027 | One way for each job, with nothing changed to look at: one row of choices, one place that scrolls the page, one library for movement (43 KB less to load on the home page, 42 KB on the others), "use client" only where it is needed, and shared helpers for what was written in several ways. A rule names each | None: compared with pictures, styles and movement from before | `components/ui/`, `lib/scroll.ts`, `lib/spring.ts`, `lib/smooth.ts`, `eslint-rules/one-way.mjs` |
+| 1 Jan 2027 | Vercel can build again: `bun run honest` no longer needs origin/main there, and still stops a push without it | none | `scripts/honest.mjs`, `tests/logic/honest.test.ts` |
 
 ## Every point of the scroll
 
@@ -184,6 +185,8 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 1 Jan 2027 | After a jump to a section the page no longer pulls back a reader who scrolls on without a wheel, a touch or a key, as a screen reader does. Next in the guide does not glide for someone who wants less motion | `tdd`, `accessible-animation` | `lib/journey.ts` |
 | 1 Jan 2027 | The home page no longer changes its height while someone reads it: a weak phone, a slow connection or someone who saves data has the plain page from the first paint, and the demo of my years keeps the room of its longest sentence | `tdd`, `fix-layout-shift` | `components/world/OneWorld.tsx`, `components/harbour/harbour.css`, `components/play/JobDemos.tsx` |
 | 1 Jan 2027 | A direct link to a place on the page of the AI Video Studio, such as #film, always gets there. GSAP measures the page only when the scrolling is over | `tdd`, `gsap-scrolltrigger` | `lib/gsap.ts` |
+| 1 Jan 2027 | One formatter, Prettier, writes all our code in one form, 120 wide. The built pages are the same to the last letter. A commit formats its own files, and the check stops anything else. Comments that give a reason stand right above the line they are about, a comment between a selector and its block is refused, and every rule is also proven on formatted code | None | `.prettierrc.json`, `.prettierignore`, `.githooks/pre-commit`, `.git-blame-ignore-revs`, `eslint-rules/` |
+| 1 Jan 2027 | Speed, first block: old against final measured with 5 runs a side, the opening no longer stops on a slow computer, the menu and the guide move without React, each page gets only its own styles. Nothing looks different | `benchmark-checklist` | `docs/SPEED.md`, `components/lighthouse/world/night.ts`, `components/layout/Navbar.tsx`, `components/journey/Guide.tsx`, `components/play/*.css` |
 
 ## The design rules
 

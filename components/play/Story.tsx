@@ -8,6 +8,7 @@ import { useTimer } from "@/hooks/useTimer";
 import { wantsCalm } from "@/lib/motion";
 import type { StoryLine } from "@/lib/types";
 import "./play.css";
+import "./sentences.css";
 
 const N = 24;
 const NAMES = ["The problem", "The idea", "Now"];

@@ -1,0 +1,5 @@
+# Commits that only changed how the code is written. GitHub skips them in its blame view, and so does:
+# git blame --ignore-revs-file .git-blame-ignore-revs <file>
+
+# Every file went through Prettier for the first time
+572629395bed3f3d6b0d8060fe8450ccd216d125

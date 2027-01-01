@@ -30,12 +30,12 @@ export const PLAN = [
       job: "load",
       options: { page, device: "phone", net },
       quiet: true,
-      times: 1,
+      times: 5,
     })),
   ),
   ...[1, 4].map((slower) => ({ key: `trip ${slower}x`, job: "trip", options: { slower }, quiet: true, times: 1 })),
   { key: "drawn", job: "scroll", options: { device: "computer", slower: 1, renders: true }, times: 2 },
-  { key: "memory", job: "memory", options: {}, times: 2 },
+  { key: "memory", job: "memory", options: {}, quiet: true, times: 5 },
   // Three at once, because each needs half a minute of doing nothing
   ...[CHAPTERS.slice(0, 3), CHAPTERS.slice(3)].map((chapters) => ({
     key: `rest ${chapters[0]}`,

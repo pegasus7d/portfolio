@@ -20,7 +20,6 @@ import { glide } from "./glide";
 import JobDemo from "./JobDemos";
 import "@/components/world/boxes.css";
 import "@/components/world/scene.css";
-import "./play.css";
 import "./voyage.css";
 
 /** A coastline that is different for each port and the same on every visit */

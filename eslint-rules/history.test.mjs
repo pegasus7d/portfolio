@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import css from "@eslint/css";
 import { ESLint, Linter } from "eslint";
 import nextVitals from "eslint-config-next/core-web-vitals";
+import { format, resolveConfig } from "prettier";
 import ts from "typescript";
 import tseslint from "typescript-eslint";
 import { cssRules, plainText, pluginRules, rules } from "./index.mjs";
@@ -586,6 +587,7 @@ const count = (name, file, text) => {
   return found.length;
 };
 
+const FORM = await resolveConfig("lib/date.ts");
 let bad = 0;
 const tell = (ok, name, from, old, now, what) => {
   if (!ok) bad++;
@@ -603,6 +605,13 @@ for (const [name, file, wanted, wrong, right, from = "copy"] of SMALL) {
   const old = count(name, file, wrong),
     now = count(name, file, right);
   tell(old === wanted && now === 0, name, from, old, now, file);
+  // The formatter gives every line another shape, and a rule may not go blind by that
+  const [wrongShaped, rightShaped] = await Promise.all(
+    [wrong, right].map((text) => format(text, { ...FORM, filepath: file })),
+  );
+  const shapedOld = count(name, file, wrongShaped),
+    shapedNow = count(name, file, rightShaped);
+  tell(shapedOld === wanted && shapedNow === 0, name, "shaped", shapedOld, shapedNow, file);
 }
 const proven = new Set([...CASES, ...SMALL].map(([name]) => name));
 for (const name of new Set([...Object.keys(code), ...Object.keys(cssRules)]))

@@ -26,6 +26,11 @@ const KINDS = {
     fix: "Write it the way the rule asks. If the rule gives wrong advice, repair the rule.",
     agreed: true,
   },
+  form: {
+    what: "This comment keeps code away from the formatter.",
+    why: "One form for all files only helps when no piece is left out.",
+    fix: "Take the comment away and run `bun run format`.",
+  },
   left: {
     what: "This test does not run, or lets the others not run.",
     why: "Everything looks green, and nobody is watching this part any more.",
@@ -115,6 +120,8 @@ export function cheatsIn(file, text) {
         kind: "rule",
         name: m[1].split("--")[0].trim(),
       });
+    for (const m of text.matchAll(/\/\*\s*prettier-ignore/g))
+      found.push({ file, line: text.slice(0, m.index).split("\n").length, kind: "form", name: "" });
     return found;
   }
   const tree = ts.createSourceFile(
@@ -140,6 +147,7 @@ export function cheatsIn(file, text) {
     if (/(^|\n)[\s/*]*@ts-(nocheck|ignore|expect-error)\b/.test(comment)) add(at, "types");
     if (/\b(c8|v8|istanbul|playwright|node:coverage|bun|coverage)[\s:-]+(ignore|disable)\b/i.test(comment))
       add(at, "counted");
+    if (/^\/[/*]+\s*prettier-ignore/.test(comment)) add(at, "form");
     const off = comment.match(/^\/[/*]\s*eslint-disable[\w-]*\s*([^*\n]*)/);
     if (off) add(at, "rule", off[1].split("--")[0].trim());
   }

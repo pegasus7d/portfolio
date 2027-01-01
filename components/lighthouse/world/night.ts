@@ -33,12 +33,14 @@ import type { Shared } from "./glsl";
  * words never wait for it.
  */
 
-/** A low rock out at sea, a different one for each seed */
-function rock(u: Shared, wide: number, high: number, seed: number, detail = 10, foot = 1) {
+/** A low rock out at sea, a different one for each seed. The large ones have thousands of points, so it pauses between them. */
+async function rock(u: Shared, breathe: Breathe, wide: number, high: number, seed: number, detail = 10, foot = 1) {
+  await breathe();
   const g = new IcosahedronGeometry(1, detail),
     p = g.getAttribute("position"),
     v = new Vector3();
   for (let i = 0; i < p.count; i++) {
+    if (i % 100 === 0) await breathe();
     v.fromBufferAttribute(p, i);
     const k =
       1 +
@@ -62,16 +64,16 @@ function rock(u: Shared, wide: number, high: number, seed: number, detail = 10, 
 const lit = (r: number, g: number, b: number) => new MeshBasicMaterial({ color: new Color(r, g, b) });
 
 /** One light at sea for each of the three projects, in the order of the tabs */
-function buildLights(u: Shared, map: Texture) {
+async function buildLights(u: Shared, map: Texture, breathe: Breathe) {
   const wood = surface(u, "plain", { color: 0x4a3c2e, roughness: 0.9 }, PLAIN);
-  const place = (wide: number, high: number, seed: number) => {
+  const place = async (wide: number, high: number, seed: number) => {
     const g = new Group();
-    g.add(rock(u, wide, high, seed));
+    g.add(await rock(u, breathe, wide, high, seed));
     return g;
   };
 
   // AI Workspace: a house where somebody is still at work
-  const house = place(11, 2.4, 1),
+  const house = await place(11, 2.4, 1),
     home = buildCottage(u);
   home.position.set(0, 2.2, 0);
   home.rotation.y = 0;
@@ -83,7 +85,7 @@ function buildLights(u: Shared, map: Texture) {
   house.add(home);
 
   // Integrations: many small lights, all joined to one
-  const many = place(4.5, 1.8, 4),
+  const many = await place(4.5, 1.8, 4),
     poles: BufferGeometry[] = [new CylinderGeometry(0.16, 0.24, 9, 8).translate(0, 5.6, 0)],
     bulbs: BufferGeometry[] = [];
   const top = halo(map, 11, 0.9);
@@ -111,7 +113,7 @@ function buildLights(u: Shared, map: Texture) {
   many.add(top, posts, new Mesh(mergeGeometries(bulbs), lit(3, 2, 0.95)));
 
   // AI Video Studio: a film shown on a sail, out in the dark
-  const film = place(8, 2, 8),
+  const film = await place(8, 2, 8),
     frame = new Mesh(
       mergeGeometries([
         new CylinderGeometry(0.14, 0.18, 11, 8).translate(-5.4, 6.6, 0),
@@ -194,20 +196,21 @@ const LEDGE = 4;
 export async function buildNight(u: Shared, map: Texture, slugs: string[], breathe: Breathe) {
   // The lamp is far away here, so the light it throws on a ship is soft
   const soft = { ...u, uWarm: { value: u.uWarm.value.clone().multiplyScalar(0.16) } } as Shared;
-  const build = shipyard(soft, map);
+  const build = await shipyard(soft, map, breathe);
   await breathe();
   const boat = build(2);
   boat.group.visible = false;
   await breathe();
-  const { lights, sail } = buildLights(soft, map);
+  const { lights, sail } = await buildLights(soft, map, breathe);
   await breathe();
   const harbour = await buildHarbour(build, map, slugs, breathe),
     rain = buildRain(u),
     group = new Group();
   group.add(boat.group, ...lights, harbour.group, rain);
+  await breathe();
   // The chest stands on a ledge close to the viewer at sunrise. world.ts knows where that is.
   const chest = buildChest(soft, map),
-    ledge = rock(soft, 1.45, LEDGE, 3, 26, 2.5),
+    ledge = await rock(soft, breathe, 1.45, LEDGE, 3, 26, 2.5),
     treasure = new Group();
   ledge.position.y = -LEDGE;
   chest.group.position.y = -0.05;
@@ -219,12 +222,14 @@ export async function buildNight(u: Shared, map: Texture, slugs: string[], breat
     [1.7, 2.6, 0.7],
     [-1.9, 2.7, 0.8],
   ] as const) {
-    const stone = rock(soft, size, size * 0.8, 5 + x, 14);
+    const stone = await rock(soft, breathe, size, size * 0.8, 5 + x, 14);
     stone.position.set(x, -LEDGE + 0.7, z);
     treasure.add(stone);
   }
   treasure.visible = false;
   group.add(treasure);
+  // The graphics chip is asked to get ready next, and that takes a moment of its own
+  await breathe();
   return { group, boat, lights, harbour, rain, chest, treasure, film: buildFilm(sail) };
 }
 export type Night = Awaited<ReturnType<typeof buildNight>>;

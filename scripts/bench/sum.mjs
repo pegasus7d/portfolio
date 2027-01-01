@@ -51,6 +51,8 @@ const ROWS = [
     ],
     [`${title}: worst frame`, key, (r) => Math.max(...chapters(r).map((c) => c.worst)), ms],
     [`${title}: long tasks`, key, (r) => chapters(r).reduce((n, c) => n + c.long, 0), plain("")],
+    // Frames stop at 60, so only this shows if a smooth page has become lighter. The trip does not measure it.
+    [`${title}: how busy the page is`, key, (r) => middle(chapters(r).map((c) => c.busy)), plain("%")],
   ]),
   ...[
     ["menu", "the menu"],
