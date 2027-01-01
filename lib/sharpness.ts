@@ -10,6 +10,9 @@ const TRIES = 3;
 /** One step of sharpness, down or up. Small, so nobody sees it happen. */
 const STEP = 0.8;
 
+/** What one picture may cost, in milliseconds. A screen shows a new one every 16, and the page needs some of that for itself. */
+export const ROOM = 10;
+
 interface Limits {
   /** Sharpness to begin with, in points drawn for each point of the page */
   start: number;
@@ -54,4 +57,14 @@ export function keepSharp({ start, usual, least, most }: Limits) {
       return "change";
     },
   };
+}
+
+/**
+ * How sharp to begin, from what one picture cost at the usual sharpness and at the most. The difference of the two is the cost of
+ * the points alone, so it can be worked out how many more of them there is room for.
+ */
+export function firstSharpness({ usual, most }: Pick<Limits, "usual" | "most">, small: number, large: number) {
+  if (small > ROOM) return usual;
+  const each = Math.max(0.01, (large - small) / (most ** 2 - usual ** 2));
+  return Math.min(most, Math.sqrt(usual ** 2 + (ROOM - small) / each));
 }

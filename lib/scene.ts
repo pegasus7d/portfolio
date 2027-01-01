@@ -1,6 +1,6 @@
 import { whenIdle } from "./idle";
 import { report } from "./report";
-import { keepSharp } from "./sharpness";
+import { ROOM, firstSharpness, keepSharp } from "./sharpness";
 
 /** Anything a scene can draw. The 3D worlds behind this do not know about React or the page. */
 export interface Picture {
@@ -33,8 +33,6 @@ function canDraw3D() {
 }
 
 const LOWEST = 0.65;
-/** What one picture may cost, in milliseconds. A screen shows a new one every 16, and the page needs some of that for itself. */
-const ROOM = 10;
 
 /**
  * Runs a 3D scene: loads it shortly before it is needed, draws only while it is on screen,
@@ -100,7 +98,7 @@ export function runScene<P extends Picture>({ host, canvas, near, from = 0, shar
   };
   /**
    * Draws a few pictures before anybody sees one, and says how sharp they may be from the beginning. So a strong phone is sharp at
-   * once, and a weak one never has to try. The difference of two sizes is the cost of the points alone.
+   * once, and a weak one never has to try.
    */
   const measure = async () => {
     const { usual, most } = sharp,
@@ -124,9 +122,7 @@ export function runScene<P extends Picture>({ host, canvas, near, from = 0, shar
     };
     if (most <= usual) return usual;
     const small = await timed(usual);
-    if (small > ROOM) return usual;
-    const each = Math.max(0.01, ((await timed(most)) - small) / (most ** 2 - usual ** 2));
-    return Math.min(most, Math.sqrt(usual ** 2 + (ROOM - small) / each));
+    return firstSharpness(sharp, small, small > ROOM ? small : await timed(most));
   };
   const start = async () => {
     try {

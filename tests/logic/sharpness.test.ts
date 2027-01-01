@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { keepSharp } from "@/lib/sharpness";
+import { firstSharpness, keepSharp } from "@/lib/sharpness";
 
 const PHONE = { usual: 1.25, least: 0.65, most: 2 },
   SCREEN = 1000 / 60;
@@ -48,4 +48,14 @@ test("a picture that was softened by a busy moment gets sharp again", () => {
   expect(sharpness.now()).toBeCloseTo(1.6);
   for (let i = 0; i < 200; i++) sharpness.frame(SCREEN);
   expect(sharpness.now()).toBe(2);
+});
+
+test("a phone begins as sharp as it can carry, and a weak one as before", () => {
+  // What a picture cost at 1.25 and at 2, in milliseconds
+  expect(firstSharpness(PHONE, 3, 5)).toBe(2);
+  expect(firstSharpness(PHONE, 6, 6)).toBe(2);
+  const between = firstSharpness(PHONE, 7, 13);
+  expect(between).toBeGreaterThan(1.25);
+  expect(between).toBeLessThan(2);
+  expect(firstSharpness(PHONE, 11, 11)).toBe(1.25);
 });
