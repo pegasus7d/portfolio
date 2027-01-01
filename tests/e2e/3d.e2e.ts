@@ -42,7 +42,7 @@ test("words on night glass can always be read, also while the beam passes", asyn
     });
     expect(
       await lowest(page, box),
-      `The words in ${box} are too weak on the glass. Make --glass-deep-high and --glass-deep-low denser in app/globals.css, or the gleam weaker in components/world/boxes.css.`,
+      `The words in ${box} are too weak on the glass. Make --glass-deep-high and --glass-deep-low denser in app/names.css, or the gleam weaker in components/world/boxes.css.`,
     ).toBeGreaterThanOrEqual(4.5);
     await page.evaluate(() => document.getElementById("worst")?.remove());
   }

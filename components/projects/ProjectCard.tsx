@@ -13,6 +13,7 @@ import { hasDemo } from "@/components/demos/slugs";
 import type { ProjectMeta } from "@/lib/types";
 import { FLAT, tilt } from "./tilt";
 import "@/components/world/boxes.css";
+import "./project-card.css";
 
 interface ProjectCardProps {
   project: ProjectMeta;
@@ -50,19 +51,20 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
     <Link
       href={`/projects/${project.slug}`}
       data-project-slug={project.slug}
-      className={`pressable block h-full rounded-card ${lead ? "md:col-span-2" : ""}`}
+      className="pressable project-card"
+      data-lead={lead || undefined}
     >
       <div
         ref={hang}
         onPointerMove={onPointerMove}
         onPointerLeave={() => leaning.current?.rest()}
         style={{ transform: FLAT }}
-        className="card-glow box group flex h-full min-w-0 flex-col rounded-card"
+        className="card-glow box group"
       >
         <Lit round="card" />
         <div
           ref={picture}
-          className={`h-60 overflow-hidden rounded-t-card bg-cover bg-center ${lead ? "md:h-80" : ""}`}
+          className="project-card-film"
           // Something to see before the animation has loaded
           style={project.video ? { backgroundImage: "url(/videos/lighthouse-loop.webp)" } : undefined}
           aria-hidden="true"
@@ -74,35 +76,29 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
           )}
         </div>
 
-        <div className="flex flex-1 flex-col p-6">
-          {project.featured && (
-            <span className="mb-4 self-start rounded-full bg-accent/15 px-2 py-1 text-xs font-semibold text-link-soft">
-              Featured
-            </span>
-          )}
+        <div className="project-card-words">
+          {project.featured && <span className="project-card-best">Featured</span>}
 
           <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
-            <h4 className="w-fit text-xl font-semibold">{project.title}</h4>
+            <h4>{project.title}</h4>
           </ViewTransition>
 
-          <p className="mt-2 text-sm text-primary/60">{project.summary}</p>
+          <p className="project-card-sum">{project.summary}</p>
 
           {project.why && (
-            <p className="why mt-4 text-base text-primary">
+            <p className="why">
               <b>Why it matters</b>
               {project.why}
             </p>
           )}
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="project-card-tags">
             {project.stack.slice(0, 5).map((tech) => (
-              <span key={tech} className="rounded-full bg-fill px-2 py-1 text-xs text-primary/70">
-                {tech}
-              </span>
+              <span key={tech}>{tech}</span>
             ))}
           </div>
 
-          <div className="mt-auto flex items-center gap-1 pt-6 text-sm text-link">
+          <div className="project-card-more">
             <span>{hasDemo(project.slug) ? "Try the demo" : "Read case study"}</span>
             <span aria-hidden="true" className="card-arrow">
               &rarr;

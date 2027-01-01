@@ -172,7 +172,8 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | Less motion and weak devices | `motion-gate`, `gentle-video`, `trip.e2e.ts` |
 | The server and the browser make the same page | `same-markup`, `bun run test:dev` |
 | Lists keep their keys, no lonely 0, every picture has its size | `steady-keys`, `no-zero-shown`, `image-size` |
-| Styles are imported where they are used, and only cheap things are animated | `own-styles`, `cheap-motion` |
+| Styles are imported where they are used, every class has one, and only cheap things are animated | `own-styles`, `cheap-motion` |
+| Only our own CSS, no Tailwind | `own-css-only`, `own-styles` |
 | No comment between a selector and its block | `whole-selector` |
 | One set of names for colours, text, corners, space, times and widths | `shared-colour`, `type-scale`, `corner-scale`, `shared-step`, `real-variable`, `screen-widths` |
 | Imports in one order and one way, events with a name | `import-order`, `named-events` |
@@ -226,9 +227,11 @@ An agent never writes that line by itself, not for another agent either. A yes t
 **Content.** `lib/contract.ts` checks the top part of every file in `content/` during the build. A new field goes into
 `lib/types.ts` and into the contract; TypeScript complains if you forget the second.
 
+**Only our own CSS.** Every look stands in a style file beside its part, under a class that says what it is and not how it looks: `hero-words`, not `mt-6 flex`.
+What all pages share is in `app/page.css`. There is no Tailwind, and a class that stands in no style file is a mistake.
+
 **One set of names.** Every colour, text size, corner, space, time, layer and shadow is defined once, in
-`app/globals.css`. A style file writes the variable, and a component writes the class with the same word:
-`var(--panel)` is `bg-panel`, `var(--spacing-4)` is `p-4`, `var(--radius-card)` is `rounded-card`. There are three layers,
+`app/names.css`, and every style file writes that name: `var(--panel)`, `var(--spacing-4)`, `var(--radius-card)`. There are three layers,
 and no more: the scale, names by use, and a component's own variables where it really has a setting.
 
 ```css

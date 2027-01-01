@@ -27,9 +27,34 @@ const fileSize = rule(
   },
 );
 
-export const evenCssRules = { "file-size": fileSize };
+const NO_TAILWIND = {
+  back: say(
+    "This brings Tailwind back ({{what}}).",
+    "Every look was written in two ways until 1 Jan 2027, and where both spoke of the same thing one of them did nothing without a word. The owner decided: only our own CSS.",
+    "Write it into the style file beside the part, with the names from app/names.css, such as var(--spacing-4).",
+  ),
+};
+const TAILWIND = /tailwind/i;
+export const evenCssRules = {
+  "file-size": fileSize,
+  "own-css-only": rule(NO_TAILWIND, (context) => ({
+    Atrule(node) {
+      if (
+        /^(apply|theme|tailwind|utility|variant|custom-variant|source|plugin|config|reference)$/.test(node.name) ||
+        (node.name === "import" && TAILWIND.test(context.sourceCode.getText(node)))
+      )
+        context.report({ node, messageId: "back", data: { what: `@${node.name}` } });
+    },
+  })),
+};
 export const evenRules = {
   "file-size": fileSize,
+  "own-css-only": rule(NO_TAILWIND, (context) => ({
+    "ImportDeclaration, ImportExpression"({ source }) {
+      if (TAILWIND.test(source.value ?? ""))
+        context.report({ node: source, messageId: "back", data: { what: source.value } });
+    },
+  })),
 
   "busy-button": rule(
     {

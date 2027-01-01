@@ -40,10 +40,10 @@ test("the resume tells the same facts as the page, and every fact is found in th
   expect([...found].sort()).toEqual(Object.keys(FACTS).sort());
 });
 test("new content waits in the code exactly as long as the styles need to fade out the old", () => {
-  expect(readFileSync("app/globals.css", "utf8")).toContain(`--time-out: ${OUT}ms;`);
+  expect(readFileSync("app/names.css", "utf8")).toContain(`--time-out: ${OUT}ms;`);
 });
 test("the browser bar and the shared picture have the colours of the page", () => {
-  const css = readFileSync("app/globals.css", "utf8");
+  const css = readFileSync("app/names.css", "utf8");
   for (const [name, value] of Object.entries({ bg: nightBlue, "text-primary": wordsColour, "text-muted": quietColour }))
     expect(css).toContain(`--${name}: ${value};`);
 });
