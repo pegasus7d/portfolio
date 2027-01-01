@@ -10,7 +10,7 @@
         - /url: /projects/usage-insights
     - heading "IntentFlow" [level=1]
     - paragraph: Turns one sentence into a plan you approve, then runs it on your computer
-    - paragraph: Why it matters Nothing runs on your computer until you have read the plan and said yes.
+    - paragraph: What it is good for Nothing runs on your computer until you have read the plan and said yes.
     - text: Go PostgreSQL OpenAPI MCP LLM APIs
     - link "View on GitHub":
       - /url: https://github.com/pegasus7d/IntentFlow
@@ -66,31 +66,28 @@
       - paragraph: Local run
       - paragraph: step by step, no AI
     - heading "Results" [level=2]
-    - paragraph: "A working alternative to open-loop agent frameworks: every run is predictable, and every step can be checked afterwards. Built over 24 merged pull requests, with lint, tests and builds in CI."
+    - paragraph: "It works: you see the plan before it runs, and you can check every step afterwards. I built it in 24 merged pull requests, and each one is linted, tested and built automatically."
     - group:
       - text: Read the full story
       - heading "Problem" [level=2]
-      - paragraph: Most LLM agent frameworks run open-ended loops with no user confirmation before execution. This makes them unreliable for real workflows where deterministic behavior and auditability matter.
+      - paragraph: Most AI agents decide each step as they go and do not ask first. You learn what they did when it is done.
       - heading "Approach" [level=2]
-      - paragraph:
-        - text: "Designed IntentFlow as a Go CLI and OpenAPI control plane implementing a compiler-style pipeline:"
-        - strong: intent → structured plan → explicit user confirm → deterministic local execution
-        - text: . Each step is inspectable and reversible.
+      - paragraph: IntentFlow is a command-line program in Go, with an OpenAPI server. You type a sentence, the AI writes a plan, and the program runs the plan on your computer without the AI. You say yes before it runs, and you can check every step afterwards.
       - heading "Key systems" [level=3]
       - list:
         - listitem:
-          - strong: Registry LLM backends
-          - text: ": OpenAI, Gemini, Hugging Face Inference, swappable at runtime via a provider registry"
+          - strong: AI models
+          - text: ": OpenAI, Gemini and Hugging Face. You can change the model while it runs."
         - listitem:
-          - strong: MCP orchestration
-          - text: ": TUI and API with per-user isolation, automatic token refresh, and workspace-aware injection for planning"
+          - strong: Tools over MCP
+          - text: ": in the terminal or over the API. Each person's sign-ins are kept apart and renewed, and the planner knows which tools you have."
         - listitem:
-          - strong: DAG runtime
-          - text: ": Parallel step execution with"
+          - strong: Running the plan
+          - text: ": steps that do not wait for each other ("
           - code: depends_on
-          - text: references and output piping between steps
+          - text: ) run at the same time, and a step can use the output of an earlier one.
         - listitem:
-          - strong: Auth
-          - text: ": Postgres-backed JWT + RBAC with automatic refresh token rotation"
+          - strong: Accounts
+          - text: ": sign-in with JWT, roles (RBAC) in PostgreSQL, and refresh tokens that change by themselves."
     - link "Next project Usage Insights Shows a company what its AI costs, how fast it answers and what fails":
       - /url: /projects/usage-insights

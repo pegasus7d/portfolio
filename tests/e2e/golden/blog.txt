@@ -2,13 +2,13 @@
   - img "The keeper's desk in the lighthouse at night. An oil lamp lights an open logbook, and behind the wet window lie the sea and the lights of the harbour."
   - heading "Blog" [level=1]
   - paragraph: Two short reads, each with something to try.
-  - 'link "Building IntentFlow: Why I Chose a Compiler Model Over Agent Loops Most AI agents make it up as they go. Mine writes a plan first, you approve it, and it runs the same steps each time. Read and try it"':
+  - link "Why IntentFlow writes a plan before it runs anything Most AI agents make it up as they go. Mine writes a plan first, you approve it, and it runs the same steps each time. Read and try it":
     - /url: /blog/building-intentflow
-    - 'heading "Building IntentFlow: Why I Chose a Compiler Model Over Agent Loops" [level=3]'
+    - heading "Why IntentFlow writes a plan before it runs anything" [level=3]
     - paragraph: Most AI agents make it up as they go. Mine writes a plan first, you approve it, and it runs the same steps each time.
     - text: Read and try it
-  - 'link "Cutting 71% Duplicate YAML: Re-architecting LLM Test Infrastructure Five AI providers, five copies of the same test questions. I folded 55 files into 11, so adding a provider is one small file. Read and try it"':
+  - link "How I cut 55 AI test files to 11 Five AI providers, five copies of the same test questions. I folded 55 files into 11, so adding a provider is one small file. Read and try it":
     - /url: /blog/ask-cimba-test-infra
-    - 'heading "Cutting 71% Duplicate YAML: Re-architecting LLM Test Infrastructure" [level=3]'
+    - heading "How I cut 55 AI test files to 11" [level=3]
     - paragraph: Five AI providers, five copies of the same test questions. I folded 55 files into 11, so adding a provider is one small file.
     - text: Read and try it

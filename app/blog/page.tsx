@@ -9,7 +9,7 @@ import "./blog.css";
 
 export const metadata: Metadata = shared({
   title: "Blog",
-  description: "Writing about backend systems, LLMs, infrastructure, and engineering.",
+  description: "How I cut 55 AI test files to 11, and why IntentFlow plans before it runs.",
   path: "/blog",
   type: "website",
 });

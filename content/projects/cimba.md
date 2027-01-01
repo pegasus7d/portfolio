@@ -1,7 +1,7 @@
 ---
 title: "AI Workspace"
 slug: "cimba"
-summary: "The Cimba.ai product: ask your business a question, and act on the answer. I work on the screens, the server and the AI behind them"
+summary: "The Cimba.ai product: ask a question about your business, and act on the answer. I work on the screens, the server and the AI"
 why: "A shop owner can ask a question in plain English and act on the answer, without writing code."
 outcome: "719 commits since May 2025, across the product, the backend and the AI agents"
 proof:
@@ -9,9 +9,9 @@ proof:
   - { label: "Exporting a month", before: 38, after: 6, from: "37–39 s", to: "5–7 s" }
   - { label: "Restarting everything for development", before: 121, after: 50, from: "121 s", to: "50 s" }
 story:
-  - "Business answers are buried in a dozen tools."
+  - "One question often needs numbers from several apps."
   - "Ask in plain English, then approve what happens next."
-  - "One place to ask, approve and see the result."
+  - "Ask, approve and see the result on one page."
 stack: ["Java", "React", "PostgreSQL", "DuckDB", "Redis", "LLM APIs"]
 date: "2026-07-20"
 status: "active"
@@ -36,6 +36,6 @@ The speed figures above were measured on my own computer.
 
 ## How I like to build
 
-- **Make the next one easy.** Every connector shares one engine, so adding a new source is much less work.
+- **Make the next one easy.** Every connector shares one engine, so a new source does not start from zero.
 - **Pay for AI once.** When a result can be repeated, it is saved and run again without the AI.
 - **Keep people in charge.** The AI suggests, and a person decides.

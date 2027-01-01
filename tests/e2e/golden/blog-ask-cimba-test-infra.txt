@@ -2,11 +2,11 @@
   - navigation "Page":
     - link "Blog":
       - /url: /blog
-    - 'link "Next: Building IntentFlow: Why I Chose a Compiler Model Over Agent Loops"':
+    - 'link "Next: Why IntentFlow writes a plan before it runs anything"':
       - /url: /blog/building-intentflow
   - article:
     - time: 15 Feb 2026
-    - 'heading "Cutting 71% Duplicate YAML: Re-architecting LLM Test Infrastructure" [level=1]'
+    - heading "How I cut 55 AI test files to 11" [level=1]
     - text: testing java ci-cd llm
     - paragraph: Try it yourself, or just watch.
     - button "Play it for me"
@@ -41,32 +41,32 @@
         - paragraph: They only make sense after an earlier chat, so they are kept apart from single questions.
       - listitem:
         - button "The results arrive in team chat by themselves."
-        - paragraph: Each AI company has its own report channel in Slack.
+        - paragraph: The reports go to Slack, sorted by AI company.
       - listitem:
         - 'button "The result: adding a sixth AI company takes one small file."'
         - paragraph: Before, it meant copying a whole folder and keeping it up to date by hand.
     - group:
       - text: Read the technical version
-      - paragraph: At Cimba.ai, our LLM regression tests had grown organically. A ~700-line Python runner, 55 separate YAML files (11 for each provider), and no isolation between follow-up and general test cases. Adding a new provider meant copying an entire file tree.
+      - paragraph: At Cimba.ai, our AI tests had grown file by file. One Python script of about 700 lines ran them, from 55 YAML files, 11 for each provider. Follow-up questions were mixed with single ones. To add a provider, we copied a whole folder.
       - heading "The problem" [level=2]
       - paragraph: Five LLM providers (OpenAI, Claude, Azure OpenAI, DeepSeek, Gemini) each had their own set of question files. Most questions were identical across providers. Only the provider config differed. The result was 71% duplicated YAML.
       - heading "The fix" [level=2]
-      - paragraph: "I re-architected the system from scratch:"
+      - paragraph: "I rebuilt it:"
       - list:
         - listitem:
-          - strong: Modular Java runner
-          - text: replacing the monolithic Python script
+          - strong: A test runner in Java
+          - text: ", made of small parts, in place of the one Python script"
         - listitem:
           - strong: 11 shared question sets
           - text: that all providers reference
         - listitem:
-          - strong: 5 provider-specific config files
-          - text: for auth and model settings
+          - strong: 5 settings files
+          - text: ", one for each provider, with its sign-in and its model"
         - listitem:
-          - strong: Isolated follow-up test cases
-          - text: with dedicated chat semantics, separated from general regression
+          - strong: Follow-up questions on their own
+          - text: ", because they need an earlier chat"
         - listitem:
-          - strong: CI/CD pipeline
-          - text: with three-channel Slack routing, so each provider gets its own report channel
+          - strong: Runs by itself in CI
+          - text: ", and the reports go to Slack, sorted by provider"
       - heading "Result" [level=2]
-      - paragraph: Adding a sixth provider now means writing one config file and selecting which shared question sets apply. The test suite is faster to maintain and easier to trust.
+      - paragraph: Adding a sixth provider now means writing one config file and selecting which shared question sets apply.

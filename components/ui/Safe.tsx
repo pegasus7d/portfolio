@@ -102,9 +102,7 @@ function Broken({
  * For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. It lives in this file because
  * every page has this one already. Anywhere else, each of the two would bring its own copy.
  */
-export const PageError = ({ error }: { error: unknown }) => (
-  <Broken page error={error} say="This page hit rough water" />
-);
+export const PageError = ({ error }: { error: unknown }) => <Broken page error={error} say="This page did not load" />;
 
 /**
  * Keeps a broken part from taking the page with it. Put it around anything that loads later or draws in 3D.

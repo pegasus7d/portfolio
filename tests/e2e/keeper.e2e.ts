@@ -39,7 +39,10 @@ test("no word in the title of a post is broken in two, on any phone", async ({ p
           return found;
         });
       await expect
-        .poll(broken, `These words stand on two lines at ${width} wide, see whole() in Entry.tsx`)
+        .poll(
+          broken,
+          `These words are broken over two lines at ${width} wide. A hyphen does that: choose another word for the title, or keep it in one piece`,
+        )
         .toEqual([]);
     }
   }

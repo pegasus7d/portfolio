@@ -24,7 +24,7 @@ export interface ProjectMeta {
   diagram?: { name: string; note: string }[][];
   /** Problem, idea and result, one sentence each */
   story?: StoryLine[];
-  /** Why it matters, for someone who does not write code */
+  /** What it is good for, said for someone who does not write code */
   why?: string;
   /** Results that can be compared before and after */
   proof?: ProofItem[];

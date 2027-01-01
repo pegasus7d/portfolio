@@ -22,11 +22,11 @@ const VOICE = [
 ];
 const SCENES = [
   { title: "It starts with a topic.", note: "One line, typed in." },
-  { title: "A script writes itself.", note: "A local model drafts the narration and checks it." },
+  { title: "The computer writes a script.", note: "A local model drafts the narration and checks it." },
   { title: "The script becomes shots.", note: "Each line gets its own picture to make." },
-  { title: "Then it finds a voice.", note: "Speech is timed word by word, so captions land on time." },
+  { title: "The script gets a voice.", note: "Speech is timed word by word, so captions land on time." },
   { title: "The pictures arrive.", note: "Change one shot and only that shot is made again." },
-  { title: "And it is a film.", note: "Made by the studio, start to finish." },
+  { title: "The film is ready.", note: "Pictures, voice and captions are put together." },
 ];
 
 export default function FilmStory() {

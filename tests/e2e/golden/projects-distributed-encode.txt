@@ -10,7 +10,7 @@
         - /url: /projects/ai-video-studio
     - heading "Distributed Encode Pipeline" [level=1]
     - paragraph: Cuts videos into pieces and switches machines on only when they are needed
-    - paragraph: Why it matters Machines sat idle 35% less, so less computer time was wasted.
+    - paragraph: What it is good for Machines switch on when videos wait and off when the work is done. They sat idle 35% less.
     - text: Kubernetes Docker Redis BullMQ NFS KEDA FFmpeg
     - region "Try Distributed Encode Pipeline":
       - paragraph: Try it yourself, or just watch.
@@ -34,7 +34,7 @@
         - button "The problem" [pressed]
         - button "The idea"
         - button "Now"
-      - paragraph: Machines sat idle, then drowned in work.
+      - paragraph: Too many machines on a quiet day, too few in a rush.
     - heading "What changed" [level=2]
     - term: Time workers spend idle
     - definition:
@@ -58,13 +58,13 @@
       - paragraph: FFmpeg on Kubernetes
     - heading "Results" [level=2]
     - list:
-      - listitem: Distributed 10–20 concurrent encode jobs across worker instances
-      - listitem: Scaled workers from 1 to 5 on queue depth, reducing idle worker time by 35%
-      - listitem: Eliminated A/V sync failures across 20+ production videos
+      - listitem: 10 to 20 videos are encoded at the same time
+      - listitem: The queue decides how many workers run, 1 to 5
+      - listitem: Sound and picture stay in step in more than 20 production videos
     - group:
       - text: Read the full story
       - heading "Problem" [level=2]
-      - paragraph: "Video encoding at Ittiam Systems ran on static fleet sizes. Scaling was manual and wasteful: workers sat idle when traffic was low and could not keep up when it spiked."
+      - paragraph: At Ittiam Systems a fixed number of machines encoded the videos, and people changed it by hand. They sat idle on quiet days and could not keep up in a rush.
       - heading "Approach" [level=2]
       - paragraph: "Built an event-driven encode pipeline on Minikube:"
       - list:
@@ -79,7 +79,7 @@
           - text: workers consuming encode jobs from the queue
         - listitem:
           - strong: Docker images
-          - text: and a full K8s dev stack (Ingress, metrics server, registry) for repeatable integration tests
+          - text: and a complete Kubernetes setup for developers (Ingress, metrics server, registry), so tests run the same way each time
       - paragraph: Also fixed A/V sync issues in a production video pipeline using FFmpeg split-and-stitch over chunked media.
     - link "Next project AI Video Studio Turns a page of notes into a narrated film, all on one computer":
       - /url: /projects/ai-video-studio

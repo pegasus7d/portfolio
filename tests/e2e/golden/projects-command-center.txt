@@ -9,8 +9,8 @@
       - 'link "Next: Integrations"':
         - /url: /projects/integrations
     - heading "Command Center" [level=1]
-    - paragraph: One page to run several AI coding helpers and see what they cost
-    - paragraph: Why it matters You can see what every AI worker is doing, and what it costs, in one place.
+    - paragraph: One page to run several AI helpers and see what they cost
+    - paragraph: What it is good for You can see what every AI helper is doing, and what it costs, in one place.
     - text: Rust axum Next.js TypeScript Python SSE
     - link "View on GitHub":
       - /url: https://github.com/pegasus7d/Command-Center
@@ -42,7 +42,7 @@
         - button "The problem" [pressed]
         - button "The idea"
         - button "Now"
-      - paragraph: Many AI workers, many windows, no overview.
+      - paragraph: Many AI helpers, many windows, no overview.
     - heading "How it works" [level=2]
     - group "How Command Center works":
       - paragraph: Python engine
@@ -54,25 +54,23 @@
       - paragraph: Your click
       - paragraph: before anything sends
     - heading "Results" [level=2]
-    - paragraph: One page for running and following Claude Code work, with live cost and progress for every session. A single gate script runs the backend, frontend, engine and docs checks, and a commit is refused until it passes.
+    - paragraph: One page for running and following Claude Code work, with live cost and progress for every AI helper. A single gate script runs the backend, frontend, engine and docs checks, and a commit is refused until it passes.
     - group:
       - text: Read the full story
       - heading "Problem" [level=2]
-      - paragraph: "Running several Claude Code sessions means the important things are scattered: what each session is doing, what it costs, which pull requests need review, and what is failing in CI."
+      - paragraph: "An AI helper here is a Claude Code session. Running several means the important things are scattered: what each helper is doing, what it costs, which pull requests need review, and what is failing in CI."
       - heading "Approach" [level=2]
-      - paragraph: "Built a local command center that shows it all on one page and can start work from it:"
+      - paragraph: "It runs on my computer, shows everything on one page and can start work:"
       - list:
         - listitem:
-          - strong: Rust + axum API
-          - text: that serves one typed page of data and streams live status over
-          - strong: server-sent events
-          - text: ", with no polling"
+          - strong: Rust and axum API
+          - text: that sends changes to the page as they happen (server-sent events), so the page never has to ask
         - listitem:
-          - strong: Durable job queue
-          - text: for flows started from the page, including headless Claude Code runs from a prompt bar
+          - strong: Job queue
+          - text: that keeps the work you start from the page, including Claude Code runs without a window
         - listitem:
           - strong: Next.js server-rendered UI
-          - text: for work, sessions, cost, models and skills, with a drill-down for each session
+          - text: for work, AI helpers, cost, models and skills, with a closer look at each AI helper
         - listitem:
           - strong: Python engine
           - text: that collects the data and is never changed by the app
@@ -81,8 +79,8 @@
           - text: "on anything outbound: nothing sends without a click"
       - heading "Beyond the first version" [level=3]
       - list:
-        - listitem: Interactive worker sessions with live terminals
-        - listitem: Isolated fleets of agents with an orchestrator
+        - listitem: AI helpers you can talk to, each in a live terminal
+        - listitem: Groups of AI helpers, each kept apart, and one that leads them
         - listitem: A code knowledge graph, with a 3D view of the whole repo
     - link "Next project Integrations Connects Cimba's AI to 28 business apps and databases, with an admin in control":
       - /url: /projects/integrations

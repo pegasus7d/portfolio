@@ -115,8 +115,8 @@ test("the demos on the home page say so too, and one that is missing leaves the 
 
 /** Files that come with the home page. Without one of them every button on it is dead. */
 for (const { what, words, late } of [
-  { what: "the chapters", words: "Three to remember", late: false },
-  { what: "the chapters, lost while React waits for it,", words: "Three to remember", late: true },
+  { what: "the chapters", words: "My three best projects. They turn", late: false },
+  { what: "the chapters, lost while React waits for it,", words: "My three best projects. They turn", late: true },
   { what: "React itself", words: "Minified React error", late: false },
 ]) {
   test(`without the code of ${what} the home page keeps its words, says so, and wakes up when asked`, async ({
@@ -172,7 +172,7 @@ for (const { what, words, late } of [
 }
 
 test("a file that is lost only once comes back without a word", async ({ page, troubles }) => {
-  const code = await loseTheCode(page, "Three to remember");
+  const code = await loseTheCode(page, "My three best projects. They turn");
   await page.goto("/");
   await expect.poll(code.times).toBe(1);
   code.back();
@@ -202,7 +202,7 @@ test("a picture that cannot load just stays away", async ({ page, troubles }) =>
   await jumpTo(page, "#projects");
   await expect.poll(code.times, "The picture was never asked for, so this test saw nothing").toBeGreaterThan(0);
   await expect(page.locator("#projects").getByRole("heading", { level: 3, name: "AI Workspace" })).toBeVisible();
-  await expect(page.getByRole("alert").filter({ hasText: "rough water" })).toHaveCount(0);
+  await expect(page.getByRole("alert").filter({ hasText: "This page did not load" })).toHaveCount(0);
   troubles.length = 0;
 });
 
@@ -219,7 +219,7 @@ for (const { what, lacks, link, menu } of BREAKS) {
       Reflect.set(window, name, undefined);
     }, lacks);
     await page.getByRole("link", { name: link }).first().click();
-    await expect(page.getByRole("heading", { name: "This page hit rough water" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This page did not load" })).toBeVisible();
     await expect(page.getByRole("banner")).toHaveCount(menu);
     await expect(page.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
     const asked = await newPages(page);
