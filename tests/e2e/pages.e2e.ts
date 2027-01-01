@@ -109,6 +109,9 @@ for (const [name, width, height] of [["a phone", 390, 844], ["a computer", 1366,
     await expect.poll(cut, "The name is cut off, or lies under the menu. See #intro h1 in components/sections/hero.css.").toBe(false);
     // A trial press fails when something lies over the middle of the link, or when it is off the screen
     await page.locator("#intro").getByRole("link", { name: "View projects" }).click({ trial: true });
+    const guide = page.getByRole("complementary", { name: "Your guide through this page" }).getByRole("button");
+    const [trip, next] = [await guide.first().boundingBox(), await guide.last().locator("b").boundingBox()];
+    expect((next?.x ?? 0) - (trip?.x ?? 0) - (trip?.width ?? 0), "The two halves of the guide bar lie on each other. See components/journey/guide.css.").toBeGreaterThan(0);
     if (width < 1024) await page.getByRole("button", { name: "Open menu" }).click();
     const resume = page.locator(width < 1024 ? "#mobile-menu" : "header").getByRole("link", { name: "Resume", exact: true });
     await resume.click({ trial: true });

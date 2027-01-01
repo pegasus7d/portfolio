@@ -19,6 +19,8 @@
   /* Phones never start the trip by themselves, so at the top of the page the button says what it does */
   .gu[data-start] .gu-trip span { position: static; width: auto; height: auto; clip-path: none; white-space: nowrap; } }
 @media (max-width: 639px) { .gu[data-start] .gu-trip em { display: none; } .gu[data-start] .gu-next { padding: 0 var(--spacing-2); } }
+/* by hand: large text, set by the visitor. Both halves of the bar stay beside each other on a phone */
+@media (max-width: 767px) { .gu :is(.gu-trip, .gu-next b, p) { font-size: min(var(--text-sm), 4.4vw); line-height: min(var(--text-sm--line-height), 7.6vw); } }
 /* A phone turned sideways is too low for a bar at its foot. There the guide lies in the free middle of the menu. */
 @media (max-height: 499px) and (max-width: 1023px) and (orientation: landscape) {
   .gu::before { display: none; }
