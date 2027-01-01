@@ -1,9 +1,36 @@
 /** Each thing in the code is done in one way, and these rules keep it so. */
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { attribute, excused, rule, say } from "./tree.mjs";
 
 const isFile = (context, name) => context.filename.endsWith(`/${name}`);
 
+const { lines: LINES } = JSON.parse(readFileSync(new URL("../scripts/health/limits.json", import.meta.url), "utf8"));
+/** How long a file may be: its own number in scripts/health/limits.json, or the one for its kind */
+const fileSize = rule(
+  {
+    long: say(
+      "This file has {{n}} lines, and {{most}} is the most it may have.",
+      "world.ts grew to 816 lines and demos.css to 1,330, a few at a time, and nobody could find anything in them any more.",
+      "Move one part with a job of its own into a file beside it, and import that. Never raise the number in scripts/health/limits.json: bun run honest stops it.",
+    ),
+  },
+  (context) => {
+    const file = path.relative(process.cwd(), context.filename).replaceAll(path.sep, "/");
+    if (!/^(app|components|hooks|lib)\//.test(file)) return {};
+    const check = (node) => {
+      const n = context.sourceCode.text.trimEnd().split("\n").length,
+        most = LINES[file] ?? LINES[file.endsWith(".css") ? "styles" : "code"];
+      if (n > most) context.report({ node, messageId: "long", data: { n, most } });
+    };
+    return { Program: check, StyleSheet: check };
+  },
+);
+
+export const evenCssRules = { "file-size": fileSize };
 export const evenRules = {
+  "file-size": fileSize,
+
   "busy-button": rule(
     {
       off: say(

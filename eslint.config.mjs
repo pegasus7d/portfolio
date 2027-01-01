@@ -4,7 +4,7 @@ import tseslint from "typescript-eslint";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { cssRules, plainText, pluginRules, rules } from "./eslint-rules/index.mjs";
-import { evenRules } from "./eslint-rules/even.mjs";
+import { evenCssRules, evenRules } from "./eslint-rules/even.mjs";
 import { oneWayRules } from "./eslint-rules/one-way.mjs";
 import { partRules } from "./eslint-rules/parts.mjs";
 import { testRules } from "./eslint-rules/tests.mjs";
@@ -86,9 +86,9 @@ export default defineConfig([
       files: ["**/*.css"],
       language: "css/css",
       languageOptions: { tolerant: true },
-      plugins: { css, house: { rules: cssRules } },
+      plugins: { css, house: { rules: { ...cssRules, ...evenCssRules } } },
       rules: {
-        ...on(cssRules, "house"),
+        ...on({ ...cssRules, ...evenCssRules }, "house"),
         "css/no-duplicate-imports": "error",
         "css/no-empty-blocks": "error",
         // A value the browser does not understand is dropped without a word, like a background in 386a0bc

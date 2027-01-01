@@ -13,12 +13,13 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import { format, resolveConfig } from "prettier";
 import ts from "typescript";
 import tseslint from "typescript-eslint";
-import { cssRules, plainText, pluginRules, rules } from "./index.mjs";
-import { evenRules } from "./even.mjs";
+import { cssRules as houseCssRules, plainText, pluginRules, rules } from "./index.mjs";
+import { evenCssRules, evenRules } from "./even.mjs";
 import { oneWayRules } from "./one-way.mjs";
 import { partRules } from "./parts.mjs";
 import { testRules } from "./tests.mjs";
 
+const cssRules = { ...houseCssRules, ...evenCssRules };
 const code = {
   ...rules,
   ...pluginRules(nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"]),
@@ -568,6 +569,10 @@ const SMALL = [
     "const a = <Choices className='a' label='Pick one' names={NAMES} at={at} onPick={setAt} />; const b = <button aria-pressed={on} />; const c = all.map((x) => <button key={x} aria-pressed={!off.includes(x)} />); const d = <button role='switch' aria-checked={on} />;\n// own look: a ship on the water\nconst e = <button aria-pressed={ship === 'a'} />;",
   ],
   // even.mjs
+  ["file-size", "components/x/long.ts", 1, "a();\n".repeat(401), "a();\n".repeat(400)],
+  ["file-size", "components/x/long.css", 1, ".a{top:0}\n".repeat(601), "/* long */"],
+  ["file-size", "components/lighthouse/world/world.ts", 1, "a();\n".repeat(900), "a();\n".repeat(500)],
+  ["file-size", "tests/e2e/long.ts", 0, "", "a();\n".repeat(900)],
   [
     "one-fold",
     "fold.tsx",

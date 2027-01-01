@@ -164,6 +164,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | One library for movement: GSAP, with CSS and `lib/spring.ts` beside it | `one-motion-library` |
 | Only `lib/scroll.ts` scrolls the page | `one-scroller` |
 | One row for choosing one of several: `<Choices>` | `one-choice-row` |
+| No file grows without an end: 400 lines of code, 600 of styles, and a ceiling of its own for seven older ones | `file-size`, `scripts/health/limits.json` |
 | A busy button keeps the keyboard: `<BusyButton>` | `busy-button` |
 | One part for what is folded away: `<Fold>` | `one-fold` |
 | Links to a section are `/#about`; no long dashes, no "Click", no old names in the words | `section-links`, `house-words`, `links.e2e.ts` |
