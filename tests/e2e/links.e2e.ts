@@ -400,6 +400,35 @@ test.describe("the menu on a phone", () => {
     await page.goBack();
     await expect(page).toHaveURL(/\/blog$/);
   });
+  test("stays when it is closed and opened again at once, and the page behind it stays out of reach", async ({
+    page,
+  }) => {
+    await page.goto("/blog");
+    const menu = page.locator("#mobile-menu"),
+      button = page.locator("button[aria-controls=mobile-menu]");
+    await button.click();
+    await expect(menu).toBeVisible();
+    // Both presses in one go. The browser tells of the step back only after that, so it always comes too late
+    await button.evaluate(async (menuButton: HTMLElement) => {
+      const told = new Promise((done) => {
+        window.addEventListener("popstate", done, { once: true });
+      });
+      menuButton.click();
+      await Promise.resolve();
+      menuButton.click();
+      await told;
+    });
+    await expect(button, "The late step back closed the menu that had been opened again").toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await expect(menu).toHaveCSS("opacity", "1");
+    await expect(page.locator("main"), "The page behind the open menu can be reached").toHaveAttribute("inert");
+    await page.goBack();
+    await expect(menu).toBeHidden();
+    await expect(page, "Back should close the menu, not leave the page").toHaveURL(/\/blog$/);
+    await expect(page.locator("main")).not.toHaveAttribute("inert");
+  });
   test.describe("for someone who wants less motion", () => {
     test.use({ contextOptions: { reducedMotion: "reduce" } });
     test("only fades", async ({ page }) => {

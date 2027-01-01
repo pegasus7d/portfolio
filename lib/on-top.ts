@@ -84,6 +84,12 @@ export function keepOnTop({ name, box, alone, otherwise, isOpen, close, onClosed
   const rest = (away: boolean) => {
     for (const el of behind) el.toggleAttribute("inert", away);
   };
+  let held = true;
+  /** Once only. It may have been opened again before this opening has cleaned up, and then the page is held by the next one */
+  const letIn = () => {
+    if (held) rest(false);
+    held = false;
+  };
   let frame = 0;
   // After a step back to an address like /#contact the browser takes the keyboard to that section, so it is given back a moment later.
   // It also shows the beginning of the section for a moment, and there the chest is out of the picture. That passes, so it waits for it.
@@ -116,7 +122,7 @@ export function keepOnTop({ name, box, alone, otherwise, isOpen, close, onClosed
 
   return {
     shut() {
-      rest(false);
+      letIn();
       giveBack();
       if (onOwnStep()) {
         ourStep = "coming";
@@ -124,7 +130,7 @@ export function keepOnTop({ name, box, alone, otherwise, isOpen, close, onClosed
       } else over();
     },
     stop() {
-      rest(false);
+      letIn();
       box.removeEventListener("keydown", key);
       window.removeEventListener("popstate", stepped);
       cancelAnimationFrame(frame);

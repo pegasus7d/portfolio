@@ -1,6 +1,5 @@
 /** Marks a list while there is more of it below, so the styles can show that it goes on. Used as the ref of the list. */
-export function goesOn(list: HTMLElement | null) {
-  if (!list) return;
+export function goesOn(list: HTMLUListElement) {
   const look = () => {
     list.toggleAttribute("data-more", list.scrollTop + list.clientHeight < list.scrollHeight - 8);
   };

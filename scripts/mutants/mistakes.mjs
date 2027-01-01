@@ -260,6 +260,27 @@ export const MISTAKES = [
     test: "the keyboard stays on its button while a skill runs, and a second press does nothing",
   },
   {
+    name: "Back from the resume closes the menu under it as well",
+    file: "lib/on-top.ts",
+    from: "      if (onOwnStep()) return;\n",
+    to: "",
+    test: "Back closes the resume that lies over the menu",
+  },
+  {
+    name: "a menu opened again at once falls shut",
+    file: "lib/on-top.ts",
+    from: "      if (ourStep === e) addStep();\n      else close();",
+    to: "      close();",
+    test: "stays when it is closed and opened again at once",
+  },
+  {
+    name: "a menu opened again at once lets the page go",
+    file: "lib/on-top.ts",
+    from: "    if (held) rest(false);",
+    to: "    rest(false);",
+    test: "stays when it is closed and opened again at once",
+  },
+  {
     name: "somebody quick loses their place when the menu opens",
     file: "components/journey/follow.ts",
     from: '  document.addEventListener("click", onClick, { capture: true });',
