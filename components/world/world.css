@@ -6,7 +6,6 @@
   z-index: -10;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 1000ms ease;
 }
 .world canvas {
   display: block;
@@ -20,6 +19,7 @@
   display: none;
 }
 /* The opening has its own sky until the world is there, and the page's flat layers step back */
+.world,
 #intro .night {
   transition: opacity 1000ms ease;
 }

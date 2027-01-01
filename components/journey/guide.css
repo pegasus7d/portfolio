@@ -113,7 +113,7 @@
 .gu-trip em {
   font-style: normal;
 }
-/* The button fills while nobody has touched anything, then the trip begins */
+/* The button fills while nobody has touched anything, then the trip begins. --fills comes from trip.ts. */
 .gu-trip::before {
   content: "";
   position: absolute;
@@ -124,7 +124,7 @@
 }
 .gu[data-arming] .gu-trip::before {
   transform: none;
-  transition: transform 6.4s linear;
+  transition: transform var(--fills) linear;
 }
 .gu[data-trip-on] .gu-trip {
   background: var(--gold);
@@ -319,6 +319,7 @@ html:has(.gu) {
     scroll-padding-bottom: var(--spacing-4);
   }
 }
+/* important: for less motion, over every state above */
 @media (prefers-reduced-motion: reduce) {
   .gu * {
     animation: none !important;

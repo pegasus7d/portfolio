@@ -40,7 +40,8 @@ function paint(g: BufferGeometry, hex: number, light = 1) {
   return flat;
 }
 const OAK = 0x7a5634,
-  IRON = 0x34363b;
+  IRON = 0x34363b,
+  HOLE = 0x050505; // the keyhole
 const board = (w: number, h: number, d: number, x: number, y: number, z: number, light: number) =>
   paint(new RoundedBoxGeometry(w, h, d, 2, 0.012).translate(x, y, z), OAK, light);
 const plate = (w: number, h: number, d: number, x: number, y: number, z: number) =>
@@ -91,11 +92,8 @@ export function buildChest(u: Shared, glow: Texture) {
   metal.push(
     plate(WIDE + 0.03, 0.05, 0.03, 0, 0.03, ROUND + 0.008),
     plate(0.2, 0.2, 0.035, 0, 0.47, ROUND + 0.012),
-    paint(
-      new CylinderGeometry(0.022, 0.022, 0.02, 10).rotateX(Math.PI / 2).translate(0, 0.47, ROUND + 0.034),
-      0x050505,
-    ),
-    paint(new BoxGeometry(0.018, 0.06, 0.02).translate(0, 0.435, ROUND + 0.034), 0x050505),
+    paint(new CylinderGeometry(0.022, 0.022, 0.02, 10).rotateX(Math.PI / 2).translate(0, 0.47, ROUND + 0.034), HOLE),
+    paint(new BoxGeometry(0.018, 0.06, 0.02).translate(0, 0.435, ROUND + 0.034), HOLE),
   );
 
   // The lid turns on its back edge, so it is built around that line

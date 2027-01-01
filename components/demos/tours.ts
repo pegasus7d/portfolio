@@ -1,3 +1,5 @@
+import { FACTS } from "@/lib/facts";
+
 /** One moment of a guided run: what is pressed (or slid), and what it means in plain words */
 interface Moment {
   press?: string;
@@ -88,7 +90,7 @@ export const TOURS = {
       { press: "Off", say: "Without this, all five stay on, even with nothing to do.", look: 5200 },
       { press: "Scaling on", say: "Switched back on, the extra machines turn themselves off.", look: 3600 },
     ],
-    meaning: "The work gets done, and nobody pays for machines that sit and wait. Idle time fell by 35%.",
+    meaning: `The work gets done, and nobody pays for machines that sit and wait. Idle time fell by ${FACTS.idleLess}%.`,
   },
   "ai-video-studio": {
     shows: ".rr",

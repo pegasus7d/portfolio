@@ -82,6 +82,10 @@ Visitors never see that button.
 - Real facts only, from the resume and repos. No invented numbers.
 
 ## Change log
+| 1 Jan 2027 | No file grows without an end: 400 lines of code or 600 of styles, and a ceiling of its own for the seven that were longer already. Nothing was split | None | `scripts/health/limits.json`, `eslint-rules/even.mjs`, `scripts/honest/settings.mjs` |
+| 1 Jan 2027 | One part for everything that is folded away, in the two looks there were: the golden button, and a blue line of words. Nothing looks different | None | `components/ui/Fold.tsx`, `components/ui/fold.css`, `eslint-rules/even.mjs` |
+| 1 Jan 2027 | One timer for every part that waits or repeats: `useTimer` can wait once too, and six parts that kept a timer by hand use it. Two checks are wider: a timer by hand in a component or a hook, and an effect that starts the shared timer and never stops it | None | `hooks/useTimer.ts`, `hooks/useTurn.ts`, `components/play/`, `components/graph/SystemFlow.tsx`, `eslint-rules/index.mjs` |
+| 1 Jan 2027 | A busy button keeps the keyboard, everywhere. In three demos it fell off the button that was pressed, and the reader had to start at the top of the page. The yes and no of the plan demo keep it too. Nothing looks different | None | `components/ui/BusyButton.tsx`, `components/demos/`, `eslint-rules/even.mjs` |
 
 History only. To make a change you need the rules below, not this table.
 
@@ -161,6 +165,7 @@ History only. To make a change you need the rules below, not this table.
 | 1 Jan 2027 | One way for each job, with nothing changed to look at: one row of choices, one place that scrolls the page, one library for movement (43 KB less to load on the home page, 42 KB on the others), "use client" only where it is needed, and shared helpers for what was written in several ways. A rule names each | None: compared with pictures, styles and movement from before | `components/ui/`, `lib/scroll.ts`, `lib/spring.ts`, `lib/smooth.ts`, `eslint-rules/one-way.mjs` |
 | 1 Jan 2027 | Vercel can build again: `bun run honest` no longer needs origin/main there, and still stops a push without it | none | `scripts/honest.mjs`, `tests/logic/honest.test.ts` |
 | 1 Jan 2027 | One part for our own small pictures, with nothing changed to look at: ten plain `<img>` tags in eight files are `<SmallPicture>` now, so one exception stands where ten stood, and a rule names it | none, only tidying | `components/ui/SmallPicture.tsx`, `eslint-rules/one-way.mjs` |
+| 1 Jan 2027 | Every value that is used more than once has one home: my name and addresses, the numbers about my work, the rhythm of a scene, the sizes of screens, the paints of the 3D world. The code reads them from there, and a rule or a quick test compares where nothing can be read. Every `!important` says why it is there. Nothing looks different | None: written from the project's own code | `lib/address.ts`, `lib/facts.ts`, `lib/screens.ts`, `components/lighthouse/world/paints.ts`, `eslint-rules/one-home.mjs`, `tests/logic/one-home.test.ts` |
 
 ## Every point of the scroll
 
@@ -193,7 +198,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 1 Jan 2027 | The lighthouse is sharp on a phone: 2 points for each point of the page instead of 1.25. The world measures what the phone can carry before anyone sees it, gets softer when pictures come late and sharp again when there is room, with three tries at most | `agentation-self-driving` | `lib/sharpness.ts`, `lib/scene.ts`, `components/lighthouse/lantern.ts` |
 | 1 Jan 2027 | A suggestion for upright screens only, the owner decides: the first words leave before the lamp is there, results stay until the camera moves on, more light on rock and grass, and the third shot looks down from the other side, so the cottage is not under the words | `agentation-self-driving` | `components/lighthouse/results.ts`, `components/lighthouse/world/world.ts` |
 | 1 Jan 2027 | The words of a star in the sky stay whole on a phone. They find a place inside the screen, above the guide bar, and off the tower where there is room | `agentation-self-driving` | `components/lighthouse/starwords.ts`, `components/play/highlights.css` |
-| 1 Jan 2027 | The browser tests wait less and check the same. The sign of the chest no longer touches the links of the footer in a window about 800 high | | `tests/e2e/3d.e2e.ts`, `tests/e2e/site.ts`, `components/world/scene.css` |
+| 1 Jan 2027 | The browser tests wait less and check the same. The sign of the chest no longer lies 12 pixels over the links of the footer in a window 800 high | | `tests/e2e/3d.e2e.ts`, `tests/e2e/site.ts`, `components/world/scene.css` |
 
 ## The design rules
 
@@ -208,7 +213,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | Easings | `--ease-out-strong` to arrive, `--ease-in-out-strong` to go from one place to another |
 | Layers | `--layer-sky`, `--layer-bar`, `--layer-guide`, `--layer-menu`, `--layer-skip`. Inside one component, numbers up to 10 |
 | Shadows | `--shadow-edge`, `--shadow-edge-gold`, `--shadow-edge-gold-soft` thin lines, `--shadow-shine` upper rim, `--shadow-card`, `--shadow-button`, `--shadow-pane` the rim of a solid pane, `--shadow-chip` small glass on open water, `--shadow-float` above the page, `--shadow-glow` chosen |
-| Screen widths | 360, 640, 768, 1024, 1280. Typed as numbers, because a media query cannot read a variable |
+| Screens | Each has a name in `lib/screens.ts`: phone, tablet, desktop, low window, phone on its side and a few more. A style file types the same condition, because a media query cannot read a variable |
 | Height | Buttons 48, small choices 40 |
 | Colour | Night blue behind, gold for the chosen or guiding thing, blue for the main action, green good, red bad. Words: `--text-primary`, `--text-soft`, `--text-quiet`, `--text-muted`, from strong to weak. Light demo screens use the `--paper` colours |
 | Dates | 1 Mar 2026, and "May 2025 to now" |
@@ -246,6 +251,9 @@ Instant rollback covers most of what flags and canaries are for: a bad version i
 **Still to do**
 
 - Test on a real phone and in Safari
+- The guide bar lies over links where the page stops at "Shall we talk?". Seen with `ONLY=land bun run scroll` on 1 Jan 2027:
+  - 1024 and 1300 wide: over LinkedIn in the footer at 500 and 501 high. Free at 560, 620 and 700
+  - 800 wide: over LinkedIn and GitHub in the panel at 500 and 501, over GitHub at 560, over the links of the footer at 620 and 700
 - Tests for five parts that nothing checks, the most harmful for a visitor first:
   1. What shows when a page or a part breaks (`components/ui/Safe.tsx`, `app/global-error.tsx`). If this fails too, the page is empty
   2. A 3D scene that gives up on a slow phone, or when the graphics chip stops (`lib/scene.ts`). It could stay black

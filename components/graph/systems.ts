@@ -1,3 +1,4 @@
+import { FACTS } from "@/lib/facts";
 import type { Filled } from "@/lib/list";
 
 /** Glyphs for stops that are not a product with a logo */
@@ -97,7 +98,7 @@ export const SYSTEMS: Filled<System> = [
         { at: 4, say: "The line empties.", waiting: 0, workers: 5 },
         {
           at: 3,
-          say: "Then the extra workers switch off. Idle time fell by 35%.",
+          say: `Then the extra workers switch off. Idle time fell by ${FACTS.idleLess}%.`,
           mood: "good",
           waiting: 0,
           workers: 1,

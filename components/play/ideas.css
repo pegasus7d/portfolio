@@ -107,6 +107,7 @@
     padding-right: var(--spacing-4);
   }
 }
+/* important: for less motion, over every state above */
 @media (prefers-reduced-motion: reduce) {
   .id * {
     transition: none !important;
