@@ -56,6 +56,70 @@ export const evenRules = {
     },
   })),
 
+  "one-button": rule(
+    {
+      bare: say(
+        "This is a button made by hand.",
+        "There were 14 looks of buttons on 2 Jan 2027. Four copies of the gold line differed a little each, play and pause had five looks, and half of them did not answer the mouse.",
+        'Use <Button look="…"> from @/components/ui/Button: main for the one thing to do, second for what else, line to open or play more, round for only a sign. A row where one is chosen is <Choices>, something folded away is <Fold>.',
+      ),
+      looks: say(
+        "This takes the look of a button by its class ({{name}}).",
+        "Then it has the colours and not the rest: the press, the busy state, the keyboard.",
+        'Use <Button look="…">. With href it is a link.',
+      ),
+      own: say(
+        "This button has a look of its own and does not say why.",
+        "Each look of its own is one more that has to answer the mouse, the keyboard and the finger by itself.",
+        "Take one of the looks in components/ui/Button.tsx. Is it truly something else, such as a port on the map? Then say so in the line above: // own look: and the reason.",
+      ),
+    },
+    (context) => {
+      if (/\/components\/(ui|stageshow\/kit)\//.test(context.filename)) return {};
+      return {
+        JSXOpeningElement(node) {
+          if (node.name.name === "button") context.report({ node, messageId: "bare" });
+          const look = attribute(node, "look")?.value?.value;
+          if (node.name.name === "Button" && look === "own" && !excused(context, node, "own look"))
+            context.report({ node, messageId: "own" });
+        },
+        "JSXAttribute[name.name='className'] Literal"(node) {
+          const name = String(node.value)
+            .split(/\s+/)
+            .find((n) => /^btn(-|$)/.test(n));
+          if (name) context.report({ node, messageId: "looks", data: { name } });
+        },
+      };
+    },
+  ),
+
+  "one-lamp": rule(
+    {
+      two: say(
+        "Two main buttons stand here at the same time (the first in line {{line}}).",
+        "The filled gold is the lamp that is on: it says what to do next. Two of them say nothing.",
+        'Keep the one that matters most. The other gets look="second", or look="line" when it opens or plays more.',
+      ),
+    },
+    (context) => {
+      const lit = [];
+      /** Both are drawn at once: the smallest thing around both is a part of the page, and not a choice between them */
+      const together = (a, b) => {
+        let around = b.parent;
+        while (around && !(around.range[0] <= a.range[0] && a.range[1] <= around.range[1])) around = around.parent;
+        return /^JSX(Element|Fragment)$/.test(around?.type);
+      };
+      return {
+        JSXOpeningElement(node) {
+          if (node.name.name !== "Button" || attribute(node, "look")?.value?.value !== "main") return;
+          const first = lit.find((one) => together(one, node));
+          if (first) context.report({ node, messageId: "two", data: { line: first.loc.start.line } });
+          lit.push(node);
+        },
+      };
+    },
+  ),
+
   "busy-button": rule(
     {
       off: say(

@@ -179,6 +179,8 @@ const CASES = [
   ],
   ["important-reason", "961456f", "components/play/voyage.css", "It stopped everything to stop four", "added", "today"],
   ["important-reason", "b4d4dee", "app/calm.css", "The last seven", "added", "today"],
+  ["one-button", "7b1a2c1", "components/journey/Guide.tsx", "Three of fourteen looks", "added", "today"],
+  ["one-button", "7b1a2c1", "components/play/Voyage.tsx", "One of five looks for play and pause", "added", "today"],
   ["in-layer", "b4d4dee", "components/play/race.css", "Every style of ours, until the layer", "added", "today"],
   ["one-name", "fd8917a", "components/resume/chest.css", "The size of the chest, typed three times", "added", "today"],
 ];
@@ -700,7 +702,7 @@ const SMALL = [
     "own-styles",
     "app/layout.tsx",
     5,
-    "const a = <b className='mt-6 flex' />; const b = <b className={on ? 'text-sm' : 'btn-main'} />; const c = <b className={`page ${on} sm:hidden`} />; const d = <b className='paeg' />;",
+    "const a = <b className='mt-6 flex' />; const b = <b className={on ? 'text-sm' : 'section'} />; const c = <b className={`page ${on} sm:hidden`} />; const d = <b className='paeg' />;",
     "const a = <b className='page whole' />; const b = <b className={at === 'mt-6' ? 'page' : 'section'} />; const c = <b className={`page ${on}`.trim()} />; const d = <b className={`card-${state}`} />; const e = <b data-mark='mt-6' />;",
   ],
   [
@@ -727,6 +729,20 @@ const SMALL = [
     2,
     "const a = <details><summary>More</summary></details>; const b = <details className='fold' open />;",
     "const a = <Fold look='gold' title='More'>{words}</Fold>; const b = <summary />;",
+  ],
+  [
+    "one-button",
+    "components/x/part.tsx",
+    4,
+    "const a = <button type='button' onClick={go} />; const b = <Link href='/' className='btn btn-main' />; const c = <b className={on ? 'btn-line' : 'x'} />;\nconst d = <Button look='own' className='port' />;",
+    "const a = <Button look='main' onClick={go} />; const b = <Link href='/' className='subtnote' />;\n// own look: a port on the map\nconst d = <Button look='own' className='port' />;",
+  ],
+  [
+    "one-lamp",
+    "components/x/part.tsx",
+    2,
+    "const a = <p><Button look='main' /><Button look='main' /></p>; const b = () => <><Button look='main' />{on && <Button look='main' href='/' />}</>;",
+    "const a = <p><Button look='main' /><Button look='second' /></p>; const b = () => <p>{on ? <Button look='main' /> : <Button look='main' href='/' />}</p>; const c = () => <Button look='main' />;",
   ],
   [
     "busy-button",
