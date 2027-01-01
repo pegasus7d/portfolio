@@ -344,7 +344,7 @@ against good code that must stay quiet. A rule without a case fails.
 | `bun run test` | The logic: ships, dates, content files, problem reports, the search for dead code | 3 s |
 | `bun run test:e2e` | Builds the site and uses it like a visitor. `BUILT=1` skips the build, only if you just made it | 50 s |
 | `bun run test:dev` | Opens every page on the development server, and fails when React complains | 15 s |
-| `bun run test:near` | The quick tests, and only the browser tests that your change can reach | 5 s and more |
+| `bun run test:near` | The quick tests, and only the browser tests that your change can reach. With everything committed, or with `main` behind it: all that your branch changed | 5 s and more |
 | `bun run test:mutants` | Makes deliberate mistakes in a copy, and shows that a test notices each | 9 min |
 
 Run one part with `bun run test:e2e hero`. After changing words on purpose, run `bun run test:e2e calm --update-snapshots`
@@ -361,7 +361,7 @@ workers: more pages at once make the whole computer slow. After a new Playwright
 | Which kind? | The lowest that proves it. Logic: `tests/logic`, in milliseconds. Needs a page: `tests/e2e`. Needs the graphics chip: `3d*.e2e.ts` |
 | Which file? | One for each subject: `by-hand` what a visitor presses, `demos` the guided runs, `films`, `trip`, `links`, `resume`, `flat`, `trouble` what breaks |
 | Same steps, other data? | One test over a list, as in `films.e2e.ts`. Same steps in two files: a helper in `site.ts` or `world.ts` |
-| What do I run now? | After a change `bun run test:near`: the quick tests, and only the browser tests that your change can reach. Before a push everything runs by itself |
+| What do I run now? | After a change `bun run test:near`: the quick tests, and only the browser tests that your change can reach. Before a push everything runs by itself. Only when exactly this commit passed a full run less than 24 hours ago, the tests are not run again |
 | How long may it take? | All checks before a push: 4 minutes on a quiet computer, or the push stops. `bun run health` names the ten slowest tests |
 | It failed once and passed the second time? | Repair it the same day, or take it out and say what is unguarded now. There is no second try |
 | The code of a part must not arrive, or a device must be weak? | `loseTheCode`, `slowFrames`, `loseTheChip`: break what a visitor could really meet, not our own functions |
