@@ -11,14 +11,9 @@ if (typeof window !== "undefined") {
   window.addEventListener("load", () => ScrollTrigger.refresh(true), { once: true });
 }
 
-export const DEFAULTS = {
-  duration: 0.6,
-  ease: "power3.out",
-  stagger: 0.08,
-} as const;
-
 /**
- * Runs an entrance only when motion is allowed, and undoes it if that changes.
+ * For a scene with many steps, like FilmStory.tsx. It is 43 KB, so nothing that every page needs may import it.
+ * Runs the scene only when motion is allowed, and undoes it if that changes.
  * Checking here, before anything is hidden, means content can never be left invisible.
  */
 export function whenMotionAllowed(scope: Element, build: () => (() => void) | void) {

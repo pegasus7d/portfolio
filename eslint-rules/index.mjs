@@ -121,9 +121,9 @@ const AT_ONCE = [
   "useMemo",
   "useReducer",
 ];
-/** Too heavy for the first load of a page: three.js, the extras of GSAP, the 3D world and each demo. Guided and Posts only hold what a page needs at once. */
+/** Too heavy for the first load of a page: three.js, GSAP with its 43 KB, the 3D world and each demo. Guided and Posts only hold what a page needs at once. */
 const HEAVY =
-  /^(three|gsap\/(?!ScrollTrigger)[^/]+)(\/|$)|^components\/lighthouse\/world\/|^components\/demos\/(?!Guided|Posts)[A-Z]\w*\.tsx$/;
+  /^(three|gsap)(\/|$)|^lib\/gsap(\.ts)?$|^components\/lighthouse\/world\/|^components\/demos\/(?!Guided|Posts)[A-Z]\w*\.tsx$/;
 const CHAPTERS = ["intro", "about", "projects", "skills", "graph", "contact"];
 
 /* ── One set of names ────────────────────────────────────────── */

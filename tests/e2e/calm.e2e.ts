@@ -12,10 +12,7 @@ test("every chapter of the home page can be read, and nothing starts by itself",
     const parts = page.locator(`#${id} > :not([aria-hidden=true])`);
     await expect(parts.first()).toBeVisible();
     const faint = await parts.evaluateAll((all) => all.filter((e) => Number(getComputedStyle(e).opacity) < 1).length);
-    expect(
-      faint,
-      `Parts of #${id} wait for an entrance that never comes. Use whenMotionAllowed() from lib/gsap.ts.`,
-    ).toBe(0);
+    expect(faint, `Parts of #${id} wait for an entrance that never comes. See lib/entrance.ts.`).toBe(0);
   }
   const boat = page.getByRole("slider", { name: "Sail through my career" });
   await bringUp(boat);

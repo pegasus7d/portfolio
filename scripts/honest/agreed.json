@@ -454,10 +454,10 @@
  },
  "mayNotFall": {
   "coverage, in percent": 100,
-  "mistakes on purpose": 77
+  "mistakes on purpose": 82
  },
  "mayNotRise": {
-  "home page, in KB": 424,
+  "home page, in KB": 346,
   "lines in .prettierignore": 4,
   "all checks before a push, in seconds": 240,
   "bun run twice, LEAST.shape": 28,
