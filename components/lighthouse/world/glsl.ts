@@ -10,6 +10,7 @@ export const shared = () => ({
   uBeamB: { value: new Vector3(-1, 0, 0) },
   uSun: { value: new Vector3(-0.6, 0.5, -0.4).normalize() },
   uWarm: { value: new Color(1, 0.8, 0.52) },
+  /** The size of the picture in points that are drawn */
   uRes: { value: new Vector2(1, 1) },
   /** 0 is a calm night, 1 is the worst of the storm */
   uStorm: { value: 0 },

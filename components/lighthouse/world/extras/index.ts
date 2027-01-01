@@ -1,4 +1,5 @@
 import type { Object3D, Texture } from "three";
+import type { Room } from "@/components/world/course";
 import type { Breathe } from "@/components/lighthouse/world/breathe";
 import type { Shared } from "@/components/lighthouse/world/glsl";
 import { buildRealSky } from "./sky";
@@ -14,6 +15,8 @@ export interface Moment {
   seconds: number;
   storm: number;
   boat: Object3D | undefined;
+  /** The part of the picture without words in the storm, in shares of the screen */
+  free?: Room | undefined;
 }
 /** Something more to look at. The picture is whole without it, so it may leave at any time. */
 export interface Extra {

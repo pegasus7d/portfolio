@@ -5,6 +5,7 @@ import {
   Mesh,
   PlaneGeometry,
   ShaderMaterial,
+  Vector2,
   Vector3,
 } from "three";
 import { COMMON } from "@/components/lighthouse/world/glsl";
@@ -24,18 +25,18 @@ const HITS = [
 const EACH = 120;
 
 /** A thundercloud far behind the island. The lightning is inside it, so it glows like a lamp behind a curtain. */
-function buildCloud(u: Shared, much: { value: number }) {
+function buildCloud(u: Shared, much: { value: number }, free: { value: Vector2 }) {
   const cloud = new Mesh(
     new PlaneGeometry(1, 1),
     new ShaderMaterial({
-      uniforms: Object.assign({ uMuch: much }, u),
+      uniforms: Object.assign({ uMuch: much, uFree: free }, u),
       transparent: true,
       depthWrite: false,
       vertexShader: /* glsl */ `varying vec2 vQ; void main(){ vQ=position.xy+.5;
         vec3 far=normalize(vec3(.895,0.,.446)), right=vec3(-far.z,0.,far.x);
         vec3 p=vec3(cameraPosition.x,0.,cameraPosition.z)+far*1200.+right*position.x*1000.+vec3(0.,vQ.y*600.-14.,0.);
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
-      fragmentShader: /* glsl */ `${COMMON} varying vec2 vQ; uniform float uMuch;
+      fragmentShader: /* glsl */ `${COMMON} varying vec2 vQ; uniform float uMuch; uniform vec2 uFree, uRes;
       float puff(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*(1.-abs(vn(p)*2.-1.)); p=p*2.1+7.7; a*=.5; } return s; }
       void main(){ vec2 q=vec2((vQ.x-.5)*1.7,vQ.y);
         vec2 move=vec2(uTime*.006,-uTime*.010);
@@ -44,12 +45,17 @@ function buildCloud(u: Shared, much: { value: number }) {
         // A wide foot, a tower, and a flat top that the wind pulls out
         float half1=mix(.66,.34,smoothstep(.0,.50,q.y))+.36*smoothstep(.60,.90,q.y)*(q.x>0.?1.2:.6);
         float thick=min(half1-abs(q.x-.04)+(n-.55)*.75+(big-.5)*.30, (.95-q.y+(n-.5)*.16)*1.2);
-        float a=smoothstep(.0,.13,thick)*smoothstep(.0,.14,vQ.x)*smoothstep(1.,.86,vQ.x)*smoothstep(1.,.95,vQ.y);
+        // Its foot hangs in strings of rain and is gone before it reaches the sea
+        float rain=vn(vec2(q.x*26.+q.y*3.,q.y*2.5-uTime*.5)), foot=smoothstep(.05,.34,vQ.y+(rain-.5)*.14);
+        float a=smoothstep(.0,.13,thick)*smoothstep(.0,.14,vQ.x)*smoothstep(1.,.86,vQ.x)*smoothstep(1.,.95,vQ.y)*foot*foot;
         vec2 to=q+vec2(-.045,.075); float up=puff(to*2.5+vn(to*3.3+move*.6+3.)*.42+move);
         float moon=clamp((n-up)*3.+.30,0.,1.)*(.35+.65*smoothstep(.05,.7,q.y));
         vec3 c=mix(vec3(.016,.023,.032),vec3(.120,.150,.190),moon);
         float core=length((q-vec2(.10,.50))*vec2(1.5,1.)), deep=exp(-core*core*7.)+.5*exp(-length((q-vec2(-.14,.24))*vec2(1.,1.6))*6.);
         c+=vec3(.62,.72,.92)*uFlash*(min(deep,.8)*(.25+2.6*pow(n,3.))+.30*exp(-core*core*1.6)*(.5+n));
+        // It is bright only where no words stand: below and to the right of them
+        vec2 at=vec2(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y);
+        c*=mix(.30,1.,smoothstep(uFree.x-.10,uFree.x+.02,at.x)*smoothstep(uFree.y-.05,uFree.y+.07,at.y));
         c=mix(c,skyBase(vec3(.91,.015,.40)),exp(-vQ.y*9.)*.8);
         gl_FragColor=vec4(c,a*.94*(1.-.55*smoothstep(.62,.92,vQ.y))*uMuch*smoothstep(.1,.6,uStorm)*(1.-uDawn)); ${OUTPUT} }`,
     }),
@@ -123,13 +129,15 @@ function buildSpray(u: Shared, shore: Float32Array, much: { value: number }, bow
 export function buildStorm(u: Shared, shore: Float32Array): Extra {
   const much = { value: 0 },
     bow = { value: new Vector3() },
+    free = { value: new Vector2() },
     group = new Group();
-  group.add(buildCloud(u, much), buildSpray(u, shore, much, bow));
+  group.add(buildCloud(u, much, free), buildSpray(u, shore, much, bow));
   return {
     name: "storm",
     group,
     here: ({ place, storm }) => (place > 2.4 && place < 3.8 && storm > 0.02 ? 1 : 0),
-    move: ({ boat }) => {
+    move: ({ boat, free: room }) => {
+      if (room) free.value.set(room.x - room.wide / 2, room.y - room.high / 2);
       boat?.localToWorld(bow.value.set(0, 1, 6));
     },
     show(now) {
