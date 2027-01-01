@@ -80,7 +80,7 @@
     .on-shore {
       background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 45%, transparent), transparent);
     }
-    #intro .btn-secondary {
+    #intro .btn-second {
       background: var(--glass-chip);
     }
   }

@@ -61,14 +61,14 @@ export const evenRules = {
       off: say(
         "This button is switched off with {{how}}.",
         "The browser takes the keyboard away from a disabled button, so someone without a mouse has to start at the top again. Four demos did that until 1 Jan 2027.",
-        "Use <BusyButton busy={…}> from @/components/ui/BusyButton: a press does nothing, and the keyboard stays. Can nobody stand on the button when it goes off? Then disabled may stay, with the reason on the line above it: // off for now: and the reason.",
+        "Use <Button busy={…}> from @/components/ui/Button: a press does nothing, and the keyboard stays. Can nobody stand on the button when it goes off? Then disabled may stay, with the reason on the line above it: // off for now: and the reason.",
       ),
     },
     (context) => {
-      if (isFile(context, "components/ui/BusyButton.tsx")) return {};
+      if (isFile(context, "components/ui/Button.tsx")) return {};
       return {
         JSXOpeningElement(node) {
-          if (node.name.name !== "button") return;
+          if (!/^[bB]utton$/.test(node.name.name ?? "")) return;
           const disabled = attribute(node, "disabled"),
             byHand = attribute(node, "aria-disabled");
           if (disabled && !excused(context, disabled, "off for now"))

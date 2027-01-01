@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import Button from "@/components/ui/Button";
 import SmallPicture from "@/components/ui/SmallPicture";
 import type { Filled } from "@/lib/list";
 import { gsap, whenMotionAllowed } from "@/lib/gsap";
@@ -100,9 +101,9 @@ export default function FilmStory() {
   return (
     <section ref={root} className="fs" aria-label="How the studio makes a film">
       <div className="fs-stage">
-        <a href="#film" className="fs-skip btn-secondary">
+        <Button look="second" href="#film" className="fs-skip">
           Skip to the film
-        </a>
+        </Button>
         <div className="fs-titles">
           {SCENES.map((scene) => (
             <div key={scene.title} className="fs-scene">

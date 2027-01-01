@@ -2,7 +2,7 @@
 
 import { useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import Button from "@/components/ui/Button";
 import Highlights from "@/components/play/Highlights";
 import Safe from "@/components/ui/Safe";
 import { FACTS } from "@/lib/facts";
@@ -72,12 +72,12 @@ export default function Hero() {
             Backend engineer specialized in AI systems and integrations.
           </p>
           <div className="rise hero-do" style={{ "--rise-delay": "180ms" }}>
-            <Link href="/#projects" className="btn-primary">
+            <Button look="main" href="/#projects">
               View projects
-            </Link>
-            <Link href="/#contact" className="btn-secondary">
+            </Button>
+            <Button look="second" href="/#contact">
               Contact
-            </Link>
+            </Button>
           </div>
           {/* The flight shows these one at a time; without it, they are listed here */}
           <dl className="rise hero-results" style={{ "--rise-delay": "240ms" }}>

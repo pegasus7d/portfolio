@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
+import Button from "@/components/ui/Button";
 import Safe from "@/components/ui/Safe";
 import { MacPointer } from "@/components/stageshow/kit/pointer";
 import { useWhileInView } from "@/hooks/useInView";
@@ -81,8 +82,8 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
             )}
           </span>
         </p>
-        <button
-          type="button"
+        <Button
+          look="own"
           className="gd-play"
           onClick={playing ? stop : () => void play()}
           aria-label={playing ? "Stop" : undefined}
@@ -91,7 +92,7 @@ export default function Guided({ tour, children }: { tour: TourName; children: R
             {playing ? <path d="M3.5 3.5h9v9h-9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}
           </svg>
           {playing ? "Stop" : at === "end" ? "Play again" : "Play it for me"}
-        </button>
+        </Button>
         {playing && (
           <i className="gd-steps" aria-hidden="true" style={{ transform: `scaleX(${(at + 1) / moments.length})` }} />
         )}

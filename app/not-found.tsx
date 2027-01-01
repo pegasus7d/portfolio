@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Button from "@/components/ui/Button";
 import Scene from "@/components/ui/Scene";
 import "@/components/ui/scene.css";
 import "./not-found.css";
@@ -21,9 +21,9 @@ export default function NotFound() {
           <p className="lost-number">404</p>
           <h1>Page not found</h1>
           <p>The page you are looking for does not exist or has been moved.</p>
-          <Link href="/" className="btn-primary">
+          <Button look="main" href="/">
             Back to home
-          </Link>
+          </Button>
         </div>
       </div>
     </div>

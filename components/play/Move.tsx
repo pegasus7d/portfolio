@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/components/ui/Button";
 import { useSteps } from "@/hooks/useSteps";
 import { FACTS } from "@/lib/facts";
 import "./jobs.css";
@@ -35,9 +36,9 @@ export default function Move() {
           {home("New search", moved)}
         </div>
       </div>
-      <button type="button" className="btn-secondary" onClick={play}>
+      <Button look="second" onClick={play}>
         Move them over
-      </button>
+      </Button>
       <p className="jb-say" aria-live="polite">
         <b>{moved === PARTS ? "All moved" : "Moving"}, and no lamp goes out.</b> Each lamp is a customer whose search
         works.

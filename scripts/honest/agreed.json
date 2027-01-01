@@ -39,7 +39,6 @@
   "components/stageshow/kit/stage.tsx: react-hooks/exhaustive-deps, number 6",
   "components/stageshow/kit/stage.tsx: as unknown as",
   "components/story/FilmStory.tsx: house/effect-says-when",
-  "components/ui/Safe.tsx: @next/next/no-html-link-for-pages",
   "components/ui/SmallPicture.tsx: @next/next/no-img-element"
  ],
  "rules": {

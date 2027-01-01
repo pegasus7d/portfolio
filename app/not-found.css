@@ -37,7 +37,7 @@
     letter-spacing: var(--text-xl--letter-spacing);
     text-wrap: balance;
   }
-  .lost-words .btn-primary {
+  .lost-words .btn-main {
     margin-top: var(--spacing-8);
   }
   @media (max-width: 639px) {

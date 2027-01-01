@@ -97,7 +97,7 @@
   }
 
   /* Two or three choices stand in one row, each on one line, also on the smallest phone */
-  .tale-keys .btn-secondary {
+  .tale-keys .btn-second {
     padding-inline: var(--spacing-1);
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);

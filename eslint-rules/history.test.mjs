@@ -700,7 +700,7 @@ const SMALL = [
     "own-styles",
     "app/layout.tsx",
     5,
-    "const a = <b className='mt-6 flex' />; const b = <b className={on ? 'text-sm' : 'btn-primary'} />; const c = <b className={`page ${on} sm:hidden`} />; const d = <b className='paeg' />;",
+    "const a = <b className='mt-6 flex' />; const b = <b className={on ? 'text-sm' : 'btn-main'} />; const c = <b className={`page ${on} sm:hidden`} />; const d = <b className='paeg' />;",
     "const a = <b className='page whole' />; const b = <b className={at === 'mt-6' ? 'page' : 'section'} />; const c = <b className={`page ${on}`.trim()} />; const d = <b className={`card-${state}`} />; const e = <b data-mark='mt-6' />;",
   ],
   [
@@ -732,8 +732,8 @@ const SMALL = [
     "busy-button",
     "busy.tsx",
     3,
-    "const a = <button type='button' disabled={load > 0} onClick={go} />; const b = <button type='button' aria-disabled={on} onClick={go} />;\n// off for now: yes\nconst c = <button type='button' disabled />;",
-    "const a = <BusyButton busy={load > 0} onClick={go} />; const b = <button type='button' onClick={go} />; const d = <input disabled />;\nconst c = (\n  <button\n    type='button'\n    // off for now: a ship without a match is not at sea\n    disabled={!place}\n    onClick={go}\n  />\n);",
+    "const a = <button type='button' disabled={load > 0} onClick={go} />; const b = <button type='button' aria-disabled={on} onClick={go} />;\n// off for now: yes\nconst c = <Button look='main' disabled />;",
+    "const a = <Button look='main' busy={load > 0} onClick={go} />; const b = <button type='button' onClick={go} />; const d = <input disabled />;\nconst c = (\n  <button\n    type='button'\n    // off for now: a ship without a match is not at sea\n    disabled={!place}\n    onClick={go}\n  />\n);",
   ],
 ];
 

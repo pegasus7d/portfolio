@@ -9,7 +9,7 @@ words are the comment above each function. Something shared that is missing here
 | --- | --- | --- |
 | `GithubIcon` | The GitHub logo, in the colour of the words around it | `components/icons.tsx` |
 | `LinkedinIcon` | The LinkedIn logo, in the colour of the words around it | `components/icons.tsx` |
-| `BusyButton` | A button that can be busy. | `components/ui/BusyButton.tsx` |
+| `Button` | Everything one presses, in one place: a button, or with `href` a link that looks like one. | `components/ui/Button.tsx` |
 | `Choices` | A row of buttons where one is chosen. | `components/ui/Choices.tsx` |
 | `Fold` | Something that is folded away until somebody asks for it. `title` is the line to press. | `components/ui/Fold.tsx` |
 | `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |

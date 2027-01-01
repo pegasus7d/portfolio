@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import Button from "@/components/ui/Button";
 import SmallPicture from "@/components/ui/SmallPicture";
 import { itemAt } from "@/lib/list";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { orders, tell } from "@/components/world/orders";
-import BusyButton from "@/components/ui/BusyButton";
 import Choices from "@/components/ui/Choices";
 import Lit from "@/components/world/Lit";
 import { useWhileInView } from "@/hooks/useInView";
@@ -123,8 +123,8 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
                 data-here={(beat !== null && at === i) || undefined}
                 data-seen={seen.includes(i) || undefined}
               >
-                <button
-                  type="button"
+                <Button
+                  look="own"
                   onClick={() => show(i)}
                   aria-label={`${stop.name}: ${stop.note}`}
                   aria-current={beat && at === i ? "step" : undefined}
@@ -161,7 +161,7 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
                       ))}
                     </span>
                   )}
-                </button>
+                </Button>
               </li>
             ))}
           </ol>
@@ -171,17 +171,18 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
           <span key={beat?.say}>{beat?.say ?? "Send something through, and follow the light."}</span>
         </p>
         <div className="fl-do">
-          <BusyButton className="btn-primary" busy={playing === "run"} onClick={() => play(which, "run")}>
+          <Button look="main" busy={playing === "run"} onClick={() => play(which, "run")}>
             {system.send}
-          </BusyButton>
-          <BusyButton
+          </Button>
+          <Button
+            look="own"
             className="fl-twist"
             data-next={(!playing && beat !== null && system.run.includes(beat)) || undefined}
             busy={playing === "twist"}
             onClick={() => play(which, "twist")}
           >
             {system.twist.ask}
-          </BusyButton>
+          </Button>
           <Link className="on-sea" href={`/projects/${system.slug}`}>
             How I built it <span aria-hidden="true">&rarr;</span>
           </Link>

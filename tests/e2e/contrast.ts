@@ -18,8 +18,7 @@ export async function lowest(page: Page, box: string) {
       const found: { x: number; y: number; wide: number; high: number; ink: number[] }[] = [];
       for (const el of root.querySelectorAll("*")) {
         const words = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent?.trim());
-        if (!pen || !words || el.closest("[inert], .sw-film, .btn-primary, details:not([open]) > :not(summary)"))
-          continue;
+        if (!pen || !words || el.closest("[inert], .sw-film, .btn-main, details:not([open]) > :not(summary)")) continue;
         const range = document.createRange();
         range.selectNode(words);
         const r = range.getBoundingClientRect();

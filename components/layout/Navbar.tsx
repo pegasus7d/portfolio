@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Button from "@/components/ui/Button";
 import ResumeLink from "@/components/resume/ResumeLink";
 import { RESUME_HREF } from "@/components/resume/file";
 import Lit from "@/components/world/Lit";
@@ -97,9 +98,9 @@ export default function Navbar() {
       )}
 
       {shown && (
-        <button
+        <Button
+          look="own"
           ref={shade}
-          type="button"
           className="menu-shade"
           aria-label="Close menu"
           onClick={close}
@@ -142,8 +143,8 @@ export default function Navbar() {
             </a>
           </noscript>
 
-          <button
-            type="button"
+          <Button
+            look="own"
             onClick={() => (mobileOpen ? close() : setMenu("open"))}
             className="pressable menu-button"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
@@ -153,7 +154,7 @@ export default function Navbar() {
             <span />
             <span />
             <span />
-          </button>
+          </Button>
         </nav>
 
         {shown && (

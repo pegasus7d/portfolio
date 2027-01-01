@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ComponentType } from "react";
+import Button from "@/components/ui/Button";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { GuidedFor } from "./Guided";
@@ -71,9 +72,9 @@ function LoopOrPlan() {
           </section>
         ))}
       </div>
-      <button type="button" className="btn-primary" onClick={go}>
+      <Button look="main" onClick={go}>
         {runs.length ? "Run both again" : "Run both"}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -107,12 +108,12 @@ function MergeFiles() {
         ))}
       </div>
       <div className="ck-ideas">
-        <button type="button" className="btn-primary" onClick={() => setMerged(!merged)}>
+        <Button look="main" onClick={() => setMerged(!merged)}>
           {merged ? "Undo" : "Merge the copies"}
-        </button>
-        <button type="button" className="btn-secondary" onClick={() => setSix(!six)}>
+        </Button>
+        <Button look="second" onClick={() => setSix(!six)}>
           {six ? "Remove the sixth company" : "Add a sixth company"}
-        </button>
+        </Button>
       </div>
       <p className="demo-foot" aria-live="polite">
         {six

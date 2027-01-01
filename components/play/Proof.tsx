@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Button from "@/components/ui/Button";
 import { useWhileInView } from "@/hooks/useInView";
 import type { ProofItem } from "@/lib/types";
 import "./proof.css";
@@ -80,9 +81,9 @@ export default function Proof({ items }: { items: ProofItem[] }) {
           </div>
         ))}
       </dl>
-      <button type="button" className="btn-secondary" onClick={start}>
+      <Button look="second" onClick={start}>
         Watch again
-      </button>
+      </Button>
     </div>
   );
 }

@@ -103,7 +103,7 @@ is missing as well. Cover the words and look for two seconds: does the picture s
 `Proof.tsx` in `components/play/`.
 
 **For everyone.** The words of a page come with the page: no `loading.tsx` and no `next/dynamic` around words, or someone without scripts sees
-nothing. A button that is busy is `<BusyButton busy={…}>`, never `disabled`: the browser takes the keyboard away from a disabled one. What turns by
+nothing. A button that is busy is `<Button busy={…}>`, never `disabled`: the browser takes the keyboard away from a disabled one. What turns by
 itself stops when the keyboard goes inside. There is one resume, `components/resume/Resume.tsx`; a link only asks for it with `tell()`.
 The place of the reader is kept with the address in `components/journey/follow.ts`, so Back returns to it.
 
@@ -196,7 +196,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | One name for one value, and a variable gets its first value once | `one-name`, `real-variable` |
 | Everything in a style file of ours stands inside `@layer parts { … }`. Only `app/calm.css` stands outside, for less motion and the colours of a device, so it wins by itself. Nobody writes `!important` | `in-layer`, `important-reason` |
 | No file grows without an end: 400 lines of code, 600 of styles, and a ceiling of its own for seven older ones | `file-size`, `scripts/health/limits.json` |
-| A busy button keeps the keyboard: `<BusyButton>` | `busy-button` |
+| A busy button keeps the keyboard: `<Button busy>` | `busy-button` |
 | One part for what is folded away: `<Fold>` | `one-fold` |
 | Links to a section are `/#about`; no long dashes, no "Click", no old names in the words | `section-links`, `house-words`, `links.e2e.ts` |
 | One form for all files, and nothing kept out of it | `bun run format:check`, the commit hook, `bun run honest` |

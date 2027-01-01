@@ -22,7 +22,7 @@
     gap: var(--spacing-4);
   }
   /* As wide as their words, or a card would be all button */
-  .jb > .btn-secondary,
+  .jb > .btn-second,
   .jb-two {
     justify-self: start;
   }

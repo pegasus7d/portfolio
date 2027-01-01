@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
+import Button from "@/components/ui/Button";
 import SmallPicture from "@/components/ui/SmallPicture";
 import { STAR_FOUND } from "@/components/lighthouse/lantern";
 import Lit from "@/components/world/Lit";
@@ -109,9 +110,9 @@ export default function Highlights({ stage }: { stage: RefObject<HTMLDivElement 
             </ul>
           </section>
         )}
-        <button
+        <Button
+          look="own"
           ref={button}
-          type="button"
           className="hl-button"
           aria-expanded={open}
           aria-controls="hl-list"
@@ -120,7 +121,7 @@ export default function Highlights({ stage }: { stage: RefObject<HTMLDivElement 
           <i aria-hidden="true" />
           {open ? "Close" : "Work highlights"}
           <span aria-live="polite">{found.length ? `${found.length} of ${HIGHLIGHTS.length}` : HIGHLIGHTS.length}</span>
-        </button>
+        </Button>
       </div>
     </>
   );

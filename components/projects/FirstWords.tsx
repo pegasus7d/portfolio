@@ -1,5 +1,6 @@
 /// <reference types="react/canary" />
 import { ViewTransition } from "react";
+import Button from "@/components/ui/Button";
 import { GithubIcon } from "@/components/icons";
 import type { ProjectMeta } from "@/lib/types";
 import "@/components/ui/scene.css";
@@ -25,10 +26,10 @@ export default function FirstWords({ project }: { project: ProjectMeta }) {
         ))}
       </div>
       {project.repo && (
-        <a href={project.repo} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+        <Button look="second" href={project.repo} target="_blank" rel="noopener noreferrer">
           <GithubIcon size={16} />
           View on GitHub
-        </a>
+        </Button>
       )}
     </header>
   );

@@ -204,6 +204,7 @@ From the talk [Multiplayer Software Factories](https://www.youtube.com/watch?v=j
 Open, for the owner: not testing exactly the same commit a second time before a push, and one page that shows who does what and what waits for a yes.
 
 ## Change log
+| 2 Jan 2027 | One part for everything one presses: `<Button look="main">`, as a button or, with `href`, as a link, and busy when it has to be. Nothing looks different yet | None | `components/ui/Button.tsx`, `components/ui/button.css` |
 | 2 Jan 2027 | A test looks at every built page: the order of the layers has to come before the first style. Without that one line the page loses its spaces, colours and sizes | None | `tests/e2e/pages.e2e.ts`, `scripts/mutants/mistakes.mjs` |
 | 2 Jan 2027 | The hint about the stars no longer lies on the highlights button in windows from 640 to 767 wide | None | `components/sections/hero.css`, `tests/e2e/hero.e2e.ts` |
 | 2 Jan 2027 | The last seven `!important` are gone. All our styles stand in one layer, `parts`, and `app/calm.css` stands outside it, so less motion and the colours of a device win by themselves. Who wins between two parts is as before. A file that forgets the layer is stopped by a rule. The bundled kit keeps its nine; only its shield against the styles of a site moved into our layer, because it has to stand where ours stand | None | every style file of ours, `app/layers.css`, `app/calm.css`, `components/stageshow/kit/stage.css`, `eslint-rules/one-home.mjs` |

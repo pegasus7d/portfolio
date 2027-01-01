@@ -193,10 +193,8 @@
     text-wrap: balance;
   }
 
-  /* ── Press feedback, buttons and links ──────────────────────── */
-  .pressable,
-  .btn-primary,
-  .btn-secondary {
+  /* ── Press feedback and links ───────────────────────────────── */
+  .pressable {
     transition:
       transform var(--time-fast) var(--ease-out-strong),
       background-color var(--time-fast) ease,
@@ -204,35 +202,8 @@
       box-shadow var(--time-fast) ease;
   }
 
-  .pressable:active,
-  .btn-primary:active,
-  .btn-secondary:active {
+  .pressable:active {
     transform: scale(0.97);
-  }
-
-  .btn-primary,
-  .btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    min-height: 3rem;
-    padding: var(--spacing-2) var(--spacing-6);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    font-weight: var(--font-weight-semibold);
-    border-radius: var(--radius-full);
-  }
-
-  .btn-primary {
-    color: var(--white);
-    background: var(--action);
-    box-shadow: var(--shadow-shine);
-  }
-
-  .btn-secondary {
-    color: var(--text-primary);
-    background: var(--fill);
-    box-shadow: var(--shadow-button);
   }
 
   .nav-link {
@@ -281,12 +252,6 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .btn-primary:hover {
-      background: var(--action-bright);
-    }
-    .btn-secondary:hover {
-      background: var(--fill);
-    }
     .nav-link:hover {
       color: var(--text-primary);
     }
@@ -306,8 +271,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     .pressable:active,
-    .btn-primary:active,
-    .btn-secondary:active,
     .card-lift:hover,
     .group:hover .card-arrow {
       transform: none;
@@ -682,9 +645,7 @@
 
 /* Buttons use the same line heights as the text around them */
 @layer base {
-  button,
-  .btn-primary,
-  .btn-secondary {
+  button {
     line-height: var(--text-base--line-height);
   }
   b,

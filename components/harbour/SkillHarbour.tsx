@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import Button from "@/components/ui/Button";
 import SmallPicture from "@/components/ui/SmallPicture";
 import { tell } from "@/components/world/orders";
 import { useWorldMode } from "@/components/world/useWorldMode";
@@ -77,9 +78,9 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
     const place = s.crates.length ? matches.indexOf(s) + 1 : 0;
     return (
       // own look: the name over a ship at sea
-      <button
+      <Button
+        look="own"
         key={s.slug}
-        type="button"
         data-ship={s.slug}
         data-place={place || undefined}
         data-low={place > 3 || undefined}
@@ -96,7 +97,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
             {s.crates.length} of {picks.length}
           </span>
         )}
-      </button>
+      </Button>
     );
   };
 
@@ -183,15 +184,15 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
               <h3>{g.label}</h3>
               <div>
                 {g.items.map((skill) => (
-                  <button
+                  <Button
+                    look="own"
                     key={skill}
-                    type="button"
                     className="sk"
                     aria-pressed={picks.includes(skill)}
                     onClick={() => toggle(skill)}
                   >
                     {skill}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>

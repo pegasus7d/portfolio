@@ -44,7 +44,7 @@
     line-height: var(--text-sm--line-height);
     color: color-mix(in srgb, var(--text-primary) 70%, transparent);
   }
-  .contact-mail .btn-primary {
+  .contact-mail .btn-main {
     justify-content: center;
   }
   .contact-others {
@@ -104,7 +104,7 @@
       line-height: var(--text-3xl--line-height);
       letter-spacing: var(--text-3xl--letter-spacing);
     }
-    .contact-mail .btn-primary {
+    .contact-mail .btn-main {
       width: 100%;
     }
   }

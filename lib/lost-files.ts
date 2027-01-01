@@ -37,7 +37,7 @@ export function heedLostFiles(page: Document) {
       box.className = "late-note";
       if (part === near) words.setAttribute("role", "status");
       button.type = "button";
-      button.className = "btn-secondary";
+      button.className = "btn btn-second";
       button.textContent = "Try again";
       box.append(words, button);
       note.append(box);

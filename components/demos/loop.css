@@ -47,7 +47,7 @@
     background: var(--good-wash);
     color: var(--good);
   }
-  .lp + .btn-primary {
+  .lp + .btn-main {
     align-self: flex-start;
   }
 }

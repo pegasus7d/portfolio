@@ -63,7 +63,7 @@
       background: var(--fill-strong);
     }
   }
-  .rs .btn-primary {
+  .rs .btn-main {
     white-space: nowrap;
   }
   .rs :focus-visible {
@@ -129,7 +129,7 @@
     align-items: center;
     min-height: 40px;
   }
-  .rs-paper a:not(.btn-primary) {
+  .rs-paper a:not(.btn-main) {
     color: var(--paper-blue);
     text-decoration: underline;
     text-underline-offset: 4px;
@@ -315,7 +315,7 @@
     .rs-paper dl > div {
       grid-template-columns: 1fr;
     }
-    .rs-end .btn-primary {
+    .rs-end .btn-main {
       flex: 1;
       justify-content: center;
     }
@@ -409,7 +409,7 @@
     }
   }
   @media (max-width: 359px) {
-    .rs-bar .btn-primary {
+    .rs-bar .btn-main {
       padding: 0 var(--spacing-4);
     }
   }

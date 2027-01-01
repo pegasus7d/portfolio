@@ -4,8 +4,8 @@ import { Component, createRef, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { report } from "@/lib/report";
 import { useTimer } from "@/hooks/useTimer";
+import Button from "./Button";
 import { wayBack } from "./again";
-import BusyButton from "./BusyButton";
 import "./broken.css";
 
 interface Note {
@@ -54,9 +54,9 @@ function Missing({
     <div style={{ minHeight: high }}>
       <div className="late-note">
         <p role="status">{words}</p>
-        <BusyButton className="btn-secondary" busy={busy} onClick={() => void ask()}>
+        <Button look="second" busy={busy} onClick={() => void ask()}>
           Try again
-        </BusyButton>
+        </Button>
       </div>
     </div>
   );
@@ -84,14 +84,13 @@ function Broken({
       <section id={id} role="alert" className="broken">
         <h2>{say}</h2>
         <p>Something on my side broke. Trying again often helps.</p>
-        <button type="button" className="btn-primary" onClick={() => location.reload()}>
+        <Button look="main" onClick={() => location.reload()}>
           Try again
-        </button>
+        </Button>
         {page && (
-          // eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load also clears whatever broke
-          <a href="/" className="btn-secondary">
+          <Button look="second" href="/" fresh>
             Back to home
-          </a>
+          </Button>
         )}
       </section>
     )

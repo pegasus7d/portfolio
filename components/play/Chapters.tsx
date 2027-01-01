@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Button from "@/components/ui/Button";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { useWhileInView } from "@/hooks/useInView";
@@ -73,9 +74,9 @@ export default function Chapters() {
       <div className="ch-line" role="group" aria-label="Chapters">
         {CHAPTERS.map((c, i) => (
           // own look: points on a line of time
-          <button
+          <Button
+            look="own"
             key={c.when}
-            type="button"
             aria-pressed={i === at}
             data-past={i <= at || undefined}
             onClick={() => {
@@ -85,7 +86,7 @@ export default function Chapters() {
           >
             <i aria-hidden="true" />
             <span>{c.when}</span>
-          </button>
+          </Button>
         ))}
       </div>
       <p className="ch-name">{now.name}</p>

@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { Mail } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
+import Button from "@/components/ui/Button";
 import type { Filled } from "@/lib/list";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import Lit from "@/components/world/Lit";
@@ -67,10 +68,10 @@ export default function Contact() {
           <p>Would love to chat about AI systems, APIs and integrations.</p>
 
           <div className="contact-mail">
-            <a href={WRITE.href} className="btn-primary">
+            <Button look="main" href={WRITE.href}>
               <Mail size={16} />
               Email me
-            </a>
+            </Button>
             <p>{WRITE.display}</p>
           </div>
 

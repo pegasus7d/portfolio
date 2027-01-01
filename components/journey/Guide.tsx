@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Button from "@/components/ui/Button";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScroll } from "@/hooks/useScroll";
 import { CHAPTERS, scrollToSectionId } from "@/lib/journey";
@@ -81,7 +82,7 @@ export default function Guide() {
         </span>
       </div>
       {!calm && (
-        <button type="button" className="gu-trip" onClick={trip ? stop : go}>
+        <Button look="own" className="gu-trip" onClick={trip ? stop : go}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
             {trip ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}
           </svg>
@@ -96,24 +97,24 @@ export default function Guide() {
               "Sail on for me"
             )}
           </span>
-        </button>
+        </Button>
       )}
       {trip ? (
         <p key={at} aria-live="polite">
           {CHAPTERS.at(at)?.say}
         </p>
       ) : next ? (
-        <button type="button" className="gu-next" onClick={() => scrollToSectionId(next.id)}>
+        <Button look="own" className="gu-next" onClick={() => scrollToSectionId(next.id)}>
           <small>Next</small>
           <b key={next.id}>{next.question}</b>
           <span aria-hidden="true">&darr;</span>
-        </button>
+        </Button>
       ) : (
-        <button type="button" className="gu-next" onClick={() => scrollPageTo(0, gently())}>
+        <Button look="own" className="gu-next" onClick={() => scrollPageTo(0, gently())}>
           <small>The end</small>
           <b>Back to the start</b>
           <span aria-hidden="true">&uarr;</span>
-        </button>
+        </Button>
       )}
     </aside>
   );

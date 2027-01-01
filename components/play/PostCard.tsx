@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
+import Button from "@/components/ui/Button";
 import Safe from "@/components/ui/Safe";
 import { useInView } from "@/hooks/useInView";
 import type { PostMeta } from "@/lib/types";
@@ -35,8 +36,8 @@ export default function PostCard({ post }: { post: PostMeta }) {
           </span>
         </div>
       </Link>
-      <button
-        type="button"
+      <Button
+        look="own"
         className="film-pause"
         aria-label={`${paused ? "Play" : "Pause"} the film for ${post.title}`}
         onClick={() => setPaused(!paused)}
@@ -44,7 +45,7 @@ export default function PostCard({ post }: { post: PostMeta }) {
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           {paused ? <path d="M4 2.5v11l9.5-5.5z" /> : <path d="M4 3h3v10H4zM9 3h3v10H9z" />}
         </svg>
-      </button>
+      </Button>
     </div>
   );
 }

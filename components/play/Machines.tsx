@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/components/ui/Button";
 import { useAuto } from "@/hooks/useAuto";
 import { useSteps } from "@/hooks/useSteps";
 import { FACTS } from "@/lib/facts";
@@ -53,9 +54,9 @@ export default function Machines({ auto }: { auto: boolean }) {
           </div>
         </div>
       ))}
-      <button type="button" className="btn-secondary" onClick={play}>
+      <Button look="second" onClick={play}>
         Send a rush of videos
-      </button>
+      </Button>
       <p className="jb-say">
         <b>{FACTS.idleLess}% less idle time</b> was measured. The picture shows the idea, not the exact share.
       </p>

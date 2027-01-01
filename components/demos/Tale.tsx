@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import type { ReactNode } from "react";
-import BusyButton from "@/components/ui/BusyButton";
+import Button from "@/components/ui/Button";
 import { Window } from "@/components/stageshow/kit/window";
 import type { Story } from "./useStory";
 import "./demos.css";
@@ -13,10 +13,10 @@ function Keys({ keys, busy, press }: Omit<Story<unknown>, "scene">) {
     <div className="tale-keys" role="group" aria-label="What to do next">
       {/* never changes: the first button stays the first, whatever its words are, so it keeps the keyboard */}
       {keys.map((words, i) => (
-        <BusyButton
+        <Button
+          look={keys.length > 1 ? "second" : "main"}
           key={i}
           ref={i ? undefined : first}
-          className={keys.length > 1 ? "btn-secondary" : "btn-primary"}
           busy={busy}
           onClick={() => {
             if (i) first.current?.focus({ preventScroll: true });
@@ -24,7 +24,7 @@ function Keys({ keys, busy, press }: Omit<Story<unknown>, "scene">) {
           }}
         >
           {words}
-        </BusyButton>
+        </Button>
       ))}
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Download, X } from "lucide-react";
+import Button from "@/components/ui/Button";
 import { NAME } from "@/lib/address";
 import { tell } from "@/components/world/orders";
 import { useWorldMode } from "@/components/world/useWorldMode";
@@ -18,10 +19,10 @@ const Marked = ({ text }: { text: string }) =>
 const outside = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
 const Save = () => (
-  <a href={RESUME_HREF} download={RESUME_DOWNLOAD_NAME} className="btn-primary">
+  <Button look="main" href={RESUME_HREF} download={RESUME_DOWNLOAD_NAME}>
     <Download size={16} aria-hidden="true" />
     Download PDF
-  </a>
+  </Button>
 );
 
 /** Stands beside the paper on a wide screen, and lights it. Only where the real one is not there. */
@@ -63,14 +64,14 @@ export default function ResumeSheet({ open, onClosed }: { open: boolean; onClose
         <div>
           <h2 id="rs-title">Resume</h2>
           <Save />
-          <button
-            type="button"
+          <Button
+            look="own"
             className="rs-close pressable"
             aria-label="Close resume"
             onClick={() => dialog.current?.close()}
           >
             <X size={24} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
       </div>
       <article ref={paper} className="rs-paper" data-paper="" tabIndex={-1} aria-label={`Resume of ${NAME}`}>

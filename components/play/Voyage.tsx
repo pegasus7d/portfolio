@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent, ReactNode } from "react";
+import Button from "@/components/ui/Button";
 import SmallPicture from "@/components/ui/SmallPicture";
 import { itemAt } from "@/lib/list";
 import { useInView } from "@/hooks/useInView";
@@ -256,9 +257,9 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
           <i className="vy-landing" data-landing="" aria-hidden="true" style={lies(0)} />
           {jobs.map((job, i) => (
             // own look: a port on the map
-            <button
+            <Button
+              look="own"
               key={job.id}
-              type="button"
               className="vy-port"
               aria-pressed={i === at}
               onClick={() => {
@@ -270,12 +271,12 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
               <Mark src={job.logo} round={i === 0} />
               <b>{job.company.replace(" Systems", "")}</b>
               <span>{started(job.period)}</span>
-            </button>
+            </Button>
           ))}
         </div>
         <div className="vy-slider">
-          <button
-            type="button"
+          <Button
+            look="own"
             onClick={() => {
               halt.current?.();
               if (touring) sail(Math.round(now.current), 400);
@@ -286,7 +287,7 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               {touring ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}
             </svg>
-          </button>
+          </Button>
           <input
             type="range"
             min={0}

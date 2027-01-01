@@ -152,7 +152,7 @@ function parts(pairs) {
     (r.width * r.height);
   const found = [];
   for (const el of document.querySelectorAll(
-    "main :is(.vy-mark, img, video, button, .btn-primary, .btn-secondary, summary), footer a",
+    "main :is(.vy-mark, img, video, button, .btn-main, .btn-second, summary), footer a",
   )) {
     const r = el.getBoundingClientRect();
     if (

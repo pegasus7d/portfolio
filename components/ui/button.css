@@ -1,0 +1,50 @@
+@layer parts {
+  /* The looks of <Button>: 48 high, round, and it gives way a little under the finger */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-height: 3rem;
+    padding: var(--spacing-2) var(--spacing-6);
+    border-radius: var(--radius-full);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      transform var(--time-fast) var(--ease-out-strong),
+      background-color var(--time-fast) ease,
+      border-color var(--time-fast) ease,
+      box-shadow var(--time-fast) ease;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn:active {
+      transform: none;
+    }
+  }
+
+  /* The one thing to do in a view */
+  .btn-main {
+    color: var(--white);
+    background: var(--action);
+    box-shadow: var(--shadow-shine);
+  }
+  /* What else can be done there */
+  .btn-second {
+    color: var(--text-primary);
+    background: var(--fill);
+    box-shadow: var(--shadow-button);
+  }
+  @media (hover: hover) {
+    .btn-main:hover {
+      background: var(--action-bright);
+    }
+    .btn-second:hover {
+      background: var(--fill);
+    }
+  }
+}

@@ -247,14 +247,14 @@ export const MISTAKES = [
   },
   {
     name: "a busy button loses the keyboard",
-    file: "components/ui/BusyButton.tsx",
+    file: "components/ui/Button.tsx",
     from: "aria-disabled={busy || undefined}",
     to: "disabled={busy}",
     test: "the keyboard stays on a button that is busy",
   },
   {
     name: "a press on a busy button counts",
-    file: "components/ui/BusyButton.tsx",
+    file: "components/ui/Button.tsx",
     from: "onClick={busy ? undefined : onClick}",
     to: "onClick={onClick}",
     test: "the keyboard stays on its button while a skill runs, and a second press does nothing",

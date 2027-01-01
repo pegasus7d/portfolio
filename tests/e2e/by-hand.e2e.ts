@@ -14,7 +14,7 @@ test("the keyboard stays on its button while a skill runs, and a second press do
   await expect(button("Run again")).toBeDisabled();
   await expect(
     button("Run again"),
-    "Use <BusyButton>: the browser takes the keyboard from a disabled one",
+    "Use <Button busy>: the browser takes the keyboard from a disabled one",
   ).toBeFocused();
   const before = await demo.innerHTML();
   await page.keyboard.press("Enter");
