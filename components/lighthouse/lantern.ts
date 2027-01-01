@@ -93,7 +93,11 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     onMode,
     near: "100% 0px",
     from: 3,
-    ratio: Math.min(window.devicePixelRatio || 1, phone ? 1.25 : 1.5),
+    // A phone has three points where the page has one. With 1.25 of them the railing and the mast were a blur.
+    sharp: {
+      usual: Math.min(window.devicePixelRatio || 1, phone ? 1.25 : 1.5),
+      most: Math.min(window.devicePixelRatio || 1, phone ? 2 : 1.5),
+    },
     async load() {
       const { createWorld } = await import("./world/world");
       const world = await createWorld(canvas, { phone });

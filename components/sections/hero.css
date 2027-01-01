@@ -80,3 +80,9 @@
   visibility: var(--seen, hidden);
   transform: var(--move, none);
 }
+/* On an upright screen the cottage and the tower stand right above this line, so it only fades and does not climb over them */
+@media (orientation: portrait) {
+  #intro .steer-hint {
+    transform: none;
+  }
+}

@@ -5,13 +5,14 @@ import SectionWrapper from "@/components/layout/SectionWrapper";
 import ChapterTitle from "@/components/journey/ChapterTitle";
 import Showcase from "@/components/play/Showcase";
 import ProjectCard from "@/components/projects/ProjectCard";
+import { again } from "@/components/ui/again";
 import Safe from "@/components/ui/Safe";
 import { useInView } from "@/hooks/useInView";
 import type { ProjectMeta } from "@/lib/types";
 import "@/components/ui/fold.css";
 
 // Folded away, so it loads when a reader comes near it and is ready before they can open it
-const Playground = dynamic(() => import("@/components/play/Playground"), { ssr: false });
+const Playground = dynamic(() => again(() => import("@/components/play/Playground")), { ssr: false });
 
 interface ProjectsSectionProps {
   projects: ProjectMeta[];
@@ -40,7 +41,7 @@ export default function Projects({ projects }: ProjectsSectionProps) {
       <details className="fold more-work" ref={demos}>
         <summary>Play with all nine demos here</summary>
         {nearDemos && (
-          <Safe say="The demos did not load">
+          <Safe room="all-demos" say="The demos stopped working">
             <Playground />
           </Safe>
         )}
