@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Download, X } from "lucide-react";
+import { NAME } from "@/lib/address";
 import { tell } from "@/components/world/orders";
 import { useWorldMode } from "@/components/world/useWorldMode";
 import { RESUME_DOWNLOAD_NAME, RESUME_HREF } from "./file";
@@ -72,7 +73,7 @@ export default function ResumeSheet({ open, onClosed }: { open: boolean; onClose
           </button>
         </div>
       </div>
-      <article ref={paper} className="rs-paper" data-paper="" tabIndex={-1} aria-label="Resume of Debayan Biswas">
+      <article ref={paper} className="rs-paper" data-paper="" tabIndex={-1} aria-label={`Resume of ${NAME}`}>
         <header>
           <h3>{resume.name}</h3>
           <p>{resume.role}</p>

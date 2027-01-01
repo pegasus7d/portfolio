@@ -1,8 +1,9 @@
 import { ImageResponse } from "next/og";
+import { NAME } from "@/lib/address";
 import { FACTS } from "@/lib/facts";
-import { quietColour, wordsColour } from "@/lib/site";
+import { oneLine, quietColour, wordsColour } from "@/lib/site";
 
-export const alt = "Debayan Biswas, backend engineer specialized in AI systems and integrations";
+export const alt = `${NAME}, backend engineer specialized in AI systems and integrations`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -29,10 +30,8 @@ export default function Image() {
           "radial-gradient(circle at 15% 20%, rgba(10,132,255,0.45), transparent 45%), radial-gradient(circle at 90% 85%, rgba(191,90,242,0.3), transparent 45%)",
       }}
     >
-      <div style={{ fontSize: 104, letterSpacing: -4 }}>Debayan Biswas</div>
-      <div style={{ marginTop: 16, fontSize: 36, color: "rgba(235,235,245,0.75)" }}>
-        Backend engineer specialized in AI systems and integrations.
-      </div>
+      <div style={{ fontSize: 104, letterSpacing: -4 }}>{NAME}</div>
+      <div style={{ marginTop: 16, fontSize: 36, color: "rgba(235,235,245,0.75)" }}>{oneLine}</div>
       <div style={{ display: "flex", marginTop: 72, gap: 72 }}>
         {RESULTS.map(([value, label]) => (
           <div key={label} style={{ display: "flex", flexDirection: "column" }}>

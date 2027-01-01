@@ -23,6 +23,7 @@ words are the comment above each function. Something shared that is missing here
 | `OUT` | As long as --time-out in app/globals.css, and a test compares them: the old words are gone, then the new ones come | `hooks/useTurn.ts` |
 | `useTurn` | For a box whose content is too heavy to keep twice: the old content stays until it has faded out, then the new one takes its place | `hooks/useTurn.ts` |
 | `useWidth` | The width of an element, also after it changes. | `hooks/useWidth.ts` |
+| `NAME` | Who I am, as it stands in every title | `lib/address.ts` |
 | `EMAIL` | How to reach me. | `lib/address.ts` |
 | `LINKEDIN` | How to reach me. | `lib/address.ts` |
 | `GITHUB` | How to reach me. | `lib/address.ts` |
@@ -45,6 +46,7 @@ words are the comment above each function. Something shared that is missing here
 | `whenMotionAllowed` | For a scene with many steps, like FilmStory.tsx. | `lib/gsap.ts` |
 | `whenIdle` | Runs something once the page has a free moment, and returns the way to call that off. | `lib/idle.ts` |
 | `holds` | For something that must always be true, where a mistake would otherwise pass in silence. | `lib/invariant.ts` |
+| `LOGOS` | Their logos. | `lib/jobs.ts` |
 | `JOBS` | My degree and my jobs, oldest first: the order the boat sails in | `lib/jobs.ts` |
 | `CHAPTERS` | The page as one night at sea. | `lib/journey.ts` |
 | `SCROLL_SPY_IDS` | Sections the menu and the address follow | `lib/journey.ts` |
@@ -62,6 +64,7 @@ words are the comment above each function. Something shared that is missing here
 | `itemAt` | The item at a place in a list. | `lib/list.ts` |
 | `pairs` | Every item with the one after it: a, b, c gives a with b, and b with c | `lib/list.ts` |
 | `swap` | Two items of a list change places | `lib/list.ts` |
+| `CALM` | What a visitor set on their device who wants less motion | `lib/motion.ts` |
 | `wantsCalm` | True when this visitor asked their device for less motion. | `lib/motion.ts` |
 | `whileMotionIsFine` | Runs something that moves only while motion is allowed. `build` gives back the way to undo it, for when that changes or the part goes. | `lib/motion.ts` |
 | `penFor` | A square to draw on that is not on the page, for pictures made in code. | `lib/pen.ts` |
@@ -76,6 +79,7 @@ words are the comment above each function. Something shared that is missing here
 | `siteFrom` | Canonical origin for Open Graph, sitemap, robots, and JSON-LD. | `lib/site.ts` |
 | `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
 | `siteUrlObject` | The same, for places that want a URL and not a text | `lib/site.ts` |
+| `oneLine` | What I do, in one line: for search engines, and for a phone that keeps the site on its home screen | `lib/site.ts` |
 | `shared` | What a page says about itself, in the browser tab and when its link is shared. | `lib/site.ts` |
 | `nightBlue` | Colours of the page for the places that cannot read a style: the browser bar, the manifest and the shared picture. | `lib/site.ts` |
 | `wordsColour` | Colours of the page for the places that cannot read a style: the browser bar, the manifest and the shared picture. | `lib/site.ts` |

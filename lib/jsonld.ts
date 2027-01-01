@@ -1,4 +1,4 @@
-import { GITHUB, LINKEDIN } from "./address";
+import { GITHUB, LINKEDIN, NAME } from "./address";
 import { siteUrl } from "./site";
 
 /** Who I am, in the form search engines read */
@@ -6,7 +6,7 @@ export function getPersonSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: "Debayan Biswas",
+    name: NAME,
     url: siteUrl,
     jobTitle: "Software Engineer",
     alumniOf: {

@@ -5,6 +5,7 @@ import { factsIn } from "@/eslint-rules/one-home.mjs";
 import { OUT } from "@/hooks/useTurn";
 import { EMAIL, GITHUB, LINKEDIN, plainAddress } from "@/lib/address";
 import { FACTS } from "@/lib/facts";
+import { CALM, wantsCalm } from "@/lib/motion";
 import { nightBlue, quietColour, wordsColour } from "@/lib/site";
 
 /** Values that also stand in a file which cannot read them from their home: the resume and the texts */
@@ -45,4 +46,7 @@ test("the browser bar and the shared picture have the colours of the page", () =
   const css = readFileSync("app/globals.css", "utf8");
   for (const [name, value] of Object.entries({ bg: nightBlue, "text-primary": wordsColour, "text-muted": quietColour }))
     expect(css).toContain(`--${name}: ${value};`);
+});
+test("the page asks for less motion in the same words before and after its code has arrived", () => {
+  expect(wantsCalm.toString()).toContain(CALM);
 });

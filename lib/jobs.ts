@@ -12,6 +12,14 @@ export interface Job {
   logo: string;
 }
 
+/** Their logos. A new picture gets a new file name, and then it changes only here. */
+export const LOGOS = {
+  iit: "/logos/iitkgp-white.webp",
+  onelot: "/logos/onelot-295.webp",
+  ittiam: "/logos/ittiam-white-276.webp",
+  cimba: "/logos/cimba-2.svg",
+};
+
 /** My degree and my jobs, oldest first: the order the boat sails in */
 export const JOBS: Job[] = [
   {
@@ -25,7 +33,7 @@ export const JOBS: Job[] = [
       "Internships at OneLot and Ittiam while completing the degree.",
       "Open-source and project work as the bridge into production engineering.",
     ],
-    logo: "/logos/iitkgp-white.webp",
+    logo: LOGOS.iit,
   },
   {
     id: "role:onelot",
@@ -38,7 +46,7 @@ export const JOBS: Job[] = [
       "Built a guided multi-step React workflow with persistent state and inline validation, preventing data loss during navigation.",
       "Unified 3 verification methods in one workflow: ID upload, selfie capture and document submission.",
     ],
-    logo: "/logos/onelot-295.webp",
+    logo: LOGOS.onelot,
   },
   {
     id: "role:ittiam",
@@ -53,7 +61,7 @@ export const JOBS: Job[] = [
       "Eliminated A/V sync failures by redesigning chunked-media processing with FFmpeg split-and-stitch.",
       "Built a 5-service Kubernetes dev stack on Minikube, halving environment setup time.",
     ],
-    logo: "/logos/ittiam-white-276.webp",
+    logo: LOGOS.ittiam,
   },
   {
     id: "role:cimba",
@@ -69,6 +77,6 @@ export const JOBS: Job[] = [
       `Cut over vector search from Pinecone to Azure AI Search, agent by agent, with zero downtime for all ${FACTS.customers} customers.`,
       `Raised analytics backend test coverage from ${FACTS.coverageBefore}% to ${FACTS.coverageAfter}%, then refactored with zero regressions.`,
     ],
-    logo: "/logos/cimba-2.svg",
+    logo: LOGOS.cimba,
   },
 ];

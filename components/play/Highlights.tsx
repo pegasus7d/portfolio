@@ -6,12 +6,13 @@ import SmallPicture from "@/components/ui/SmallPicture";
 import { STAR_FOUND } from "@/components/lighthouse/lantern";
 import Lit from "@/components/world/Lit";
 import { FACTS } from "@/lib/facts";
+import { LOGOS } from "@/lib/jobs";
 import "@/components/world/boxes.css";
 import "./highlights.css";
 
-const CIMBA = { name: "Cimba.ai", logo: "/logos/cimba-2.svg", width: 264, height: 100 };
-const ITTIAM = { name: "Ittiam", logo: "/logos/ittiam-white-276.webp", width: 276, height: 98 };
-const ONELOT = { name: "OneLot", logo: "/logos/onelot-295.webp", width: 295, height: 104 };
+const CIMBA = { name: "Cimba.ai", logo: LOGOS.cimba, width: 264, height: 100 };
+const ITTIAM = { name: "Ittiam", logo: LOGOS.ittiam, width: 276, height: 98 };
+const ONELOT = { name: "OneLot", logo: LOGOS.onelot, width: 295, height: 104 };
 
 /** Real results. `at` is the stop, then where in that view on a wide screen and on a phone (-1 to 1). */
 const HIGHLIGHTS = [
