@@ -48,13 +48,10 @@
 .demo button {
   cursor: pointer;
 }
-.demo button:disabled,
-.demo button[aria-disabled="true"] {
+/* The marks of the judge show in their own way that they are off */
+.demo button:is(:disabled, [aria-disabled="true"]:not([data-v])) {
   opacity: 0.45;
   cursor: default;
-}
-.demo button[aria-disabled="true"]:active {
-  transform: none;
 }
 .demo button:focus-visible,
 .demo input:focus-visible {
@@ -331,10 +328,6 @@
 }
 .jd-marks button[data-right] {
   background: color-mix(in srgb, var(--v) 28%, var(--panel));
-}
-.jd-marks button[aria-disabled] {
-  opacity: 1;
-  cursor: pointer;
 }
 .jd-marks button[aria-disabled]:not([data-right]):not([aria-pressed="true"]) {
   opacity: 0.4;
