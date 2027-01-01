@@ -3,6 +3,8 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
+import { share } from "@/lib/smooth";
+import Track from "@/components/ui/Track";
 import { useTimer } from "@/hooks/useTimer";
 import "./play.css";
 
@@ -44,7 +46,7 @@ function Lookup({ auto }: DemoProps) {
       {([["old", "Before", before], ["new", "After", after]] as const).map(([id, name, all]) => (
         <div key={id} className="jb-lane" data-done={id === "new" || undefined}>
           <span>{name}</span>
-          <span className="jb-track"><i style={{ transform: `scaleX(${all / (MOST * BEFORE)})` }} /></span>
+          <Track at={all / (MOST * BEFORE)} />
           <b>{say(all)}</b>
         </div>
       ))}
@@ -125,6 +127,7 @@ const LIVES = [
 ];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const END = 44;
+const ALL = "Two internships during the degree, then a full-time job the month after it ended.";
 
 /** A degree and two internships, on one line of time */
 function Years({ auto }: DemoProps) {
@@ -139,7 +142,7 @@ function Years({ auto }: DemoProps) {
   const month = `${MONTHS[(10 + at) % 12]} ${2021 + Math.floor((10 + at) / 12)}`;
   const doing = LIVES.filter((l) => at >= l.from && at <= l.to);
   const work = doing.find((l) => l.kind === "work"), study = doing.some((l) => l.kind === "study");
-  const say = at >= END ? "Two internships during the degree, then a full-time job the month after it ended."
+  const say = at >= END ? ALL
     : `${month}: ${work ? (study ? `studying, and working at ${work.name}` : `full time at ${work.name}`) : "studying physics"}.`;
   return (
     <div className="jb">
@@ -147,12 +150,13 @@ function Years({ auto }: DemoProps) {
         {LIVES.map((l) => (
           <div key={l.name} data-kind={l.kind} data-now={doing.includes(l) || undefined}>
             <span>{l.name}</span>
-            <p><i style={{ left: `${(l.from / (END + 1)) * 100}%`, width: `${((l.to - l.from + 1) / (END + 1)) * 100}%` }}><b style={{ transform: `scaleX(${Math.max(0, Math.min(1, (at - l.from + 1) / (l.to - l.from + 1)))})` }} /></i></p>
+            <p><i style={{ left: `${(l.from / (END + 1)) * 100}%`, width: `${((l.to - l.from + 1) / (END + 1)) * 100}%` }}><b style={{ transform: `scaleX(${share((at - l.from + 1) / (l.to - l.from + 1))})` }} /></i></p>
           </div>
         ))}
       </div>
       <label className="jb-foot yr-foot"><input type="range" min={0} max={END} value={at} onChange={(e) => { timer.stop(); setAt(Number(e.target.value)); }} aria-label="Month" aria-valuetext={say} /></label>
-      <p className="jb-say">{say}</p>
+      {/* The sentence it ends on is the longest. Its room is kept all the time, or the page below would go up and down while it plays */}
+      <p className="jb-say" data-room={ALL}><span>{say}</span></p>
     </div>
   );
 }

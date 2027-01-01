@@ -5,15 +5,10 @@
   "bun run dead leaves out scripts/resume.mjs, pdftohtml",
   "bun run dead leaves out scripts/take-back.mjs",
   "bun run twice leaves out eslint-rules/names.mjs#toPx and eslint-rules/names.mjs#toMs",
-  "bun run twice leaves out components/demos/ClaudeSkills.tsx#ClaudeSkills and components/demos/Compile.tsx#Compile and components/play/Playground.tsx#Playground",
-  "bun run twice leaves out components/graph/flow.css#.fl-tabs button and components/harbour/harbour.css#.hb-roles button and components/play/play.css#.pg-tabs button",
-  "bun run twice leaves out components/play/play.css#.sk and components/play/play.css#.st-tabs button",
-  "bun run twice leaves out components/harbour/harbour.css#.hb-more summary and components/play/showcase.css#.more-work > summary",
   "bun run twice leaves out components/play/Voyage.tsx#Sea",
   "bun run twice leaves out components/lighthouse/world/island.ts#buildTower",
   "bun run twice leaves out components/lighthouse/world/island.ts#tint and components/lighthouse/world/life.ts#buildBoat",
   "bun run twice leaves out components/demos/Posts.tsx#MergeFiles and components/stageshow/PostScene.tsx#Merge",
-  "bun run twice leaves out components/demos/more.css#.ck-bar and components/play/play.css#.jb-track",
   "coverage does not count components/stageshow/kit/",
   "coverage does not count components/DevAnnotations.tsx",
   "coverage does not count lib/fonts.ts",
@@ -105,6 +100,7 @@
    "@typescript-eslint/triple-slash-reference": "",
    "@typescript-eslint/use-unknown-in-catch-callback-variable": "",
    "eqeqeq": "[\"smart\"]",
+   "house/client-needs-browser": "",
    "house/declarative-dom": "",
    "house/disable-reason": "",
    "house/effect-cleanup": "",
@@ -121,6 +117,9 @@
    "house/motion-gate": "",
    "house/named-events": "",
    "house/no-zero-shown": "",
+   "house/one-choice-row": "",
+   "house/one-motion-library": "",
+   "house/one-scroller": "",
    "house/own-styles": "",
    "house/read-before-write": "",
    "house/real-variable": "",
@@ -187,7 +186,8 @@
    "house/screen-widths": "",
    "house/shared-colour": "",
    "house/shared-step": "",
-   "house/type-scale": ""
+   "house/type-scale": "",
+   "house/whole-selector": ""
   },
   "the kit": {
    "@typescript-eslint/ban-ts-comment": "[{\"ts-nocheck\":true,\"ts-ignore\":true,\"ts-expect-error\":true}]"
@@ -283,6 +283,7 @@
    "@typescript-eslint/triple-slash-reference": "",
    "@typescript-eslint/use-unknown-in-catch-callback-variable": "",
    "eqeqeq": "[\"smart\"]",
+   "house/client-needs-browser": "",
    "house/declarative-dom": "",
    "house/disable-reason": "",
    "house/effect-cleanup": "",
@@ -299,6 +300,9 @@
    "house/motion-gate": "",
    "house/named-events": "",
    "house/no-zero-shown": "",
+   "house/one-choice-row": "",
+   "house/one-motion-library": "",
+   "house/one-scroller": "",
    "house/own-styles": "",
    "house/read-before-write": "",
    "house/real-variable": "",
@@ -444,7 +448,7 @@
  },
  "mayNotFall": {
   "coverage, in percent": 100,
-  "mistakes on purpose": 69
+  "mistakes on purpose": 77
  },
  "mayNotRise": {
   "home page, in KB": 424,

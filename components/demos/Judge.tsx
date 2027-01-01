@@ -93,6 +93,7 @@ export default function Judge() {
           </div>
           <div className="jd-marks" role="group" aria-label="Your verdict">
             {(["pass", "warn", "fail"] as const).map((v) => (
+              // own look: a green, a yellow and a red mark
               <button
                 key={v}
                 type="button"

@@ -22,8 +22,10 @@ function Broken({ error, say, id, page }: Note & { error: unknown; page?: boolea
       <h2 className="text-xl font-semibold">{say}</h2>
       <p className="text-muted">Something on my side broke. Trying again often helps.</p>
       <button type="button" className="btn-primary" onClick={() => location.reload()}>Try again</button>
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load also clears whatever broke */}
-      {page && <a href="/" className="btn-secondary">Back to home</a>}
+      {page && (
+        // eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load also clears whatever broke
+        <a href="/" className="btn-secondary">Back to home</a>
+      )}
     </section>
   );
 }

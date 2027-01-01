@@ -1,4 +1,6 @@
-import { CHAPTERS } from "@/lib/journey";
+import { chapterHere } from "@/lib/journey";
+import { share } from "@/lib/smooth";
+import { scrollPageBy } from "@/lib/scroll";
 
 /**
  * The course of the night: which chapter the world shows at each place of the scroll. Whole numbers are a rest,
@@ -54,12 +56,12 @@ export function plotCourse() {
         // The last picture goes on below the screen when the visitor arrives, so only the part above the bar counts
         const a = chapter === SUNRISE ? { ...first, high: Math.min(first.high, Math.max(high * 0.22, y + high - 104 - first.top)) } : first, b = second ?? a;
         // The picture rides with its part of the page. With two parts, it goes on to the second while words cover the middle.
-        const from = a.top + a.high * 0.6 - high * 0.1, to = Math.max(from + high * 0.2, b.top - high * 0.8), t = Math.min(1, Math.max(0, (y - from) / (to - from)));
+        const from = a.top + a.high * 0.6 - high * 0.1, to = Math.max(from + high * 0.2, b.top - high * 0.8), t = share((y - from) / (to - from));
         const mix = (m: number, n: number) => m + (n - m) * t, middle = mix(a.top + a.high / 2, b.top + b.high / 2) - y;
         rooms[chapter] = { x: mix(a.left + a.wide / 2, b.left + b.wide / 2) / across, y: Math.min(1.15, Math.max(0.1, middle / high)), wide: mix(a.wide, b.wide) / across, high: mix(a.high, b.high) / high };
       });
       let at = 0;
-      for (const [from, to] of legs) at += Math.min(1, Math.max(0, (y - from) / (to - from)));
+      for (const [from, to] of legs) at += share((y - from) / (to - from));
       return at;
     },
     stop() { grown.disconnect(); window.removeEventListener("resize", measure); },
@@ -71,9 +73,9 @@ export function plotCourse() {
  * keeps the same chapter in the same place while that happens.
  */
 export function keepPlace(change: () => void) {
-  const line = window.innerHeight * 0.45, here = window.scrollY > 0 ? CHAPTERS.map((c) => byId(c.id)).findLast((el) => el && el.getBoundingClientRect().top <= line) : null;
+  const chapter = window.scrollY > 0 ? chapterHere() : undefined, here = chapter && byId(chapter.id);
   const before = here?.getBoundingClientRect().top ?? 0;
   change();
   // Right after React has put the new page there, and before anyone sees it
-  if (here) queueMicrotask(() => { const off = here.getBoundingClientRect().top - before; if (Math.abs(off) > 1) window.scrollBy({ top: off, behavior: "instant" }); });
+  if (here) queueMicrotask(() => { const off = here.getBoundingClientRect().top - before; if (Math.abs(off) > 1) scrollPageBy(off); });
 }

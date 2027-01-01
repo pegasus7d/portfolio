@@ -9,9 +9,10 @@ words are the comment above each function. Something shared that is missing here
 | --- | --- | --- |
 | `GithubIcon` | The GitHub logo, in the colour of the words around it | `components/icons.tsx` |
 | `LinkedinIcon` | The LinkedIn logo, in the colour of the words around it | `components/icons.tsx` |
-| `MotionProvider` | Makes every Framer Motion animation follow the system reduced-motion setting. | `components/ui/MotionProvider.tsx` |
+| `Choices` | A row of buttons where one is chosen. | `components/ui/Choices.tsx` |
 | `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |
 | `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |
+| `Track` | How far something is: a thin line that fills up. `at` goes from 0 to 1. | `components/ui/Track.tsx` |
 | `useEntrance` | Brings the parts of a section in once, when the section comes on screen. | `hooks/useEntrance.ts` |
 | `useWhileInView` | Starts something when an element comes into view. `start` may give back the way to stop it: that runs when the element leaves the screen, or the page. | `hooks/useInView.ts` |
 | `useInView` | Is it in view? | `hooks/useInView.ts` |
@@ -43,7 +44,7 @@ words are the comment above each function. Something shared that is missing here
 | `SCROLL_SPY_IDS` | Sections the menu and the address follow | `lib/journey.ts` |
 | `JOURNEY_EVENT` |  | `lib/journey.ts` |
 | `dispatchJourney` |  | `lib/journey.ts` |
-| `scrollToSectionId` |  | `lib/journey.ts` |
+| `scrollToSectionId` | For a button that leads to a section. | `lib/journey.ts` |
 | `restOf` | Where the page stands when a chapter has been reached. | `lib/journey.ts` |
 | `chapterHere` | The chapter the reader is in: the last one whose top is above the middle of the screen | `lib/journey.ts` |
 | `placeNow` | The place of the reader right now | `lib/journey.ts` |
@@ -51,6 +52,7 @@ words are the comment above each function. Something shared that is missing here
 | `settleOn` | Demos above a section load late and push it down. | `lib/journey.ts` |
 | `getPersonSchema` | Who I am, in the form search engines read | `lib/jsonld.ts` |
 | `isLight` | A weak phone, a slow connection, or someone saving data. | `lib/light.ts` |
+| `ask` | Sent to the browser as text as well, see OneWorld.tsx. | `lib/light.ts` |
 | `itemAt` | The item at a place in a list. | `lib/list.ts` |
 | `pairs` | Every item with the one after it: a, b, c gives a with b, and b with c | `lib/list.ts` |
 | `swap` | Two items of a list change places | `lib/list.ts` |
@@ -58,12 +60,22 @@ words are the comment above each function. Something shared that is missing here
 | `penFor` | A square to draw on that is not on the page, for pictures made in code. | `lib/pen.ts` |
 | `report` | Sends one line about a problem to our own server log (app/api/problem). | `lib/report.ts` |
 | `runScene` | Runs a 3D scene: loads it shortly before it is needed, draws only while it is on screen, lowers its own sharpness to stay smooth, and gives up politely. | `lib/scene.ts` |
+| `scrollPageTo` | Goes to a height of the page, in pixels from its top | `lib/scroll.ts` |
+| `scrollPageBy` | Goes this many pixels further down, or up when it is less than 0 | `lib/scroll.ts` |
+| `scrollToPart` | Brings the beginning of a part to the top, just below the menu | `lib/scroll.ts` |
+| `onPage` | The nearest place the page can really be scrolled to | `lib/scroll.ts` |
+| `gently` | For a move that the visitor should see. | `lib/scroll.ts` |
 | `siteFrom` | Canonical origin for Open Graph, sitemap, robots, and JSON-LD. | `lib/site.ts` |
 | `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
 | `siteUrlObject` | The same, for places that want a URL and not a text | `lib/site.ts` |
 | `shared` | What a page says about itself, in the browser tab and when its link is shared. | `lib/site.ts` |
 | `nightBlue` | --bg from app/globals.css, for the places that cannot read a style: the browser bar and the manifest | `lib/site.ts` |
+| `share` | A part of a whole, never less than 0 and never more than 1 | `lib/smooth.ts` |
 | `smooth` | Goes from 0 to 1 while x goes from a to b, softly at both ends. | `lib/smooth.ts` |
+| `slowEnds` | For a way that takes a fixed time: slow at both ends. `t` goes from 0 to 1. | `lib/smooth.ts` |
+| `nearer` | One step nearer to a goal that may move, as quick on a slow screen as on a fast one. `step` is in seconds, and a larger `pull` is quicker. | `lib/smooth.ts` |
+| `arrivesIn` | A spring that is there after this many seconds. `bounce` says how far it goes past its place, from 0 to 1. | `lib/spring.ts` |
+| `spring` | Moves a few numbers as if each hung on a spring, and hands them to `draw` on every frame until they are at rest. | `lib/spring.ts` |
 
 ## For tests
 
@@ -81,9 +93,11 @@ The steps and the data that tests share. What a test expects stays in the test i
 | `needsChip` | Skips a test about the 3D world on a machine without a graphics chip | `tests/e2e/site.ts` |
 | `landsOn` | Waits until a section has been at the top of the screen, below the menu, for half a second. | `tests/e2e/site.ts` |
 | `staysAt` | Waits until a part has stood at this height of the screen for half a second, give or take a few pixels | `tests/e2e/site.ts` |
+| `standsStill` | Waits until a part has found its place. | `tests/e2e/site.ts` |
 | `jumpTo` | Puts a part of the page on screen at once, without the smooth scroll | `tests/e2e/site.ts` |
 | `playUntil` | Lets the page's own clock run fast until something is true, for parts that play for a long time. | `tests/e2e/site.ts` |
 | `bringUp` | Puts a part that was already found in the middle of the screen at once | `tests/e2e/site.ts` |
+| `resizeTo` | Gives the window another size, and waits until the page has heard of it. | `tests/e2e/site.ts` |
 | `scrollToY` | Scrolls to a height of the page, in pixels from its top, and lets the page draw it | `tests/e2e/site.ts` |
 | `readDown` | Reads down the whole page like a visitor, so every part that loads late does load | `tests/e2e/site.ts` |
 | `backToTop` | Goes to the top of the page at once | `tests/e2e/site.ts` |

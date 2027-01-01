@@ -1,7 +1,7 @@
 import path from "node:path";
 import { homesOf, importsOf, reach, resolve, short } from "./imports.mjs";
 import { classFor, closest, CORNERS, EASES, everyone, filled, LAYERS, shared, SHADOWS, SPACE, stepFor, TEXT, tidy, TIMES, toMs, toPx, WEIGHTS } from "./names.mjs";
-import { childrenOf, excused, isFunction, rule, say } from "./tree.mjs";
+import { attribute, childrenOf, excused, isFunction, rule, say } from "./tree.mjs";
 
 /**
  * House rules. Each one exists because of a bug that really happened here; the commit that
@@ -31,8 +31,7 @@ const within = (node, names) => { for (let n = node.parent; n; n = n.parent) if 
 
 /** Does this file use React itself, or only its types? */
 const usesReact = (program) => program.body.some((n) => n.type === "ImportDeclaration" && n.source.value === "react" && n.importKind !== "type" && n.specifiers.some((s) => s.importKind !== "type"));
-/** An attribute of a JSX element, and whether anything is spread into it */
-const attribute = (el, name) => el.attributes.find((a) => a.type === "JSXAttribute" && a.name.name === name);
+/** Is anything spread into a JSX element? */
 const spreads = (el) => el.attributes.some((a) => a.type === "JSXSpreadAttribute");
 
 /** What starts something that keeps running, and what stops it */
@@ -227,7 +226,7 @@ export const rules = {
       if (!node.source || node.importKind === "type" || node.exportKind === "type") return;
       if (node.specifiers?.length && node.specifiers.every((s) => s.importKind === "type" || s.exportKind === "type")) return;
       const target = resolve(file, node.source.value);
-      if (engine && (target === "react" || target === "framer-motion" || target.endsWith(".tsx"))) context.report({ node, messageId: "engine", data: { what: path.isAbsolute(target) ? `the component ${short(target)}` : target } });
+      if (engine && (target === "react" || target.endsWith(".tsx"))) context.report({ node, messageId: "engine", data: { what: path.isAbsolute(target) ? `the component ${short(target)}` : target } });
       const seen = reach([target], file), heavy = isPage && [...seen.keys()].find((f) => HEAVY.test(short(f)));
       if (heavy) context.report({ node, messageId: "heavy", data: { what: short(heavy), trail: trailTo(heavy, seen) } });
       if (!browser) return;
@@ -737,6 +736,13 @@ export const cssRules = {
     Atrule(node) {
       if (node.name !== "keyframes" || context.sourceCode.getText(node.prelude).trim() !== "rise") return;
       if (/opacity:\s*0/.test(context.sourceCode.getText(node.block))) context.report({ node, messageId: "hidden" });
+    },
+  })),
+  "whole-selector": rule({
+    split: say("A comment stands between a selector and its block.", "The selector before it then joins the one after it, without a word. In harbour.css a rule for the small names over the ships did nothing because of that (since 5f7eaab).", "Put the comment above the whole rule. If a selector before the comment was left behind, delete it."),
+  }, (context) => ({
+    Rule(node) {
+      for (const { loc } of context.sourceCode.comments) if (loc.start.offset > node.loc.start.offset && loc.end.offset <= node.block.loc.start.offset) context.report({ loc, messageId: "split" });
     },
   })),
   "disable-reason": disableReason((context) => context.sourceCode.comments.map((c) => ({ text: c.value, loc: c.loc })), "StyleSheet"),

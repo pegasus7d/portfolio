@@ -3,15 +3,15 @@
 /// <reference types="react/canary" />
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ViewTransition } from "react";
+import { ViewTransition, useCallback, useRef } from "react";
 import type { PointerEvent } from "react";
-import { motion, useMotionTemplate, useSpring } from "framer-motion";
 import Safe from "@/components/ui/Safe";
 import Lit from "@/components/world/Lit";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { hasDemo } from "@/components/demos/slugs";
 import type { ProjectMeta } from "@/lib/types";
+import { FLAT, tilt } from "./tilt";
 import "@/components/world/boxes.css";
 
 interface ProjectCardProps {
@@ -22,38 +22,28 @@ interface ProjectCardProps {
 
 const ProjectScene = dynamic(() => import("@/components/stageshow/ProjectScene"), { ssr: false });
 
-const TILT_DEG = 3;
-const SPRING = { stiffness: 260, damping: 28 };
-
 export default function ProjectCard({ project, lead }: ProjectCardProps) {
   const reduced = useReducedMotion();
   // Inside a closed fold nothing is near, so the pictures and their logos wait until it opens
   const { ref: picture, inView: near } = useInView<HTMLDivElement>({ threshold: 0, rootMargin: "600px 0px" });
-  const rotateX = useSpring(0, SPRING);
-  const rotateY = useSpring(0, SPRING);
-  const lift = useSpring(0, SPRING);
-  const transform = useMotionTemplate`perspective(1000px) translateY(${lift}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+  const leaning = useRef<ReturnType<typeof tilt>>(undefined);
+  const hang = useCallback((card: HTMLDivElement) => {
+    const { stop } = leaning.current = tilt(card);
+    return stop;
+  }, []);
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;
-    const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
+    const box = e.currentTarget;
+    const rect = box.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
     // imperative: follows the pointer many times a second, and only this card's glow uses it
-    card.style.setProperty("--mouse-x", `${x * 100}%`);
+    box.style.setProperty("--mouse-x", `${x * 100}%`);
     // imperative: the same pointer, up and down
-    card.style.setProperty("--mouse-y", `${y * 100}%`);
+    box.style.setProperty("--mouse-y", `${y * 100}%`);
     if (reduced) return;
-    rotateX.set((0.5 - y) * 2 * TILT_DEG);
-    rotateY.set((x - 0.5) * 2 * TILT_DEG);
-    lift.set(-4);
-  };
-
-  const onPointerLeave = () => {
-    rotateX.set(0);
-    rotateY.set(0);
-    lift.set(0);
+    leaning.current?.lean(x, y);
   };
 
   return (
@@ -62,10 +52,11 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
       data-project-slug={project.slug}
       className={`pressable block h-full rounded-card ${lead ? "md:col-span-2" : ""}`}
     >
-      <motion.div
+      <div
+        ref={hang}
         onPointerMove={onPointerMove}
-        onPointerLeave={onPointerLeave}
-        style={{ transform }}
+        onPointerLeave={() => leaning.current?.rest()}
+        style={{ transform: FLAT }}
         className="card-glow box group flex h-full min-w-0 flex-col rounded-card"
       >
         <Lit round="card" />
@@ -112,7 +103,7 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
           </span>
         </div>
         </div>
-      </motion.div>
+      </div>
     </Link>
   );
 }

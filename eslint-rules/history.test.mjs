@@ -13,10 +13,11 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import ts from "typescript";
 import tseslint from "typescript-eslint";
 import { cssRules, plainText, pluginRules, rules } from "./index.mjs";
+import { oneWayRules } from "./one-way.mjs";
 import { partRules } from "./parts.mjs";
 import { testRules } from "./tests.mjs";
 
-const code = { ...rules, ...pluginRules(nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"]), ...partRules, ...testRules };
+const code = { ...rules, ...pluginRules(nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"]), ...partRules, ...oneWayRules, ...testRules };
 
 /** [rule, commit that fixed it, file, what went wrong]. "added" and "today": it came with that commit and was only fixed later. */
 const CASES = [
@@ -56,10 +57,19 @@ const CASES = [
   ["read-before-write", "eb3645b", "components/harbour/pier.ts", "The harbour laid out the page for every ship"],
   ["read-before-write", "eb3645b", "components/lighthouse/lantern.ts", "The opening laid out the page several times a frame"],
   ["test-no-way-out", "25eb820", "tests/logic/harbour.test.ts", "Stepped over checks without saying why", "added", "today"],
+  ["one-choice-row", "8ccb9ac", "components/play/Proof.tsx", "Its own Before and After buttons", "added", "today"],
+  ["client-needs-browser", "8ccb9ac", "components/demos/CustomerPhone.tsx", "Sent to the browser for nothing", "added", "today"],
+  ["one-motion-library", "8ccb9ac", "components/layout/Navbar.tsx", "A second library, for the menu", "added", "today"],
+  ["one-motion-library", "8ccb9ac", "components/projects/ProjectCard.tsx", "And for a card that leans", "added", "today"],
+  ["one-scroller", "8ccb9ac", "components/journey/Guide.tsx", "Back to the start, in its own words", "added", "today"],
+  ["one-scroller", "8ccb9ac", "components/demos/player.ts", "A demo that moved the page", "added", "today"],
+  ["one-choice-row", "8ccb9ac", "components/harbour/SkillHarbour.tsx", "Its own row of roles", "added", "today"],
+  ["whole-selector", "5f7eaab", "components/harbour/harbour.css", "A selector left behind before a comment", "added", "today"],
 ];
 
 /** [rule, file name, how many problems, wrong, right] */
 const SMALL = [
+  ["whole-selector", "check.css", 4, ".a /* b */\n.b { color: red; } .c, /* d */ .d { color: red; } .e /* why */ { color: red; } .f { &:hover /* why */ { color: red; } }", "/* why */\n.a { /* why */ color: red; } /* why */ .b { &:hover { color: red; } /* why */ }"],
   ["shared-colour", "check.css", 7, ".own { --own: rgb(1 200 3 / 50%); } .a { color: #ffd79a; } .b { color: #ffd89b; } .c { color: rgb(255 215 154 / 50%); } .d { color: #ffd79aff; } .e { color: white; } .f { color: rgb(1 200 3 / 50%); }", ".a { color: var(--gold); mask-image: linear-gradient(#000, transparent); }\n/* The colour of their company */\n.own { --own: rgb(1 200 3 / 50%); }\n/* by hand: the paint of a boat */\n.b { fill: rgb(1 200 3 / 50%); }"],
   ["shared-colour", "check.tsx", 3, "const a = <i style={{ color: '#ffd79a' }} className='bg-[#030508]' />; const b = <path fill='#c9503f' />;", "const a = <i style={{ color: 'var(--gold)' }} />;\n// by hand: the paint of a boat\nconst b = <path fill='#c9503f' />;"],
   ["house-words", "check.tsx", 1, "const a = <p>Cimba\n Integrations</p>;", "const a = <p>Integrations. One click and it is done.</p>;"],
@@ -109,6 +119,15 @@ const SMALL = [
   ["no-zero-shown", "zero.tsx", 3, "const a = <p>{list.length && <b />}</p>; const b = <p>{open && set.size && <b />}</p>; const c = () => list.length && <b />;", "const a = <p data-n={list.length && 1}>{list.length > 0 && <b />}{!!set.size && <b />}{open && <b>{list.length}</b>}</p>;"],
   ["no-zero-shown", "typed.tsx", 3, "const count: number = 0; const some = count > 0 ? count : undefined; const a = <p>{count && <b />}{some && <b />}</p>; const b = <p>{count > 1 && count && \"x\"}</p>;", "const count: number = 0; const name: string | undefined = \"a\"; const a = <p>{count > 0 && <b />}{name && <b />}{Boolean(count) && <b />}</p>;"],
   ["engine-is-given", "components/x/engine.ts", 5, "const all = document.getElementsByClassName(\"lit\"); document.querySelectorAll<HTMLElement>(\".a\").forEach(f); const box = document.querySelector<HTMLElement>(\"[data-a]\"); if (box) box.style.color = \"red\"; document.getElementById(\"b\")?.setAttribute(\"x\", \"1\"); const c = document.querySelector(\".c\")!; c.classList.add(\"on\");", "export function start(box: HTMLElement) { box.style.color = \"red\"; box.querySelectorAll(\"i\").forEach(f); const top = document.getElementById(\"about\")?.getBoundingClientRect().top; const bar = document.querySelector(\".gu\"); return bar?.clientHeight; }\n// on purpose: only after a visitor moved\nconst stage = document.querySelector<HTMLElement>(\"[data-b]\"); if (stage) stage.dataset.on = \"\";"],
+  ["client-needs-browser", "plain.tsx", 1, "'use client'; import { useState } from 'react'; const a = { window: 1, document: b.document }; export const C = () => <p title='onClick'>{a.window}</p>;", "'use client'; export const C = () => <p>{window.innerWidth}</p>;"],
+  ["client-needs-browser", "hook.tsx", 0, "", "'use client'; export const C = () => { const a = useWidth(); return <p>{a}</p>; };"],
+  ["client-needs-browser", "event.tsx", 0, "", "'use client'; export const C = ({ go }) => <button onClick={go} />;"],
+  ["client-needs-browser", "later.tsx", 0, "", "'use client'; const Film = dynamic(() => import('./Film'), { ssr: false }); export const C = () => <Film />;"],
+  ["client-needs-browser", "reason.tsx", 0, "", "// needs the browser: it hands a function on\n'use client'; export const C = () => <Row draw={draw} />;"],
+  ["client-needs-browser", "app/error.tsx", 0, "", "'use client'; export { PageError as default } from './Safe';"],
+  ["one-motion-library", "move.tsx", 4, "import { motion } from 'motion/react'; import anime from 'animejs'; export * from 'framer-motion'; const a = () => import('@react-spring/web');", "import { gsap } from '@/lib/gsap'; import { spring } from '@/lib/spring'; import { motionOff } from './motion'; const a = () => import('three');"],
+  ["one-scroller", "components/x/engine.ts", 6, "window.scrollTo(0, 9); scrollBy({ top: 9 }); part?.scrollIntoView(); document.documentElement.scrollTop = 0; document.scrollingElement?.scrollTo({ top: 0 }); window.scroll(0, 0);", "scrollPageTo(0); dialog.scrollTo({ top: 0, behavior: 'instant' }); list.scrollLeft = 9; const y = window.scrollY; scroll();"],
+  ["one-choice-row", "row.tsx", 6, "const a = list.map((x, i) => <button key={x} type='button' aria-pressed={i === at} />); const b = <p><button aria-pressed={!on} /><button aria-pressed={on} /></p>; const c = all.map((x) => <button key={x.id} aria-pressed={x.on && ready} />); const d = <i role='tab' />; const e = <button aria-pressed={at === 'now'} />;", "const a = <Choices className='a' label='Pick one' names={NAMES} at={at} onPick={setAt} />; const b = <button aria-pressed={on} />; const c = all.map((x) => <button key={x} aria-pressed={!off.includes(x)} />); const d = <button role='switch' aria-checked={on} />;\n// own look: a ship on the water\nconst e = <button aria-pressed={ship === 'a'} />;"],
 ];
 
 const show = (ref, file) => execFileSync("git", ["show", `${ref}:${file}`], { encoding: "utf8", maxBuffer: 1e8 });

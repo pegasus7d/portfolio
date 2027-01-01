@@ -2,6 +2,7 @@ import { holds } from "@/lib/invariant";
 import { report } from "@/lib/report";
 import { runScene } from "@/lib/scene";
 import { wantsCalm } from "@/lib/motion";
+import { nearer } from "@/lib/smooth";
 import { TALL, along, shown } from "@/components/play/chart";
 import { plotCourse } from "@/components/world/course";
 import { lightBoxes } from "@/components/world/boxes";
@@ -75,7 +76,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       before = seconds;
       const goal = course.place(), y = window.scrollY;
       // The camera follows the scroll softly. After a jump to another chapter it is there at once.
-      place = place < 0 || Math.abs(goal - place) > 1.6 ? goal : place + (goal - place) * (1 - Math.exp(-step * 7));
+      place = place < 0 || Math.abs(goal - place) > 1.6 ? goal : nearer(place, goal, 7, step);
       if (Math.abs(goal - place) < 0.0004) place = goal;
       world.progress = orders.flight.current;
       if (!asked && (world.progress > 0.2 || place > 0)) void sendForNight(world);
@@ -85,7 +86,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       scrolled = y; heard = told();
       quiet = still ? quiet + step : 0;
       const alive = !orders.reading && (place === 0 && world.progress < 0.95 || place > 3.95);
-      pace += ((alive || quiet < QUIET ? 1 : 0) - pace) * (1 - Math.exp(-step * (quiet < QUIET ? 6 : 1.2)));
+      pace = nearer(pace, alive || quiet < QUIET ? 1 : 0, quiet < QUIET ? 6 : 1.2, step);
       if (pace < 0.02 && quiet > QUIET) { world.rest(); return; }
       clock += step * pace;
 
@@ -111,7 +112,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       world.mood = orders.mood;
       world.chest = orders.chest;
       const lit = orders.reading ? 1 : 0;
-      world.reading = Math.abs(lit - world.reading) < 0.004 ? lit : world.reading + (lit - world.reading) * (1 - Math.exp(-step * 7));
+      world.reading = Math.abs(lit - world.reading) < 0.004 ? lit : nearer(world.reading, lit, 7, step);
       const harbour = world.night()?.harbour;
       if (harbour && orders.ships.length) { if (fleet !== orders.ships) { fleet = orders.ships; harbour.load(fleet); } harbour.choose(orders.chosen); }
       world.render(clock);

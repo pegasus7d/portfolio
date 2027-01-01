@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Choices from "@/components/ui/Choices";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { useTimer } from "@/hooks/useTimer";
@@ -96,11 +97,7 @@ export default function Compile() {
     >
       <div className="demo-bar">
         <p className="demo-hint" aria-live="polite">{SAY[phase]}</p>
-        <div className="demo-tabs" role="group" aria-label="Example sentence">
-          {PLANS.map((p, i) => (
-            <button key={p.name} type="button" aria-pressed={i === which} onClick={() => pick(i)}>{p.name}</button>
-          ))}
-        </div>
+        <Choices className="choices-tray demo-tabs" label="Example sentence" names={PLANS.map((p) => p.name)} at={which} onPick={pick} />
       </div>
 
       <p className="cp-sentence">

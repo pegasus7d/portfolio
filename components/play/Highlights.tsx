@@ -49,8 +49,10 @@ export default function Highlights({ stage }: { stage: RefObject<HTMLDivElement 
           <div className="hl-words">
             <b>{h.value}</b>
             <span>{h.text}</span>
-            {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
-            <small><img src={h.where.logo} alt="" width={h.where.size[0]} height={h.where.size[1]} loading="lazy" /></small>
+            <small>
+              {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
+              <img src={h.where.logo} alt="" width={h.where.size[0]} height={h.where.size[1]} loading="lazy" />
+            </small>
           </div>
         </div>
       ))}

@@ -1,4 +1,5 @@
 import { itemAt, swap } from "@/lib/list";
+import { nearer, share } from "@/lib/smooth";
 
 /** A place on the water: x and z */
 type Point = [number, number];
@@ -13,7 +14,7 @@ const TOP = 15;
 /** Shortest gap between two centres when both move in a straight line over the same time */
 function gap(a0: Point, a1: Point, b0: Point, b1: Point) {
   const px = a0[0] - b0[0], pz = a0[1] - b0[1], vx = a1[0] - a0[0] - b1[0] + b0[0], vz = a1[1] - a0[1] - b1[1] + b0[1];
-  const s = vx * vx + vz * vz, t = s ? Math.max(0, Math.min(1, -(px * vx + pz * vz) / s)) : 0;
+  const s = vx * vx + vz * vz, t = s ? share(-(px * vx + pz * vz) / s) : 0;
   return Math.hypot(px + vx * t, pz + vz * t);
 }
 
@@ -128,6 +129,6 @@ export function sail(fleet: Vessel[], clock: number, dt: number) {
     const mid = (u: Point, v: Point): Point => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], m0 = mid(a, b), m1 = mid(b, c), g = 1 - f;
     const x = g * g * m0[0] + 2 * g * f * b[0] + f * f * m1[0];
     const z = g * g * m0[1] + 2 * g * f * b[1] + f * f * m1[1];
-    if (dt > 0) { const k = 1 - Math.exp(-dt * 6), nx = ship.x + (x - ship.x) * k, nz = ship.z + (z - ship.z) * k; ship.vx = (nx - ship.x) / dt; ship.vz = (nz - ship.z) / dt; ship.x = nx; ship.z = nz; }
+    if (dt > 0) { const nx = nearer(ship.x, x, 6, dt), nz = nearer(ship.z, z, 6, dt); ship.vx = (nx - ship.x) / dt; ship.vz = (nz - ship.z) / dt; ship.x = nx; ship.z = nz; }
   }
 }

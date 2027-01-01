@@ -1,4 +1,5 @@
 import type { Filled } from "./list";
+import { gently, onPage, scrollPageBy, scrollToPart } from "./scroll";
 
 /**
  * Single-page guided flow: section order, questions, and the pace of the guided trip.
@@ -43,13 +44,11 @@ export function dispatchJourney(detail: JourneyDetail) {
   );
 }
 
-export function scrollToSectionId(
-  id: JourneyStepId,
-  behavior: ScrollBehavior = "smooth",
-) {
+/** For a button that leads to a section. A link does this by itself. */
+export function scrollToSectionId(id: JourneyStepId) {
   const el = document.getElementById(id);
   if (!el) return;
-  el.scrollIntoView({ behavior, block: "start" });
+  scrollToPart(el, gently());
   // A link writes the address by itself, a button does not
   window.history.replaceState(window.history.state, "", `/${window.location.search}#${id}`);
   settleOn(id);
@@ -58,9 +57,9 @@ export function scrollToSectionId(
 /** How far a section is from where a jump puts it: below the menu bar, by scroll-padding-top in globals.css */
 const offBy = (el: Element) => el.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || "0");
 /** Where the page stands when a chapter has been reached. Links, the Next button and the trip all end here. */
-export function restOf(id: JourneyStepId) {
-  const el = document.getElementById(id), last = document.documentElement.scrollHeight - window.innerHeight;
-  return el ? Math.min(last, Math.max(0, window.scrollY + offBy(el))) : null;
+export function restOf(id: string) {
+  const el = document.getElementById(id);
+  return el ? onPage(window.scrollY + offBy(el)) : null;
 }
 
 /** The chapter the reader is in: the last one whose top is above the middle of the screen */
@@ -79,37 +78,47 @@ export const isSettling = () => settling !== null;
 
 /**
  * Demos above a section load late and push it down. For a few seconds after a jump, keep
- * the section where it was asked for, until the page is still or the visitor takes over.
+ * the section where it was asked for, until the page is still or the visitor takes over. A screen reader, the search
+ * of the browser or a dragged scrollbar can move the page without a wheel, a touch or a key. That shows in another way:
+ * the page has arrived, then it moves, and the section has not.
  * With `past` it is not a jump but a return: the page goes at once to that many pixels past the beginning of the section.
  */
 export function settleOn(id: string, past?: number) {
   settling?.();
   if (!document.getElementById(id)) return;
   const back = past !== undefined, root = document.documentElement;
-  let quiet: ReturnType<typeof setTimeout> | undefined;
+  let quiet: ReturnType<typeof setTimeout> | undefined, arrived: number | undefined;
   const fix = () => {
     // Asked again each time: a placeholder may have been replaced by the real section
     const el = document.getElementById(id), off = el ? offBy(el) + (past ?? 0) : 0;
-    if (Math.abs(off) > (back ? 1 : 4)) window.scrollBy({ top: off, behavior: "instant" });
+    if (Math.abs(off) > (back ? 1 : 4)) scrollPageBy(off);
   };
   // Wait for a smooth scroll to finish before correcting it. A return does not glide: the browser may still go to the
   // section in the address by itself, and that is put right before anyone sees it.
   const later = () => { if (back) { fix(); return; } clearTimeout(quiet); quiet = setTimeout(fix, 160); };
+  const moved = () => {
+    const rest = restOf(id);
+    if (!back && rest !== null) {
+      if (Math.abs(window.scrollY - rest) <= 4) arrived = rest;
+      else if (arrived !== undefined && Math.abs(rest - arrived) < 1) { stop(); return; }
+    }
+    later();
+  };
   if (back) root.style.scrollBehavior = "auto";
   const grown = new ResizeObserver(later);
   // popstate: Back, on the same page. Then this jump is over
   const taken = ["wheel", "touchstart", "pointerdown", "keydown", "popstate"] as const;
   const stop = () => {
     clearTimeout(quiet); clearTimeout(end); grown.disconnect();
-    window.removeEventListener("scroll", later);
+    window.removeEventListener("scroll", moved);
     taken.forEach((t) => window.removeEventListener(t, stop));
     if (back) root.style.scrollBehavior = "";
     settling = null;
   };
   const end = setTimeout(stop, 4000);
   settling = stop;
-  if (back) fix();
+  if (back) fix(); else moved();
   grown.observe(document.body);
-  window.addEventListener("scroll", later, { passive: true });
+  window.addEventListener("scroll", moved, { passive: true });
   taken.forEach((t) => window.addEventListener(t, stop, { passive: true }));
 }

@@ -8,6 +8,7 @@ import { wantsCalm } from "@/lib/motion";
 import { onTrip } from "@/components/journey/trip";
 import { tell } from "@/components/world/orders";
 import { useReading } from "@/components/world/useWorldMode";
+import Choices from "@/components/ui/Choices";
 import Safe from "@/components/ui/Safe";
 import { isLight } from "@/lib/light";
 import type { ProjectMeta } from "@/lib/types";
@@ -54,12 +55,13 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
       {children}
       <i data-view="" aria-hidden="true" />
       </div>
-      <div className="sw-tabs" role="group" aria-label="My three best projects">
-        {list.map((p, i) => <button key={p.slug} type="button" aria-pressed={i === at} onClick={() => { setPlaying(false); setAt(i); }}><span>{p.title}</span><i aria-hidden="true" /></button>)}
-        <button type="button" className="sw-pause" onClick={() => setPlaying(!playing)} aria-label={playing ? "Stop turning" : "Turn by itself"}>
+      <Choices
+        className="sw-tabs" label="My three best projects" names={list.map((p) => p.title)} at={at} onPick={(i) => { setPlaying(false); setAt(i); }}
+        draw={(title) => <><span>{title}</span><i aria-hidden="true" /></>}
+        after={<button type="button" className="sw-pause" onClick={() => setPlaying(!playing)} aria-label={playing ? "Stop turning" : "Turn by itself"}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{playing ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5v11l9.5-5.5z" />}</svg>
-        </button>
-      </div>
+        </button>}
+      />
       {/* Someone who reaches in with the keyboard is reading: the box must not change under them */}
       <article className="box" data-rest="" onFocus={() => setPlaying(false)}>
         <Lit fit={at} />

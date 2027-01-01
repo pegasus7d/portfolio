@@ -1,4 +1,5 @@
 import { itemAt } from "@/lib/list";
+import { share } from "@/lib/smooth";
 import { CHAPTERS, SCROLL_SPY_IDS, dispatchJourney, isSettling, placeNow, settleOn } from "@/lib/journey";
 import type { JourneyStepId, Place } from "@/lib/journey";
 import { holdPlace } from "./hold";
@@ -29,7 +30,7 @@ export function followReader() {
   function update() {
     const scrollable = document.documentElement.scrollHeight - window.innerHeight;
     const progress =
-      scrollable <= 0 ? 1 : Math.min(1, Math.max(0, window.scrollY / scrollable));
+      scrollable <= 0 ? 1 : share(window.scrollY / scrollable);
 
     let activeId: JourneyStepId = CHAPTERS[0].id;
     if (progress > 0.995) {

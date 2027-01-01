@@ -2,6 +2,7 @@ import { BoxGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, MathU
 import type { BufferGeometry, Texture } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { itemAt } from "@/lib/list";
+import { share } from "@/lib/smooth";
 import { shipyard } from "@/components/harbour/ship";
 import { buildHarbour } from "@/components/harbour/harbour";
 import { buildCottage } from "./island";
@@ -27,7 +28,7 @@ function rock(u: Shared, wide: number, high: number, seed: number, detail = 10, 
     const k = 1 + 0.16 * Math.sin(v.x * 5 + seed) * Math.sin(v.z * 4.3 + seed) + 0.09 * Math.sin(v.x * 11 + v.y * 9) * Math.sin(v.z * 12 + seed)
       + (detail > 10 ? 0.16 * (ridged(v.x * 2.2 + seed, v.y * 3.4, v.z * 2.2, 3) - 0.5) : 0);
     // Flat on top, so something can stand there, and `foot` times as wide near the water
-    const spread = foot + (1 - foot) * Math.max(0, Math.min(1, v.y * 1.5)) ** 0.7;
+    const spread = foot + (1 - foot) * share(v.y * 1.5) ** 0.7;
     p.setXYZ(i, v.x * wide * k * spread, Math.min(v.y * high * k * 1.5, high + 0.12 * Math.sin(v.x * 9) * Math.sin(v.z * 8) * Math.min(1, 6 / detail)), v.z * wide * 0.8 * k * spread);
   }
   g.computeVertexNormals();

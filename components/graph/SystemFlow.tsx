@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { itemAt } from "@/lib/list";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { orders, tell } from "@/components/world/orders";
+import Choices from "@/components/ui/Choices";
 import Lit from "@/components/world/Lit";
 import { useWhileInView } from "@/hooks/useInView";
 import { useTurn } from "@/hooks/useTurn";
@@ -77,9 +78,7 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
       {children}
       <i data-view="" aria-hidden="true" />
       </div>
-      <div className="fl-tabs" role="group" aria-label="Pick a system">
-        {SYSTEMS.map((s, i) => <button key={s.slug} type="button" aria-pressed={i === which} onClick={() => pick(i)}>{s.name}</button>)}
-      </div>
+      <Choices className="choices-press fl-tabs" label="Pick a system" names={SYSTEMS.map((s) => s.name)} at={which} onPick={pick} />
       <div ref={box} className="fl-card" data-rest="">
       <div className="fl-sky box" data-mood={beat?.mood} style={{ "--at": at }}>
         <Lit />
@@ -93,8 +92,10 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
                 <span className="fl-icon">
                   {stop.glyph
                     ? <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={PATHS[stop.glyph]} /></svg>
-                    // eslint-disable-next-line @next/next/no-img-element -- small local logo
-                    : stop.logos?.map(([file, label]) => <img key={file} src={`/icons/${file}.svg`} alt={label} width={28} height={28} loading="lazy" />)}
+                    : stop.logos?.map(([file, label]) => (
+                      // eslint-disable-next-line @next/next/no-img-element -- small local logo
+                      <img key={file} src={`/icons/${file}.svg`} alt={label} width={28} height={28} loading="lazy" />
+                    ))}
                 </span>
                 <span className="fl-name"><b>{stop.name}</b><small>{stop.note}</small></span>
                 {stop.name === "Queue" && <span className="fl-count">{beat?.waiting ?? 0} waiting</span>}

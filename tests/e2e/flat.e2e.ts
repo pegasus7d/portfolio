@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, slowFrames, test } from "./site";
+import { bringUp, expect, jumpTo, playUntil, slowFrames, test } from "./site";
 
 /** The plain lighthouse that weak devices get. When it cannot be drawn either, the night sky of the page is enough. */
 // by class: a picture without words
@@ -94,3 +94,52 @@ test.describe("in Safari, which never says when it is idle", () => {
     await expect(drawing(page), "The picture of a page that is gone is still being drawn. See lib/idle.ts.").toHaveCount(0);
   });
 });
+
+/** How tall every section of the home page is */
+const heights = (page: Page) => page.locator("main section[id]").evaluateAll((all) => Object.fromEntries(all.map((el) => [el.id, el instanceof HTMLElement ? el.offsetHeight : 0])));
+for (const width of [320, 390, 768]) {
+  test.describe(`a screen ${width} wide`, () => {
+    test.use({ viewport: { width, height: 844 } });
+    test("no section changes its height when the scripts arrive late", async ({ page }) => {
+      let arrive = () => {};
+      const late = new Promise<void>((done) => { arrive = done; });
+      await page.route("**/_next/static/**/*.js*", async (route) => { await late; await route.continue(); });
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await page.evaluate(() => document.fonts.ready);
+      const before = await heights(page);
+      arrive();
+      // by class: the harbour shows its list only after React has it, and then the page is the plain one for good
+      await expect(page.locator(".world")).toHaveAttribute("data-world", "flat");
+      await expect.poll(() => page.locator("main").evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactFiber$")))).toBe(true);
+      await page.evaluate(async () => { for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame); });
+      expect(await heights(page), "The page moves under someone who already reads it. Decide before the first paint what this visitor gets, see OneWorld.tsx.").toEqual(before);
+    });
+    test("a visitor who comes from another page sees only the plain page", async ({ page }) => {
+      await page.goto("/blog");
+      // Written down in every frame, so one that is seen for a moment only counts too
+      const seen = page.evaluate(async () => {
+        const all: number[] = [];
+        while (all.length < 30) {
+          const part = document.getElementById("projects");
+          if (part) all.push(part.offsetHeight);
+          await new Promise(requestAnimationFrame);
+        }
+        return [...new Set(all)];
+      });
+      await page.locator("header").getByRole("link", { name: /^Debayan/ }).click();
+      expect(await seen, "The page shrinks after it was shown. See the first effect in components/world/OneWorld.tsx.").toHaveLength(1);
+    });
+    test("the page below the map stays where it is while the demo in the card plays", async ({ page }) => {
+      await page.clock.install();
+      await page.goto("/");
+      await jumpTo(page, "#about");
+      // The boat would sail on before the demo has played to its end
+      await page.getByRole("button", { name: /^IIT/ }).click();
+      await bringUp(page.getByRole("slider", { name: "Month" }));
+      const about = page.locator("#about"), tall = () => about.evaluate((el: HTMLElement) => el.offsetHeight), before = await tall(), seen = new Set<number>();
+      let worked = false;
+      await playUntil(page, 15, async () => { seen.add(await tall()); worked ||= await about.getByText(/working at OneLot/).isVisible(); return worked && about.getByText(/^Two internships during/).isVisible(); }, "The demo of the years never played, so this test saw nothing.");
+      expect([...seen], "The sentence below the demo needs more or fewer lines, and everything below goes up and down with it. See Years in components/play/JobDemos.tsx.").toEqual([before]);
+    });
+  });
+}

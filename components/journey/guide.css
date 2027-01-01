@@ -7,8 +7,9 @@
 /* by hand: a harbour nobody has reached yet */
 .gu-stop { position: absolute; left: calc(var(--i) / (var(--n) - 1) * 100%); top: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #45557a; transition: background-color var(--time-normal) ease; } .gu-stop[data-past] { background: var(--gold); }
 /* Moved as a whole strip, so the browser never has to lay anything out again */
+.gu-boat { position: absolute; left: 0; top: -21px; width: 100%; transform: translateX(calc(var(--at, 0) / (var(--n) - 1) * 100%)); }
 /* by hand: half of the boat's 32px, so its middle marks the place */
-.gu-boat { position: absolute; left: 0; top: -21px; width: 100%; transform: translateX(calc(var(--at, 0) / (var(--n) - 1) * 100%)); } .gu-boat svg { display: block; margin-left: -16px; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gold) 60%, transparent)); animation: gu-bob 2.6s ease-in-out infinite; } @keyframes gu-bob { 50% { transform: translateY(-2px) rotate(-3deg); } }
+.gu-boat svg { display: block; margin-left: -16px; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gold) 60%, transparent)); animation: gu-bob 2.6s ease-in-out infinite; } @keyframes gu-bob { 50% { transform: translateY(-2px) rotate(-3deg); } }
 .gu button { cursor: pointer; transition: transform var(--time-fast) var(--ease-out-strong); } .gu button:active { transform: scale(.97); } .gu button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .gu-trip { position: relative; display: flex; align-items: center; gap: var(--spacing-2); flex: none; min-height: 48px; padding: 0 var(--spacing-6) 0 var(--spacing-4); border-radius: var(--radius-full); overflow: hidden; background: var(--gold-wash); color: var(--gold); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); } .gu-trip > * { position: relative; } .gu-trip em { font-style: normal; }
 /* The button fills while nobody has touched anything, then the trip begins */
@@ -37,8 +38,9 @@ body:has(.gu) footer { padding-bottom: var(--spacing-24); } body:has(.gu) .sb-hu
 /* The keyboard: what it reaches is never left behind the bar */
 /* by hand: the bar with its boat */
 html:has(.gu) { scroll-padding-bottom: 104px; }
+@media (min-width: 1024px) and (min-height: 500px) and (max-height: 699px) {
 /* by hand: the same bar in a low, wide window */
-@media (min-width: 1024px) and (min-height: 500px) and (max-height: 699px) { html:has(.gu) { scroll-padding-bottom: 84px; } }
+html:has(.gu) { scroll-padding-bottom: 84px; } }
 @media (max-height: 499px) and (max-width: 1023px) and (orientation: landscape) { body:has(.gu) footer { padding-bottom: var(--spacing-4); } html:has(.gu) { scroll-padding-bottom: var(--spacing-4); } }
 @media (prefers-reduced-motion: reduce) { .gu * { animation: none !important; transition: none !important; } }
 @media print { .gu { display: none; } }

@@ -1,5 +1,5 @@
 /* Three projects on one stage */
-.sw-tabs { display: flex; gap: var(--spacing-2); margin-bottom: var(--spacing-4); } .sw-tabs button { position: relative; min-height: 48px; padding: 0 var(--spacing-6); border-radius: var(--radius-full); overflow: hidden; background: var(--fill); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); cursor: pointer; transition: color var(--time-fast) ease; } .sw-tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .sw-tabs span { position: relative; z-index: 1; } .sw-tabs button[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); }
+.sw-tabs { margin-bottom: var(--spacing-4); } .sw-tabs button { position: relative; overflow: hidden; transition: color var(--time-fast) ease; } .sw-tabs span { position: relative; z-index: 1; }
 /* The chosen tab empties as its time runs out */
 .sw-tabs i { position: absolute; inset: 0; background: color-mix(in srgb, var(--gold) 85%, var(--gold-ink)); transform: scaleX(0); transform-origin: 0 50%; } .sw[data-running] .sw-tabs [aria-pressed="true"] i { animation: sw-time 8s linear forwards; } [data-trip-on] .sw[data-running] .sw-tabs [aria-pressed="true"] i { animation-duration: 4.4s; } @keyframes sw-time { to { transform: none; } }
 .sw-tabs .sw-pause { display: grid; place-items: center; flex: none; width: 48px; margin-left: auto; padding: 0; color: var(--gold); }
@@ -10,5 +10,5 @@
 /* With the colours of the device its gold would cover the words on the chosen tab */
 @media (forced-colors: active) { .sw-tabs i { display: none; } }
 /* Everything else is one tap away */
-.more-work { margin-top: var(--spacing-6); } .more-work > summary { display: flex; align-items: center; gap: var(--spacing-2); width: fit-content; min-height: 48px; padding: 0 var(--spacing-6); border-radius: var(--radius-full); box-shadow: var(--shadow-edge-gold); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-semibold); color: var(--gold); list-style: none; cursor: pointer; } .more-work > summary::-webkit-details-marker { display: none; } .more-work > summary::before { content: "+"; font-size: var(--text-xl); line-height: var(--text-xl--line-height); } .more-work[open] > summary::before { content: "\2013"; } .more-work > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .more-work + .more-work { margin-top: var(--spacing-2); }
+.more-work { margin-top: var(--spacing-6); } .more-work + .more-work { margin-top: var(--spacing-2); }
 @media (prefers-reduced-motion: reduce) { .sw article, .sw-tabs i { animation: none !important; } }

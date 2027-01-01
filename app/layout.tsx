@@ -6,7 +6,6 @@ import Footer from "@/components/layout/Footer";
 import Guide from "@/components/journey/Guide";
 import Resume from "@/components/resume/Resume";
 import Safe from "@/components/ui/Safe";
-import MotionProvider from "@/components/ui/MotionProvider";
 import { DevAnnotations } from "@/components/DevAnnotations";
 import "./globals.css";
 
@@ -59,7 +58,6 @@ export default function RootLayout({
         <a href="#main-content" className="skip-to-content">
           Skip to content
         </a>
-        <MotionProvider>
         <Navbar />
         <main id="main-content" className="min-w-0 max-w-full overflow-x-clip pt-16">
           {children}
@@ -67,7 +65,6 @@ export default function RootLayout({
         <Safe><Guide /></Safe>
         <Footer />
         <Safe><Resume /></Safe>
-        </MotionProvider>
         <DevAnnotations />
       </body>
     </html>

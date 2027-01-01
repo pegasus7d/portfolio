@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   experimental: {
     // Styles travel inside the page, so a slow phone does not make a round trip for each file
     inlineCss: true,
-    optimizePackageImports: ["lucide-react", "framer-motion"],
+    optimizePackageImports: ["lucide-react"],
   },
 };
 

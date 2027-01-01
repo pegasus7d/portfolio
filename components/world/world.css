@@ -15,7 +15,7 @@ body:has(.world:not([data-world="flat"])) .on-sea::before { content: ""; positio
 body:has(.world:not([data-world="flat"])) :is(#about, #projects, #skills, #graph) { --text-muted: var(--text-soft); text-shadow: 0 1px 12px color-mix(in srgb, var(--bg) 85%, transparent); }
 body:has(.world:not([data-world="flat"])) :is(.box, .demo, .sw-tabs, .hb-roles, .fl-tabs, .fl-do button) { text-shadow: none; }
 body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) button:not([aria-pressed="true"]) { background: var(--glass-chip); box-shadow: var(--shadow-chip); }
-body:has(.world:not([data-world="flat"])) :is(.more-work > summary, .hb-more > summary, .fl-twist:not([data-next])) { background: var(--glass-chip); }
+body:has(.world:not([data-world="flat"])) :is(.fold > summary, .fl-twist:not([data-next])) { background: var(--glass-chip); }
 
 /* A title has room for a wide one. Never far down or up beside other words: it would lie on top of them. */
 body:has(.world:not([data-world="flat"])) header.on-sea::before { inset: -56px -112px -16px; }
@@ -30,5 +30,6 @@ body:has(#contact) { position: relative; }
 body:has(#contact) footer { --text-soft: var(--paper-ink); --text-primary: var(--paper-ink); position: absolute; inset: auto 0 0; padding-top: var(--spacing-14); background: linear-gradient(transparent, rgba(255, 222, 196, .5) 40px, rgba(255, 222, 196, .82) 84px); }
 /* by hand: the height of the footer, which lies on the end of this section. With the world, scene.css makes this room */
 #contact { padding-bottom: 256px; }
+@media (max-width: 639px) {
 /* by hand: on a phone its words stand below each other */
-@media (max-width: 639px) { #contact { padding-bottom: 304px; } }
+#contact { padding-bottom: 304px; } }

@@ -1,4 +1,5 @@
 import { wantsCalm } from "@/lib/motion";
+import { share } from "@/lib/smooth";
 import { FRAGMENT, VERTEX } from "./shader";
 
 /** Seconds for the lamp to turn once; two beams, so one crosses every half turn */
@@ -77,7 +78,7 @@ export function startFlat(canvas: HTMLCanvasElement, host: HTMLElement, dawn: nu
     mouse.y += (mouse.ty - mouse.y) * 0.05;
     gl.uniform1f(u.time, time + 40);
     gl.uniform1f(u.angle, angle);
-    gl.uniform1f(u.scroll, Math.min(1, Math.max(0, -box.top / box.height)));
+    gl.uniform1f(u.scroll, share(-box.top / box.height));
     gl.uniform2f(u.mouse, mouse.x, mouse.y);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // Where the nearer beam crosses the frame, for text to catch

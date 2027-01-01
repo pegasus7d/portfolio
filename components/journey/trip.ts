@@ -2,6 +2,8 @@ import { itemAt } from "@/lib/list";
 import { holds } from "@/lib/invariant";
 import { CHAPTERS, restOf } from "@/lib/journey";
 import type { JourneyStepId } from "@/lib/journey";
+import { scrollPageTo } from "@/lib/scroll";
+import { nearer, share, slowEnds } from "@/lib/smooth";
 import { FIRST_WORDS, READ, RESULTS, middleOf } from "@/components/lighthouse/results";
 
 /** Set on <html> while the trip runs, so parts that play by themselves can keep pace */
@@ -10,7 +12,6 @@ export const onTrip = () => document.documentElement.hasAttribute(ON_TRIP);
 
 /** The part of the screen that decides which chapter you are in */
 const LINE = 0.45;
-const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 const top = (id: JourneyStepId) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity;
 
 /** Where along the chapters the reader is: 2.5 is half way from the third to the fourth */
@@ -80,21 +81,21 @@ export function startTrip(onEnd: () => void) {
     if (moving) {
       // A longer way takes a little longer, so the world behind has time to sail there
       const k = Math.min(1, t / Math.min(3, Math.max(1.6, Math.abs(to - from) / window.innerHeight)));
-      own = from + (to - from) * ease(k);
+      own = from + (to - from) * slowEnds(k);
       if (k === 1) { moving = false; began = now; }
     } else if (i === 0) {
       // The opening is a flight through its own scenes. It sets off at once; the time to read comes from going slowly.
       const flight = document.getElementById(chapter.id), way = flight ? flight.offsetHeight - window.innerHeight : 0, at = way > 0 ? own / way : 1;
-      speed += (pace(at) - speed) * (1 - Math.exp(-step * 9));
+      speed = nearer(speed, pace(at), 9, step);
       own += way * speed * step;
       if (at >= 1) next();
     } else {
       // The parts of a chapter play by themselves while we are there
-      const goal = to + toCard(chapter.id) * ease(Math.min(1, Math.max(0, (t - chapter.stay * 0.4) / 1.4)));
-      own += (goal - own) * (1 - Math.exp(-step * 8));
+      const goal = to + toCard(chapter.id) * slowEnds(share((t - chapter.stay * 0.4) / 1.4));
+      own = nearer(own, goal, 8, step);
       if (t >= chapter.stay && !next()) return;
     }
-    window.scrollTo({ top: own, behavior: "instant" });
+    scrollPageTo(own);
     frame = requestAnimationFrame(tick);
   };
   document.documentElement.setAttribute(ON_TRIP, "");

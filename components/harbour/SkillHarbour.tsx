@@ -5,12 +5,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { tell } from "@/components/world/orders";
 import { useWorldMode } from "@/components/world/useWorldMode";
+import { itemAt } from "@/lib/list";
+import Choices from "@/components/ui/Choices";
 import Lit from "@/components/world/Lit";
 import { useTurn } from "@/hooks/useTurn";
 import { FACES, ROLES, SHORT, hasWhy, why } from "./cargo";
 import { openPier } from "./pier";
 import "@/components/world/boxes.css";
 import "@/components/play/play.css";
+import "@/components/ui/fold.css";
 import "@/components/world/world.css";
 import "@/components/world/scene.css";
 import "./harbour.css";
@@ -58,6 +61,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
   const card = (s: (typeof fleet)[number]) => {
     const place = s.crates.length ? matches.indexOf(s) + 1 : 0;
     return (
+      // own look: the name over a ship at sea
       <button key={s.slug} type="button" data-ship={s.slug} data-place={place || undefined} data-low={place > 3 || undefined} aria-pressed={ship?.slug === s.slug} disabled={!place} style={{ order: s.rank }} onClick={() => setAsked(s.slug)}>
         {place > 0 && <i aria-hidden="true">{place}</i>}<b>{s.title}</b>{place > 0 && <span>{s.crates.length} of {picks.length}</span>}
       </button>
@@ -68,10 +72,11 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
     <div className="hb" data-trip>
       <div className="scene">
       {children}
-      <div className="hb-roles" role="group" aria-label="What are you hiring for?">
-        <span className="on-sea">I need someone for</span>
-        {ROLES.map((r) => <button key={r.name} type="button" aria-pressed={r.needs.length === picks.length && r.needs.every((n) => picks.includes(n))} onClick={() => { setAsked(null); setPicks(r.needs); }}>{r.name}</button>)}
-      </div>
+      <Choices
+        className="choices-press hb-roles" label="What are you hiring for?" names={ROLES.map((r) => r.name)} before={<span className="on-sea">I need someone for</span>}
+        at={ROLES.findIndex((r) => r.needs.length === picks.length && r.needs.every((n) => picks.includes(n)))}
+        onPick={(i) => { setAsked(null); setPicks(itemAt(ROLES, i).needs); }}
+      />
 
       <div className="hb-stage" ref={stage} data-mode={mode} data-stage="" data-view="">
         <div className="hb-names" role="group" aria-label="Projects, best match first">{projects.flatMap((p) => fleet.filter((s) => s.slug === p.slug)).map(card)}</div>
@@ -88,17 +93,19 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
           <ul>
             {best.crates.map((skill) => (
               <li key={skill}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
-                <i aria-hidden="true">{FACES[skill] ? <img src={`/icons/${FACES[skill]}.svg`} alt="" width={24} height={24} loading="lazy" /> : (SHORT[skill] ?? skill.slice(0, 3))}</i>
+                <i aria-hidden="true">{FACES[skill] ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- small local logo
+                  <img src={`/icons/${FACES[skill]}.svg`} alt="" width={24} height={24} loading="lazy" />
+                ) : (SHORT[skill] ?? skill.slice(0, 3))}</i>
                 <p><b>{skill}</b>{why(best.slug, skill)}</p>
               </li>
             ))}
           </ul>
-          {missing.length > 0 && <p className="hb-miss">Not in this one: {missing.map((s) => { const other = shown.fleet.find((m) => m.slug !== best.slug && m.crates.includes(s)); return other ? `${s} (see ${other.title})` : s; }).join(", ")}.</p>}
+          {missing.length > 0 && <p className="hb-miss">{"Not in this one: "}{missing.map((s) => { const other = shown.fleet.find((m) => m.slug !== best.slug && m.crates.includes(s)); return other ? `${s} (see ${other.title})` : s; }).join(", ")}.</p>}
         </> : <p className="hb-none">{shown.picks.length ? "No project on this site used those yet." : "Pick a skill below to bring a ship in."}</p>}</div>
       </div>
 
-      <details className="hb-more">
+      <details className="fold hb-more">
         <summary>Need something else? Pick single skills</summary>
         <div className="hb-picks">
           {groups.map((g) => (

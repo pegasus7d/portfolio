@@ -8,6 +8,7 @@ import ProjectCard from "@/components/projects/ProjectCard";
 import Safe from "@/components/ui/Safe";
 import { useInView } from "@/hooks/useInView";
 import type { ProjectMeta } from "@/lib/types";
+import "@/components/ui/fold.css";
 
 // Folded away, so it loads when a reader comes near it and is ready before they can open it
 const Playground = dynamic(() => import("@/components/play/Playground"), { ssr: false });
@@ -23,7 +24,7 @@ export default function Projects({ projects }: ProjectsSectionProps) {
     <SectionWrapper id="projects">
       <Showcase projects={projects}><ChapterTitle id="projects">Three to remember. They turn by themselves, or pick one.</ChapterTitle></Showcase>
 
-      <details className="more-work">
+      <details className="fold more-work">
         <summary>See all {projects.length} projects</summary>
         <div className="mt-6 grid min-w-0 gap-6 md:grid-cols-2">
           {projects.map((project, i) => (
@@ -38,7 +39,7 @@ export default function Projects({ projects }: ProjectsSectionProps) {
           The AI Video Studio film is real. The other pictures are illustrations, not screenshots.
         </p>
       </details>
-      <details className="more-work" ref={demos}>
+      <details className="fold more-work" ref={demos}>
         <summary>Play with all nine demos here</summary>
         {nearDemos && <Safe say="The demos did not load"><Playground /></Safe>}
       </details>

@@ -10,8 +10,9 @@ import { openSheet } from "./sheet";
 import "./resume.css";
 
 /** Bold words sit between ** marks */
-// never changes: the words of the resume
-const Marked = ({ text }: { text: string }) => text.split("**").map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
+const Marked = ({ text }: { text: string }) =>
+  // never changes: the words of the resume
+  text.split("**").map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
 
 const outside = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
