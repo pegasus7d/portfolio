@@ -13,11 +13,7 @@ export default function SectionWrapper({ id, children, className = "" }: Section
   const ref = useEntrance<HTMLElement>();
 
   return (
-    <section
-      ref={ref}
-      id={id}
-      className={`mx-auto w-full min-w-0 max-w-5xl px-4 sm:px-6 py-14 sm:py-16 md:py-20 ${className}`}
-    >
+    <section ref={ref} id={id} className={`page section ${className}`.trim()}>
       {children}
     </section>
   );

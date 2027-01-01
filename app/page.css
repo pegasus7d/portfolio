@@ -1,0 +1,80 @@
+/* What every page is made of */
+
+/* As wide as a page may be, in the middle of the screen */
+.page {
+  width: 100%;
+  min-width: 0;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-inline: var(--spacing-6);
+}
+/* One chapter of the home page */
+.section {
+  padding-block: var(--spacing-20);
+}
+@media (max-width: 767px) {
+  .section {
+    padding-block: var(--spacing-16);
+  }
+}
+@media (max-width: 639px) {
+  .page {
+    padding-inline: var(--spacing-4);
+  }
+  .section {
+    padding-block: var(--spacing-14);
+  }
+}
+
+/* A page of its own, such as the blog: room above and below everything */
+.page-room {
+  padding-block: var(--spacing-6) var(--spacing-32);
+}
+.page-title {
+  font-size: var(--text-5xl);
+  line-height: var(--text-5xl--line-height);
+  letter-spacing: var(--text-5xl--letter-spacing);
+  font-weight: var(--font-weight-bold);
+}
+@media (max-width: 767px) {
+  .page-room {
+    padding-bottom: var(--spacing-24);
+  }
+}
+@media (max-width: 639px) {
+  .page-room {
+    padding-bottom: var(--spacing-20);
+  }
+  .page-title {
+    font-size: var(--text-4xl);
+    line-height: var(--text-4xl--line-height);
+    letter-spacing: var(--text-4xl--letter-spacing);
+  }
+}
+/* The small words on a page: what it was built with, or what it is about */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-4);
+}
+.tags > span {
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  color: var(--text-muted);
+}
+
+/* Only for a screen reader */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

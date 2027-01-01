@@ -68,7 +68,7 @@ export default function Playground() {
   const { ref: root, inView: near } = useInView<HTMLDivElement>({ rootMargin: "600px 0px" });
   const { slug, name, Play, hash = "" } = itemAt(DEMOS, at);
   return (
-    <div className="pg mt-10" ref={root}>
+    <div className="pg" ref={root}>
       <Choices className="pg-tabs" label="Choose a demo" names={DEMOS.map((d) => d.name)} at={at} onPick={setAt} />
       <div className="pg-stage">
         {near && (

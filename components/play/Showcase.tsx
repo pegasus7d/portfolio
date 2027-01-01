@@ -132,7 +132,7 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
                 <b>{p.value}</b>
                 {p.note}
               </p>
-              <Link href={`/projects/${p.slug}`} className="btn-primary self-start">
+              <Link href={`/projects/${p.slug}`} className="btn-primary">
                 Try it <span aria-hidden="true">&rarr;</span>
               </Link>
             </div>

@@ -3,6 +3,7 @@ import { Mail } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import { EMAIL, GITHUB, LINKEDIN, NAME } from "@/lib/address";
+import "./footer.css";
 
 const SOCIAL_LINKS: {
   label: string;
@@ -28,20 +29,15 @@ const SOCIAL_LINKS: {
 
 export default function Footer() {
   return (
-    <footer className="relative">
-      <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-col items-center gap-6 px-4 py-10 sm:flex-row sm:justify-between sm:px-6">
-        <div className="flex items-center gap-4">
-          <Link
-            href="/"
-            className="group flex items-center text-sm font-semibold text-[var(--text-soft)] transition-colors duration-fast hover:text-primary"
-          >
-            <span className="inline-block text-primary">Debayan.dev</span>
-          </Link>
-          <span className="text-xs text-fill-strong">/</span>
-          <p className="text-xs text-[var(--text-soft)]">{`© 2027 ${NAME}`}</p>
+    <footer className="footer">
+      <div className="page footer-row">
+        <div className="footer-name">
+          <Link href="/">Debayan.dev</Link>
+          <span>/</span>
+          <p>{`© 2027 ${NAME}`}</p>
         </div>
 
-        <ul className="flex items-center gap-1">
+        <ul className="footer-links">
           {SOCIAL_LINKS.map((link) => {
             const Icon = link.icon;
             return (
@@ -50,12 +46,9 @@ export default function Footer() {
                   href={link.href}
                   {...(link.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                   aria-label={link.label}
-                  className="group flex items-center gap-2 rounded-small px-4 py-2 text-[var(--text-soft)] transition-colors duration-fast hover:text-primary hover:bg-fill"
                 >
-                  <Icon size={14} className="shrink-0" />
-                  <span className="hidden text-xs transition-colors duration-normal group-hover:text-primary sm:inline">
-                    {link.label}
-                  </span>
+                  <Icon size={14} />
+                  <span>{link.label}</span>
                 </Link>
               </li>
             );
