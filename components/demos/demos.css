@@ -1,215 +1,217 @@
-/* Playable demos. One surface, one accent, 8-point spacing. */
-.demo {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-6);
-  padding: var(--spacing-6);
-  border-radius: var(--radius-stage);
-  isolation: isolate;
-  overflow: clip;
-  background: var(--pane);
-  box-shadow: var(--shadow-pane), var(--shadow-float);
-}
-@media (min-width: 768px) {
+@layer parts {
+  /* Playable demos. One surface, one accent, 8-point spacing. */
   .demo {
-    padding: var(--spacing-8);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+    padding: var(--spacing-6);
+    border-radius: var(--radius-stage);
+    isolation: isolate;
+    overflow: clip;
+    background: var(--pane);
+    box-shadow: var(--shadow-pane), var(--shadow-float);
   }
-}
-.demo-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-4);
-  min-height: 48px;
-}
-.demo-hint {
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-  font-weight: var(--font-weight-semibold);
-  max-width: 34rem;
-}
-.demo-count {
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.demo-foot {
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-  color: var(--text-muted);
-}
-.demo-tabs button {
-  padding: 0 var(--spacing-4);
-  color: var(--text-muted);
-}
-.demo button {
-  cursor: pointer;
-}
-.demo button:is(:disabled, [aria-disabled="true"]) {
-  opacity: 0.45;
-  cursor: default;
-}
-.demo button:focus-visible,
-.demo input:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-/* Judge */
-
-/* Compile */
-.demo:focus {
-  outline: none;
-}
-
-/* The smallest phones */
-@media (max-width: 359px) {
-  .demo {
-    padding: var(--spacing-4);
+  @media (min-width: 768px) {
+    .demo {
+      padding: var(--spacing-8);
+    }
   }
-}
-
-/* Play it for me */
-.gd-hand {
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  top: 0;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(80%, 60px);
-  transition:
-    transform var(--time-long) var(--ease-in-out-strong),
-    opacity var(--time-fast) ease;
-  filter: drop-shadow(0 4px 8px var(--shade));
-}
-.gd-hand[data-on] {
-  opacity: 1;
-}
-.gd-hand svg {
-  display: block;
-  width: 36px;
-  height: 36px;
-  /* by hand: the tip of the arrow lies on what it presses */
-  margin: -8px 0 0 -11px;
-  transition: transform var(--time-out) ease;
-}
-.gd-hand[data-press] svg {
-  transform: scale(0.8);
-}
-
-/* Play it for me: one bar above a demo, with a plain sentence for each step */
-.gd {
-  position: relative;
-}
-.gd-bar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-4);
-  min-height: 64px;
-  margin-bottom: var(--spacing-4);
-  padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-6);
-  border-radius: var(--radius-stage);
-  background: color-mix(in srgb, var(--gold) 8%, transparent);
-  box-shadow: var(--shadow-edge-gold-soft);
-  overflow: hidden;
-}
-.gd-bar p {
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-  color: var(--text-soft);
-}
-.gd-bar[data-on] p {
-  color: var(--text-primary);
-  font-weight: var(--font-weight-semibold);
-}
-.gd-bar p span {
-  display: block;
-  animation: gd-in var(--time-slow) var(--ease-out-strong);
-}
-.gd-bar b {
-  display: block;
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  font-weight: var(--font-weight-semibold);
-  color: var(--gold);
-}
-@keyframes gd-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+  .demo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    min-height: 48px;
   }
-}
-.gd-play {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  gap: var(--spacing-2);
-  min-height: 48px;
-  padding: 0 var(--spacing-6);
-  border-radius: var(--radius-full);
-  background: var(--gold);
-  color: var(--gold-ink);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition:
-    transform var(--time-fast) var(--ease-out-strong),
-    background-color var(--time-fast) ease;
-}
-.gd-play:active {
-  transform: scale(0.97);
-}
-.gd-play:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-@media (hover: hover) {
-  .gd-play:hover {
-    background: var(--gold-bright);
+  .demo-hint {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: var(--font-weight-semibold);
+    max-width: 34rem;
   }
-}
-.gd-steps {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: var(--gold);
-  transform-origin: 0 50%;
-  transition: transform var(--time-slow) var(--ease-out-strong);
-}
-/* While it plays, and after it has ended until somebody scrolls on */
-.gd-bar[data-on] {
-  position: sticky;
-  top: 80px;
-  z-index: var(--layer-bar);
-  background: var(--bg-elevated);
-}
-@media (max-width: 767px) {
-  .gd-bar {
-    gap: var(--spacing-3);
-    padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-4);
-    border-radius: var(--radius-card);
-  }
-  .gd-bar p {
+  .demo-count {
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .demo-foot {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--text-muted);
+  }
+  .demo-tabs button {
+    padding: 0 var(--spacing-4);
+    color: var(--text-muted);
+  }
+  .demo button {
+    cursor: pointer;
+  }
+  .demo button:is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .demo button:focus-visible,
+  .demo input:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Judge */
+
+  /* Compile */
+  .demo:focus {
+    outline: none;
+  }
+
+  /* The smallest phones */
+  @media (max-width: 359px) {
+    .demo {
+      padding: var(--spacing-4);
+    }
+  }
+
+  /* Play it for me */
+  .gd-hand {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(80%, 60px);
+    transition:
+      transform var(--time-long) var(--ease-in-out-strong),
+      opacity var(--time-fast) ease;
+    filter: drop-shadow(0 4px 8px var(--shade));
+  }
+  .gd-hand[data-on] {
+    opacity: 1;
+  }
+  .gd-hand svg {
+    display: block;
+    width: 36px;
+    height: 36px;
+    /* by hand: the tip of the arrow lies on what it presses */
+    margin: -8px 0 0 -11px;
+    transition: transform var(--time-out) ease;
+  }
+  .gd-hand[data-press] svg {
+    transform: scale(0.8);
+  }
+
+  /* Play it for me: one bar above a demo, with a plain sentence for each step */
+  .gd {
+    position: relative;
+  }
+  .gd-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    min-height: 64px;
+    margin-bottom: var(--spacing-4);
+    padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-6);
+    border-radius: var(--radius-stage);
+    background: color-mix(in srgb, var(--gold) 8%, transparent);
+    box-shadow: var(--shadow-edge-gold-soft);
+    overflow: hidden;
+  }
+  .gd-bar p {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    color: var(--text-soft);
+  }
+  .gd-bar[data-on] p {
+    color: var(--text-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+  .gd-bar p span {
+    display: block;
+    animation: gd-in var(--time-slow) var(--ease-out-strong);
+  }
+  .gd-bar b {
+    display: block;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+    color: var(--gold);
+  }
+  @keyframes gd-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
   }
   .gd-play {
-    padding: 0 var(--spacing-4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    gap: var(--spacing-2);
+    min-height: 48px;
+    padding: 0 var(--spacing-6);
+    border-radius: var(--radius-full);
+    background: var(--gold);
+    color: var(--gold-ink);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition:
+      transform var(--time-fast) var(--ease-out-strong),
+      background-color var(--time-fast) ease;
   }
-  .gd-bar[data-playing] .gd-play {
-    width: 48px;
-    padding: 0;
-    font-size: 0;
-    gap: 0;
+  .gd-play:active {
+    transform: scale(0.97);
+  }
+  .gd-play:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .gd-play:hover {
+      background: var(--gold-bright);
+    }
+  }
+  .gd-steps {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--gold);
+    transform-origin: 0 50%;
+    transition: transform var(--time-slow) var(--ease-out-strong);
+  }
+  /* While it plays, and after it has ended until somebody scrolls on */
+  .gd-bar[data-on] {
+    position: sticky;
+    top: 80px;
+    z-index: var(--layer-bar);
+    background: var(--bg-elevated);
+  }
+  @media (max-width: 767px) {
+    .gd-bar {
+      gap: var(--spacing-3);
+      padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-4);
+      border-radius: var(--radius-card);
+    }
+    .gd-bar p {
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+    }
+    .gd-play {
+      padding: 0 var(--spacing-4);
+    }
+    .gd-bar[data-playing] .gd-play {
+      width: 48px;
+      padding: 0;
+      font-size: 0;
+      gap: 0;
+    }
   }
 }

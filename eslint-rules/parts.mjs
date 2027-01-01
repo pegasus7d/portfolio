@@ -4,8 +4,11 @@ import ts from "typescript";
 import { ROOT } from "./imports.mjs";
 import { childrenOf, excused, isFunction, rule, say } from "./tree.mjs";
 
-const KINDS = ["packages", "@/ for other folders", "./ for this folder", "styles"];
-const kindOf = (name) => (name.endsWith(".css") ? 3 : name.startsWith("@/") ? 1 : name.startsWith(".") ? 2 : 0);
+const KINDS = ["the order of the layers", "packages", "@/ for other folders", "./ for this folder", "styles"];
+const kindOf = (name) => {
+  if (name === "./layers.css") return 0; // Before every other style, or the reset wins over our parts
+  return name.endsWith(".css") ? 4 : name.startsWith("@/") ? 2 : name.startsWith(".") ? 3 : 1;
+};
 /** The one way to write an import of our own: ./ for this folder and what lies in it, @/ for everything else */
 function pathFor(file, name) {
   if (!name.startsWith(".") && !name.startsWith("@/")) return name;

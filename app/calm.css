@@ -1,33 +1,32 @@
-/* What the device of a visitor asks for. It wins over every part, whatever state that part is in, so this is the one place for it */
+/* What the device of a visitor asks for. This file stands in no @layer, so it wins over every part, whatever state that part is in */
 
 /* Less motion. Nothing in these parts moves: demos, guide, chapters, systems, sentences, career.
    A part that fades softly keeps its fade: harbour and ideas lose only what follows a press, and the projects only what moves by itself */
-/* important: over every state of these parts */
 @media (prefers-reduced-motion: reduce) {
   :is(.gd, .gu, .ch, .fl, .st, .vy) *,
   .demo *::before {
-    animation: none !important;
-    transition: none !important;
+    animation: none;
+    transition: none;
   }
   :is(.hb, .id) * {
-    transition: none !important;
+    transition: none;
   }
   .sw article,
   .sw-tabs i {
-    animation: none !important;
+    animation: none;
   }
 }
 
-/* important: someone set the colours of their device, and those win over ours. Every button gets the same colours, so the chosen one keeps two of their own */
+/* Someone set the colours of their device, and those win over ours. Every button gets the same colours, so the chosen one keeps two of their own */
 @media (forced-colors: active) {
   button[aria-pressed="true"],
   [aria-current]:not([aria-current="false"]) {
     forced-color-adjust: none;
-    background: Highlight !important;
-    color: HighlightText !important;
+    background: Highlight;
+    color: HighlightText;
   }
   button[aria-pressed="true"] *,
   [aria-current]:not([aria-current="false"]) * {
-    color: inherit !important;
+    color: inherit;
   }
 }

@@ -1,42 +1,44 @@
-/* The looks of <Fold>. Gold: a golden line around what you press */
-.fold > summary {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-2);
-  width: fit-content;
-  min-height: 48px;
-  padding: 0 var(--spacing-6);
-  border-radius: var(--radius-full);
-  box-shadow: var(--shadow-edge-gold);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  font-weight: var(--font-weight-semibold);
-  color: var(--gold);
-  list-style: none;
-  cursor: pointer;
-}
-.fold > summary::-webkit-details-marker {
-  display: none;
-}
-.fold > summary::before {
-  content: "+";
-  font-size: var(--text-xl);
-  line-height: var(--text-xl--line-height);
-}
-.fold[open] > summary::before {
-  content: "\2013";
-}
-:where(.fold) > summary:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
+@layer parts {
+  /* The looks of <Fold>. Gold: a golden line around what you press */
+  .fold > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    width: fit-content;
+    min-height: 48px;
+    padding: 0 var(--spacing-6);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-edge-gold);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+    color: var(--gold);
+    list-style: none;
+    cursor: pointer;
+  }
+  .fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  .fold > summary::before {
+    content: "+";
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+  }
+  .fold[open] > summary::before {
+    content: "\2013";
+  }
+  :where(.fold) > summary:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
 
-/* Words: only a blue line, for a longer version of what stands above it */
-.fold-words > summary {
-  width: fit-content;
-  padding: var(--spacing-2) 0;
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--link);
-  cursor: pointer;
+  /* Words: only a blue line, for a longer version of what stands above it */
+  .fold-words > summary {
+    width: fit-content;
+    padding: var(--spacing-2) 0;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--link);
+    cursor: pointer;
+  }
 }

@@ -10,7 +10,7 @@ export const MISTAKES = [
   {
     name: "two career cards are visible at once",
     file: "components/world/boxes.css",
-    from: "opacity var(--time-fast) ease var(--time-out),\n    visibility 0s var(--time-out);\n}\n.box-one",
+    from: "opacity var(--time-fast) ease var(--time-out),\n      visibility 0s var(--time-out);\n  }\n  .box-one",
     to: "opacity var(--time-fast) ease, visibility 0s; }\n.box-one",
     test: "one content at a time in the box: career card",
   },
@@ -87,7 +87,7 @@ export const MISTAKES = [
   {
     name: "a white logo stands on white with the colours of the device",
     file: "components/play/voyage.css",
-    from: ".vy-mark img,\n  .vy-jobs img {\n    forced-color-adjust: none;\n  }",
+    from: ".vy-mark img,\n    .vy-jobs img {\n      forced-color-adjust: none;\n    }",
     to: "",
     test: "the chosen button looks different",
   },
@@ -136,14 +136,14 @@ export const MISTAKES = [
   {
     name: "the first view reaches under the bar",
     file: "components/world/scene.css",
-    from: "--bar-room: 104px;\n  --scene:",
+    from: "--bar-room: 104px;\n    --scene:",
     to: "--bar-room: 0px; --scene:",
     test: "a phone, 390x844",
   },
   {
     name: "the career card stands below its map again",
     file: "components/world/scene.css",
-    from: ".vy {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);",
+    from: ".vy {\n      display: grid;\n      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);",
     to: ".vy { display: grid; grid-template-columns: minmax(0, 1fr);",
     test: "a laptop, 1300x860",
   },
@@ -206,7 +206,7 @@ export const MISTAKES = [
   {
     name: "the list of ships gets its room late",
     file: "components/harbour/harbour.css",
-    from: 'body:has(.world[data-world="flat"]) .hb-stage {\n  height: auto;',
+    from: 'body:has(.world[data-world="flat"]) .hb-stage {\n    height: auto;',
     to: '.hb-stage[data-mode="list"] { height: auto;',
     test: "a screen 390 wide no section changes its height",
   },
@@ -271,12 +271,12 @@ export const MISTAKES = [
     file: "components/sections/contact.css",
     from: "bottom: 200px;",
     to: "bottom: 128px;",
-    test: "the sign on the chest leaves the links",
+    test: "the sign on the chest leaves the footer free",
   },
   {
     name: "a low window hides what a chapter shows",
     file: "components/world/scene.css",
-    from: "@media (min-width: 1024px) and (min-height: 500px) and (max-height: 699px) {\n      & .scene > header h2",
+    from: "@media (min-width: 1024px) and (min-height: 500px) and (max-height: 699px) {\n        & .scene > header h2",
     to: "@media (min-width: 1024px) and (min-height: 500px) and (max-height: 501px) {\n      & .scene > header h2",
     test: "a low window, 1024x600",
   },
@@ -612,7 +612,7 @@ export const MISTAKES = [
   {
     name: "printing repeats the first screen of the resume",
     file: "components/resume/resume.css",
-    from: "body:has(.rs[open]) > :not(.rs) {\n    display: none;\n  }",
+    from: "body:has(.rs[open]) > :not(.rs) {\n      display: none;\n    }",
     to: "",
     test: "printing with the resume open",
   },
@@ -633,7 +633,7 @@ export const MISTAKES = [
   {
     name: "the list of ships reads the places from the sea",
     file: "components/harbour/harbour.css",
-    from: "  transform: none;\n  visibility: visible;\n",
+    from: "    transform: none;\n    visibility: visible;\n",
     to: "",
     test: "the names of the ships leave their ships and stand below each other",
   },

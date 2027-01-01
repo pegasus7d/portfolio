@@ -178,6 +178,8 @@ const CASES = [
     "today",
   ],
   ["important-reason", "961456f", "components/play/voyage.css", "It stopped everything to stop four", "added", "today"],
+  ["important-reason", "b4d4dee", "app/calm.css", "The last seven", "added", "today"],
+  ["in-layer", "b4d4dee", "components/play/race.css", "Every style of ours, until the layer", "added", "today"],
   ["one-name", "fd8917a", "components/resume/chest.css", "The size of the chest, typed three times", "added", "today"],
 ];
 
@@ -194,9 +196,23 @@ const SMALL = [
   [
     "important-reason",
     "app/calm.css",
-    2,
-    "/* A box */\n.a { color: red !important; } @media (prefers-reduced-motion: reduce) { .b { transition: none !important; } }",
-    "/* important: an engine writes this on the element */\n.a { color: red !important; }\n/* important: for less motion, over every state above */\n@media (prefers-reduced-motion: reduce) { .b { transition: none !important; } }",
+    1,
+    "/* important: even here, with a reason */\n@media (prefers-reduced-motion: reduce) { .b { transition: none !important; } }",
+    "@media (prefers-reduced-motion: reduce) { .b { transition: none; } }",
+  ],
+  [
+    "in-layer",
+    "components/x/part.css",
+    4,
+    ".a { top: 0; } @media (width > 1px) { .b { top: 0; } } @keyframes c { to { top: 0; } } @layer part { .d { top: 0; } } @layer parts { .e { top: 0; } }",
+    "/* A part */ @layer base, stageshow, parts; @layer parts { .a { top: 0; } @media (width > 1px) { .b { top: 0; } } } @layer base { b { top: 0; } }",
+  ],
+  [
+    "in-layer",
+    "app/calm.css",
+    1,
+    "@layer parts { .a { transition: none; } } .b { transition: none; }",
+    ".a { transition: none; } @media (forced-colors: active) { .b { top: 0; } }",
   ],
   [
     "one-name",
@@ -564,6 +580,13 @@ const SMALL = [
     5,
     'import { expect, test } from "@playwright/test"; page.goto("https://debayan.vercel.app/"); part.scrollIntoViewIfNeeded(); page.evaluate(() => window.scrollTo(0, 0));',
     'import { devices, type Page } from "@playwright/test"; import { expect, jumpTo, test } from "./site"; page.goto("/blog"); jumpTo(page, "#about"); page.mouse.wheel(0, 200);',
+  ],
+  [
+    "import-order",
+    "app/layout.tsx",
+    1,
+    'import React from "react"; import { b } from "@/components/b"; import "./layers.css"; import "./reset.css";',
+    'import "./layers.css"; import React from "react"; import { b } from "@/components/b"; import "./reset.css";',
   ],
   [
     "import-order",

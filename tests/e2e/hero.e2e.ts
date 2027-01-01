@@ -68,6 +68,28 @@ test("the opening comes back at the top of the page", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Work highlights" })).toBeVisible();
 });
 
+test("the hint about the stars and the highlights button leave each other room at every width", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Work highlights" })).toBeVisible();
+  // The plain picture of these tests cannot be steered and hides the hint. Its place is the same as in the 3D world
+  await page.addStyleTag({ content: "#intro .steer-hint.hero-hint { display: block; }" });
+  for (const width of [390, 560, 639, 640, 700, 760, 768]) {
+    await resizeTo(page, width, 800);
+    const room = await page.locator("#intro").evaluate((intro) => {
+      // by class: the hint is only for people who see the stars
+      const hint = intro.querySelector(".hero-mouse"),
+        button = intro.querySelector(".hl-button")?.getBoundingClientRect();
+      if (!hint || !button) return "one of them is not there";
+      const words = document.createRange();
+      words.selectNodeContents(hint);
+      const { left, right, top, bottom, width } = words.getBoundingClientRect();
+      if (!width) return "the hint has no place";
+      return Math.round(Math.max(button.left - right, left - button.right, button.top - bottom, top - button.bottom));
+    });
+    expect(room, `They touch in a window ${width} wide. See .hero-hint in hero.css.`).toBeGreaterThanOrEqual(16);
+  }
+});
+
 test("the highlights button opens the list, and Escape closes it", async ({ page }) => {
   await page.goto("/");
   const button = page.getByRole("button", { name: "Work highlights" });

@@ -1,140 +1,142 @@
-/* Results now and before. Same tokens as the demos. */
-.pf {
-  display: grid;
-  gap: var(--spacing-6);
-  justify-items: start;
-  padding: var(--spacing-6);
-  border-radius: var(--radius-card);
-  background: var(--pane);
-  box-shadow: var(--shadow-pane);
-}
-.pf dl {
-  display: grid;
-  gap: var(--spacing-8) var(--spacing-10);
-  width: 100%;
-}
-@media (min-width: 768px) {
-  .pf dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@layer parts {
+  /* Results now and before. Same tokens as the demos. */
+  .pf {
+    display: grid;
+    gap: var(--spacing-6);
+    justify-items: start;
+    padding: var(--spacing-6);
+    border-radius: var(--radius-card);
+    background: var(--pane);
+    box-shadow: var(--shadow-pane);
   }
-}
-.pf dl > div {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing-2) var(--spacing-4);
-}
-.pf dt {
-  grid-column: 1 / -1;
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--text-quiet);
-}
-.pf dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-1) var(--spacing-4);
-}
-.pf svg {
-  display: block;
-  width: var(--spacing-16);
-  height: var(--spacing-16);
-}
-.pf dd p {
-  font-size: var(--text-xl);
-  line-height: var(--text-xl--line-height);
-  font-weight: var(--font-weight-semibold);
-  white-space: nowrap;
-}
-.pf dd[data-now] p {
-  color: var(--good);
-}
-.pf small {
-  display: block;
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  font-weight: var(--font-weight-normal);
-  color: var(--text-quiet);
-}
-.pf circle {
-  fill: none;
-  stroke: var(--fill-strong);
-  stroke-width: 1.5;
-}
-/* A slice of the dial: a line as thick as the dial itself. Grey, because this is how it was before */
-.pf .pf-slice {
-  stroke: var(--text-muted);
-  stroke-width: 28;
-  stroke-dasharray: max(0.02, var(--part)) 1;
-  transform: rotate(-90deg);
-  transform-origin: center;
-}
-.pf [data-now] .pf-slice {
-  stroke: var(--good);
-}
-.pf path {
-  display: none;
-}
-/* by hand: a tick on a small dial */
-.pf [data-now] path {
-  display: block;
-  fill: none;
-  stroke: var(--text-primary);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.pf-bit {
-  fill: var(--fill);
-}
-.pf-bit[data-on] {
-  fill: var(--text-muted);
-}
-.pf [data-now] .pf-bit[data-on] {
-  fill: var(--good);
-}
-/* Time that was wasted is never green, also where there is less of it. What is gone stays empty */
-.pf [data-shows="waste"] .pf-bit[data-on] {
-  fill: color-mix(in srgb, var(--bad) 60%, transparent);
-}
-
-/* On a phone the dial is smaller, so its number always stands beside it */
-@media (max-width: 767px) {
+  .pf dl {
+    display: grid;
+    gap: var(--spacing-8) var(--spacing-10);
+    width: 100%;
+  }
+  @media (min-width: 768px) {
+    .pf dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pf dl > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-2) var(--spacing-4);
+  }
+  .pf dt {
+    grid-column: 1 / -1;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-quiet);
+  }
   .pf dd {
-    flex-wrap: nowrap;
-    gap: var(--spacing-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-1) var(--spacing-4);
   }
   .pf svg {
-    width: var(--spacing-12);
-    height: var(--spacing-12);
+    display: block;
+    width: var(--spacing-16);
+    height: var(--spacing-16);
   }
   .pf dd p {
-    font-size: var(--text-base);
-    line-height: var(--text-base--line-height);
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
   }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .pf[data-run] .pf-slice {
-    animation: pf-run var(--long) linear backwards;
+  .pf dd[data-now] p {
+    color: var(--good);
   }
-  .pf[data-run] path {
-    animation: pf-done var(--time-normal) var(--long) var(--ease-out-strong) backwards;
+  .pf small {
+    display: block;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-normal);
+    color: var(--text-quiet);
   }
-}
-/* Nothing moves, so there is nothing to watch again */
-@media (prefers-reduced-motion: reduce) {
-  .pf > button {
+  .pf circle {
+    fill: none;
+    stroke: var(--fill-strong);
+    stroke-width: 1.5;
+  }
+  /* A slice of the dial: a line as thick as the dial itself. Grey, because this is how it was before */
+  .pf .pf-slice {
+    stroke: var(--text-muted);
+    stroke-width: 28;
+    stroke-dasharray: max(0.02, var(--part)) 1;
+    transform: rotate(-90deg);
+    transform-origin: center;
+  }
+  .pf [data-now] .pf-slice {
+    stroke: var(--good);
+  }
+  .pf path {
     display: none;
   }
-}
-@keyframes pf-run {
-  from {
-    stroke-dasharray: 0 1;
+  /* by hand: a tick on a small dial */
+  .pf [data-now] path {
+    display: block;
+    fill: none;
+    stroke: var(--text-primary);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
-}
-@keyframes pf-done {
-  from {
-    opacity: 0;
+  .pf-bit {
+    fill: var(--fill);
+  }
+  .pf-bit[data-on] {
+    fill: var(--text-muted);
+  }
+  .pf [data-now] .pf-bit[data-on] {
+    fill: var(--good);
+  }
+  /* Time that was wasted is never green, also where there is less of it. What is gone stays empty */
+  .pf [data-shows="waste"] .pf-bit[data-on] {
+    fill: color-mix(in srgb, var(--bad) 60%, transparent);
+  }
+
+  /* On a phone the dial is smaller, so its number always stands beside it */
+  @media (max-width: 767px) {
+    .pf dd {
+      flex-wrap: nowrap;
+      gap: var(--spacing-2);
+    }
+    .pf svg {
+      width: var(--spacing-12);
+      height: var(--spacing-12);
+    }
+    .pf dd p {
+      font-size: var(--text-base);
+      line-height: var(--text-base--line-height);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pf[data-run] .pf-slice {
+      animation: pf-run var(--long) linear backwards;
+    }
+    .pf[data-run] path {
+      animation: pf-done var(--time-normal) var(--long) var(--ease-out-strong) backwards;
+    }
+  }
+  /* Nothing moves, so there is nothing to watch again */
+  @media (prefers-reduced-motion: reduce) {
+    .pf > button {
+      display: none;
+    }
+  }
+  @keyframes pf-run {
+    from {
+      stroke-dasharray: 0 1;
+    }
+  }
+  @keyframes pf-done {
+    from {
+      opacity: 0;
+    }
   }
 }

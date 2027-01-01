@@ -1,0 +1,3 @@
+/* Who wins, from the weakest to the strongest: reset.css, the bundled kit, our parts. What stands in no layer wins over all of them: only calm.css.
+   The browser takes the order in which it first meets the layers, so this is the very first import in app/layout.tsx. */
+@layer base, stageshow, parts;

@@ -15,7 +15,7 @@ const once = (make) => {
 /** Everything in the blocks of :root, as name and value. The value may be another variable. */
 export const shared = once(() => {
   const css = plain(readFileSync(path.join(ROOT, "app/names.css"), "utf8"));
-  const blocks = [...css.matchAll(/^:root\s*\{([^{}]*)\}/gm)].map((m) => m[1]);
+  const blocks = [...css.matchAll(/^ {2}:root\s*\{([^{}]*)\}/gm)].map((m) => m[1]);
   return new Map(
     blocks.flatMap((b) => [...b.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()])),
   );

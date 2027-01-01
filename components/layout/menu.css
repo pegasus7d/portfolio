@@ -1,192 +1,194 @@
-/* The menu at the top of every page. Only its bar and its panel take a press; the page beside them stays free */
-.menu {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: var(--layer-menu);
-  padding: max(var(--spacing-2), env(safe-area-inset-top)) var(--spacing-4) 0;
-  pointer-events: none;
-}
-.menu > .scroll-edge,
-.menu-progress {
-  position: absolute;
-  inset: 0 0 auto;
-}
-/* How far the reader is: a thin line that grows from the left */
-.menu-progress {
-  height: 0.125rem;
-  overflow: hidden;
-}
-.menu-progress > div {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to right, var(--focus), var(--violet));
-  background: linear-gradient(to right in oklab, var(--focus), var(--violet));
-  transform-origin: left;
-}
-/* Lies over the page while the phone menu is open */
-.menu-shade {
-  position: fixed;
-  inset: 0;
-  background: color-mix(in srgb, var(--black) 60%, transparent);
-  pointer-events: auto;
-}
-.menu-room {
-  position: relative;
-  max-width: 64rem;
-  margin-inline: auto;
-  pointer-events: auto;
-}
-.menu-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-6);
-  height: var(--spacing-14);
-  padding: 0 var(--spacing-1) 0 var(--spacing-6);
-}
-/* Its size is in app/globals.css, because it follows large text */
-.menu-name {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  line-height: var(--text-base--line-height);
-  font-weight: var(--font-weight-semibold);
-}
-.menu-name span {
-  color: color-mix(in srgb, var(--text-primary) 60%, transparent);
-}
-
-/* On a wide screen: the links in a row */
-.menu-row {
-  display: none;
-  align-items: center;
-  gap: var(--spacing-2);
-}
-.menu-row ul {
-  display: flex;
-  align-items: center;
-}
-.nav-link {
-  position: relative;
-  isolation: isolate;
-  display: block;
-  padding-block: var(--spacing-2);
-  border-radius: var(--radius-full);
-  line-height: var(--text-sm--line-height);
-  font-weight: var(--font-weight-semibold);
-  color: color-mix(in srgb, var(--text-primary) 75%, transparent);
-}
-.nav-link:where([aria-current]) {
-  color: var(--white);
-}
-/* The light that glides to the chosen link, see light.ts */
-.nav-light {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: var(--radius-full);
-  background: var(--fill-strong);
-  box-shadow: var(--shadow-shine);
-}
-.menu-resume,
-.menu-plain {
-  border-radius: var(--radius-full);
-  background: var(--white);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  font-weight: var(--font-weight-semibold);
-  color: var(--black);
-}
-.menu-resume {
-  display: block;
-  padding: var(--spacing-2) var(--spacing-4);
-  text-align: center;
-}
-/* As wide for "Opening…" as for "Resume". :where, so that the width for a finger in app/globals.css still wins */
-:where(.menu-resume) {
-  min-width: var(--spacing-24);
-}
-
-/* On a phone: a button with two or three lines, and the panel it opens */
-.menu-plain {
-  display: flex;
-  align-items: center;
-  height: var(--spacing-12);
-  padding-inline: var(--spacing-4);
-}
-.menu-button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-2);
-  width: var(--spacing-12);
-  height: var(--spacing-12);
-  border-radius: var(--radius-full);
-}
-.menu-button span {
-  display: block;
-  width: 1.25rem;
-  height: 0.125rem;
-  background: var(--text-primary);
-  transition:
-    translate var(--time-fast) ease,
-    rotate var(--time-fast) ease,
-    opacity var(--time-fast) ease;
-}
-.menu[data-menu] .menu-button span:first-child {
-  translate: 0 var(--spacing-2);
-  rotate: 45deg;
-}
-.menu[data-menu] .menu-button span:nth-child(2) {
-  opacity: 0;
-}
-.menu[data-menu] .menu-button span:last-child {
-  translate: 0 calc(var(--spacing-2) * -1);
-  rotate: -45deg;
-}
-.menu-panel {
-  margin-top: var(--spacing-2);
-  transform-origin: top right;
-}
-.menu-list {
-  max-height: calc(100dvh - 5rem);
-  padding: var(--spacing-2);
-  overflow-y: auto;
-}
-.menu-list a {
-  display: flex;
-  align-items: center;
-  height: var(--spacing-12);
-  padding-inline: var(--spacing-4);
-  border-radius: var(--radius-box);
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-  font-weight: var(--font-weight-semibold);
-  color: color-mix(in srgb, var(--text-primary) 80%, transparent);
-}
-.menu-list a[data-here] {
-  background: var(--fill-strong);
-  color: var(--white);
-}
-.menu-list > a {
-  justify-content: center;
-  margin-top: var(--spacing-2);
-  padding-inline: 0;
-  background: var(--white);
-  color: var(--black);
-}
-@media (min-width: 1024px) {
+@layer parts {
+  /* The menu at the top of every page. Only its bar and its panel take a press; the page beside them stays free */
+  .menu {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--layer-menu);
+    padding: max(var(--spacing-2), env(safe-area-inset-top)) var(--spacing-4) 0;
+    pointer-events: none;
+  }
+  .menu > .scroll-edge,
+  .menu-progress {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+  /* How far the reader is: a thin line that grows from the left */
+  .menu-progress {
+    height: 0.125rem;
+    overflow: hidden;
+  }
+  .menu-progress > div {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to right, var(--focus), var(--violet));
+    background: linear-gradient(to right in oklab, var(--focus), var(--violet));
+    transform-origin: left;
+  }
+  /* Lies over the page while the phone menu is open */
+  .menu-shade {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--black) 60%, transparent);
+    pointer-events: auto;
+  }
+  .menu-room {
+    position: relative;
+    max-width: 64rem;
+    margin-inline: auto;
+    pointer-events: auto;
+  }
   .menu-bar {
-    padding-right: var(--spacing-2);
-  }
-  .menu-row {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-6);
+    height: var(--spacing-14);
+    padding: 0 var(--spacing-1) 0 var(--spacing-6);
   }
-  .menu-shade,
-  .menu-plain,
-  .menu-button,
-  .menu-panel {
+  /* Its size is in app/globals.css, because it follows large text */
+  .menu-name {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    line-height: var(--text-base--line-height);
+    font-weight: var(--font-weight-semibold);
+  }
+  .menu-name span {
+    color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+  }
+
+  /* On a wide screen: the links in a row */
+  .menu-row {
     display: none;
+    align-items: center;
+    gap: var(--spacing-2);
+  }
+  .menu-row ul {
+    display: flex;
+    align-items: center;
+  }
+  .nav-link {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    padding-block: var(--spacing-2);
+    border-radius: var(--radius-full);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+    color: color-mix(in srgb, var(--text-primary) 75%, transparent);
+  }
+  .nav-link:where([aria-current]) {
+    color: var(--white);
+  }
+  /* The light that glides to the chosen link, see light.ts */
+  .nav-light {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--radius-full);
+    background: var(--fill-strong);
+    box-shadow: var(--shadow-shine);
+  }
+  .menu-resume,
+  .menu-plain {
+    border-radius: var(--radius-full);
+    background: var(--white);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+    color: var(--black);
+  }
+  .menu-resume {
+    display: block;
+    padding: var(--spacing-2) var(--spacing-4);
+    text-align: center;
+  }
+  /* As wide for "Opening…" as for "Resume". :where, so that the width for a finger in app/globals.css still wins */
+  :where(.menu-resume) {
+    min-width: var(--spacing-24);
+  }
+
+  /* On a phone: a button with two or three lines, and the panel it opens */
+  .menu-plain {
+    display: flex;
+    align-items: center;
+    height: var(--spacing-12);
+    padding-inline: var(--spacing-4);
+  }
+  .menu-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
+    width: var(--spacing-12);
+    height: var(--spacing-12);
+    border-radius: var(--radius-full);
+  }
+  .menu-button span {
+    display: block;
+    width: 1.25rem;
+    height: 0.125rem;
+    background: var(--text-primary);
+    transition:
+      translate var(--time-fast) ease,
+      rotate var(--time-fast) ease,
+      opacity var(--time-fast) ease;
+  }
+  .menu[data-menu] .menu-button span:first-child {
+    translate: 0 var(--spacing-2);
+    rotate: 45deg;
+  }
+  .menu[data-menu] .menu-button span:nth-child(2) {
+    opacity: 0;
+  }
+  .menu[data-menu] .menu-button span:last-child {
+    translate: 0 calc(var(--spacing-2) * -1);
+    rotate: -45deg;
+  }
+  .menu-panel {
+    margin-top: var(--spacing-2);
+    transform-origin: top right;
+  }
+  .menu-list {
+    max-height: calc(100dvh - 5rem);
+    padding: var(--spacing-2);
+    overflow-y: auto;
+  }
+  .menu-list a {
+    display: flex;
+    align-items: center;
+    height: var(--spacing-12);
+    padding-inline: var(--spacing-4);
+    border-radius: var(--radius-box);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: var(--font-weight-semibold);
+    color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+  }
+  .menu-list a[data-here] {
+    background: var(--fill-strong);
+    color: var(--white);
+  }
+  .menu-list > a {
+    justify-content: center;
+    margin-top: var(--spacing-2);
+    padding-inline: 0;
+    background: var(--white);
+    color: var(--black);
+  }
+  @media (min-width: 1024px) {
+    .menu-bar {
+      padding-right: var(--spacing-2);
+    }
+    .menu-row {
+      display: flex;
+    }
+    .menu-shade,
+    .menu-plain,
+    .menu-button,
+    .menu-panel {
+      display: none;
+    }
   }
 }

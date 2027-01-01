@@ -1,41 +1,43 @@
-/* Two rows of machines: what stands idle looks wasted, what is off looks like rest */
-.mc p {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 var(--spacing-4);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--text-quiet);
-}
-.mc b {
-  color: var(--good);
-}
-.mc[data-waste] b {
-  color: var(--bad-soft);
-}
-.mc > div {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--spacing-2);
-  margin-top: var(--spacing-1);
-}
-.mc i {
-  display: grid;
-  place-items: center;
-  height: var(--spacing-10);
-  border-radius: var(--radius-small);
-  box-shadow: var(--shadow-edge);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-  font-style: normal;
-  color: var(--text-quiet);
-}
-.mc i[data-state="work"] {
-  background: var(--good-wash);
-  color: var(--good);
-}
-.mc i[data-state="idle"] {
-  background: var(--bad-wash);
-  color: var(--bad-soft);
+@layer parts {
+  /* Two rows of machines: what stands idle looks wasted, what is off looks like rest */
+  .mc p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--spacing-4);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-quiet);
+  }
+  .mc b {
+    color: var(--good);
+  }
+  .mc[data-waste] b {
+    color: var(--bad-soft);
+  }
+  .mc > div {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--spacing-2);
+    margin-top: var(--spacing-1);
+  }
+  .mc i {
+    display: grid;
+    place-items: center;
+    height: var(--spacing-10);
+    border-radius: var(--radius-small);
+    box-shadow: var(--shadow-edge);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-style: normal;
+    color: var(--text-quiet);
+  }
+  .mc i[data-state="work"] {
+    background: var(--good-wash);
+    color: var(--good);
+  }
+  .mc i[data-state="idle"] {
+    background: var(--bad-wash);
+    color: var(--bad-soft);
+  }
 }

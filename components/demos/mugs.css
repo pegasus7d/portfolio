@@ -1,227 +1,229 @@
-/* Mina's café: a shelf with a mug for every regular, and the list that the question brings */
-.mg-question {
-  align-self: flex-end;
-  animation: mg-in var(--time-normal) var(--ease-out-strong);
-  padding: var(--spacing-2) var(--spacing-4);
-  border-radius: var(--radius-box);
-  background: var(--fill);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-}
-.mg-note {
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(8px);
-  transition:
-    opacity var(--time-normal) ease,
-    transform var(--time-normal) var(--ease-out-strong);
-}
-.mg-note[data-on] {
-  visibility: visible;
-  opacity: 1;
-  transform: none;
-}
-.mg-list {
-  animation: mg-in var(--time-normal) var(--ease-out-strong);
-}
-@keyframes mg-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-.mg-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--spacing-3);
-  padding-block: var(--spacing-1);
-  border-top: 1px solid var(--line);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  transition: opacity var(--time-normal) ease;
-}
-.mg-list span {
-  color: var(--text-quiet);
-}
-.mg-list [data-state="out"] {
-  opacity: 0.55;
-}
-.mg-list :is([data-state="got"], [data-state="warm"]) span {
-  color: var(--good);
-}
-.mg-note {
-  padding: var(--spacing-3) var(--spacing-4);
-  border-radius: var(--radius-box);
-  background: var(--fill);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-}
-.mg-note span {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-1);
-  color: var(--text-quiet);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-  letter-spacing: var(--text-xs--letter-spacing);
-}
-.mg-servers {
-  display: flex;
-  gap: var(--spacing-3);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-  letter-spacing: var(--text-xs--letter-spacing);
-  color: var(--text-quiet);
-  opacity: 0;
-  transition: opacity var(--time-normal) ease;
-}
-.mg-servers[data-on] {
-  opacity: 1;
-}
-.mg-servers > span {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-1);
-}
-.mg-servers .lantern {
-  width: 20px;
-}
-/* by hand: a warm wall behind the shelf, and a lamp above it */
-.tale-picture:has(.mg-wall) {
-  background:
-    radial-gradient(70% 60% at 72% 0%, color-mix(in srgb, var(--gold) 42%, transparent), transparent 80%),
-    linear-gradient(#5b3b26, #2a1a11);
-}
-.mg-wall {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  height: 100%;
-  padding: var(--spacing-4) var(--spacing-8) var(--spacing-12) var(--spacing-4);
-}
-/* by hand: the boards of the shelf */
-.mg-mug {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: end;
-  border-bottom: 12px solid #8a5a34;
-  box-shadow: 0 10px 10px -6px rgba(0, 0, 0, 0.65);
-}
-.mg-mug svg {
-  width: min(84px, 84%);
-  overflow: visible;
-  transition:
-    opacity var(--time-slow) ease,
-    filter var(--time-slow) ease;
-}
-.mg-mug > span {
-  position: absolute;
-  top: var(--spacing-4);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--gold-bright);
-  opacity: 0;
-  transition: opacity var(--time-normal) ease;
-}
-.mg-steam {
-  fill: none;
-  stroke: var(--white);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  opacity: 0;
-  transition: opacity var(--time-long) ease;
-}
-.mg-coffee {
-  fill: #3b2415; /* by hand: the colour of coffee */
-}
-/* by hand: the light on the glaze */
-.mg-shine {
-  stroke: rgba(255, 255, 255, 0.28);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.mg-mug[data-state="warm"] .mg-steam {
-  opacity: 0.7;
-  animation: mg-steam 2.6s ease-in-out infinite alternate;
-}
-@keyframes mg-steam {
-  to {
-    transform: translate(3px, -4px);
-  }
-}
-.mg-mug[data-state="cold"] svg,
-.mg-mug[data-state="out"] svg {
-  opacity: 0.38;
-}
-.mg-mug[data-state="missed"] svg {
-  filter: drop-shadow(0 0 12px var(--gold));
-}
-.mg-mug:is([data-state="missed"], [data-state="got"], [data-state="out"]) > span {
-  opacity: 1;
-}
-.mg-mug[data-state="out"] > span {
-  text-decoration: line-through;
-  color: var(--text-quiet);
-}
-/* by hand: the note that arrived leans on the mug */
-.mg-mug::after {
-  content: "";
-  position: absolute;
-  bottom: 4px;
-  width: 34px;
-  height: 24px;
-  border-radius: 2px;
-  background:
-    linear-gradient(33deg, transparent 49%, #c9bda2 50% 52%, transparent 53%) 0 0 / 50% 100% no-repeat,
-    linear-gradient(-33deg, transparent 49%, #c9bda2 50% 52%, transparent 53%) 100% 0 / 50% 100% no-repeat,
-    #fbf6ea;
-  opacity: 0;
-  transform: translateY(-40px) rotate(-20deg);
-  transition:
-    opacity var(--time-normal) ease,
-    transform var(--time-slow) var(--ease-out-strong);
-}
-.mg-mug[data-state="got"]::after {
-  opacity: 1;
-  transform: rotate(-7deg);
-}
-@media (max-width: 767px) {
-  /* The shelf and the button fit on one screen: the question is on the button, and the list stands in two columns */
-  .mg-question,
-  .mg-note span {
-    display: none;
-  }
-  .mg-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: var(--spacing-4);
-  }
-  .mg-list li {
-    display: block;
+@layer parts {
+  /* Mina's café: a shelf with a mug for every regular, and the list that the question brings */
+  .mg-question {
+    align-self: flex-end;
+    animation: mg-in var(--time-normal) var(--ease-out-strong);
+    padding: var(--spacing-2) var(--spacing-4);
+    border-radius: var(--radius-box);
+    background: var(--fill);
+    font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
   }
+  .mg-note {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity var(--time-normal) ease,
+      transform var(--time-normal) var(--ease-out-strong);
+  }
+  .mg-note[data-on] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  .mg-list {
+    animation: mg-in var(--time-normal) var(--ease-out-strong);
+  }
+  @keyframes mg-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .mg-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    padding-block: var(--spacing-1);
+    border-top: 1px solid var(--line);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    transition: opacity var(--time-normal) ease;
+  }
   .mg-list span {
-    display: block;
+    color: var(--text-quiet);
+  }
+  .mg-list [data-state="out"] {
+    opacity: 0.55;
+  }
+  .mg-list :is([data-state="got"], [data-state="warm"]) span {
+    color: var(--good);
   }
   .mg-note {
-    padding-block: var(--spacing-2);
-    text-wrap: balance;
+    padding: var(--spacing-3) var(--spacing-4);
+    border-radius: var(--radius-box);
+    background: var(--fill);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
   }
-  .mg-wall {
-    grid-template-columns: repeat(6, 1fr);
-    height: 232px;
-    padding: 0 var(--spacing-4) var(--spacing-10);
-  }
-  .mg-mug {
-    border-bottom-width: 8px;
-  }
-  .mg-mug > span {
+  .mg-note span {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    color: var(--text-quiet);
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
     letter-spacing: var(--text-xs--letter-spacing);
   }
+  .mg-servers {
+    display: flex;
+    gap: var(--spacing-3);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    letter-spacing: var(--text-xs--letter-spacing);
+    color: var(--text-quiet);
+    opacity: 0;
+    transition: opacity var(--time-normal) ease;
+  }
+  .mg-servers[data-on] {
+    opacity: 1;
+  }
+  .mg-servers > span {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+  }
+  .mg-servers .lantern {
+    width: 20px;
+  }
+  /* by hand: a warm wall behind the shelf, and a lamp above it */
+  .tale-picture:has(.mg-wall) {
+    background:
+      radial-gradient(70% 60% at 72% 0%, color-mix(in srgb, var(--gold) 42%, transparent), transparent 80%),
+      linear-gradient(#5b3b26, #2a1a11);
+  }
+  .mg-wall {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: 100%;
+    padding: var(--spacing-4) var(--spacing-8) var(--spacing-12) var(--spacing-4);
+  }
+  /* by hand: the boards of the shelf */
+  .mg-mug {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: end;
+    border-bottom: 12px solid #8a5a34;
+    box-shadow: 0 10px 10px -6px rgba(0, 0, 0, 0.65);
+  }
+  .mg-mug svg {
+    width: min(84px, 84%);
+    overflow: visible;
+    transition:
+      opacity var(--time-slow) ease,
+      filter var(--time-slow) ease;
+  }
+  .mg-mug > span {
+    position: absolute;
+    top: var(--spacing-4);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--gold-bright);
+    opacity: 0;
+    transition: opacity var(--time-normal) ease;
+  }
+  .mg-steam {
+    fill: none;
+    stroke: var(--white);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity var(--time-long) ease;
+  }
+  .mg-coffee {
+    fill: #3b2415; /* by hand: the colour of coffee */
+  }
+  /* by hand: the light on the glaze */
+  .mg-shine {
+    stroke: rgba(255, 255, 255, 0.28);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .mg-mug[data-state="warm"] .mg-steam {
+    opacity: 0.7;
+    animation: mg-steam 2.6s ease-in-out infinite alternate;
+  }
+  @keyframes mg-steam {
+    to {
+      transform: translate(3px, -4px);
+    }
+  }
+  .mg-mug[data-state="cold"] svg,
+  .mg-mug[data-state="out"] svg {
+    opacity: 0.38;
+  }
+  .mg-mug[data-state="missed"] svg {
+    filter: drop-shadow(0 0 12px var(--gold));
+  }
+  .mg-mug:is([data-state="missed"], [data-state="got"], [data-state="out"]) > span {
+    opacity: 1;
+  }
+  .mg-mug[data-state="out"] > span {
+    text-decoration: line-through;
+    color: var(--text-quiet);
+  }
+  /* by hand: the note that arrived leans on the mug */
   .mg-mug::after {
-    width: 26px;
-    height: 18px;
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    width: 34px;
+    height: 24px;
+    border-radius: 2px;
+    background:
+      linear-gradient(33deg, transparent 49%, #c9bda2 50% 52%, transparent 53%) 0 0 / 50% 100% no-repeat,
+      linear-gradient(-33deg, transparent 49%, #c9bda2 50% 52%, transparent 53%) 100% 0 / 50% 100% no-repeat,
+      #fbf6ea;
+    opacity: 0;
+    transform: translateY(-40px) rotate(-20deg);
+    transition:
+      opacity var(--time-normal) ease,
+      transform var(--time-slow) var(--ease-out-strong);
+  }
+  .mg-mug[data-state="got"]::after {
+    opacity: 1;
+    transform: rotate(-7deg);
+  }
+  @media (max-width: 767px) {
+    /* The shelf and the button fit on one screen: the question is on the button, and the list stands in two columns */
+    .mg-question,
+    .mg-note span {
+      display: none;
+    }
+    .mg-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--spacing-4);
+    }
+    .mg-list li {
+      display: block;
+      line-height: var(--text-sm--line-height);
+    }
+    .mg-list span {
+      display: block;
+    }
+    .mg-note {
+      padding-block: var(--spacing-2);
+      text-wrap: balance;
+    }
+    .mg-wall {
+      grid-template-columns: repeat(6, 1fr);
+      height: 232px;
+      padding: 0 var(--spacing-4) var(--spacing-10);
+    }
+    .mg-mug {
+      border-bottom-width: 8px;
+    }
+    .mg-mug > span {
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+      letter-spacing: var(--text-xs--letter-spacing);
+    }
+    .mg-mug::after {
+      width: 26px;
+      height: 18px;
+    }
   }
 }

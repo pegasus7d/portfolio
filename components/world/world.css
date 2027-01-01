@@ -1,109 +1,111 @@
-/* The one world behind the home page. It stays where it is and the page moves over it. */
-.world {
-  position: fixed;
-  inset: 0;
-  height: 100lvh;
-  z-index: -10;
-  pointer-events: none;
-  opacity: 0;
-}
-.world canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.world:is([data-world="ready"], [data-world="afloat"]) {
-  opacity: 1;
-}
-.world[data-world="flat"] {
-  display: none;
-}
-/* The opening has its own sky until the world is there, and the page's flat layers step back */
-.world,
-#intro .night {
-  transition: opacity 1000ms ease;
-}
-body:has(.world:is([data-world="ready"], [data-world="afloat"])) :is(#intro .night, .ambient-glow) {
-  opacity: 0;
-}
-body:has(.world:not([data-world="flat"])) #intro .dusk {
-  display: none;
-}
-
-/* Words that stand on the world itself, not on a panel: a bank of night cloud goes with them, so the lamp, a ship or the
-   light on the water can pass behind. Soft on all sides, and drawn once: only its place moves. */
-body:has(.world:not([data-world="flat"])) .on-sea {
-  position: relative;
-  isolation: isolate;
-  width: fit-content;
-  max-width: 100%;
-}
-body:has(.world:not([data-world="flat"])) .on-sea::before {
-  content: "";
-  position: absolute;
-  inset: -16px -48px;
-  z-index: -1;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--bg) 76%, transparent) 40%,
-    color-mix(in srgb, var(--bg) 40%, transparent) 70%,
-    transparent
-  );
-  pointer-events: none;
-}
-body:has(.world:not([data-world="flat"])) :is(#about, #projects, #skills, #graph) {
-  --text-muted: var(--text-soft);
-  text-shadow: 0 1px 12px color-mix(in srgb, var(--bg) 85%, transparent);
-}
-body:has(.world:not([data-world="flat"])) :is(.box, .demo, .sw-tabs, .hb-roles, .fl-tabs, .fl-do button) {
-  text-shadow: none;
-}
-body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) button:not([aria-pressed="true"]) {
-  background: var(--glass-chip);
-  box-shadow: var(--shadow-chip);
-}
-body:has(.world:not([data-world="flat"])) :is(.fold > summary, .fl-twist:not([data-next])) {
-  background: var(--glass-chip);
-}
-
-/* A title has room for a wide one. Never far down or up beside other words: it would lie on top of them. */
-body:has(.world:not([data-world="flat"])) header.on-sea::before {
-  inset: -56px -112px -16px;
-}
-/* The cloud stays behind the buttons beside it */
-.hb-roles button {
-  position: relative;
-}
-/* On a phone the results of the opening lie on the bright tower and the grass */
-@media (max-width: 767px) {
-  .on-shore {
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 45%, transparent), transparent);
+@layer parts {
+  /* The one world behind the home page. It stays where it is and the page moves over it. */
+  .world {
+    position: fixed;
+    inset: 0;
+    height: 100lvh;
+    z-index: -10;
+    pointer-events: none;
+    opacity: 0;
   }
-  #intro .btn-secondary {
+  .world canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .world:is([data-world="ready"], [data-world="afloat"]) {
+    opacity: 1;
+  }
+  .world[data-world="flat"] {
+    display: none;
+  }
+  /* The opening has its own sky until the world is there, and the page's flat layers step back */
+  .world,
+  #intro .night {
+    transition: opacity 1000ms ease;
+  }
+  body:has(.world:is([data-world="ready"], [data-world="afloat"])) :is(#intro .night, .ambient-glow) {
+    opacity: 0;
+  }
+  body:has(.world:not([data-world="flat"])) #intro .dusk {
+    display: none;
+  }
+
+  /* Words that stand on the world itself, not on a panel: a bank of night cloud goes with them, so the lamp, a ship or the
+   light on the water can pass behind. Soft on all sides, and drawn once: only its place moves. */
+  body:has(.world:not([data-world="flat"])) .on-sea {
+    position: relative;
+    isolation: isolate;
+    width: fit-content;
+    max-width: 100%;
+  }
+  body:has(.world:not([data-world="flat"])) .on-sea::before {
+    content: "";
+    position: absolute;
+    inset: -16px -48px;
+    z-index: -1;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--bg) 76%, transparent) 40%,
+      color-mix(in srgb, var(--bg) 40%, transparent) 70%,
+      transparent
+    );
+    pointer-events: none;
+  }
+  body:has(.world:not([data-world="flat"])) :is(#about, #projects, #skills, #graph) {
+    --text-muted: var(--text-soft);
+    text-shadow: 0 1px 12px color-mix(in srgb, var(--bg) 85%, transparent);
+  }
+  body:has(.world:not([data-world="flat"])) :is(.box, .demo, .sw-tabs, .hb-roles, .fl-tabs, .fl-do button) {
+    text-shadow: none;
+  }
+  body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) button:not([aria-pressed="true"]) {
+    background: var(--glass-chip);
+    box-shadow: var(--shadow-chip);
+  }
+  body:has(.world:not([data-world="flat"])) :is(.fold > summary, .fl-twist:not([data-next])) {
     background: var(--glass-chip);
   }
-}
 
-/* The page ends in the morning: the footer lies on the sunrise water, in the last light of the same picture */
-body:has(#contact) {
-  position: relative;
-}
-/* by hand: morning mist in the light of the sunrise. It is at its full before the first word, so dark words can be read on any part of the shore */
-body:has(#contact) footer {
-  --text-soft: var(--paper-ink);
-  --text-primary: var(--paper-ink);
-  position: absolute;
-  inset: auto 0 0;
-  padding-top: var(--spacing-14);
-  background: linear-gradient(transparent, rgba(255, 222, 196, 0.5) 40px, rgba(255, 222, 196, 0.82) 84px);
-}
-/* by hand: the height of the footer, which lies on the end of this section. With the world, scene.css makes this room */
-#contact {
-  padding-bottom: 256px;
-}
-@media (max-width: 639px) {
-  /* by hand: on a phone its words stand below each other */
+  /* A title has room for a wide one. Never far down or up beside other words: it would lie on top of them. */
+  body:has(.world:not([data-world="flat"])) header.on-sea::before {
+    inset: -56px -112px -16px;
+  }
+  /* The cloud stays behind the buttons beside it */
+  .hb-roles button {
+    position: relative;
+  }
+  /* On a phone the results of the opening lie on the bright tower and the grass */
+  @media (max-width: 767px) {
+    .on-shore {
+      background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 45%, transparent), transparent);
+    }
+    #intro .btn-secondary {
+      background: var(--glass-chip);
+    }
+  }
+
+  /* The page ends in the morning: the footer lies on the sunrise water, in the last light of the same picture */
+  body:has(#contact) {
+    position: relative;
+  }
+  /* by hand: morning mist in the light of the sunrise. It is at its full before the first word, so dark words can be read on any part of the shore */
+  body:has(#contact) footer {
+    --text-soft: var(--paper-ink);
+    --text-primary: var(--paper-ink);
+    position: absolute;
+    inset: auto 0 0;
+    padding-top: var(--spacing-14);
+    background: linear-gradient(transparent, rgba(255, 222, 196, 0.5) 40px, rgba(255, 222, 196, 0.82) 84px);
+  }
+  /* by hand: the height of the footer, which lies on the end of this section. With the world, scene.css makes this room */
   #contact {
-    padding-bottom: 304px;
+    padding-bottom: 256px;
+  }
+  @media (max-width: 639px) {
+    /* by hand: on a phone its words stand below each other */
+    #contact {
+      padding-bottom: 304px;
+    }
   }
 }
