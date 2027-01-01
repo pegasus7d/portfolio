@@ -115,8 +115,8 @@ export const MISTAKES = [
   {
     name: "the trip stands still after a press",
     file: "components/journey/trip.ts",
-    from: "if (at < FIRST_WORDS.stay) return 0.024;",
-    to: "if (at < FIRST_WORDS.stay) return 0.0001;",
+    from: "if (at < first.stay) return 0.024;",
+    to: "if (at < first.stay) return 0.0001;",
     test: "the page moves at once when the trip starts",
   },
   {

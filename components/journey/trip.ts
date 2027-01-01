@@ -4,7 +4,7 @@ import { CHAPTERS, restOf } from "@/lib/journey";
 import type { JourneyStepId } from "@/lib/journey";
 import { scrollPageTo } from "@/lib/scroll";
 import { nearer, share, slowEnds } from "@/lib/smooth";
-import { FIRST_WORDS, READ, RESULTS, middleOf } from "@/components/lighthouse/results";
+import { RESULTS, middleOf, pacing } from "@/components/lighthouse/results";
 
 /** Set on <html> while the trip runs, so parts that play by themselves can keep pace */
 const ON_TRIP = "data-trip-on";
@@ -49,8 +49,9 @@ function toCard(id: JourneyStepId) {
 
 /** The opening, in shares of its scroll per second: slow at first and at each result, quicker in between */
 function pace(at: number) {
-  if (at < FIRST_WORDS.stay) return 0.024;
-  for (let i = 1; i <= RESULTS; i++) if (at > middleOf(i) - READ.before && at < middleOf(i) + READ.after) return 0.052;
+  const { first, read } = pacing();
+  if (at < first.stay) return 0.024;
+  for (let i = 1; i <= RESULTS; i++) if (at > middleOf(i) - read.before && at < middleOf(i) + read.after) return 0.052;
   return 0.12;
 }
 
