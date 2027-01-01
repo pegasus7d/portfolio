@@ -15,7 +15,7 @@ const texts = (look) => ({
 });
 
 /** EMAIL, LINKEDIN and GITHUB, each with what finds it. A project on GitHub has its own address, which goes on after mine. */
-const ADDRESSES = [...read("lib/address.ts").matchAll(/\b(EMAIL|LINKEDIN|GITHUB) = "([^"]+)"/g)].map(
+const ADDRESSES = [...read("lib/address.ts").matchAll(/\b(NAME|EMAIL|LINKEDIN|GITHUB) = "([^"]+)"/g)].map(
   ([, name, url]) => [name, new RegExp(`${escaped(url.replace(/^https:\/\/(www\.)?/, ""))}(?![\\w-]|/\\w)`, "i")],
 );
 
@@ -102,8 +102,8 @@ export const oneHomeRules = {
   "one-address": rule(
     {
       typed: say(
-        "My address ({{name}}) is typed by hand here.",
-        "Email, LinkedIn and GitHub stood in four files until 1 Jan 2027. After a change, one forgotten place sends people to the old address.",
+        "My {{name}} is typed by hand here.",
+        "My email stood in four files until 1 Jan 2027, and my name in six. After a change, one forgotten place sends people to the old address.",
         "Use {{name}} from @/lib/address, and plainAddress({{name}}) for the words people read.",
       ),
     },
@@ -112,7 +112,9 @@ export const oneHomeRules = {
         ? {}
         : texts((node, text) => {
             for (const [name, found] of ADDRESSES)
-              if (found.test(text)) context.report({ node, messageId: "typed", data: { name } });
+              // A test says by itself which name it expects on the page
+              if (found.test(text) && !(name === "NAME" && context.filename.includes("/tests/")))
+                context.report({ node, messageId: "typed", data: { name } });
           }),
   ),
 
@@ -194,12 +196,30 @@ const timesIn = (text) =>
     .filter(([, ms]) => ms > 1);
 
 /** Is there a comment "by hand: <why>" that ends right above this? */
-const reasonAbove = ({ sourceCode }, node) =>
+const reasonAbove = ({ sourceCode }, node, word = "by hand") =>
   sourceCode.comments.some(
-    ({ value, loc }) => loc.end.line === node.loc.start.line - 1 && /by hand:\s*\S+\s+\S+/.test(value),
+    ({ value, loc }) => loc.end.line === node.loc.start.line - 1 && new RegExp(`${word}:\\s*\\S+\\s+\\S+`).test(value),
   );
 
 export const oneHomeCss = {
+  "important-reason": rule(
+    {
+      why: say(
+        "This !important does not say why it is needed.",
+        "It wins over everything, so the next change below it does nothing and nobody sees why. Five of 32 were not needed at all.",
+        "Try it without: a more exact selector is often enough, and the styles of the Stageshow kit never win over ours. Needed for less motion, for the colours of the device, or over a style that an engine writes? Say so above the rule: /* important: <why> */.",
+      ),
+    },
+    (context) => ({
+      Declaration(node) {
+        if (!node.important) return;
+        for (let n = node; n; n = context.sourceCode.getParent(n))
+          if (/^(Rule|Atrule)$/.test(n.type) && reasonAbove(context, n, "important")) return;
+        context.report({ node, messageId: "why" });
+      },
+    }),
+  ),
+
   "one-name": rule(
     {
       twice: say(
@@ -211,6 +231,11 @@ export const oneHomeCss = {
         "{{name}} and {{other}} are two names for {{value}}.",
         "A change of one leaves half of the site behind, and nobody knows which name to use.",
         "Keep one name and use it everywhere. Are they really two things that are alike today? Say so by letting one read the other: {{name}}: var({{other}}).",
+      ),
+      hidden: say(
+        "{{name}} is always there, so {{got}} never gets to its second value.",
+        "Whoever changes that second value sees nothing happen. And if the name is ever misspelt, it hides the mistake.",
+        "Write var({{name}}).",
       ),
       again: say(
         "{{got}}: the value for when {{name}} is missing is typed a second time (first in line {{line}}).",
@@ -244,6 +269,8 @@ export const oneHomeCss = {
           else values.set(value, name);
         },
         Declaration(node) {
+          for (const [got, name] of sourceCode.getText(node.value).matchAll(/var\(\s*(--[\w-]+)\s*,/g))
+            if (shared().has(name)) context.report({ node, messageId: "hidden", data: { got: `${got} …)`, name } });
           for (const [got, name, value] of sourceCode.getText(node.value).matchAll(/var\((--[\w-]+),\s*([^()]+)\)/g)) {
             // Only a real measure. 0, 1 and none say "nothing yet", and belong to the place where they stand.
             if (!/\d[a-z%]/.test(value)) continue;

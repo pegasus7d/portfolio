@@ -267,16 +267,7 @@ html {
 body {
   background: var(--bg);
   color: var(--text-primary);
-  font-family: var(
-    --font-sans,
-    -apple-system,
-    BlinkMacSystemFont,
-    "SF Pro Text",
-    "SF Pro Display",
-    var(--font-inter),
-    system-ui,
-    sans-serif
-  );
+  font-family: var(--font-sans);
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -306,7 +297,7 @@ body {
   transform: none;
 }
 
-/* Someone who set the colours of their device: every button gets the same colours, so the chosen one keeps two of their own */
+/* important: someone set the colours of their device, and those win over ours. Every button gets the same colours, so the chosen one keeps two of their own */
 @media (forced-colors: active) {
   button[aria-pressed="true"],
   [aria-current]:not([aria-current="false"]) {
@@ -600,9 +591,10 @@ header nav > a {
   animation: page-fade var(--time-fast) ease both reverse;
 }
 ::view-transition-new(.page-enter) {
+  --after: 80ms; /* the old page has begun to go */
   animation:
-    page-fade var(--time-fast) ease 80ms both,
-    page-rise var(--time-normal) var(--ease-out-strong) 80ms both;
+    page-fade var(--time-fast) ease var(--after) both,
+    page-rise var(--time-normal) var(--ease-out-strong) var(--after) both;
 }
 ::view-transition-group(.morph) {
   animation-duration: var(--time-slow);

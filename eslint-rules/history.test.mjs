@@ -150,6 +150,9 @@ const CASES = [
   ["one-paint", "b35f1ea", "components/lighthouse/world/life.ts", "The same paint on the boat", "added", "today"],
   ["one-paint", "b35f1ea", "components/harbour/ship.ts", "One mast, three colours to change", "added", "today"],
   ["one-paint", "b35f1ea", "app/opengraph-image.tsx", "The words of the page, copied", "added", "today"],
+  ["one-address", "ded30c0", "app/layout.tsx", "My name, five times", "added", "today"],
+  ["one-name", "ded30c0", "app/globals.css", "Fonts that were never used", "added", "today"],
+  ["important-reason", "fd8917a", "components/stageshow/posts.css", "Three that did nothing", "added", "today"],
   ["one-name", "fd8917a", "components/resume/chest.css", "The size of the chest, typed three times", "added", "today"],
 ];
 
@@ -157,10 +160,17 @@ const CASES = [
 const SMALL = [
   // One home for each value: eslint-rules/one-home.mjs
   [
+    "important-reason",
+    "check.css",
+    2,
+    "/* A box */\n.a { color: red !important; } @media (prefers-reduced-motion: reduce) { .b { transition: none !important; } }",
+    "/* important: an engine writes this on the element */\n.a { color: red !important; }\n/* important: for less motion, over every state above */\n@media (prefers-reduced-motion: reduce) { .b { transition: none !important; } }",
+  ],
+  [
     "one-name",
     "check.css",
-    3,
-    ":root { --sea: #0a1830; --deep: #0a1830; } .a { --own: 1px; color: red; --own: 2px; } .b { width: var(--w, 120px); } .c { height: calc(var(--w, 120px) * 2); }",
+    4,
+    ".d { color: var(--gold, red); } :root { --sea: #0a1830; --deep: #0a1830; } .a { --own: 1px; color: red; --own: 2px; } .b { width: var(--w, 120px); } .c { height: calc(var(--w, 120px) * 2); }",
     ":root { --sea: #0a1830; --deep: var(--sea); } .a { --own: 1px; } .a i { --own: 2px; } .b { width: var(--w, 120px); opacity: var(--o, 0); } .c { opacity: var(--o, 0); }",
   ],
   [
