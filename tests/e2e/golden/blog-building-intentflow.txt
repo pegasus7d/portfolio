@@ -2,11 +2,11 @@
   - navigation "Page":
     - link "Blog":
       - /url: /blog
-    - 'link "Next: Cutting 71% Duplicate YAML: Re-architecting LLM Test Infrastructure"':
+    - 'link "Next: How I cut 55 AI test files to 11"':
       - /url: /blog/ask-cimba-test-infra
   - article:
     - time: 1 Mar 2026
-    - 'heading "Building IntentFlow: Why I Chose a Compiler Model Over Agent Loops" [level=1]'
+    - heading "Why IntentFlow writes a plan before it runs anything" [level=1]
     - text: go llm system-design mcp
     - paragraph: Try it yourself, or just watch.
     - button "Play it for me"
@@ -46,23 +46,20 @@
         - button "It knows which tools you have before it plans."
         - paragraph: It finds them through MCP, a common way to connect AI to other software. Each person's sign-ins are kept apart.
       - listitem:
-        - 'button "What I learned: people want to see what will happen before it happens."'
-        - paragraph: In real work, being able to check and approve matters more than an AI that acts on its own.
+        - 'button "What I learned: I would rather see what will happen before it happens."'
+        - paragraph: In real work I want to read the plan and say yes, not let an AI act on its own.
     - group:
       - text: Read the technical version
-      - paragraph: "Most LLM agent frameworks let the model loop freely: it calls tools, looks at the output, and calls more tools. This is powerful but unpredictable. You cannot audit what happened or guarantee the same plan runs twice."
-      - paragraph:
-        - text: "IntentFlow takes a different path:"
-        - strong: intent → structured plan → explicit user confirm → deterministic execution
-        - text: .
+      - paragraph: "Most LLM agent frameworks let the model loop freely: it calls tools, looks at the output, and calls more tools. There is no plan to read beforehand, and a second run may take other steps."
+      - paragraph: IntentFlow writes the plan first, waits for your yes, and then runs it.
       - heading "The core idea" [level=2]
-      - paragraph: Think of it like a compiler. The LLM is the frontend. It parses user intent into a structured plan (a DAG of steps). The runtime is the backend. It executes the plan deterministically, step by step, with no LLM in the loop during execution.
+      - paragraph: "Think of it like a compiler. The LLM is the front half: it turns your sentence into a plan, a graph of steps (DAG). The program is the back half: it runs the plan step by step, without the LLM."
       - heading "Why Go" [level=2]
       - paragraph:
-        - text: Go gave me strong concurrency primitives for the DAG executor (parallel steps with
+        - text: Go runs several steps at the same time without much code, which the plan needs (
         - code: depends_on
-        - text: ), a clean binary for the CLI, and straightforward OpenAPI code generation for the control plane.
+        - text: ). The program installs as a single file, and Go can generate the server code from the OpenAPI file.
       - heading "MCP integration" [level=2]
       - paragraph: "IntentFlow supports MCP tool discovery and execution. Each user gets isolated token storage and automatic refresh. The planner is workspace-aware: it knows which tools are available before generating a plan."
       - heading "What I learned" [level=2]
-      - paragraph: Determinism and auditability matter more than autonomy in real workflows. Users want to understand and approve what will happen before it happens.
+      - paragraph: In real work I would rather read the plan and say yes than let an AI act on its own.

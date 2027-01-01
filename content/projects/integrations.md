@@ -23,7 +23,7 @@ featured: true
 ## Results
 
 - 28 built-in integrations, covering ads, commerce, finance, sales, support, files and data
-- Business apps from Shopify and QuickBooks to Salesforce and SAP S/4HANA
+- Business apps such as Shopify, QuickBooks, Salesforce and SAP S/4HANA
 - Data sources including BigQuery, Snowflake, Databricks, PostgreSQL and MySQL
 
 ## Problem

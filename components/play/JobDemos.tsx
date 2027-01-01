@@ -160,7 +160,7 @@ function Searches({ auto }: DemoProps) {
 
 const JOBS: Partial<Record<string, { title: string; Play: (p: DemoProps) => React.ReactNode }>> = {
   "role:iit": { title: "Studying and working at the same time", Play: Years },
-  "role:cimba": { title: "Two things that got better for everyone who searches", Play: Searches },
+  "role:cimba": { title: "Search got faster, and it moved without a break", Play: Searches },
   "role:ittiam": { title: "A rush of videos comes, and then it is over", Play: Machines },
   "role:onelot": { title: "The sign-up form catches mistakes as people type", Play: Check },
 };
