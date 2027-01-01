@@ -107,6 +107,8 @@ The place of the reader is kept with the address in `components/journey/follow.t
 on board that the page does not say. A new project needs a ship: add it to `scripts/render/places.mjs` and `components/projects/ships.ts`, draw it with
 `busy run browser:2 -- bun run render <place> 2880x1800 110 <picture.png>` (again and again until it is done: it goes on where it stopped), and save the
 sizes with `bun run render:sizes`. A change in `components/harbour/ship.ts` or `world/island.ts` does not change the pictures by itself. Words lie only on quiet water.
+Such a picture is `<Scene>` from `components/ui/Scene.tsx`, and the words on it get the class `sn-words`. The blog is the keeper's room (`scripts/render/keeper/`), and a
+new post needs nothing: it begins on the same empty page of the logbook.
 
 **Boxes are night glass.** A new box on the home page gets the class `box` and `<Lit />` from `components/world/Lit.tsx` as its first child, and no
 background, line or shadow of its own. `over` is for a box that lies on other words, `fit` for one whose content changes height. Small things, such as tabs, take
