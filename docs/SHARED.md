@@ -14,6 +14,8 @@ words are the comment above each function. Something shared that is missing here
 | `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |
 | `SmallPicture` | A logo or a small picture from our own public folder. | `components/ui/SmallPicture.tsx` |
 | `Track` | How far something is: a thin line that fills up. `at` goes from 0 to 1. | `components/ui/Track.tsx` |
+| `again` | Put it inside next/dynamic, around the import, for a part that a visitor would miss: `dynamic(() => again(() => import("./Judge")))`. next/dynamic keeps a failure for ever, so the part would stay away until the page is loaded again. | `components/ui/again.tsx` |
+| `wayBack` | How to ask once more for what is missing. | `components/ui/again.tsx` |
 | `useEntrance` | Brings the parts of a section in once, when the section comes on screen. | `hooks/useEntrance.ts` |
 | `useWhileInView` | Starts something when an element comes into view. `start` may give back the way to stop it: that runs when the element leaves the screen, or the page. | `hooks/useInView.ts` |
 | `useInView` | Is it in view? | `hooks/useInView.ts` |
@@ -57,6 +59,7 @@ words are the comment above each function. Something shared that is missing here
 | `itemAt` | The item at a place in a list. | `lib/list.ts` |
 | `pairs` | Every item with the one after it: a, b, c gives a with b, and b with c | `lib/list.ts` |
 | `swap` | Two items of a list change places | `lib/list.ts` |
+| `heedLostFiles` | For the files that come with a page. | `lib/lost-files.ts` |
 | `wantsCalm` | True when this visitor asked their device for less motion. | `lib/motion.ts` |
 | `whileMotionIsFine` | Runs something that moves only while motion is allowed. `build` gives back the way to undo it, for when that changes or the part goes. | `lib/motion.ts` |
 | `penFor` | A square to draw on that is not on the page, for pictures made in code. | `lib/pen.ts` |

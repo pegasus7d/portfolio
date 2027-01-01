@@ -1,24 +1,81 @@
 "use client";
 
-import { Component, useEffect } from "react";
+import { Component, createRef, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { report } from "@/lib/report";
+import { wayBack } from "./again";
 
 interface Note {
   /** What did not work, in one sentence. Leave it out for a picture that nobody will miss. */
   say?: string;
   /** For a whole section, so links to it and the trip still find it */
   id?: string;
+  /** For a part that again() brings: a name of its own. If it is missing, its place keeps the height it had and nothing below it moves. */
+  room?: string;
+}
+
+/** A part that loads later did not arrive. It says so in the place of that part, and asks for it again without leaving the page. */
+function Missing({
+  load,
+  onBack,
+  room = "",
+}: {
+  load: () => Promise<void>;
+  onBack: () => void;
+  room?: string | undefined;
+}) {
+  // Asked while React is still drawing, because then the words of the server stand there for the last time
+  // imperative: those words are not React's yet, so no ref leads to them
+  const [high] = useState(() => document.getElementById(room)?.offsetHeight);
+  const [busy, setBusy] = useState(false);
+  const [words, setWords] = useState("");
+  // A moment later, because a screen reader only reads what changes in a note that is already there
+  useEffect(() => {
+    if (busy) return;
+    const timer = setTimeout(setWords, 100, "This part did not load.");
+    return () => clearTimeout(timer);
+  }, [busy]);
+  const ask = async () => {
+    if (busy) return;
+    setBusy(true);
+    setWords("Trying again…");
+    try {
+      await load();
+      onBack();
+    } catch {
+      // Already in our log. The note stays, and says it once more.
+      setBusy(false);
+    }
+  };
+  return (
+    <div style={{ minHeight: high }}>
+      <div className="late-note">
+        <p role="status">{words}</p>
+        <button type="button" className="btn-secondary" aria-disabled={busy} onClick={() => void ask()}>
+          Try again
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /**
  * Reports what broke and says so in its place. "Try again" loads the page again: Next.js offers a softer retry,
  * but that cannot bring back a file that failed to load, which is the likeliest thing to break here.
  */
-function Broken({ error, say, id, page }: Note & { error: unknown; page?: boolean }) {
+function Broken({
+  error,
+  say,
+  id,
+  room,
+  page,
+  onBack,
+}: Note & { error: unknown; page?: boolean; onBack?: () => void }) {
   useEffect(() => {
     report(error);
   }, [error]);
+  const load = wayBack(error);
+  if (say && load && onBack) return <Missing load={load} onBack={onBack} room={room} />;
   return (
     say && (
       <section
@@ -54,14 +111,33 @@ export const PageError = ({ error }: { error: unknown }) => (
  * Keeps a broken part from taking the page with it. Put it around anything that loads later or draws in 3D.
  * Next.js has catchError for this, but it brings its old error page along, which is too heavy for the home page.
  */
-export default class Safe extends Component<Note & { children: ReactNode }, { broke?: { error: unknown } }> {
-  override state: { broke?: { error: unknown } } = {};
+export default class Safe extends Component<
+  Note & { children: ReactNode },
+  { broke?: { error: unknown } | undefined }
+> {
+  override state: { broke?: { error: unknown } | undefined } = {};
   static getDerivedStateFromError(error: unknown) {
     return { broke: { error } };
   }
+  place = createRef<HTMLDivElement>();
+  override componentDidUpdate(_: unknown, before: typeof this.state) {
+    const place = this.place.current;
+    // The button that was pressed is gone, so the keyboard goes on from the part that came back
+    if (!place || !before.broke || this.state.broke || document.activeElement !== document.body) return;
+    place.tabIndex = -1;
+    place.focus({ preventScroll: true });
+  }
   override render() {
     const { broke } = this.state,
-      { children, ...note } = this.props;
-    return broke ? <Broken {...broke} {...note} /> : children;
+      { children, ...note } = this.props,
+      shown = broke ? <Broken {...broke} {...note} onBack={() => this.setState({ broke: undefined })} /> : children;
+    return note.room ? (
+      // flow-root: the space above a part belongs to its height
+      <div ref={this.place} id={note.room} className="flow-root">
+        {shown}
+      </div>
+    ) : (
+      shown
+    );
   }
 }

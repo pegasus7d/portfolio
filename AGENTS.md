@@ -111,6 +111,9 @@ sizes, then writes. `bun run test:dev` finds a server and a browser that made di
 
 **When something breaks.** Put `<Safe>` from `components/ui/Safe.tsx` around anything that loads later or draws in 3D,
 so it fails alone. With `say` the reader gets a sentence in its place; without it a picture just stays away.
+A part that a visitor would miss is asked for with `again()` from `components/ui/again.tsx`, inside `next/dynamic`: then its `<Safe>` says "This part
+did not load." and "Try again" brings it back in its place. Give that `<Safe>` a `room`, a name of its own, so the page keeps its height.
+The files that come with the page itself are watched by `lib/lost-files.ts`: one lost file leaves every button dead, and React says nothing.
 In a `catch` that hides one of our own mistakes, call `report(error)` from `lib/report.ts`: it writes one line to the
 server log, marked `[problem]`. For something that must always be true, use `holds(ok, "what is wrong and where to fix it")`
 from `lib/invariant.ts`: it stops in development and in tests, and only reports for a visitor. Use it where a mistake
@@ -170,6 +173,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | The resume says what the PDF says, and every icon is the same drawing | `bun run check` |
 | The resume prints whole, on two sheets | `resume.e2e.ts` |
 | The page is whole without 3D, and when something breaks | `3d-trouble.e2e.ts`, `flat.e2e.ts`, `trouble.e2e.ts` |
+| A lost file is told to the reader and to us, and can be asked for again | `trouble.e2e.ts`, `lost-files.test.ts` |
 | Every line of our code runs in a test | `bun run coverage`, in the push |
 | Every field in `content/` is right | `lib/contract.ts`, in the build |
 | Fonts come from the project | `no-restricted-imports` |
