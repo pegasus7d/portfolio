@@ -48,35 +48,28 @@ test("the tree of boxes keeps every triangle once, and each box holds all that i
   expect(outside).toEqual([]);
 });
 
-test("more light makes a brighter picture, and the top line of it comes first", () => {
+/** Light as the graphics chip gives it, upside down, and the picture made of it: how grey it is at a place */
+function pictureOf(light: (x: number, y: number) => number, rounds = 1) {
   const wide = 32,
     high = 24,
     raw = new Float32Array(wide * high * 12);
-  // Two rounds of light, lying upside down as the graphics chip gives it: the last lines are the sky
   for (let i = 0; i < wide * high; i++) {
-    const sky = i >= (wide * high) / 2 ? 0.8 : 0.02;
-    raw.set([sky, sky, sky, 2], i * 4);
-    raw.set([1, 1, 1, 2], (wide * high + i) * 4);
-    raw.set([0, 2, 0, 20], (wide * high * 2 + i) * 4);
+    const v = light(i % wide, high - 1 - Math.floor(i / wide)) * rounds;
+    raw.set([v, v, v, rounds], i * 4);
+    raw.set([rounds, rounds, rounds, rounds], (wide * high + i) * 4);
+    raw.set([0, rounds, 0, 10 * rounds], (wide * high * 2 + i) * 4);
   }
-  const picture = develop(raw, wide, high),
-    grey = (x: number, y: number) => picture[(y * wide + x) * 3] ?? 0;
+  const picture = develop(raw, wide, high, { bloom: 0 });
+  return (x: number, y: number) => picture[(y * wide + x) * 3] ?? 0;
+}
+
+test("more light makes a brighter picture, and the top line of it comes first", () => {
+  const grey = pictureOf((_x, y) => (y < 12 ? 0.4 : 0.01), 2);
   expect(grey(16, 3)).toBeGreaterThan(grey(16, 20) + 60);
 });
 
 test("one lucky ray does not stay as a grain, and a small lamp does", () => {
-  const wide = 32,
-    high = 24,
-    raw = new Float32Array(wide * high * 12);
-  const lit = (x: number, y: number) => (x === 8 && y === 12) || (x >= 20 && x <= 21 && y >= 12 && y <= 13);
-  for (let i = 0; i < wide * high; i++) {
-    const light = lit(i % wide, high - 1 - Math.floor(i / wide)) ? 3 : 0.02;
-    raw.set([light, light, light, 1], i * 4);
-    raw.set([1, 1, 1, 1], (wide * high + i) * 4);
-    raw.set([0, 1, 0, 10], (wide * high * 2 + i) * 4);
-  }
-  const picture = develop(raw, wide, high, { bloom: 0 }),
-    grey = (x: number, y: number) => picture[(y * wide + x) * 3] ?? 0;
+  const grey = pictureOf((x, y) => ((x === 8 && y === 12) || (x >= 20 && x <= 21 && y >= 12 && y <= 13) ? 3 : 0.02));
   expect(grey(8, 12) - grey(4, 12)).toBeLessThan(25);
   expect(grey(20, 12)).toBeGreaterThan(200);
 });

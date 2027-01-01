@@ -103,18 +103,7 @@ export function ropes({ ship, floor, put, thing }) {
   for (const [x, z] of ship.bollards) {
     thing(slab(0.3, 0.03, 0.24, 0.01), "iron", COLOUR.iron, put(x, floor(z) + 0.018, z));
     thing(
-      spun(
-        [
-          [0, 0.36],
-          [0.095, 0.355],
-          [0.105, 0.33],
-          [0.095, 0.3],
-          [0.07, 0.27],
-          [0.066, 0.04],
-          [0.085, 0],
-        ],
-        30,
-      ),
+      spun("0 0.36, 0.095 0.355, 0.105 0.33, 0.095 0.3, 0.07 0.27, 0.066 0.04, 0.085 0", 30),
       "iron",
       COLOUR.iron,
       put(x, floor(z) + 0.03, z),

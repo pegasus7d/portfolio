@@ -14,17 +14,7 @@ export function projector({ stand, lamp, thing, y0, S }) {
   thing(slab(0.2, 0.24, 0.19, 0.014), "painted", GREEN, on(0.2, 0.17, 0));
   // The house of its lamp: a chimney, and slots that let a little light out
   thing(
-    spun(
-      [
-        [0.045, 0],
-        [0.045, 0.09],
-        [0.06, 0.095],
-        [0.06, 0.11],
-        [0.035, 0.125],
-        [0, 0.125],
-      ],
-      32,
-    ),
+    spun("0.045 0, 0.045 0.09, 0.06 0.095, 0.06 0.11, 0.035 0.125, 0 0.125", 32),
     "iron",
     COLOUR.iron,
     on(0.2, 0.29, 0),
@@ -91,23 +81,7 @@ export function projector({ stand, lamp, thing, y0, S }) {
     [0.2, 0.47, 0],
   ]);
   thing(drum(0.055, 0.055, 0.012, 36), "iron", COLOUR.iron, on(0.03, 0.2, 0.082, 0, Math.PI / 2));
-  thing(
-    wire(
-      curve(
-        [
-          [0, 0, 0],
-          [0.04, 0.02, 0.01],
-          [0.07, 0.03, 0.01],
-        ],
-        12,
-      ),
-      0.005,
-      10,
-    ),
-    "iron",
-    COLOUR.iron,
-    on(0.03, 0.2, 0.09),
-  );
+  thing(wire(curve("0 0 0, 0.04 0.02 0.01, 0.07 0.03 0.01", 12), 0.005, 10), "iron", COLOUR.iron, on(0.03, 0.2, 0.09));
   thing(ball(0.014, 18), "wood", COLOUR.oak, on(0.1, 0.23, 0.11));
   // Seven cans, each put down by hand
   const cans = stand(0.42, y0 + S + 0.024, 1.5, 0);
@@ -118,18 +92,7 @@ export function projector({ stand, lamp, thing, y0, S }) {
       can = (...turn) => cans(x, y, z).multiply(at(...turn));
     thing(
       spun(
-        [
-          [0, 0],
-          [0.184, 0],
-          [0.19, 0.005],
-          [0.19, 0.02],
-          [0.196, 0.021],
-          [0.196, 0.036],
-          [0.19, 0.041],
-          [0.16, 0.041],
-          [0.155, 0.038],
-          [0, 0.038],
-        ],
+        "0 0, 0.184 0, 0.19 0.005, 0.19 0.02, 0.196 0.021, 0.196 0.036, 0.19 0.041, 0.16 0.041, 0.155 0.038, 0 0.038",
         64,
       ),
       "painted",

@@ -94,8 +94,11 @@ export const sawn = (wide, thick, edge = 0.006) => {
 const round = (r, n) =>
   Array.from({ length: n }, (_, i) => [Math.cos((i / n) * Math.PI * 2) * r, Math.sin((i / n) * Math.PI * 2) * r]);
 
+/** The points of an outline, written shortly: "0.1 0, 0.1 0.05" is the same as [[0.1, 0], [0.1, 0.05]] */
+const pointsOf = (outline) =>
+  typeof outline === "string" ? outline.split(", ").map((point) => point.split(" ").map(Number)) : outline;
 export const curve = (points, steps) =>
-  new CatmullRomCurve3(points.map((p) => new Vector3(...p))).getSpacedPoints(steps);
+  new CatmullRomCurve3(pointsOf(points).map((p) => new Vector3(...p))).getSpacedPoints(steps);
 export const wire = (points, r, sides = 6, up) => pull(round(r, sides), points, { soft: true, ...(up ? { up } : {}) });
 
 /** Three strands laid around each other, as real rope is */
@@ -160,7 +163,7 @@ export function coil(x, y, z, r, turns, thick, seed = 1) {
 }
 export const spun = (profile, sides = 48) =>
   new LatheGeometry(
-    profile.map(([r, y]) => new Vector2(r, y)),
+    pointsOf(profile).map(([r, y]) => new Vector2(r, y)),
     sides,
   );
 export const ball = (r, detail = 20) => new SphereGeometry(r, detail, Math.round(detail * 0.7));

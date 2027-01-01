@@ -27,16 +27,7 @@ export function gauges({ stand, thing, varied, y0 }) {
       dial = (a, b, c, ...turn) => lean(x, y, 0.018).multiply(at(a, b, c, ...turn));
     thing(drum(0.108, 0.114, 0.05, 48), "brass", BRASS, dial(0, 0, 0.025, 0, Math.PI / 2));
     thing(
-      spun(
-        [
-          [0.094, 0],
-          [0.097, 0.014],
-          [0.106, 0.018],
-          [0.114, 0.01],
-          [0.114, 0],
-        ],
-        56,
-      ),
+      spun("0.094 0, 0.097 0.014, 0.106 0.018, 0.114 0.01, 0.114 0", 56),
       "brass",
       BRASS,
       dial(0, 0, 0.05, 0, Math.PI / 2),

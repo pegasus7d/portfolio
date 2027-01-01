@@ -16,34 +16,10 @@ export function telescope({ stand, lamp, thing, y0, S }) {
     leg(head.clone().setY(1.08), knee, 0.05);
     leg(knee.clone().lerp(head, 0.15), foot, 0.034);
     thing(drum(0.014, 0.014, 0.05, 16), "brass", BRASS, on(knee.x, knee.y, knee.z, 0, Math.PI / 2));
-    thing(
-      spun(
-        [
-          [0, 0],
-          [0.01, 0.02],
-          [0.018, 0.06],
-          [0, 0.06],
-        ],
-        16,
-      ),
-      "brass",
-      BRASS,
-      on(foot.x, 0, foot.z),
-    );
+    thing(spun("0 0, 0.01 0.02, 0.018 0.06, 0 0.06", 16), "brass", BRASS, on(foot.x, 0, foot.z));
   }
   thing(
-    spun(
-      [
-        [0, 1.05],
-        [0.06, 1.05],
-        [0.07, 1.08],
-        [0.045, 1.11],
-        [0.025, 1.13],
-        [0.025, 1.2],
-        [0, 1.2],
-      ],
-      36,
-    ),
+    spun("0 1.05, 0.06 1.05, 0.07 1.08, 0.045 1.11, 0.025 1.13, 0.025 1.2, 0 1.2", 36),
     "brass",
     BRASS,
     on(0, 0, 0),
@@ -65,17 +41,7 @@ export function telescope({ stand, lamp, thing, y0, S }) {
   band(0.25, 0.046);
   band(0.39, 0.038, 0.02);
   thing(
-    spun(
-      [
-        [0.018, 0],
-        [0.03, 0.005],
-        [0.034, 0.03],
-        [0.028, 0.035],
-        [0.012, 0.02],
-        [0.012, 0],
-      ],
-      36,
-    ),
+    spun("0.018 0, 0.03 0.005, 0.034 0.03, 0.028 0.035, 0.012 0.02, 0.012 0", 36),
     "brass",
     BRASS,
     tube(0, 0, 0.4, 0, Math.PI / 2),
@@ -84,35 +50,10 @@ export function telescope({ stand, lamp, thing, y0, S }) {
   // The signal lamp on the crates: a drum in a fork, its shutter closed, with light in the gaps
   const signal = stand(0.36, y0 + S + 0.024, 1.5, -0.2, 1.1),
     drumAt = (x, y, z, ...turn) => signal(0, 0.27, 0).multiply(at(x, y, z, ...turn));
-  thing(
-    spun(
-      [
-        [0, 0.03],
-        [0.09, 0.028],
-        [0.12, 0.01],
-        [0.12, 0],
-        [0, 0],
-      ],
-      40,
-    ),
-    "iron",
-    COLOUR.iron,
-    signal(0, 0, 0),
-  );
+  thing(spun("0 0.03, 0.09 0.028, 0.12 0.01, 0.12 0, 0 0", 40), "iron", COLOUR.iron, signal(0, 0, 0));
   thing(
     wire(
-      curve(
-        [
-          [-0.2, 0.27, 0],
-          [-0.195, 0.1, 0],
-          [-0.1, 0.035, 0],
-          [0, 0.028, 0],
-          [0.1, 0.035, 0],
-          [0.195, 0.1, 0],
-          [0.2, 0.27, 0],
-        ],
-        50,
-      ),
+      curve("-0.2 0.27 0, -0.195 0.1 0, -0.1 0.035 0, 0 0.028 0, 0.1 0.035 0, 0.195 0.1 0, 0.2 0.27 0", 50),
       0.011,
       12,
       V(0, 0, 1),
