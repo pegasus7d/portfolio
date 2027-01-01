@@ -24,8 +24,8 @@ export default function SystemDiagram({ steps, label }: { steps: DiagramNode[][]
           <div className="sd-nodes">
             {nodes.map((node) => (
               <div key={node.name} className="sd-node">
-                <p className="text-sm font-semibold">{node.name}</p>
-                <p className="text-xs text-primary/65">{node.note}</p>
+                <p>{node.name}</p>
+                <p>{node.note}</p>
               </div>
             ))}
           </div>
