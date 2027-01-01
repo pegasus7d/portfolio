@@ -75,8 +75,8 @@
     position: absolute;
     left: 0;
     top: 0;
-    width: 15.6%;
-    padding: var(--spacing-1) var(--spacing-1) 0;
+    width: 16.4%;
+    padding: 2px 2px 0; /* by hand: a thin white edge, so the name has room */
     background: #fbf9f2;
     border-radius: 2px;
     box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
@@ -101,6 +101,7 @@
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
     letter-spacing: 0; /* by hand: the longest name has to fit under a small photo */
+    white-space: nowrap;
     color: var(--paper-ink);
   }
   .ph-photo[data-twin] {
@@ -135,10 +136,13 @@
   }
   @media (max-width: 767px) {
     .tale-picture:has(.ph-desk) {
-      height: 284px;
+      height: 300px;
     }
     .ph-desk {
-      inset: var(--spacing-3) var(--spacing-4) var(--spacing-14);
+      /* No wider than its photos can take: they grow with the desk, and the picture does not */
+      inset: var(--spacing-3) 0 var(--spacing-14);
+      width: min(100% - 2 * var(--spacing-4), 22rem);
+      margin-inline: auto;
     }
     .ph-look,
     .ph-folder {

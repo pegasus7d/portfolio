@@ -195,6 +195,15 @@
     line-height: var(--text-sm--line-height);
     color: var(--link);
   }
+  /* A finger needs more than the height of a line. This can only be felt, and moves nothing */
+  .hb-card header a {
+    position: relative;
+  }
+  .hb-card header a::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--spacing-2));
+  }
   .hb-card ul {
     display: grid;
     gap: var(--spacing-4) var(--spacing-8);

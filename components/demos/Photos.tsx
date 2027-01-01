@@ -108,9 +108,9 @@ function Picture({ of, sky }: { of: string; sky: string }) {
 function place(photo: (typeof PHOTOS)[number], i: number, photos: Scene["photos"]) {
   const twin = TWINS.indexOf(i);
   if (photos === "twins" && twin >= 0) return { "--x": 19 + twin * 45, "--y": 32, "--turn": "0deg", "--big": 2.2 };
-  if (photos !== "tidy") return { "--x": photo.x, "--y": photo.y * 1.25, "--turn": `${photo.turn}deg` };
+  if (photos !== "tidy") return { "--x": photo.x, "--y": photo.y * 1.1, "--turn": `${photo.turn}deg` };
   return {
-    "--x": Math.floor(i / 4) * 34 + (i % 2) * 16.2,
+    "--x": Math.floor(i / 4) * 34 + (i % 2) * 16.6,
     "--y": 16 + Math.floor((i % 4) / 2) * 32,
     "--turn": "0deg",
   };

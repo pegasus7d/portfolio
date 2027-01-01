@@ -246,3 +246,43 @@ for (const { name, path } of STORIES) {
     }
   });
 }
+
+test("the holiday photos leave the line below them free, and every file name stands on one line", async ({ page }) => {
+  const { story } = await openStory(page, "/projects/intentflow");
+  for (const width of [360, 375, 560, 714, 767, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    // by class: the photos and their desk are only drawn
+    const wrong = await story.locator(".tale-picture").evaluate((picture) => {
+      // They slide to their new places. This is about where they come to rest
+      for (const move of picture.getAnimations({ subtree: true })) move.finish();
+      const box = (el: Element | null) => el?.getBoundingClientRect() ?? new DOMRect(),
+        desk = box(picture),
+        line = box(picture.querySelector(".tale-foot"));
+      return [...picture.querySelectorAll(".ph-photo")].flatMap((photo) => {
+        const name = photo.querySelector("span"),
+          at = box(photo);
+        return [
+          at.bottom > desk.bottom && "is cut off",
+          at.bottom > line.top && at.right > line.left && "lies on the line below",
+          (name?.offsetHeight ?? 0) > 16 && "has its name on two lines",
+        ].flatMap((what) => (what ? [`${name?.textContent ?? "a photo"} ${what}`] : []));
+      });
+    });
+    expect(wrong, `In a window ${width} wide. See .ph-desk and .ph-photo in photos.css.`).toEqual([]);
+  }
+});
+
+test("the name of the terminal can be read", async ({ page }) => {
+  await page.goto("/projects/intentflow");
+  const name = demoOn(page).getByText("intentflow", { exact: true });
+  await expect(name).toHaveCSS("font-size", "14px");
+  // White with a share of at least 0.7 on a black window is more than 7 to 1
+  const share = await name.evaluate((el) => {
+    const pen = document.createElement("canvas").getContext("2d");
+    if (!pen) return 0;
+    pen.fillStyle = getComputedStyle(el).color;
+    pen.fillRect(0, 0, 1, 1);
+    return (pen.getImageData(0, 0, 1, 1).data[3] ?? 0) / 255;
+  });
+  expect(share).toBeGreaterThanOrEqual(0.7);
+});
