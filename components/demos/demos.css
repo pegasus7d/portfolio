@@ -49,7 +49,7 @@
   cursor: pointer;
 }
 /* The marks of the judge show in their own way that they are off */
-.demo button:is(:disabled, [aria-disabled="true"]:not([data-v])) {
+.demo button:is(:disabled, [aria-disabled="true"]):where(:not([data-v])) {
   opacity: 0.45;
   cursor: default;
 }
