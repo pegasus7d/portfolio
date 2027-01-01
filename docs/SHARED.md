@@ -52,6 +52,7 @@ words are the comment above each function. Something shared that is missing here
 | `settleOn` | Demos above a section load late and push it down. | `lib/journey.ts` |
 | `getPersonSchema` | Who I am, in the form search engines read | `lib/jsonld.ts` |
 | `isLight` | A weak phone, a slow connection, or someone saving data. | `lib/light.ts` |
+| `ask` | Sent to the browser as text as well, see OneWorld.tsx. | `lib/light.ts` |
 | `itemAt` | The item at a place in a list. | `lib/list.ts` |
 | `pairs` | Every item with the one after it: a, b, c gives a with b, and b with c | `lib/list.ts` |
 | `swap` | Two items of a list change places | `lib/list.ts` |

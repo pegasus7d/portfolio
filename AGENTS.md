@@ -75,7 +75,8 @@ moving the old ones after React has swapped them. Write numbers on the section a
 **One world.** The home page has one 3D scene and one canvas, `components/world/OneWorld.tsx`, fixed behind everything. The night is
 one lap around the lighthouse; places are in `components/lighthouse/world/places.ts`. A section never draws in 3D itself: it says what
 the visitor chose with `tell({ … })` from `components/world/orders.ts`. `useWorldMode()` says whether the world is there; on "flat" the
-page has to be complete without it. Everything after the map loads later, in `world/night.ts`: keep it out of `world/world.ts`.
+page has to be complete without it. A weak device gets that mark before the first paint, and React hears of it later: so what gives a part its height
+asks in CSS, `body:has(.world[data-world="flat"])`, and never `useWorldMode()`. Everything after the map loads later, in `world/night.ts`: keep it out of `world/world.ts`.
 
 **For everyone.** The words of a page come with the page: no `loading.tsx` and no `next/dynamic` around words, or someone without scripts sees
 nothing. A button that is busy gets `aria-disabled`, not `disabled`, because the browser takes the keyboard away from a disabled one. What turns by
