@@ -41,8 +41,8 @@ const DEMOS: Filled<{ slug: TourName; name: string; Play: ComponentType; hash?: 
   },
   {
     slug: "command-center",
-    name: "Manage AI helpers",
-    Play: dynamic(() => again(() => import("@/components/demos/Cockpit")), { ssr: false }),
+    name: "Go home on Friday",
+    Play: dynamic(() => again(() => import("@/components/demos/Friday")), { ssr: false }),
   },
   {
     slug: "distributed-encode",

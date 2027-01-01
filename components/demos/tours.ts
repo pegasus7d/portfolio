@@ -67,16 +67,13 @@ export const TOURS = {
     meaning: "You see exactly what the AI is about to do on your computer, and you can say no.",
   },
   "command-center": {
-    shows: ".ck-jobs",
+    shows: ".tale-stage",
     moments: [
-      { press: "Write tests", say: "You give a second AI helper something to do.", look: 1600 },
-      {
-        press: "Send",
-        say: "You watch the progress and the cost. When it is done, it asks before sending.",
-        look: 2600,
-      },
+      { press: "Put two", say: "You see what each helper does, and what it costs.", look: 3400 },
+      { press: "Check it", say: "Saying that it works is not enough.", look: 6400 },
+      { press: "Send both", say: "Nothing leaves without your press.", look: 2800 },
     ],
-    meaning: "You can hand work to several AI helpers and still know what they do and what they cost.",
+    meaning: "You can hand work to several AI helpers and still know what they do, what they cost, and what goes out.",
   },
   "distributed-encode": {
     shows: ".tale-stage",

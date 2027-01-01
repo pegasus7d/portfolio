@@ -13,7 +13,7 @@ const DEMOS: Partial<Record<string, ComponentType>> = {
   "ask-cimba-tests": dynamic(() => again(() => import("./Scales"))),
   "usage-insights": dynamic(() => again(() => import("./Bills"))),
   intentflow: dynamic(() => again(() => import("./Photos"))),
-  "command-center": dynamic(() => again(() => import("./Cockpit"))),
+  "command-center": dynamic(() => again(() => import("./Friday"))),
   "distributed-encode": dynamic(() => again(() => import("./Goal"))),
   "ai-video-studio": dynamic(() => again(() => import("./Rerun"))),
 };

@@ -95,6 +95,18 @@ const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
       ],
     ],
   },
+  {
+    name: "Command Center",
+    path: "/projects/command-center",
+    begins: "You have AI helpers, and one page to see them all.",
+    ways: [
+      [
+        ["Put two helpers on it", "That was quick. Shall we believe it?"],
+        ["Check it first", "Nothing has left this page yet."],
+        ["Send both", "People can pay again, for $0.34 of AI."],
+      ],
+    ],
+  },
 ];
 
 for (const { name, path, begins, ways } of STORIES)
