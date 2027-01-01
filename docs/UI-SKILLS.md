@@ -215,9 +215,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 1 Jan 2027 | What is better now feels better: a race of one search, machines that are on for nothing or off, ten lamps that stay lit while a search moves, and results as dials, squares and sheets instead of bars. 80 percent no longer looked like all of it | `design-taste-frontend`, `agentation-self-driving` | `components/play/Race.tsx`, `Machines.tsx`, `Move.tsx`, `Proof.tsx` |
 | 1 Jan 2027 | Less grass from far away: 165,000 triangles fewer at the projects, the harbour and the storm, 57,000 fewer at sunrise, and the pictures stay the same. Tufts sink into the ground one after the other, so nothing jumps | none | `components/lighthouse/world/grass.ts` |
 | 1 Jan 2027 | Every project page is on board that project's ship from the harbour: eight still pictures of the real 3D world, made on this Mac by a renderer of our own. Each ship carries one thing that stands for a fact on its page, such as 28 lamps for 28 apps. The way back leads to the harbour | `3d-website-builder`, `frontend-atlas`, `agentation-self-driving`. Way of working from Athenaion | `docs/WORLD.md`, `scripts/render.mjs`, `scripts/render/`, `components/projects/Aboard.tsx`, `public/world/` |
-||||||| ded30c0
-||||||| d9e3139
-||||||| 8add71c
+| 1 Jan 2027 | No rectangle in the 3D picture any more. The keyboard gets a round mark on the sign of the chest and on the names of the ports, white beside dark, so it can be seen on the night and on the sunrise. Who came with the mouse or a finger gets no mark | `agentation-self-driving` | `components/resume/sheet.ts`, `components/resume/chest.css`, `components/play/voyage.css` |
 
 ## The design rules
 

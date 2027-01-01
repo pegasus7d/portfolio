@@ -135,10 +135,20 @@
 .vy-port[aria-pressed="true"] b {
   color: var(--gold);
 }
-.vy-port:focus-visible,
+/* No rectangle in the picture. The name carries the mark for the keyboard. */
+.vy-port:focus-visible {
+  outline: none;
+}
+.vy-port:focus-visible b,
 .vy-slider input:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  border-radius: var(--radius-full);
+  outline: var(--ring);
+  box-shadow: var(--ring-edge);
+}
+/* On the edge of the name and not outside of it, or it would lie on the date below */
+.vy-port:focus-visible b {
+  outline-offset: -2px;
+  box-shadow: 0 0 0 2px var(--bg);
 }
 @media (max-width: 767px), (min-height: 500px) {
   .vy-port {

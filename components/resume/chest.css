@@ -26,9 +26,13 @@
   transform: translateY(calc(var(--chest) * 0.28 + 16px));
   transition: background-color var(--time-fast) ease;
 }
+/* No rectangle in the picture. The sign carries the mark for the keyboard, round like itself. */
 .chest:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline: none;
+}
+.chest:focus-visible:not([data-quiet]) span {
+  outline: var(--ring);
+  box-shadow: var(--ring-edge);
 }
 @media (hover: hover) {
   .chest:hover span {

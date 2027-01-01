@@ -87,8 +87,8 @@ export const MISTAKES = [
   {
     name: "the resume forgets where the keyboard was",
     file: "components/resume/sheet.ts",
-    from: "?.focus({ preventScroll: true });\n  };\n  let frame",
-    to: "?.blur();\n  };\n  let frame",
+    from: "if (withKeyboard) way?.focus({ preventScroll: true });",
+    to: "if (withKeyboard) way?.blur();",
     test: "the resume keeps the keyboard inside",
   },
   {

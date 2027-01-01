@@ -58,6 +58,9 @@
   --accent-glow: rgba(59, 130, 246, 0.15);
   --focus: #64a8ff;
   --focus-wash: color-mix(in srgb, var(--focus) 16%, transparent);
+  /* The mark for the keyboard on something that lies in the 3D picture. White beside dark can be seen on the night and on the sunrise */
+  --ring: 2px solid var(--white);
+  --ring-edge: 0 0 0 4px var(--bg);
   --link: #7db4ff;
   --link-soft: #a9c9ff; /* blue words on a blue wash */
   --violet: #a78bfa;
