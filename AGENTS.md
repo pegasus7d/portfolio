@@ -94,6 +94,10 @@ belongs (`here`) and how much of it is there (`show`, nothing drawn at 0). It fa
 with the dearest: that one leaves first on a slow device, before the picture gets softer. In no chapter more than 6 draw calls and 20,000 triangles;
 `tests/logic/extras.test.ts` counts them. North is where the opening looks, the sun comes up in the east, and the hours are in `extras/hours.ts`.
 
+**The demos are stories.** A person with a problem, one press, a surprise, an end you can see. `useStory()` tells one from top to bottom (`show`, `wait`, `ask`), and
+`<Tale>` frames it: a screen of the product in front of what it is about. Say only what the project page says it can do, and say that the story is made up. Nothing
+changes its height while it plays, and on a phone the picture and the button fit on one screen. Each has its words in `tests/e2e/stories.e2e.ts` and its guided run in `tours.ts`.
+
 **Better has to feel better.** A time is never shown as a growing bar. What is better is shown as done first, calmer or emptier, and a share shows what
 is missing as well. Cover the words and look for two seconds: does the picture say the same as the sentence? See `Race.tsx`, `Machines.tsx` and
 `Proof.tsx` in `components/play/`.

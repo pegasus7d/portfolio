@@ -30,19 +30,22 @@
       - heading "Now try to break it" [level=2]
       - paragraph: Try it yourself, or just watch.
       - button "Play it for me"
-      - paragraph: The film is finished. Now change something.
+      - paragraph: It is eleven at night. Mr. Okoro needs a film for his lesson tomorrow morning.
+      - paragraph: No film yet
+      - paragraph: A made-up teacher. The steps are the real ones.
+      - text: Studio
+      - paragraph: How does a lighthouse work? A small lamp. A big lens that turns. Ships see it from far away.
       - list:
-        - listitem: Script Done
-        - listitem: Shots Done
-        - listitem: Voice Done
-        - listitem: Captions Done
-        - listitem: Pictures Done
-        - listitem: Assemble Done
-        - listitem: Film Done
-      - button "Swap one picture"
-      - button "Retime a shot"
-      - button "Rewrite the script"
-      - paragraph: "The steps are the real ones. The speed is not: a real film takes longer."
+        - listitem: Script
+        - listitem: Shots
+        - listitem: Voice
+        - listitem: Captions
+        - listitem: Pictures
+        - listitem: Assemble
+        - listitem: Film
+      - paragraph: He has a page of notes, and no camera.
+      - group "What to do next":
+        - button "Make my film"
     - heading "Results" [level=2]
     - paragraph: A finished narrated video from one page of notes, with no API keys and no per-minute cost. The editing agent only ships when it passes every test in its evaluation set.
     - group:

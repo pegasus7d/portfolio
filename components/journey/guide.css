@@ -297,9 +297,6 @@
 body:has(.gu) footer {
   padding-bottom: var(--spacing-24);
 }
-body:has(.gu) .sb-hub {
-  bottom: 96px;
-}
 /* The keyboard: what it reaches is never left behind the bar */
 /* by hand: the bar with its boat */
 html:has(.gu) {

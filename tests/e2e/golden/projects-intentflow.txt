@@ -19,14 +19,25 @@
     - region "Try IntentFlow":
       - paragraph: Try it yourself, or just watch.
       - button "Play it for me"
-      - group "Turn a sentence into a plan":
-        - paragraph: Pick a sentence, then compile it.
-        - group "Example sentence":
-          - button "Tidy a folder" [pressed]
-          - button "Send a report"
-        - paragraph: Sort my Downloads folder into pictures and documents then email me a summary
-        - button "Compile"
-        - paragraph: A working illustration of the idea. The real tool runs in a terminal.
+      - paragraph: Twelve holiday photos lie all over the place. You want them tidy.
+      - img
+      - img
+      - img
+      - img
+      - img
+      - img
+      - img
+      - img
+      - img
+      - img
+      - img
+      - img
+      - text: Sea Mountains Rufus
+      - paragraph
+      - paragraph: Made-up photos. Nothing on your computer is touched.
+      - text: intentflow ~❯sort my holiday photos into folders and clear out the doubles
+      - group "What to do next":
+        - button "Make a plan"
     - region "The story in short":
       - group "The story in three steps":
         - button "The problem" [pressed]

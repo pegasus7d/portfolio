@@ -15,18 +15,22 @@
     - region "Try Ask Cimba Tests":
       - paragraph: Try it yourself, or just watch.
       - button "Play it for me"
-      - paragraph: You be the judge. Is the AI's answer right?
-      - paragraph: 1 of 3
-      - paragraph: What was our revenue in March?
-      - text: Expected
-      - paragraph: $48,200
-      - text: The AI said
-      - paragraph: March revenue came to about 48.2 thousand dollars.
-      - group "Your verdict":
-        - button "Right"
-        - button "Mostly right"
-        - button "Wrong"
-      - paragraph: Sample questions and sample results, not Cimba's.
+      - paragraph: Tomorrow a baker will ask her AI what she earned in March. Tonight it has to pass a test.
+      - paragraph: The right answer $48,200
+      - paragraph: The AI says …
+      - paragraph
+      - paragraph: A made-up question with made-up answers.
+      - text: Test run Tonight
+      - paragraph: Question What did I earn in March?
+      - list:
+        - listitem: About 48.2 thousand dollars.
+        - listitem: Great news! $84,200, your best March ever!
+        - listitem: You made $48,200 in March.
+      - paragraph: Three answers, and one of them is wrong. Which one do you trust the least?
+      - group "What to do next":
+        - button "The first"
+        - button "The second"
+        - button "The third"
     - region "The story in short":
       - group "The story in three steps":
         - button "The problem" [pressed]

@@ -15,43 +15,75 @@
     - region "Try Integrations":
       - paragraph: Try it yourself, or just watch.
       - button "Play it for me"
-      - paragraph: Plug in an app. Try two together, like Google Ads and Shopify.
-      - paragraph: 28 integrations, up to 4 at a time
-      - button "BigQuery"
-      - button "Snowflake"
-      - button "Databricks"
-      - button "PostgreSQL"
-      - button "MySQL"
-      - button "Google Ads"
-      - button "Meta Ads"
-      - button "Amazon Ads"
-      - button "LinkedIn Ads"
-      - button "Klaviyo"
-      - button "Shopify"
-      - button "Square"
-      - button "ShipBob"
-      - button "Meta Catalog"
-      - button "Seller Central"
-      - button "Merchant Center"
-      - button "QuickBooks"
-      - button "Plaid"
-      - button "SAP S/4HANA"
-      - button "NetSuite"
-      - button "Salesforce"
-      - button "Amplemarket"
-      - button "Zendesk"
-      - button "Genesys Cloud"
-      - button "Slack"
-      - button "Google Drive"
-      - button "Jira"
-      - button "GitHub"
-      - list "Connection steps":
-        - listitem: Sign in
-        - listitem: Check access
-        - listitem: Read the data
-        - listitem: Ready to ask
-      - paragraph: Nothing plugged in yet
-      - paragraph: An illustration, not the real screen.
+      - paragraph: Nadia sells sun hats. She pays for two ads, and can keep only one.
+      - text: Beach photo
+      - paragraph: The same hat
+      - text: Plain photo
+      - paragraph: The same hat
+      - paragraph: A made-up shop with made-up numbers.
+      - text: Ask Google Ads Shopify I can keep only one of my two ads. Which one? What is your own guess?
+      - group "What to do next":
+        - button "The beach photo"
+        - button "The plain photo"
+      - figure "28 apps, and one question":
+        - text: 28 apps, and one question
+        - list:
+          - listitem:
+            - img "BigQuery"
+          - listitem:
+            - img "Snowflake"
+          - listitem:
+            - img "Databricks"
+          - listitem:
+            - img "PostgreSQL"
+          - listitem:
+            - img "MySQL"
+          - listitem:
+            - img "Google Ads"
+          - listitem:
+            - img "Meta Ads"
+          - listitem:
+            - img "Amazon Ads"
+          - listitem:
+            - img "LinkedIn Ads"
+          - listitem:
+            - img "Klaviyo"
+          - listitem:
+            - img "Shopify"
+          - listitem:
+            - img "Square"
+          - listitem:
+            - img "ShipBob"
+          - listitem:
+            - img "Meta Catalog"
+          - listitem:
+            - img "Seller Central"
+          - listitem:
+            - img "Merchant Center"
+          - listitem:
+            - img "QuickBooks"
+          - listitem:
+            - img "Plaid"
+          - listitem:
+            - img "SAP S/4HANA"
+          - listitem:
+            - img "NetSuite"
+          - listitem:
+            - img "Salesforce"
+          - listitem:
+            - img "Amplemarket"
+          - listitem:
+            - img "Zendesk"
+          - listitem:
+            - img "Genesys Cloud"
+          - listitem:
+            - img "Slack"
+          - listitem:
+            - img "Google Drive"
+          - listitem:
+            - img "Jira"
+          - listitem:
+            - img "GitHub"
     - region "The story in short":
       - group "The story in three steps":
         - button "The problem" [pressed]

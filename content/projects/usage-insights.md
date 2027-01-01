@@ -38,6 +38,7 @@ Designed REST analytics and platform services end to end:
 
 - **REST dispatcher and analytics endpoints** for latency, token usage, failures, users, and tasks
 - **Production React/ECharts dashboard** with CSV export
+- **Alerts**, so nobody has to watch the charts
 - **OAuth 2.0** entity-sharing and refresh-token flows with Redis caching
 - **Google Sheets to DuckDB** ingestion pipeline
 - **Enrich** for JSON/CSV/XLSX ingestion with async processing and agent-builder table APIs

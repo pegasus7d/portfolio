@@ -1,0 +1,148 @@
+/* The frame of a story: what it is about fills the card, and a screen of the product stands in front of it and runs off its lower edge */
+.demo.tale {
+  gap: 0;
+  padding: 0;
+  /* The colours of the kit in components/stageshow, made of ours */
+  --ss-canvas: #0d1b30; /* by hand: a screen at night, solid, because warm wood lies behind it */
+  --ss-chrome: var(--bg-elevated);
+  --ss-surface: var(--surface);
+  --ss-raised: var(--raised);
+  --ss-line: var(--line);
+  --ss-line-faint: var(--line);
+  --ss-ink-1: var(--fill);
+  --ss-ink-2: var(--fill);
+  --ss-ink-3: var(--fill);
+  --ss-ink-4: var(--fill-strong);
+  --ss-ink-5: var(--fill-strong);
+  --ss-text: var(--text-soft);
+  --ss-text-strong: var(--text-primary);
+  --ss-text-faint: var(--text-quiet);
+  --ss-accent: var(--action);
+  --ss-mono:
+    ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* what the device has: our own would cost 29 KB for one terminal */
+  --ss-radius-window: var(--radius-box);
+  --ss-shadow-window: 0 0 0 1px var(--border), var(--shadow-float);
+}
+.tale-who {
+  padding: var(--spacing-6);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  letter-spacing: var(--text-xl--letter-spacing);
+  font-weight: var(--font-weight-semibold);
+  text-wrap: balance;
+}
+.tale-stage {
+  position: relative;
+  display: grid;
+  overflow: clip;
+}
+.tale-picture {
+  position: relative;
+}
+.tale-foot {
+  position: absolute;
+  right: var(--spacing-4);
+  bottom: var(--spacing-2);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  color: var(--text-soft);
+}
+.tale-app .ss-window__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4);
+}
+.tale-app .ss-window__title {
+  flex: 1;
+  margin: 0;
+  text-align: start;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+.tale-app .ss-window__bar {
+  height: var(--spacing-12);
+  gap: var(--spacing-3);
+}
+.tale-says {
+  min-height: 4.5rem;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+.tale-says[data-short] {
+  min-height: 3rem;
+}
+.tale-app :is(.tale-says, .ss-bubble) b {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.tale-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin-top: auto;
+}
+.tale-keys button {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding-inline: var(--spacing-4);
+}
+
+/* The power is gone: what says so, and the button, stay lit */
+.tale :is(.tale-who, .tale-picture, .ss-window__bar, .ss-window__body > :not(.tale-keys, [aria-live])) {
+  transition: filter var(--time-long) ease;
+}
+.tale[data-dark] :is(.tale-who, .tale-picture, .ss-window__bar, .ss-window__body > :not(.tale-keys, [aria-live])) {
+  filter: brightness(0.2);
+}
+.demo.tale[data-dark],
+.tale[data-dark] .tale-app {
+  background: var(--bg);
+}
+
+/* On a phone it is an app of its own: the picture above, the screen below it, from edge to edge */
+@media (max-width: 767px) {
+  .tale-who {
+    padding: var(--spacing-4);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    letter-spacing: normal;
+  }
+  .tale-app {
+    border-radius: var(--radius-box) var(--radius-box) 0 0;
+    margin-top: calc(-1 * var(--spacing-4));
+  }
+  .tale-app .ss-window__body {
+    gap: var(--spacing-3);
+  }
+  .tale-app .ss-window__lights {
+    display: none;
+  }
+  .tale-foot {
+    bottom: var(--spacing-6);
+  }
+}
+@media (min-width: 768px) {
+  .tale-who {
+    padding-inline: var(--spacing-8);
+  }
+  .tale-stage {
+    min-height: 566px;
+  }
+  .tale-picture,
+  .tale-app {
+    grid-area: 1 / 1;
+  }
+  /* The picture goes on behind the screen, and what matters in it stands beside it */
+  .tale-picture {
+    padding-left: calc(44% + var(--spacing-8));
+  }
+  .tale-app {
+    width: 44%;
+    margin: var(--spacing-6) 0 0 var(--spacing-8);
+    border-radius: var(--radius-box) var(--radius-box) 0 0;
+  }
+}

@@ -1,0 +1,138 @@
+/* Command Center: two helpers on one page, and a signal lamp that only opens when you press */
+.fr-cost {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-quiet);
+}
+.fr-helper {
+  display: grid;
+  grid-template-columns: var(--spacing-10) 1fr auto;
+  gap: var(--spacing-2) var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-box);
+  background: var(--fill);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+.fr-helper .lantern {
+  width: 40px;
+}
+.fr-helper p > * {
+  display: block;
+}
+.fr-helper p span,
+.fr-helper em {
+  color: var(--text-soft);
+}
+.fr-helper em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.fr-helper ul {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-1);
+}
+.fr-helper li {
+  padding-block: var(--spacing-1);
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px var(--border);
+  text-align: center;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  color: var(--text-quiet);
+  transition:
+    color var(--time-fast) ease,
+    box-shadow var(--time-fast) ease;
+}
+.fr-helper [data-says="yes"] {
+  color: var(--good);
+  box-shadow: inset 0 0 0 1px var(--good);
+}
+.fr-helper [data-says="no"] {
+  color: var(--bad-soft);
+  box-shadow: inset 0 0 0 2px var(--bad);
+}
+/* by hand: a harbour office at dusk */
+.tale-picture:has(.fr-lamp) {
+  background: linear-gradient(#2b3350, #5b4350 46%, #8a5a44 62%, #4a2f1c 62%, #24160c);
+}
+.fr-lamp {
+  height: 100%;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding: var(--spacing-4) var(--spacing-8) var(--spacing-10) var(--spacing-4);
+}
+.fr-lamp svg {
+  width: min(360px, 84%);
+  overflow: visible;
+}
+/* by hand: a brass lamp for signals, its shutter and its light */
+.fr-rim,
+.fr-stand {
+  fill: #7a5526;
+}
+/* by hand: the edge of the brass catches the light */
+.fr-ring {
+  fill: none;
+  stroke: #e0b872;
+  stroke-width: 18;
+}
+/* by hand: dark brass behind the closed shutter, so no light gets out */
+.fr-light {
+  fill: #5f4020;
+  transition: fill var(--time-long) ease;
+}
+.fr-lamp[data-open] .fr-light {
+  fill: var(--gold-bright);
+}
+/* by hand: the shutter */
+.fr-slat {
+  fill: #a87a38;
+  stroke: #5f4020;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--time-long) var(--ease-in-out-strong);
+}
+.fr-ray {
+  fill: color-mix(in srgb, var(--gold) 55%, transparent);
+  filter: blur(40px);
+  opacity: 0;
+  transition: opacity var(--time-long) ease;
+}
+.fr-lamp[data-open] .fr-slat {
+  transform: scaleY(0.1);
+}
+.fr-lamp[data-open] .fr-ray {
+  opacity: 1;
+}
+.fr-lamp p {
+  position: relative;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  color: var(--gold-bright);
+}
+@media (max-width: 767px) {
+  .fr-lamp {
+    height: 236px;
+    grid-template-columns: 150px auto;
+    align-items: center;
+    gap: var(--spacing-6);
+    padding: var(--spacing-3) var(--spacing-4) var(--spacing-12);
+  }
+  .fr-lamp svg {
+    width: 150px;
+  }
+  .fr-helper {
+    padding: var(--spacing-2) var(--spacing-3);
+  }
+  .fr-helper .lantern {
+    width: 32px;
+  }
+}

@@ -47,7 +47,7 @@ test("a demo still plays to its end", async ({ page }) => {
  */
 for (const path of PAGES) {
   test(`the words and structure of ${path} are as agreed`, async ({ page }) => {
-    // A demo that counts by itself, like the render farm, is read at its beginning, also on a slow computer
+    // What plays by itself is read at its beginning, also on a slow computer
     await page.addInitScript(() => {
       Object.assign(window, { setInterval: () => 0 });
     });

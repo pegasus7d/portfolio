@@ -1,12 +1,10 @@
 import { FACTS } from "@/lib/facts";
 
-/** One moment of a guided run: what is pressed (or slid), and what it means in plain words */
+/** One moment of a guided run: what is pressed, and what it means in plain words */
 interface Moment {
-  press?: string;
-  slide?: number;
+  press: string;
   say: string;
   look: number;
-  /** Only when this step shows its result somewhere else */ shows?: string;
 }
 export interface Tour {
   moments: Moment[];
@@ -16,90 +14,80 @@ export interface Tour {
 
 export const TOURS = {
   cimba: {
-    shows: ".ws-pane",
+    shows: ".tale-stage",
     moments: [
-      { press: "Connect all", say: "A shop connects the apps it already uses.", look: 600 },
-      { press: "Ask a question", say: "Its data is ready to answer questions.", look: 700 },
-      { press: "Which regulars", say: "The owner asks in plain English. No spreadsheet and no code.", look: 3200 },
-      { press: "Write to them", say: "The AI found six customers. It offers to write to them.", look: 2400 },
-      { press: "Farid", say: "The owner decides who gets it. The AI only suggests.", look: 1800 },
-      { press: "Approve and", say: "Nothing is sent until a person says yes.", look: 2600 },
-      { press: "Switch off", say: "Now something breaks: a server is switched off half way.", look: 1800 },
-      { press: "See the results", say: "The other server took over. Everyone got one message, not two.", look: 2400 },
+      { press: "Who stopped", say: "The owner asks in plain English. No spreadsheet and no code.", look: 2600 },
+      { press: "Not Elena", say: "The AI suggests, and a person knows better.", look: 2200 },
+      { press: "Yes, send", say: "Nothing goes out without a yes.", look: 2600 },
+      {
+        press: "Look again",
+        say: "Half way a server stops, and another one takes over. Who will come back?",
+        look: 2600,
+      },
     ],
     meaning: "A shop owner goes from a question to a finished job in one place, and stays in control the whole way.",
   },
   integrations: {
-    shows: ".sb-hub",
+    shows: ".tale-stage",
     moments: [
-      { press: "Google Ads", say: "A company connects the place it buys ads.", look: 2600 },
-      { press: "Shopify", say: "Then its shop. Now one question can use both.", look: 3200 },
-      { press: "Ask it to change", say: "Someone asks the AI to change something in the shop.", look: 2400 },
-      { press: "Change Shopify", say: "It was not allowed to. Only an admin can switch that on.", look: 2400 },
+      { press: "The beach", say: "Most people would pick this one.", look: 2800 },
+      { press: "Ask my shop", say: "Now one question uses both apps.", look: 5600 },
+      { press: "Make all", say: "And if somebody asks for too much?", look: 2600 },
     ],
     meaning: "The AI can use a company's real data, and the company decides exactly what it may touch.",
   },
   "ask-cimba-tests": {
-    shows: ".jd",
+    shows: ".tale-stage",
     moments: [
-      { press: "Right", say: "Two answers can look different and mean the same thing.", look: 3000 },
-      { press: "Next answer", say: "Next one.", look: 1600 },
-      { press: "Mostly right", say: "Sometimes an answer is nearly right.", look: 3000 },
-      { press: "Next answer", say: "And one more.", look: 1600 },
-      { press: "Wrong", say: "This one sounds sure of itself. It is still wrong.", look: 3000 },
-      { press: "Run the full", say: "A second AI does this for every question, so nobody has to.", look: 3200 },
-      { press: "Run only", say: "Two failed. Only those two run again.", look: 2400 },
+      { press: "The first", say: "This one looks different from the right answer.", look: 3600 },
+      { press: "The second", say: "This one sounds wonderful.", look: 3800 },
+      { press: "Ask only", say: "Only the one that failed is asked again.", look: 3200 },
     ],
     meaning: "Mistakes are found before customers see them, without a person reading every answer.",
   },
   "usage-insights": {
-    shows: ".wk-chart",
+    shows: ".tale-stage",
     moments: [
-      { slide: 0.12, say: "This is a week of a company using its AI.", look: 1400 },
-      { slide: 0.36, say: "Monday and Tuesday look normal.", look: 1400 },
-      { slide: -1, say: "Thursday afternoon: answers got slow and tasks failed.", look: 3000 },
-      { press: "Failed tasks", say: "The same moment shows up in the failures.", look: 2600 },
-      { press: "Alert me", shows: ".al", say: "Next time, a message arrives before anyone has to look.", look: 2400 },
+      { press: "Look at Thursday", say: "One day cost four times as much as the others.", look: 2600 },
+      { press: "Then who", say: "The dashboard shows people, failures and cost side by side.", look: 4600 },
+      { press: "Alert me", say: "Nobody wants to look at charts all day.", look: 2200 },
+      { press: "One week later", say: "The same thing happens again.", look: 3600 },
     ],
-    meaning: "A company can see what its AI costs and when it goes wrong, instead of guessing.",
+    meaning: "A company can see what its AI costs and when it goes wrong, and hears about it before the bill comes.",
   },
   intentflow: {
-    shows: ".cp-plan",
+    shows: ".tale-stage",
     moments: [
-      { press: "Compile", say: "One sentence becomes a list of steps you can read.", look: 2600 },
-      { press: "y Run it", say: "Nothing has happened yet. It waits for your yes.", look: 3600 },
+      { press: "Make a plan", say: "One sentence becomes a list of steps you can read.", look: 3600 },
+      { press: "No, keep both", say: "Nothing has happened yet, so a no costs nothing.", look: 3600 },
+      { press: "Yes, do it", say: "The same plan, step by step, with no AI from here on.", look: 2600 },
     ],
     meaning: "You see exactly what the AI is about to do on your computer, and you can say no.",
   },
   "command-center": {
-    shows: ".ck-jobs",
+    shows: ".tale-stage",
     moments: [
-      { press: "Write tests", say: "You give a second AI helper something to do.", look: 1600 },
-      {
-        press: "Send",
-        say: "You watch the progress and the cost. When it is done, it asks before sending.",
-        look: 2600,
-      },
+      { press: "Put two", say: "You see what each helper does, and what it costs.", look: 3400 },
+      { press: "Check it", say: "Saying that it works is not enough.", look: 6400 },
+      { press: "Send both", say: "Nothing leaves without your press.", look: 2800 },
     ],
-    meaning: "You can hand work to several AI helpers and still know what they do and what they cost.",
+    meaning: "You can hand work to several AI helpers and still know what they do, what they cost, and what goes out.",
   },
   "distributed-encode": {
-    shows: ".ec-farm",
+    shows: ".tale-stage",
     moments: [
-      { press: "Rush hour", say: "Many videos arrive at once, so more machines switch on.", look: 5200 },
-      { press: "Off", say: "Without this, all five stay on, even with nothing to do.", look: 5200 },
-      { press: "Scaling on", say: "Switched back on, the extra machines turn themselves off.", look: 3600 },
+      { press: "Send my goal", say: "Many videos arrive at once, so more machines switch on.", look: 7600 },
+      { press: "And when", say: "And when there is nothing to do?", look: 4200 },
     ],
     meaning: `The work gets done, and nobody pays for machines that sit and wait. Idle time fell by ${FACTS.idleLess}%.`,
   },
   "ai-video-studio": {
-    shows: ".rr",
+    shows: ".tale-stage",
     moments: [
-      { press: "@edit", say: "The film is finished. You change one small thing.", look: 1500 },
-      { press: "Pull the plug", say: "Half way through, the computer crashes.", look: 2600 },
-      { press: "Carry on", say: "It carries on from that step. Nothing before it is done again.", look: 4200 },
+      { press: "Make my film", say: "A page of notes becomes a film, step by step.", look: 5200 },
+      { press: "Turn it back", say: "Nothing that was finished is done again.", look: 5200 },
     ],
-    meaning: "A small change or a crash means redoing one part, not the whole film.",
+    meaning: "A crash means redoing one step, not the whole film.",
   },
   "building-intentflow": {
     shows: ".lp",

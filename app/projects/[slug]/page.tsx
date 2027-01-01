@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageBar from "@/components/layout/PageBar";
 import Aboard from "@/components/projects/Aboard";
+import Apps from "@/components/projects/Apps";
 import FirstWords from "@/components/projects/FirstWords";
 import SystemDiagram from "@/components/projects/SystemDiagram";
 import Demo, { SkillsDemo } from "@/components/demos";
@@ -64,6 +65,7 @@ export default async function ProjectPage({ params }: Props) {
       {hasDemo(slug) && !project.video && (
         <section aria-label={`Try ${project.title}`} className="page project-part">
           <Demo slug={slug} />
+          {slug === "integrations" && <Apps />}
         </section>
       )}
 
