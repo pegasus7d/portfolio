@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from "bun:test";
-import { execFile, execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -41,17 +41,17 @@ for (const [name, then] of Object.entries({
 afterAll(() => rmSync(site, { recursive: true, force: true }));
 
 let pushes = 0;
-/** Pushes these commits, and gives back what ran */
-async function push(commits: string[], fails = "nothing") {
+/**
+ * Pushes these commits, and gives back what ran. Always one push after another: each makes a worktree for a moment, and when
+ * two do that at once in one repository, git sometimes stops with "failed to read .git/worktrees/site1/commondir".
+ */
+function push(commits: string[], fails = "nothing") {
   const asked = path.join(site, `.git/asked-${pushes++}`);
-  const { status, stdout } = await new Promise<{ status: number; stdout: string }>((done) => {
-    const hook = execFile(
-      "sh",
-      [".githooks/pre-push"],
-      { cwd: site, env: { ...env, ASKED: asked, FAILS: fails } },
-      (_, out) => done({ status: hook.exitCode ?? -1, stdout: out }),
-    );
-    hook.stdin?.end(commits.map((one) => `refs/heads/main ${one} refs/heads/main ${"0".repeat(40)}\n`).join(""));
+  const { status, stdout } = spawnSync("sh", [".githooks/pre-push"], {
+    cwd: site,
+    env: { ...env, ASKED: asked, FAILS: fails },
+    input: commits.map((one) => `refs/heads/main ${one} refs/heads/main ${"0".repeat(40)}\n`).join(""),
+    encoding: "utf8",
   });
   const all = readFileSync(asked, "utf8"),
     ran = all.split("\n").filter((line) => /^(bun|node) /.test(line));
@@ -66,41 +66,43 @@ const SHORT = [
   "node scripts/honest.mjs --push",
 ];
 
-test("a commit that just passed everything does not run its tests again", async () => {
+test("a commit that just passed everything does not run its tests again", () => {
   const one = commit();
   writeFileSync(green, `${one}\n`);
-  const { status, stdout, ran, places } = await push([one]);
+  const { status, stdout, ran, places } = push([one]);
   expect({ status, ran, places }).toEqual({ status: 0, ran: SHORT, places: "build+check" });
   expect(stdout).toContain("passed on exactly this commit");
 });
 
-test("the short way still stops a push when one of its checks fails", async () => {
+test("the short way still stops a push when one of its checks fails", () => {
   const one = commit();
   writeFileSync(green, one);
-  const fails = SHORT.slice(0, 4).map((check) => push([one], check.replace("bun ", "")));
-  expect((await Promise.all(fails)).map(({ status }) => status)).toEqual([1, 1, 1, 1]);
+  for (const check of SHORT.slice(0, 4)) {
+    const { status, ran } = push([one], check.replace("bun ", ""));
+    expect({ status, last: ran.at(-1) }).toEqual({ status: 1, last: check });
+  }
 });
 
-test("everything runs without a note, and for a commit that is not exactly the one in it", async () => {
+test("everything runs without a note, and for a commit that is not exactly the one in it", () => {
   rmSync(green, { force: true });
   const old = commit();
-  expect(await push([old])).toMatchObject({ status: 0, ran: ALL, places: "build+check:2+browser:3" });
+  expect(push([old])).toMatchObject({ status: 0, ran: ALL, places: "build+check:2+browser:3" });
   writeFileSync(green, old);
-  expect((await push([commit()])).ran).toEqual(ALL);
+  expect(push([commit()]).ran).toEqual(ALL);
 });
 
-test("everything runs when the note is older than 24 hours", async () => {
+test("everything runs when the note is older than 24 hours", () => {
   const one = commit(),
     hoursAgo = (n: number) => new Date(Date.now() - n * 3_600_000);
   writeFileSync(green, one);
   utimesSync(green, hoursAgo(23), hoursAgo(23));
-  expect((await push([one])).ran).toEqual(SHORT);
+  expect(push([one]).ran).toEqual(SHORT);
   utimesSync(green, hoursAgo(25), hoursAgo(25));
-  expect((await push([one])).ran).toEqual(ALL);
+  expect(push([one]).ran).toEqual(ALL);
 });
 
-test("of two commits only the one that passed goes the short way", async () => {
+test("of two commits only the one that passed goes the short way", () => {
   const [a, b] = [commit(), commit()];
   writeFileSync(green, a);
-  expect((await push([a, b])).ran.toSorted()).toEqual([...SHORT, ...ALL].toSorted());
+  expect(push([a, b]).ran.toSorted()).toEqual([...SHORT, ...ALL].toSorted());
 });
