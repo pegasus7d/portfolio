@@ -19,12 +19,12 @@ export default function Guide() {
   const pathname = usePathname();
   const calm = useReducedMotion();
   const end = useRef<() => void>(undefined);
-  /** Whole part: the chapter. Fraction: how far on to the next one. */
-  const [along, setAlong] = useState(0);
+  const line = useRef<HTMLDivElement>(null);
+  /** The chapter the reader is in */
+  const [at, setAt] = useState(0);
   const [trip, setTrip] = useState(false);
   const [arming, setArming] = useState(false);
   const home = pathname === "/",
-    at = Math.floor(along),
     next = CHAPTERS.at(at + 1);
 
   const stop = useCallback(() => end.current?.(), []);
@@ -37,7 +37,13 @@ export default function Guide() {
     });
   }, []);
 
-  useScroll(() => setAlong(Math.round(whereabouts() * 500) / 500), home);
+  useScroll(() => {
+    // Whole part: the chapter. Fraction: how far on to the next one.
+    const along = Math.round(whereabouts() * 500) / 500;
+    setAt(Math.floor(along));
+    // imperative: the boat moves on every step of a scroll. React only hears of a new chapter.
+    line.current?.style.setProperty("--at", `${along}`);
+  }, home);
   useEffect(() => (home && !calm ? offerTrip(setArming, go) : undefined), [home, calm, go]);
   useEffect(() => stop, [stop, pathname]);
   // Less motion can also be asked for on the way
@@ -54,10 +60,10 @@ export default function Guide() {
       data-arming={arming || undefined}
       data-start={(at === 0 && !trip) || undefined}
       data-end={!next || undefined}
-      style={{ "--n": CHAPTERS.length, "--at": along }}
+      style={{ "--n": CHAPTERS.length }}
     >
       <Lit over />
-      <div className="gu-line" aria-hidden="true">
+      <div ref={line} className="gu-line" aria-hidden="true">
         <i className="gu-done" />
         {CHAPTERS.map((c, i) => (
           <i key={c.id} className="gu-stop" data-past={i <= at || undefined} style={{ "--i": i }} />
