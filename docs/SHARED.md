@@ -14,7 +14,9 @@ words are the comment above each function. Something shared that is missing here
 | `Fold` | Something that is folded away until somebody asks for it. `title` is the line to press. | `components/ui/Fold.tsx` |
 | `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |
 | `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |
+| `Scene` | The first screen of a page, filled with one still picture of our world. | `components/ui/Scene.tsx` |
 | `SmallPicture` | A logo or a small picture from our own public folder. | `components/ui/SmallPicture.tsx` |
+| `Still` | A large still picture of our world at the top of a page, made by scripts/render.mjs. | `components/ui/Still.tsx` |
 | `again` | Put it inside next/dynamic, around the import, for a part that a visitor would miss: `dynamic(() => again(() => import("./Scales")))`. next/dynamic keeps a failure for ever, so the part would stay away until the page is loaded again. | `components/ui/again.tsx` |
 | `wayBack` | How to ask once more for what is missing. | `components/ui/again.tsx` |
 | `useAuto` | Starts a demo a moment after it comes on show, once `auto` is true. `start` may give back the way to stop it. | `hooks/useAuto.ts` |

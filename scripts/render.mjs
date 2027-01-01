@@ -137,7 +137,7 @@ async function collect({ name, wide, high, most, picture, stored }, number) {
   const each = (Date.now() - began) / Math.max(1, done - facts.rounds) / 1000;
   if (done > facts.rounds) await page.evaluate((to) => window.hand(to), `${home}/light/${number}`);
   await page.close();
-  if (facts.light.some((v) => v < 0.02 || v > 0.98))
+  if (PLACES[name].ship && facts.light.some((v) => v < 0.02 || v > 0.98))
     console.warn(
       `${name}: the lighthouse is not in this picture.\n    Why: it is the way home, and docs/WORLD.md asks for it in every place.\n    Fix: change "look", "lens" or "turned" of this place in scripts/render/places.mjs.`,
     );
