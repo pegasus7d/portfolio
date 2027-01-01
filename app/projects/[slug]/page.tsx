@@ -14,6 +14,7 @@ import Story from "@/components/play/Story";
 import FilmStory from "@/components/story";
 import { getAllProjects, getProjectBySlug, getProjectSlugs } from "@/lib/content";
 import { shared } from "@/lib/site";
+import "@/components/ui/full-story.css";
 
 interface Props {
   params: Promise<{ slug: string }>;

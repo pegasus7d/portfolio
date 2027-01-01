@@ -1,0 +1,97 @@
+/* The history of a project, step by step */
+.ch button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.ch-line {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.ch-line button {
+  position: relative;
+  padding: var(--spacing-8) var(--spacing-2) var(--spacing-2) 0;
+  text-align: left;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--text-quiet);
+  cursor: pointer;
+}
+.ch-line button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 15px;
+  height: 2px;
+  background: var(--fill-strong);
+}
+.ch-line button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 15px;
+  height: 2px;
+  background: var(--focus);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--time-slow) var(--ease-in-out-strong);
+}
+.ch-line button[data-past]::after {
+  transform: scaleX(1);
+}
+.ch-line i {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--raised);
+  box-shadow: 0 0 0 4px var(--bg);
+  transition: background-color var(--time-normal) ease;
+}
+.ch-line [data-past] i {
+  background: var(--focus);
+}
+.ch-line [aria-pressed="true"] {
+  color: var(--text-primary);
+}
+.ch-line [aria-pressed="true"] i {
+  background: var(--white);
+}
+.ch-name {
+  margin-top: var(--spacing-6);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  font-weight: var(--font-weight-semibold);
+}
+.ch ul {
+  display: grid;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-4);
+  min-height: 184px;
+  align-content: start;
+}
+@media (min-width: 640px) {
+  .ch ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.ch li {
+  padding: var(--spacing-4);
+  border-radius: var(--radius-box);
+  background: var(--fill);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  animation: pl-in var(--time-slow) var(--ease-out-strong) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

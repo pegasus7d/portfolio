@@ -7,6 +7,7 @@ import { useWhileInView } from "@/hooks/useInView";
 import { useTimer } from "@/hooks/useTimer";
 import { wantsCalm } from "@/lib/motion";
 import "./play.css";
+import "./chapters.css";
 
 const CHAPTERS: Filled<{ when: string; name: string; items: string[] }> = [
   {

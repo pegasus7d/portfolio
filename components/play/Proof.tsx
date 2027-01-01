@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Choices from "@/components/ui/Choices";
 import { useWhileInView } from "@/hooks/useInView";
 import type { ProofItem } from "@/lib/types";
-import "./play.css";
+import "./proof.css";
 
 /** Results as a before/after switch. It flips to "after" by itself the first time it is seen. */
 export default function Proof({ items }: { items: ProofItem[] }) {
