@@ -54,7 +54,7 @@ function buildStars(u: Shared) {
         float bright=pow(2.512,-aStar.w);
         // Near the sea the air takes light away, more from the faint ones
         float air=smoothstep(.015,.30,d.y);
-        vA=uStars*air*(1.-uDawn)*(1.-smoothstep(0.,.5,uStorm))*clamp(.30+1.9*pow(bright,.62),0.,3.)*(.86+.14*sin(uTime*(1.3+fract(aStar.x*91.)*2.)+aStar.y*40.));
+        vA=uStars*air*starlight()*(1.-smoothstep(0.,.5,uStorm))*clamp(.30+1.9*pow(bright,.62),0.,3.)*(.86+.14*sin(uTime*(1.3+fract(aStar.x*91.)*2.)+aStar.y*40.));
         if(d.y<.01||vA<.01){ gl_Position=vec4(2.,2.,2.,1.); return; }
         vA*=clear(d);
         vec4 c=viewMatrix*vec4(cameraPosition+d*1250.,1.);
@@ -113,7 +113,7 @@ function buildMilkyWay(u: Shared) {
       blending: AdditiveBlending,
       vertexShader: /* glsl */ `${COMMON}${BEHIND} uniform mat3 uTurn; uniform float uStars; attribute vec2 aAt; varying vec2 vB; varying float vA;
       void main(){ vec3 d=uTurn*position; vB=aAt;
-        vA=d.y<-.05?0.:uStars*(1.-uDawn)*(1.-smoothstep(0.,.5,uStorm))*smoothstep(.0,.30,d.y)*clear(vec3(d.x,max(d.y,.0),d.z));
+        vA=d.y<-.05?0.:uStars*starlight()*(1.-smoothstep(0.,.5,uStorm))*smoothstep(.0,.30,d.y)*clear(vec3(d.x,max(d.y,.0),d.z));
         gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+d*1300.,1.); }`,
       fragmentShader: /* glsl */ `${COMMON} varying vec2 vB; varying float vA;
       void main(){ if(vA<.004) discard;

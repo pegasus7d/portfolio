@@ -62,6 +62,9 @@ export function surface(u: Shared, name: string, params: MeshStandardMaterialPar
         `#include <emissivemap_fragment>
         { vec3 L=normalize(uLamp-vPos); vec3 Nw=normalize((vec4(normal,0.)*viewMatrix).xyz);
           float face=max(dot(Nw,L),0.)*.8+.2; float r=length(uLamp-vPos);
+          // In the morning a thin edge of light runs along the side where the sun is
+          float edge=pow(1.-max(dot(Nw,normalize(cameraPosition-vPos)),0.),3.)*smoothstep(.05,.6,dot(Nw,uSun));
+          totalEmissiveRadiance += diffuseColor.rgb*vec3(3.,1.45,.55)*edge*uDawn;
           totalEmissiveRadiance += diffuseColor.rgb*uWarm*(beamOn(vPos)*face + 5./(6.+r*r)*mix(1.,.15,uDawn)); }`,
       )
       .replace(

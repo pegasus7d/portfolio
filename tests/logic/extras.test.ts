@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { InstancedBufferGeometry, Light, Mesh, Object3D, ShaderMaterial, Texture } from "three";
+import { DataTexture, DataUtils, InstancedBufferGeometry, Light, Mesh, Object3D, ShaderMaterial, Texture } from "three";
 import { buildExtras } from "@/components/lighthouse/world/extras";
 import type { Extra, Moment } from "@/components/lighthouse/world/extras";
 import { shared } from "@/components/lighthouse/world/glsl";
@@ -114,4 +114,26 @@ test("the birds set off when somebody arrives, and the spray follows the boat", 
     x: 0.5,
     y: 0.25,
   });
+});
+
+test("the swell runs straight over deep water, and comes later and lower behind an island", () => {
+  const map = told(
+    extras.find((e) => e.name === "swell"),
+    "uLate",
+  );
+  if (!(map instanceof DataTexture) || !(map.image.data instanceof Uint16Array))
+    throw new Error("The swell has no map");
+  const { data, width } = map.image;
+  /** How late a wave is at a place, in metres of its way, and how high it still is. In metres from the lighthouse, as in swell-lines.ts */
+  const wave = (x: number, z: number) => {
+    const i = (Math.round((z + 480) / 5) * width + Math.round((x + 210) / 5)) * 2;
+    return { late: DataUtils.fromHalfFloat(data[i] ?? NaN), high: DataUtils.fromHalfFloat(data[i + 1] ?? NaN) };
+  };
+  const open = wave(300, 260),
+    behind = wave(18, -70),
+    land = wave(0, 0);
+  expect(open.late, "Nothing is in its way here").toBeLessThan(behind.late / 2);
+  expect(behind.late, "It has to go around").toBeGreaterThan(10);
+  expect(behind.high, "It lost strength on the way around").toBeLessThan(open.high * 2);
+  expect(land.high, "No waves on land").toBe(0);
 });

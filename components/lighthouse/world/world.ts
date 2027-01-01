@@ -135,6 +135,9 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   scene.add(buildSky(u), sea, group, lamp, glare, boat, birds, mist);
   // Light spilling from the windows
   const cottage = group.getObjectByName("cottage");
+  const gable = halo(map, 3.6, 0.5);
+  gable.position.set(-7.1, 1.35, -0.2);
+  cottage?.add(gable);
   for (const x of [-2.7, 1.5, 3.0]) {
     const light = halo(map, 4.6, 0.55);
     light.position.set(x, 1.75, 2.7);
@@ -635,7 +638,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       boat.rotation.x = Math.sin(seconds * 0.53 + 1) * 0.03;
       for (const { beam, way } of beams) aim(beam, way);
 
-      const lit = smooth(STORM + 0.25, SUNRISE, place),
+      // Not before the last words of the storm have left: they need the night behind them
+      const lit = smooth(STORM + 0.45, SUNRISE, place),
         docked = smooth(1.2, 1.9, place) * (1 - smooth(2.2, 2.9, place));
       // Rough weather rises on the way there. Then the visitor's own system decides how bad it gets.
       trouble = nearer(trouble, world.mood === "bad" ? 1 : world.mood === "good" ? 0.1 : 0.78, 0.9, step);
@@ -667,7 +671,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       fill.color.lerpColors(dark.sky, port.sky, docked).lerp(day.sky, lit);
       fill.groundColor.lerpColors(dark.ground, port.ground, docked).lerp(day.ground, lit);
       fill.intensity =
-        MathUtils.lerp(MathUtils.lerp(0.42, 0.9, docked), 0.85, lit) - storm * 0.12 * (1 - lit) + u.uFlash.value * 0.12;
+        MathUtils.lerp(MathUtils.lerp(0.42, 0.9, docked), 0.5, lit) - storm * 0.12 * (1 - lit) + u.uFlash.value * 0.12;
 
       // The lower half of an upright screen is rock and grass. A little more light from the sky, or nobody sees the camera move
       if (width < height && !away) {
