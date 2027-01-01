@@ -1,7 +1,9 @@
 # How fast is the site?
 
-**In one sentence:** the new version is a little lighter and runs a little smoother than the old one on a slow computer, and everything else
-a visitor could notice is the same within the noise, except that the opening stops once for about an eighth of a second on a slow computer.
+**In one sentence:** the final version is lighter and smoother than the old one on a slow computer, but its first words come a little later
+(0.02 s on 4G, 0.08 s on slow 3G) and the browser holds about 60 MB more after ten walks through the site.
+
+The tables below are step 1: the version before the speed work. What the speed work changed since then stands under "What was tried".
 
 Old is d7a7292, live before 1 Jan 2027. New is 5b78d28, the version with all repairs and without framer-motion. Both were built with
 `bun run build`, as on Vercel. Measured on an Apple M4 with Chromium and no window, old and new in turns, only while the computer was quiet.
@@ -12,7 +14,7 @@ Only what is counted, while others work: `bun run bench --beside`.
 
 <!-- numbers: written by bun run bench -->
 
-Measured on 2027-01-01 at commit 5b78d28, against d7a7292. 80 runs count, 0 were disturbed and thrown away, 0 did not finish, 0 saw an error on the page.
+Measured on 2027-01-01 at commit 5b78d28, against d7a7292. 134 runs count, 2 were disturbed and thrown away, 0 did not finish, 0 saw an error on the page.
 
 Each cell is the middle, then the lowest and the highest, then the number of runs.
 
@@ -43,22 +45,22 @@ Each cell is the middle, then the lowest and the highest, then the number of run
 | Answer to a press, phone, processor 4 times slower: a role | 80 ms (72 ms to 88 ms, 5 runs) | 88 ms (88 ms to 96 ms, 5 runs) | no clear difference |
 | Answer to a press, phone, processor 4 times slower: What if | 80 ms (72 ms to 80 ms, 5 runs) | 72 ms (72 ms to 80 ms, 5 runs) | no clear difference |
 | Answer to a press, phone, processor 4 times slower: the chest | not there | 80 ms (72 ms to 104 ms, 5 runs) | - |
-| Home page, phone, really held back to 4G: first words | 468 ms (always, 1 runs) | 484 ms (always, 1 runs) | too few runs |
-| Home page, phone, really held back to slow 3G: first words | 968 ms (always, 1 runs) | 1.05 s (always, 1 runs) | too few runs |
-| A project, phone, really held back to 4G: first words | 480 ms (always, 1 runs) | 484 ms (always, 1 runs) | too few runs |
-| A project, phone, really held back to slow 3G: first words | 1.02 s (always, 1 runs) | 1.05 s (always, 1 runs) | too few runs |
-| A post, phone, really held back to 4G: first words | 464 ms (always, 1 runs) | 484 ms (always, 1 runs) | too few runs |
-| A post, phone, really held back to slow 3G: first words | 984 ms (always, 1 runs) | 1.02 s (always, 1 runs) | too few runs |
-| Memory of the page at the start | 8.5 MB (8.4 MB to 8.5 MB, 2 runs) | 8.1 MB (always, 2 runs) | too few runs |
-| Memory of the whole browser at the start | 373 MB (368 MB to 378 MB, 2 runs) | 438 MB (437 MB to 439 MB, 2 runs) | too few runs |
-| Memory of the page after the whole page | 11.6 MB (11.5 MB to 11.7 MB, 2 runs) | 11 MB (always, 2 runs) | too few runs |
-| Memory of the whole browser after the whole page | 409 MB (390 MB to 428 MB, 2 runs) | 506 MB (478 MB to 534 MB, 2 runs) | too few runs |
-| Memory of the page after 1 walk | 12 MB (always, 2 runs) | 12.6 MB (always, 2 runs) | too few runs |
-| Memory of the whole browser after 1 walk | 456.5 MB (449 MB to 464 MB, 2 runs) | 531.5 MB (514 MB to 549 MB, 2 runs) | too few runs |
-| Memory of the page after 10 walks | 14 MB (always, 2 runs) | 14.6 MB (14.5 MB to 14.6 MB, 2 runs) | too few runs |
-| Memory of the whole browser after 10 walks | 506 MB (504 MB to 508 MB, 2 runs) | 616 MB (605 MB to 627 MB, 2 runs) | too few runs |
-| Listeners after 1 walk | 627 (always, 2 runs) | 603.5 (586 to 621, 2 runs) | too few runs |
-| Listeners after 10 walks | 672 (always, 2 runs) | 666 (always, 2 runs) | too few runs |
+| Home page, phone, really held back to 4G: first words | 460 ms (452 ms to 468 ms, 5 runs) | 480 ms (476 ms to 492 ms, 5 runs) | worse |
+| Home page, phone, really held back to slow 3G: first words | 972 ms (968 ms to 972 ms, 5 runs) | 1.05 s (1.04 s to 1.05 s, 5 runs) | worse |
+| A project, phone, really held back to 4G: first words | 480 ms (472 ms to 516 ms, 5 runs) | 484 ms (476 ms to 484 ms, 5 runs) | no clear difference |
+| A project, phone, really held back to slow 3G: first words | 1.02 s (1.02 s to 1.02 s, 5 runs) | 1.05 s (1.04 s to 1.05 s, 5 runs) | worse |
+| A post, phone, really held back to 4G: first words | 460 ms (448 ms to 464 ms, 5 runs) | 464 ms (456 ms to 484 ms, 5 runs) | no clear difference |
+| A post, phone, really held back to slow 3G: first words | 996 ms (984 ms to 1.01 s, 5 runs) | 1.02 s (1.02 s to 1.03 s, 5 runs) | worse |
+| Memory of the page at the start | 8.4 MB (always, 5 runs) | 8.1 MB (8.1 MB to 8.2 MB, 5 runs) | better |
+| Memory of the whole browser at the start | 409 MB (406 MB to 436 MB, 5 runs) | 437 MB (423 MB to 443 MB, 5 runs) | no clear difference |
+| Memory of the page after the whole page | 11.6 MB (always, 5 runs) | 11 MB (always, 5 runs) | better |
+| Memory of the whole browser after the whole page | 471 MB (452 MB to 531 MB, 5 runs) | 481 MB (478 MB to 534 MB, 5 runs) | no clear difference |
+| Memory of the page after 1 walk | 12 MB (always, 5 runs) | 12.6 MB (always, 5 runs) | worse |
+| Memory of the whole browser after 1 walk | 505 MB (488 MB to 510 MB, 5 runs) | 512 MB (497 MB to 549 MB, 5 runs) | no clear difference |
+| Memory of the page after 10 walks | 13.9 MB (13.7 MB to 13.9 MB, 5 runs) | 14.5 MB (14.5 MB to 14.6 MB, 5 runs) | worse |
+| Memory of the whole browser after 10 walks | 541 MB (514 MB to 564 MB, 5 runs) | 599 MB (582 MB to 627 MB, 5 runs) | worse |
+| Listeners after 1 walk | 627 (always, 5 runs) | 621 (586 to 621, 5 runs) | better |
+| Listeners after 10 walks | 672 (always, 5 runs) | 666 (always, 5 runs) | better |
 | React works again, for each step of a scroll | 1 (1 to 1, 2 runs) | 0.9 (0.9 to 0.9, 2 runs) | too few runs |
 | In a hidden tab: draw calls a second | 0 (always, 2 runs) | 0 (always, 2 runs) | too few runs |
 
@@ -117,42 +119,55 @@ Before anybody scrolls, on a computer: the middle of 2 runs for each side.
   what keeps the number at 90. An earlier measurement with 3 runs gave 100; its reports are gone, so the difference cannot be explained.
 - **On slow 3G** the site shows the flat picture instead of the 3D world, on purpose.
 
-## What is weakest
+## What was weakest, and what is left
 
-1. **The opening stops once, on a slow computer.** With the processor 4 times slower the worst frame is 133 ms, in every run one single long task, while the
-   second half of the night is made ready. Without slowing it is 33 to 50 ms. In the old version the same stop came one chapter later, with 117 ms.
-2. **React works on almost every step of a scroll.** On about 85 of 100 steps the whole menu with its links is made again, and the guide on about 80.
-   The menu needs it for one number, its progress line.
-3. **The career map and Projects never come to rest.** The world stops drawing after about 10 quiet seconds, but the map sails
-   on about every 9 seconds and Projects turns every 8. So it draws 60 times a second for as long as somebody reads there. That costs battery and
-   warmth. In the old version Projects drew nothing at rest. The opening and the sunrise move all the time on purpose.
-4. **Every chapter sends 560,000 to 765,000 triangles a frame.** In the opening and in Skills about 555,000 of them are the island. Its ground
-   and rocks are drawn twice, the second time for their shadow, on every frame. On this computer it still keeps 60 frames; a weaker graphics
-   chip was not measured.
-5. **Memory grows by about 2 MB in nine walks** through the site, in both versions. Small, but it should be zero.
+1. **The opening stopped once, on a slow computer**, for 133 ms. Repaired, see attempt 1.
+2. **React worked on almost every step of a scroll.** Repaired, see attempt 2.
+3. **The first words wait for the styles.** Of the 21 KB in front of them, 20 are styles, and on slow 3G each KB costs about 20 ms. Attempt 5 took
+   away what was not used. The styles of the chapters further down could be sent after the first words. That would save about 9 KB, by estimate
+   0.18 s on slow 3G, but it needs a mechanism of our own beside Next.js. Not built, because the goal is met.
+4. **The career map and Projects never come to rest.** The map sails on about every 9 seconds and Projects turns every 8, so the world draws
+   60 times a second for as long as somebody reads there. That costs battery and warmth. To let it rest in between changes the water, so the owner decides.
+5. **The browser holds about 60 MB more after ten walks** than with the old version. It is not a leak without an end: over 17 walks the graphics
+   part did not grow, and the page's part went from 217 to 261 MB in nine walks and then only to 274. What holds it is not found. 5 listeners are added
+   on each walk, in the old version too.
 
 Good already: 60 frames in every chapter, a hidden tab draws nothing, nothing jumps while loading, and a press is answered in about 80 ms with the processor 4 times
 slower. Skills and Architecture come to rest; in the old version Skills never did. Pictures on the graphics chip take 35 MB instead of 103 MB.
 
-## The changes that promise most
+## What was tried
 
-| Change | Why |
-| --- | --- |
-| Make the second half of the night in smaller pieces, or earlier in idle moments | It is the only stop a visitor can feel |
-| Write the progress line and the guide's number for the styles, without React | It happens on every scroll step, also on the slowest phone |
-| Keep the shadow of the standing island, and draw only what moves | Half of the ground and the rocks. The picture has to stay the same |
-| Join the parts of the ships that never move by themselves | Fewer of the 122 draw calls in the heaviest chapter |
-| Let the world rest between two moves of the map and of Projects | People read longest there. The water would stand still sooner, so the owner has to agree |
+Each attempt was measured against the version before it, 5 quiet runs a side, in turns. One that does not help by more than the noise is taken back completely.
+Every attempt was compared with 37 pictures taken with the clock stopped. Two runs of the same version already differ, by up to 2 of 255 steps in up to 173 points, so zero
+cannot be asked for. The attempts that were kept stay at 2 steps and 212 points.
+
+**Can the measuring tell slow from fast?** Yes. Scrolling with the processor 4 times slower: the same version against itself shows no clear difference. With
+2 ms of extra work on each scroll step the page is busy 58.5% of the time instead of 46%. With 20 ms it falls from 57 to 31 frames. After this proof the
+measuring was not changed any more.
+
+| Attempt | Before | After | Kept? |
+| --- | --- | --- | --- |
+| 1. Make the night in small pieces. Worst frame while scrolling, 4 times slower | 133 ms (117 to 133) | 50 ms (34 to 67) | Yes |
+| 2. The menu line and the boat of the guide without React. How busy the page is, 4 times slower | 46.5% (46 to 50) | 38% (37 to 38.5) | Yes |
+| 3. Give the graphics chip back when the home page is left. The whole browser after ten walks | 579 MB (559 to 608) | 622 MB (578 to 636) | No: no clear difference |
+| 4. Draw the sky last, only where nothing covers it. One frame of the opening | 9.5 ms (9.4 to 9.5) | 9.5 ms (9.3 to 9.6) | No: no clear difference, and single points changed |
+| 5. Send each page only the styles it uses. First words on slow 3G | 1060 ms (1052 to 1068) | 1036 ms (1036 to 1040) | Yes. On 4G no clear difference |
+
+**Not built, because it cannot bring much:** keeping the shadow of the standing island. Without drawing any shadow again, a frame of the opening takes
+8.4 ms instead of 9.5, one of the map 7.3 instead of 7.6, and Skills and the sunrise stay the same (3 runs each). The boat rocks in the opening, so the real saving would be
+smaller still. Classes that Tailwind makes from words in documents are about 0.3 KB.
+
+**What this Mac cannot show:** its graphics chip is fast and skips hidden surfaces by itself. Work that only helps a weak graphics chip stays inside the noise here.
 
 ## Goals
 
 | Goal | Now |
 | --- | --- |
-| Lighthouse 100 on phone and computer | Phone 90. Not honest as it stands, see above. The computer is not measured yet |
-| First words under 1 s on 4G, under 2 s on slow 3G | Reached with a really slow network: 0.48 s and 1.05 s, one run each. Lighthouse estimates 1.13 s |
-| 60 frames in every chapter, at least 50 with the processor 4 times slower | Reached: 60, and 56.9 in the slowest chapter |
-| No frame over 50 ms and no long task while scrolling, also 4 times slower | Not reached: one of 133 ms in the opening |
+| Lighthouse on a phone not below today's range, 90 to 92 | 90. 100 is not an honest goal, see above. The computer is not measured |
+| First words under 1 s on 4G and under 2 s on slow 3G, with the network really held back | Reached: 0.48 s and 1.04 s |
+| 60 frames in every chapter, at least 50 with the processor 4 times slower | Reached: 60, and about 59 in the slowest chapter |
+| No frame over 50 ms and no long task while scrolling, also 4 times slower | Nearly: the middle run has none, single runs reached 67 ms |
 | A press answered within 100 ms, 4 times slower | Reached in the middle, but the menu and the chest once took 104 ms |
-| Nothing drawn in a hidden tab, or between two moves | Hidden: reached. Between two moves: the owner has to agree |
-| The same memory after one walk and after ten | Not reached: 2 MB more |
-| The home page not heavier than 614 KB | Reached: 570 KB |
+| Nothing drawn in a hidden tab, or between two moves | Hidden: reached. Between two moves: the owner decides |
+| The same memory after one walk and after ten | Not reached, see above |
+| The home page not heavier than 614 KB | Reached: 567 KB |

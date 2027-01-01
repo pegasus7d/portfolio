@@ -249,6 +249,9 @@ so do not put `busy run` in front of it.
 `bun run build`; `--old <folder>` measures another version in turns, `--only "press|scroll"` a part, and `--beside` only what is counted, so others
 can work meanwhile. Time counts only in quiet moments (load under 8, nobody else on `busy`), and it goes on where it stopped.
 A change is faster only when no run of one side reaches the other side, with 5 runs each. `bun run speed` is the quick look at the home page.
+What moves on every step of a scroll is written straight to the styles, never through React (see `Navbar.tsx` and `Guide.tsx`; a test counts it).
+Long work in the 3D world awaits `breathe()` between its parts, or the page stops. Styles stand in front of the first words, so a part has its
+own style file and imports only that. Before you try something for speed, look in `docs/SPEED.md` if it was tried already.
 
 **Looking at the site: Agentation is the default.** To judge a page, or when something looks wrong, open it with
 agent-browser, write notes on the page with Agentation (skill agentation-self-driving, but always headless: never take
