@@ -471,16 +471,29 @@ test.describe("on the home page", () => {
     test(`the small demo of the port ${String(port).slice(2, -1)} plays by itself, and then follows the visitor`, async ({
       page,
     }) => {
-      await page.clock.install();
+      // The page's clock stands still between the steps. The race of Cimba.ai is over in four seconds, and on a busy computer
+      // that was sooner than the first look after the click
+      await page.clock.install({ time: 0 });
       await page.goto("/");
+      await page.clock.pauseAt(60_000);
       await jumpTo(page, "#about");
-      await page.getByRole("button", { name: port }).click();
+      // The browser tells the page in real time that the map is on screen. Then the boat goes to the first port
+      await expect(page.getByRole("button", { name: /^IIT/ })).toHaveAttribute("aria-pressed", "true");
+      const mark = page.getByRole("button", { name: port });
+      await mark.click();
       const card = page.getByRole("group", { name: "What I did at each port" }),
         field = press
           ? card.getByRole("button", { name: press })
           : slider
             ? card.getByRole("slider", { name: slider })
             : card.getByRole("textbox", { name: "Made-up phone number" });
+      await playUntil(
+        page,
+        5,
+        async () => (await mark.getAttribute("aria-pressed")) === "true",
+        "The boat never gets to this port. See components/play/Voyage.tsx.",
+      );
+      // Its card fades in, and a fade takes real time. The page's clock waits for that
       await bringUp(field);
       await playUntil(
         page,
