@@ -132,7 +132,7 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
                 {p.note}
               </p>
               <Button look="main" href={`/projects/${p.slug}`}>
-                Try it <span aria-hidden="true">&rarr;</span>
+                Try it
               </Button>
             </div>
           ))}

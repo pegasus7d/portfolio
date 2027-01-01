@@ -21,7 +21,7 @@ export function probe() {
     nextFrame,
   };
   window.speed = speed;
-  // The trip starts by itself after 7 quiet seconds. Here it only starts when a job presses the button.
+  // Until 2 Jan 2027 the trip started by itself after 7 quiet seconds, and bench also measures versions from before
   try {
     sessionStorage.setItem("trip-offered", "1");
   } catch {

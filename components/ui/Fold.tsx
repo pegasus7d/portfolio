@@ -2,7 +2,7 @@ import type { ReactNode, Ref } from "react";
 import "./button.css";
 import "./fold.css";
 
-/** How the line to press looks. Own: it belongs to a box that gives it a look, like the log under the shop demo */
+/** How the line to press looks. Gold: it opens something more, like every gold line. Words: a longer version of the text above it, so one reads on. Own: it belongs to a box that gives it a look, like the log under the shop demo */
 const LOOKS = { gold: "fold", words: "fold-words", own: "" };
 const LINES = { gold: "btn btn-line", words: undefined, own: undefined };
 

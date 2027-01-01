@@ -152,57 +152,13 @@ test("the trip ends when a chapter is missing, instead of standing still", async
   troubles.length = 0;
 });
 
-/** The trip is counting down to its start */
-// by class: a visitor sees a line fill up, and it has no words
-const armed = (page: Page) => page.locator(".gu[data-arming]");
-
-test.describe("the trip offered to a quiet visitor", () => {
-  test.use({ offerTrip: true });
-  test("starts by itself after a quiet moment at the top", async ({ page }) => {
-    await page.clock.install();
-    await page.goto("/");
-    await playUntil(page, 10, async () => (await sailing(page).count()) === 1, "The trip did not start by itself.");
-    await page.clock.runFor(300);
-    expect(
-      await page.evaluate(() => window.scrollY),
-      "The visitor has waited already, so the trip has to move at once.",
-    ).toBeGreaterThan(4);
-  });
-  test("waits again whenever the mouse moves", async ({ page }) => {
-    await page.clock.install();
-    await page.goto("/");
-    await page.mouse.move(100, 300);
-    for (const x of [200, 300, 400]) {
-      await page.clock.runFor(3000);
-      await expect(sailing(page), "The trip takes the page away from somebody who is using it").not.toBeAttached();
-      await page.mouse.move(x, 300);
-      // A hand that rests on the mouse trembles, and that is no movement
-      await page.mouse.move(x + 3, 300);
-    }
-    await playUntil(
-      page,
-      10,
-      async () => (await sailing(page).count()) === 1,
-      "The trip did not start after the mouse came to rest.",
-    );
-    await expect(sailing(page)).toBeAttached();
-  });
-  test("is never offered again once the visitor scrolls", async ({ page }) => {
-    await page.goto("/");
-    await expect(armed(page)).toBeAttached();
-    await page.mouse.wheel(0, 300);
-    await expect(armed(page)).not.toBeAttached();
-    expect(await page.evaluate(() => sessionStorage.getItem("trip-offered"))).toBe("1");
-  });
-  test.describe("on a phone", () => {
-    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-    test("is not offered", async ({ page }) => {
-      await page.clock.install();
-      await page.goto("/");
-      await expect(page.getByRole("button", { name: "trip" })).toBeVisible();
-      await page.clock.runFor(10_000);
-      await expect(armed(page)).not.toBeAttached();
-      await expect(sailing(page)).not.toBeAttached();
-    });
-  });
+test("the page stays where it is until somebody presses the button", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "trip" })).toBeVisible();
+  // Long enough for anything that only waits, and then long enough to see it move
+  await page.clock.fastForward("10:00");
+  await page.clock.runFor(2000);
+  await expect(sailing(page), "The trip took the page away from somebody who pressed nothing").toHaveCount(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });

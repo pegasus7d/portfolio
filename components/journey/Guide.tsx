@@ -9,13 +9,13 @@ import { useScroll } from "@/hooks/useScroll";
 import { CHAPTERS, scrollToSectionId } from "@/lib/journey";
 import { gently, scrollPageTo } from "@/lib/scroll";
 import Lit from "@/components/world/Lit";
-import { FILLS, offerTrip, startTrip, whereabouts } from "./trip";
+import { startTrip, whereabouts } from "./trip";
 import "@/components/world/boxes.css";
 import "./guide.css";
 
 /**
  * The boat that goes with you. It shows which question is being answered, and what comes next.
- * It can also sail the whole way by itself; any scroll, tap or key hands the page back at once.
+ * Asked to, it sails the whole way; any scroll, tap or key hands the page back at once. It never sets off by itself.
  */
 export default function Guide() {
   const pathname = usePathname();
@@ -25,7 +25,6 @@ export default function Guide() {
   /** The chapter the reader is in */
   const [at, setAt] = useState(0);
   const [trip, setTrip] = useState(false);
-  const [arming, setArming] = useState(false);
   const home = pathname === "/",
     next = CHAPTERS.at(at + 1);
 
@@ -46,7 +45,6 @@ export default function Guide() {
     // imperative: the boat moves on every step of a scroll. React only hears of a new chapter.
     line.current?.style.setProperty("--at", `${along}`);
   }, home);
-  useEffect(() => (home && !calm ? offerTrip(setArming, go) : undefined), [home, calm, go]);
   useEffect(() => stop, [stop, pathname]);
   // Less motion can also be asked for on the way
   useEffect(() => {
@@ -59,10 +57,9 @@ export default function Guide() {
       className="gu box"
       aria-label="Your guide through this page"
       data-trip-on={trip || undefined}
-      data-arming={arming || undefined}
       data-start={(at === 0 && !trip) || undefined}
       data-end={!next || undefined}
-      style={{ "--n": CHAPTERS.length, "--fills": `${FILLS}ms` }}
+      style={{ "--n": CHAPTERS.length }}
     >
       <Lit over />
       <div ref={line} className="gu-line" aria-hidden="true">

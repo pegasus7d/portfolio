@@ -329,7 +329,7 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
               <Safe>
                 <JobDemo id={job.id} auto={inView && i === at} />
               </Safe>
-              <Fold look="words" title={`${Math.min(4, job.highlights.length)} things I did there`}>
+              <Fold look="gold" title={`${Math.min(4, job.highlights.length)} things I did there`}>
                 <ul>
                   {job.highlights.slice(0, 4).map((h) => (
                     <li key={h}>{h}</li>

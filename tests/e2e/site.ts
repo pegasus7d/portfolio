@@ -28,8 +28,6 @@ export const MENU = [
 export interface Visitor {
   /** A weak device gets the flat lighthouse and the harbour as a list, a strong one gets the 3D scenes. See lib/light.ts */
   device: "weak" | "strong";
-  /** The trip starts by itself after 7 quiet seconds. Only a test about that wants it. */
-  offerTrip: boolean;
 }
 
 /**
@@ -38,20 +36,18 @@ export interface Visitor {
  */
 export const test = plain.extend<Visitor & { troubles: string[] }>({
   device: ["weak", { option: true }],
-  offerTrip: [false, { option: true }],
   troubles: [
-    async ({ page, device, offerTrip, javaScriptEnabled }, run, { testId, file }) => {
+    async ({ page, device, javaScriptEnabled }, run, { testId, file }) => {
       const troubles: string[] = [];
       noteTroubles(page, troubles);
       // Our server takes five reports a minute from one visitor, and every test is another visitor
       await page.setExtraHTTPHeaders({ "x-forwarded-for": testId });
       await page.addInitScript(
-        ({ memory, quiet }) => {
+        (memory) => {
           Object.defineProperty(navigator, "hardwareConcurrency", { value: 8 });
           Object.defineProperty(navigator, "deviceMemory", { value: memory });
-          if (quiet) sessionStorage.setItem("trip-offered", "1");
         },
-        { memory: device === "weak" ? 2 : 8, quiet: !offerTrip },
+        device === "weak" ? 2 : 8,
       );
       // Without scripts no line can run, and the browser refuses to count
       if (javaScriptEnabled) await noteWhatRan(page, `${basename(file, ".ts")}.${testId}`, () => run(troubles));

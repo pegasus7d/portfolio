@@ -68,6 +68,11 @@ export const evenRules = {
         "Then it has the colours and not the rest: the press, the busy state, the keyboard.",
         'Use <Button look="…">. With href it is a link.',
       ),
+      arrow: say(
+        "This main button has an arrow.",
+        "The owner decided on 2 Jan 2027: the lamp is enough, its words say where it leads.",
+        "Take the arrow away.",
+      ),
       own: say(
         "This button has a look of its own and does not say why.",
         "Each look of its own is one more that has to answer the mouse, the keyboard and the finger by itself.",
@@ -82,6 +87,12 @@ export const evenRules = {
           const look = attribute(node, "look")?.value?.value;
           if (node.name.name === "Button" && look === "own" && !excused(context, node, "own look"))
             context.report({ node, messageId: "own" });
+          if (
+            node.name.name === "Button" &&
+            look === "main" &&
+            /→|&rarr;/.test(context.sourceCode.getText(node.parent))
+          )
+            context.report({ node, messageId: "arrow" });
         },
         "JSXAttribute[name.name='className'] Literal"(node) {
           const name = String(node.value)

@@ -58,7 +58,6 @@ async function visit(size) {
   page.on("console", (m) => {
     if (m.type() === "error") console.warn(`${size}: the page says ${m.text().slice(0, 300)}`);
   });
-  await page.addInitScript(() => sessionStorage.setItem("trip-offered", "1"));
   await steady(page);
   await page.goto(base);
   await page.waitForSelector("#skills");

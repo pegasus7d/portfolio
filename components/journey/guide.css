@@ -96,26 +96,9 @@
     position: relative;
     flex: none;
     padding: 0 var(--spacing-6) 0 var(--spacing-4);
-    overflow: hidden;
-  }
-  .gu-trip > * {
-    position: relative;
   }
   .gu-trip em {
     font-style: normal;
-  }
-  /* The button fills while nobody has touched anything, then the trip begins. --fills comes from trip.ts. */
-  .gu-trip::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: color-mix(in srgb, var(--gold) 34%, transparent);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-  }
-  .gu[data-arming] .gu-trip::before {
-    transform: none;
-    transition: transform var(--fills) linear;
   }
   .gu-next {
     display: flex;

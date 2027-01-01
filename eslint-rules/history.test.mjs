@@ -733,8 +733,8 @@ const SMALL = [
   [
     "one-button",
     "components/x/part.tsx",
-    4,
-    "const a = <button type='button' onClick={go} />; const b = <Link href='/' className='btn btn-main' />; const c = <b className={on ? 'btn-line' : 'x'} />;\nconst d = <Button look='own' className='port' />;",
+    5,
+    "const a = <button type='button' onClick={go} />; const b = <Link href='/' className='btn btn-main' />; const c = <b className={on ? 'btn-line' : 'x'} />;\nconst d = <Button look='own' className='port' />; const e = <Button look='main' href='/'>Try it <span>&rarr;</span></Button>;",
     "const a = <Button look='main' onClick={go} />; const b = <Link href='/' className='subtnote' />;\n// own look: a port on the map\nconst d = <Button look='own' className='port' />;",
   ],
   [

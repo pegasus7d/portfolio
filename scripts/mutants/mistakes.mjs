@@ -281,6 +281,13 @@ export const MISTAKES = [
     test: "stays when it is closed and opened again at once",
   },
   {
+    name: "the page sets off by itself",
+    file: "components/journey/Guide.tsx",
+    from: "  useEffect(() => stop, [stop, pathname]);\n",
+    to: "  useEffect(() => stop, [stop, pathname]);\n  useEffect(() => void setTimeout(go, 7000), [go]);\n",
+    test: "the page stays where it is until somebody presses the button",
+  },
+  {
     name: "somebody quick loses their place when the menu opens",
     file: "components/journey/follow.ts",
     from: '  document.addEventListener("click", onClick, { capture: true });',
@@ -629,13 +636,6 @@ export const MISTAKES = [
     from: "if (orders.reading) timer.once",
     to: "if (false as boolean) timer.once",
     test: "a system waits while the resume is open",
-  },
-  {
-    name: "moving the mouse does not hold the trip back",
-    file: "components/journey/trip.ts",
-    from: "if (!first) wait();",
-    to: "",
-    test: "waits again whenever the mouse moves",
   },
   {
     name: "a missing page is answered as if it were there",
