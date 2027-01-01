@@ -34,5 +34,10 @@ export function shared({
   };
 }
 
-/** --bg from app/globals.css, for the places that cannot read a style: the browser bar and the manifest */
-export const nightBlue = "#070d19";
+/**
+ * Colours of the page for the places that cannot read a style: the browser bar, the manifest and the shared picture.
+ * They are --bg, --text-primary and --text-muted in app/globals.css, and a test compares them.
+ */
+export const nightBlue = "#070d19",
+  wordsColour = "#f5f5f7",
+  quietColour = "rgba(235, 235, 245, 0.6)";

@@ -77,7 +77,9 @@ words are the comment above each function. Something shared that is missing here
 | `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
 | `siteUrlObject` | The same, for places that want a URL and not a text | `lib/site.ts` |
 | `shared` | What a page says about itself, in the browser tab and when its link is shared. | `lib/site.ts` |
-| `nightBlue` | --bg from app/globals.css, for the places that cannot read a style: the browser bar and the manifest | `lib/site.ts` |
+| `nightBlue` | Colours of the page for the places that cannot read a style: the browser bar, the manifest and the shared picture. | `lib/site.ts` |
+| `wordsColour` | Colours of the page for the places that cannot read a style: the browser bar, the manifest and the shared picture. | `lib/site.ts` |
+| `quietColour` | Colours of the page for the places that cannot read a style: the browser bar, the manifest and the shared picture. | `lib/site.ts` |
 | `share` | A part of a whole, never less than 0 and never more than 1 | `lib/smooth.ts` |
 | `smooth` | Goes from 0 to 1 while x goes from a to b, softly at both ends. | `lib/smooth.ts` |
 | `slowEnds` | For a way that takes a fixed time: slow at both ends. `t` goes from 0 to 1. | `lib/smooth.ts` |

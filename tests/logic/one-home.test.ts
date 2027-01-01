@@ -5,6 +5,7 @@ import { factsIn } from "@/eslint-rules/one-home.mjs";
 import { OUT } from "@/hooks/useTurn";
 import { EMAIL, GITHUB, LINKEDIN, plainAddress } from "@/lib/address";
 import { FACTS } from "@/lib/facts";
+import { nightBlue, quietColour, wordsColour } from "@/lib/site";
 
 /** Values that also stand in a file which cannot read them from their home: the resume and the texts */
 
@@ -39,4 +40,9 @@ test("the resume tells the same facts as the page, and every fact is found in th
 });
 test("new content waits in the code exactly as long as the styles need to fade out the old", () => {
   expect(readFileSync("app/globals.css", "utf8")).toContain(`--time-out: ${OUT}ms;`);
+});
+test("the browser bar and the shared picture have the colours of the page", () => {
+  const css = readFileSync("app/globals.css", "utf8");
+  for (const [name, value] of Object.entries({ bg: nightBlue, "text-primary": wordsColour, "text-muted": quietColour }))
+    expect(css).toContain(`--${name}: ${value};`);
 });

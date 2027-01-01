@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ROOT } from "./imports.mjs";
+import { shared } from "./names.mjs";
 import { rule, say } from "./tree.mjs";
 
 const read = (file) => readFileSync(path.join(ROOT, file), "utf8");
@@ -82,6 +83,22 @@ const SCREEN_SAYS = {
   ),
 };
 
+/** Every whole colour of the page, as 0xffd79a, with its name. Black and white belong to nobody. */
+const numberOf = (hex) => Number(`0x${hex.length === 4 ? hex.replace(/[^#]/g, "$&$&").slice(1) : hex.slice(1)}`);
+let pageColours;
+const ofPage = () =>
+  (pageColours ??= new Map(
+    [...shared()]
+      .filter(([, value]) => /^#([\da-f]{3}|[\da-f]{6})$/i.test(value))
+      .map(([name, value]) => [numberOf(value), name]),
+  ));
+const COATS = new Map(
+  [...read("components/lighthouse/world/paints.ts").matchAll(/^ {2}(\w+): (0x[\da-f]{6}),$/gm)].map(([, name, hex]) => [
+    Number(hex),
+    name,
+  ]),
+);
+
 export const oneHomeRules = {
   "one-address": rule(
     {
@@ -108,6 +125,46 @@ export const oneHomeRules = {
           // The widths in sizes="" tell the browser which picture to load. They are no screen of ours.
           if (got && node.parent.name?.name !== "sizes") context.report({ node, messageId: "code", data: { got } });
         }),
+  ),
+
+  "one-paint": rule(
+    {
+      page: say(
+        "{{got}} is {{name}} of the page, typed by hand.",
+        "When the page gets another colour, this place keeps the old one, and nobody notices.",
+        "In a style write var({{name}}). Where no style can be read, take it from @/lib/site, where a test compares it with the page.",
+      ),
+      coat: say(
+        "{{got}} is COAT.{{name}}, typed by hand.",
+        "The tower and the boats are painted alike. The same paint stood in three files until 1 Jan 2027.",
+        "Write COAT.{{name}} with COAT from @/components/lighthouse/world/paints.",
+      ),
+      twice: say(
+        "{{got}} is typed a second time in this file (first in line {{line}}).",
+        "Nobody can tell whether the two are one paint or alike by chance, and a change reaches only one.",
+        "Give it a name that says what it is the paint of, such as const MAST = {{got}}.",
+      ),
+    },
+    (context) => {
+      if (/\/(lib\/site|world\/paints)\.ts$|\/tests\//.test(context.filename)) return {};
+      const first = new Map();
+      return {
+        Literal(node) {
+          const got = node.raw;
+          const isPaint = /^0x[\da-f]{6}$/i.test(got),
+            isColour = /^["'`]#([\da-f]{3}|[\da-f]{6})["'`]$/i.test(got);
+          if (!isPaint && !isColour) return;
+          const value = isPaint ? node.value : numberOf(node.value);
+          if (value === 0 || value === 0xffffff) return;
+          const report = (messageId, data) => context.report({ node, messageId, data: { got, ...data } });
+          if (ofPage().has(value)) report("page", { name: ofPage().get(value) });
+          else if (!isPaint) return;
+          else if (COATS.has(value)) report("coat", { name: COATS.get(value) });
+          else if (first.has(value)) report("twice", { line: String(first.get(value)) });
+          else first.set(value, node.loc.start.line);
+        },
+      };
+    },
   ),
 
   "one-fact": rule(

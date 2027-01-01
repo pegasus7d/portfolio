@@ -146,11 +146,22 @@ const CASES = [
   ["one-rhythm", "597d98d", "components/graph/flow.css", "90, 180, 270 and 360, worked out by hand", "added", "today"],
   ["named-screen", "7bdb496", "components/story/FilmStory.tsx", "Its own idea of a phone", "added", "today"],
   ["named-screen", "7bdb496", "components/world/scene.css", "Nine screens that had no name", "added", "today"],
+  ["one-paint", "b35f1ea", "components/lighthouse/world/island.ts", "The paint of the tower", "added", "today"],
+  ["one-paint", "b35f1ea", "components/lighthouse/world/life.ts", "The same paint on the boat", "added", "today"],
+  ["one-paint", "b35f1ea", "components/harbour/ship.ts", "One mast, three colours to change", "added", "today"],
+  ["one-paint", "b35f1ea", "app/opengraph-image.tsx", "The words of the page, copied", "added", "today"],
 ];
 
 /** [rule, file name, how many problems, wrong, right] */
 const SMALL = [
   // One home for each value: eslint-rules/one-home.mjs
+  [
+    "one-paint",
+    "check.tsx",
+    4,
+    "const a = [0xffd79a, '#FFD79A', 0xd8cfbf, 0x8d6a42, 0x8d6a42];",
+    "const MAST = 0x8d6a42; const a = [COAT.cream, MAST, 0x24405e, 0xffffff, 0xffffff, '#fff', '#123456', 0x6d2b79f5];",
+  ],
   [
     "named-screen",
     "check.css",
