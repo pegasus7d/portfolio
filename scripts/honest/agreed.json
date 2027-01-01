@@ -186,7 +186,8 @@
    "house/screen-widths": "",
    "house/shared-colour": "",
    "house/shared-step": "",
-   "house/type-scale": ""
+   "house/type-scale": "",
+   "house/whole-selector": ""
   },
   "the kit": {
    "@typescript-eslint/ban-ts-comment": "[{\"ts-nocheck\":true,\"ts-ignore\":true,\"ts-expect-error\":true}]"

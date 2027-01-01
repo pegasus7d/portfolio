@@ -64,10 +64,12 @@ const CASES = [
   ["one-scroller", "8ccb9ac", "components/journey/Guide.tsx", "Back to the start, in its own words", "added", "today"],
   ["one-scroller", "8ccb9ac", "components/demos/player.ts", "A demo that moved the page", "added", "today"],
   ["one-choice-row", "8ccb9ac", "components/harbour/SkillHarbour.tsx", "Its own row of roles", "added", "today"],
+  ["whole-selector", "5f7eaab", "components/harbour/harbour.css", "A selector left behind before a comment", "added", "today"],
 ];
 
 /** [rule, file name, how many problems, wrong, right] */
 const SMALL = [
+  ["whole-selector", "check.css", 4, ".a /* b */\n.b { color: red; } .c, /* d */ .d { color: red; } .e /* why */ { color: red; } .f { &:hover /* why */ { color: red; } }", "/* why */\n.a { /* why */ color: red; } /* why */ .b { &:hover { color: red; } /* why */ }"],
   ["shared-colour", "check.css", 7, ".own { --own: rgb(1 200 3 / 50%); } .a { color: #ffd79a; } .b { color: #ffd89b; } .c { color: rgb(255 215 154 / 50%); } .d { color: #ffd79aff; } .e { color: white; } .f { color: rgb(1 200 3 / 50%); }", ".a { color: var(--gold); mask-image: linear-gradient(#000, transparent); }\n/* The colour of their company */\n.own { --own: rgb(1 200 3 / 50%); }\n/* by hand: the paint of a boat */\n.b { fill: rgb(1 200 3 / 50%); }"],
   ["shared-colour", "check.tsx", 3, "const a = <i style={{ color: '#ffd79a' }} className='bg-[#030508]' />; const b = <path fill='#c9503f' />;", "const a = <i style={{ color: 'var(--gold)' }} />;\n// by hand: the paint of a boat\nconst b = <path fill='#c9503f' />;"],
   ["house-words", "check.tsx", 1, "const a = <p>Cimba\n Integrations</p>;", "const a = <p>Integrations. One click and it is done.</p>;"],

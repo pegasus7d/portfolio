@@ -145,6 +145,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | The server and the browser make the same page | `same-markup`, `bun run test:dev` |
 | Lists keep their keys, no lonely 0, every picture has its size | `steady-keys`, `no-zero-shown`, `image-size` |
 | Styles are imported where they are used, and only cheap things are animated | `own-styles`, `cheap-motion` |
+| No comment between a selector and its block | `whole-selector` |
 | One set of names for colours, text, corners, space, times and widths | `shared-colour`, `type-scale`, `corner-scale`, `shared-step`, `real-variable`, `screen-widths` |
 | Imports in one order and one way, events with a name | `import-order`, `named-events` |
 | "use client" only where something needs the browser | `client-needs-browser` |
