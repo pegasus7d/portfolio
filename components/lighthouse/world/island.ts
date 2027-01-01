@@ -27,6 +27,7 @@ import { fbm, noise, random, ridged } from "./noise";
 import { GRASS, PAINT, PLAIN, ROCK, surface } from "./materials";
 import type { Shared } from "./glsl";
 import type { Breathe } from "./breathe";
+import { COAT } from "./paints";
 
 /** Metres. The tower stands at the centre, the lamp at LAMP_Y. */
 export const TOP = 13;
@@ -121,9 +122,7 @@ const box = (w: number, h: number, d: number, x: number, y: number, z: number, h
 
 function buildTower(u: Shared) {
   const group = new Group();
-  const CREAM = 0xd8cfbf,
-    DARK = 0x23262c,
-    IRON = 0x17191d;
+  const IRON = 0x17191d;
   const walls: BufferGeometry[] = [];
   const width = (t: number) => 3.25 - 1.3 * t + 0.35 * (1 - t) ** 6;
   const bands = 5;
@@ -133,21 +132,21 @@ function buildTower(u: Shared) {
       const t = (b + j / 8) / bands;
       points.push(new Vector2(width(t), t * 19));
     }
-    walls.push(tint(new LatheGeometry(points, 56), b % 2 ? DARK : CREAM));
+    walls.push(tint(new LatheGeometry(points, 56), b % 2 ? COAT.dark : COAT.cream));
   }
-  walls.push(tint(new CylinderGeometry(3.9, 4.2, 0.9, 40).translate(0, 0.1, 0), 0x8b8478));
+  walls.push(tint(new CylinderGeometry(3.9, 4.2, 0.9, 40).translate(0, 0.1, 0), COAT.stone));
   const tower = new Mesh(mergeGeometries(walls), surface(u, "paint", { vertexColors: true, roughness: 0.82 }, PAINT));
 
   const iron: BufferGeometry[] = [
-    tint(new CylinderGeometry(3.05, 2.0, 0.9, 40).translate(0, 19.3, 0), 0x8b8478),
+    tint(new CylinderGeometry(3.05, 2.0, 0.9, 40).translate(0, 19.3, 0), COAT.stone),
     tint(new CylinderGeometry(3.15, 3.15, 0.16, 40).translate(0, 19.82, 0), IRON),
     tint(new TorusGeometry(3.02, 0.035, 6, 48).rotateX(Math.PI / 2).translate(0, 20.95, 0), IRON),
     tint(new TorusGeometry(3.02, 0.025, 6, 48).rotateX(Math.PI / 2).translate(0, 20.4, 0), IRON),
-    tint(new CylinderGeometry(1.62, 1.7, 0.75, 32).translate(0, 20.2, 0), CREAM),
+    tint(new CylinderGeometry(1.62, 1.7, 0.75, 32).translate(0, 20.2, 0), COAT.cream),
     tint(new CylinderGeometry(1.95, 1.75, 0.2, 32).translate(0, 23.75, 0), IRON),
     tint(
       new SphereGeometry(1.78, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.72, 1).translate(0, 23.8, 0),
-      0x7a2f26,
+      COAT.red,
     ),
     tint(new CylinderGeometry(0.2, 0.34, 0.5, 14).translate(0, 25.2, 0), IRON),
     tint(new SphereGeometry(0.24, 14, 10).translate(0, 25.6, 0), IRON),
@@ -182,7 +181,7 @@ function buildTower(u: Shared) {
     new SphereGeometry(0.62, 24, 18).scale(1, 1.5, 1).translate(0, 22.2, 0),
     new MeshBasicMaterial({ color: new Color(9, 7.4, 4.8) }),
   );
-  const door = new Mesh(box(0.3, 2.1, 1.15, 3.42, 1.55, 0, 0x5a2a20, 0), metal.material);
+  const door = new Mesh(box(0.3, 2.1, 1.15, 3.42, 1.55, 0, COAT.door, 0), metal.material);
   door.rotation.y = -0.9;
   for (const m of [tower, metal, door]) m.castShadow = m.receiveShadow = true;
   lens.name = "lens";
@@ -193,10 +192,10 @@ function buildTower(u: Shared) {
 
 export function buildCottage(u: Shared) {
   const parts = [
-    box(8, 3.1, 4.6, 0, 1.4, 0, 0xcfc7b8),
+    box(8, 3.1, 4.6, 0, 1.4, 0, COAT.plaster),
     box(1, 2.4, 1, 2.7, 5.1, 0, 0x7d746a),
     box(1.2, 0.18, 1.2, 2.7, 6.35, 0, 0x2a2c31),
-    box(1, 2, 0.14, -0.4, 1.0, 2.32, 0x5a2a20),
+    box(1, 2, 0.14, -0.4, 1.0, 2.32, COAT.door),
     box(3, 2.3, 3.4, -5.1, 1.0, -0.2, 0xbdb5a6),
   ];
   for (const [len, w, x, y] of [
@@ -213,7 +212,7 @@ export function buildCottage(u: Shared) {
         .scale(1, 1, 1.22)
         .scale(2.0, 1, 1)
         .translate(0, 3.95, 0),
-      0xcfc7b8,
+      COAT.plaster,
     ),
   );
   const body = new Mesh(mergeGeometries(parts), surface(u, "plain", { vertexColors: true, roughness: 0.9 }, PLAIN));
@@ -334,7 +333,7 @@ async function scatter(u: Shared, shore: Float32Array, breathe: Breathe) {
     const t = i / 8,
       x = -9.4 + t * 6.2,
       z = 5.6 + Math.sin(t * 3) * 0.9 - t * 1.8;
-    bits.push(box(0.95, 0.12, 0.7, x, ground(x, z) + 0.06, z, 0x8b8478, i * 1.7));
+    bits.push(box(0.95, 0.12, 0.7, x, ground(x, z) + 0.06, z, COAT.stone, i * 1.7));
   }
   const small = new Mesh(mergeGeometries(bits), surface(u, "plain", { vertexColors: true, roughness: 0.9 }, PLAIN));
   small.castShadow = small.receiveShadow = true;

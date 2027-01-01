@@ -172,8 +172,10 @@
 .vy-mark > span {
   position: absolute;
   inset: 0;
+  --sway: 6s;
+  --arrive: 1.3s;
   transform-style: preserve-3d;
-  animation: vy-sway 6s ease-in-out infinite alternate;
+  animation: vy-sway var(--sway) ease-in-out infinite alternate;
 }
 .vy-mark i,
 .vy-mark img {
@@ -225,8 +227,8 @@
 }
 .vy-port[aria-pressed="true"] .vy-mark > span {
   animation:
-    vy-arrive 1.3s var(--ease-out-strong),
-    vy-sway 6s ease-in-out 1.3s infinite alternate;
+    vy-arrive var(--arrive) var(--ease-out-strong),
+    vy-sway var(--sway) ease-in-out var(--arrive) infinite alternate;
 }
 @keyframes vy-sway {
   from {
@@ -407,12 +409,6 @@
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
 }
-.vy-jobs summary {
-  width: fit-content;
-  padding: var(--spacing-2) 0;
-  color: var(--link);
-  cursor: pointer;
-}
 .vy-jobs ul {
   display: grid;
   gap: var(--spacing-2);
@@ -420,6 +416,7 @@
   list-style: disc;
   color: var(--text-soft);
 }
+/* important: for less motion, over every state above */
 @media (prefers-reduced-motion: reduce) {
   .vy *,
   .vy-beam {
@@ -427,6 +424,7 @@
     transition: none !important;
   }
 }
+/* important: every animation above starts itself again */
 .vy[data-away] * {
   animation-play-state: paused !important;
 }
@@ -481,7 +479,7 @@
     }
   }
 }
-/* Large phones and small tablets: full width, the tall chart was a whole screen high and its route crossed the last name */
+/* by hand: large phones and small tablets. At full width, the tall chart was a whole screen high and its route crossed the last name */
 @media (min-width: 640px) and (max-width: 767px) {
   .vy-chart {
     width: 480px;

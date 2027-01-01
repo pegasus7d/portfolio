@@ -104,6 +104,7 @@
       min-height: 160px;
       pointer-events: none;
     }
+    /* by hand: every very low screen, however wide */
     @media (max-height: 499px) {
       & [data-view]:empty {
         min-height: 96px;
@@ -132,7 +133,7 @@
         margin-top: 0;
       }
     }
-    /* Turned sideways the map lies beside its title, and the card has its own stop below */
+    /* by hand: turned sideways, and wide enough for two columns. The map lies beside its title, and the card has its own stop below */
     @media (min-width: 640px) and (max-width: 1023px) and (max-height: 499px) {
       & .vy .scene {
         display: grid;
@@ -251,7 +252,7 @@
         grid-column: 1 / -1;
       }
     }
-    /* On a narrow one the picture comes first. The buttons wait above the bar until their card comes up, and go on with it,
+    /* by hand: everything up to a desktop. There the picture comes first. The buttons wait above the bar until their card comes up, and go on with it,
        so what they change is right below them. */
     @media (max-width: 1023px) {
       & .sw-tabs {
@@ -293,7 +294,7 @@
       overflow: visible;
     }
 
-    /* The smallest and the shortest phones: a phone browser shows its own bars as well */
+    /* by hand: the smallest and the shortest phones. A phone browser shows its own bars as well */
     @media (max-width: 359px), (max-width: 767px) and (max-height: 719px) {
       & .hb-roles {
         gap: var(--spacing-1) var(--spacing-2);
@@ -340,6 +341,7 @@
       & .fl .fl-tabs {
         margin-top: var(--spacing-6);
       }
+      /* by hand: so high that the system and the words below it both fit */
       @media (min-height: 850px) and (orientation: landscape) {
         & .fl {
           min-height: 0;
@@ -348,6 +350,7 @@
           margin-top: var(--spacing-6);
         }
       }
+      /* by hand: a short desktop, and a tablet that is as short */
       @media (max-height: 799px) {
         & .fl-sky {
           min-height: 0;
@@ -409,7 +412,7 @@
       color: var(--text-quiet);
     }
 
-    /* An upright tablet has room for it below the buttons */
+    /* by hand: an upright tablet. It has room for it below the buttons */
     @media (min-width: 768px) and (orientation: portrait) {
       & .fl {
         display: flex;
@@ -422,71 +425,6 @@
         position: static;
         order: 1;
         height: auto;
-      }
-    }
-
-    /* Shall we talk? The lighthouse is beside the panel, or below it on a tall screen. The footer lies on the end of it. */
-    & #contact .scene > div {
-      z-index: 1;
-    }
-    & #contact {
-      display: block;
-      min-height: calc(100svh - var(--menu-room));
-      padding-bottom: 0;
-    }
-    & #contact .scene {
-      min-height: calc(100svh - var(--menu-room));
-    }
-    @media (orientation: landscape) {
-      /* by hand: the height of the footer in one row */
-      & #contact .scene {
-        padding-bottom: 208px;
-      }
-    }
-    /* by hand: a low window. The panel and the footer still fit on one screen, and the chest with its sign stands above the footer */
-    @media (min-width: 1024px) and (max-height: 799px) {
-      & #contact .scene > div:first-child {
-        padding-block: var(--spacing-6);
-      }
-      & #contact .scene > div:first-child > :is(p, div) {
-        margin-top: var(--spacing-4);
-      }
-    }
-    /* The page ends on the shore alone: the picture is as high as the screen, so the panel is gone by then and not cut by the menu */
-    @media (orientation: portrait) {
-      /* by hand: the height of the footer on a phone, in three rows */
-      & #contact .scene {
-        padding-bottom: 304px;
-      }
-      & #contact [data-view]:empty {
-        min-height: calc(100svh - var(--menu-room) - 280px);
-      }
-    }
-    @media (orientation: landscape) {
-      & #contact [data-view]:empty {
-        position: absolute;
-        inset: 0 0 128px 52%;
-        min-height: 0;
-      }
-    }
-    /* by hand: the same, so the sign of the chest stands above the links of the footer and not on them */
-    @media (min-width: 1024px) and (min-height: 800px) and (max-height: 859px) {
-      & #contact [data-view]:empty {
-        bottom: 176px;
-      }
-    }
-    /* by hand: the same */
-    @media (min-width: 1024px) and (max-height: 799px) {
-      & #contact [data-view]:empty {
-        bottom: 216px;
-      }
-    }
-    /* by hand: on a low screen, like a phone on its side, only what lies between the menu and the footer can be seen at the end */
-    @media (orientation: landscape) and (max-height: 500px) {
-      & #contact [data-view]:empty {
-        top: auto;
-        bottom: 152px;
-        height: calc(100svh - 224px);
       }
     }
 
@@ -562,23 +500,6 @@
       & .fl [data-view]:empty {
         height: 136px;
       }
-      /* by hand: the height of the footer, as above */
-      & #contact .scene {
-        padding-bottom: 168px;
-      }
-      & #contact .scene > div:first-child {
-        padding-block: var(--spacing-4);
-      }
-      & #contact .scene > div:first-child > :is(p, div) {
-        margin-top: var(--spacing-3);
-      }
-      & #contact h2 {
-        font-size: var(--text-2xl);
-        line-height: var(--text-2xl--line-height);
-      }
-      & #contact .contact-link {
-        padding: var(--spacing-1) var(--spacing-4);
-      }
     }
   }
 
@@ -600,7 +521,7 @@
       animation-timeline: --scene-in;
       animation-range: entry 24svh entry 42svh;
     }
-    /* The way to these two is long, so their titles wait until the sea is calm behind them */
+    /* A long way: these titles wait until the sea is calm behind them */
     body:has(.world:not([data-world="flat"])) :is(.sw, .hb) :is(.scene > *, .sw-tabs) {
       animation-range: entry 40svh entry 56svh;
     }

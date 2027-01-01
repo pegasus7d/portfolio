@@ -16,7 +16,7 @@ import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { nearer, smooth } from "@/lib/smooth";
 import { HARBOUR, MAP, MIDNIGHT, STORM, SUNRISE, rooms } from "@/components/world/course";
-import type { Room } from "@/components/world/course";
+import { ISLAND, TURN } from "@/components/lighthouse/tower";
 import { shared } from "./glsl";
 import type { Shared } from "./glsl";
 import { LAMP_Y, TOP, buildIsland } from "./island";
@@ -25,89 +25,15 @@ import { buildBirds, buildBoat, buildMist, halo } from "./life";
 import { slices } from "./breathe";
 import { clear } from "./clear";
 import { buildLightning, swell } from "./weather";
-import { around, boatAt, cameraAt } from "./way";
+import { between, boatAt, cameraAt } from "./way";
+import type { Pose } from "./way";
+import { MIDDLE, down, fit, up } from "./framing";
+import { LEGS, SHOTS, WORDS } from "./shots";
+import type { Shot } from "./shots";
 import { LOOKOUT, STATIONS, inHarbour, seenFrom, spot } from "./places";
 import type { Night } from "./night";
 import type { Extra } from "./extras";
 import { hourAt, turnSky } from "./extras/hours";
-
-/**
- * Where the camera stands for each scene, what it looks at, and where the
- * lighthouse sits in the frame (x: right, y: up) so the words have room.
- */
-interface Shot {
-  from: [number, number, number];
-  to: [number, number, number];
-  shift: [number, number];
-  phone: [number, number];
-  lens: number;
-  /** On a tall screen the words are below, so there the whole tower has to stand above them */ tall?: Pick<
-    Shot,
-    "from" | "to"
-  >;
-}
-const SHOTS: Filled<Shot> = [
-  { from: [-34, 7, 98], to: [0, 19, 0], shift: [0.25, 0.02], phone: [0.14, -0.21], lens: 36 },
-  { from: [44, 10, 46], to: [-2, 17, 0], shift: [-0.2, -0.02], phone: [0, -0.03], lens: 42 },
-  {
-    from: [17, 38, 21],
-    to: [0, 33, 0],
-    shift: [0.22, 0.02],
-    phone: [0, 0.13],
-    lens: 44,
-    tall: { from: [22, 40, 50], to: [0, 24, 0] },
-  },
-  {
-    from: [-31, 50, 40],
-    to: [0, 24, -8],
-    shift: [-0.22, 0.04],
-    phone: [0, 0.08],
-    lens: 46,
-    // From the other side, where the cottage stands behind the tower and not under the words
-    tall: { from: [44, 66, 20], to: [0, 20, -2] },
-  },
-];
-const TURN = 18;
-/**
- * The words of each result lie beside the tower: 1 right of it, -1 left. The beam on that side then leans away from
- * the viewer (more than 0) or towards them, whichever lifts it above the words from where the camera stands.
- */
-const WORDS: Record<number, [side: number, lean: number]> = { 1: [1, -0.4], 2: [-1, 0.35], 3: [1, 0.65] };
-/** After the last shot the camera climbs until the island is a mark on a map */
-const LEGS = SHOTS.length;
-/** How wide the island is, with the foam around it */
-const ISLAND = 64;
-
-/**
- * How the camera stands at a rest: where, as an angle around the lighthouse, a distance from it and a height; which
- * way it looks; its lens; and where the middle of the view sits in the frame. The way from one rest to the next is a
- * mix of these numbers, so the camera always goes around the island and never through it.
- */
-interface Pose {
-  angle: number;
-  far: number;
-  high: number;
-  yaw: number;
-  pitch: number;
-  lens: number;
-  x: number;
-  y: number;
-}
-const mixed = (a: Pose, b: Pose, f: number): Pose => {
-  const mix = (k: keyof Pose) => MathUtils.lerp(a[k], b[k], f);
-  return {
-    angle: mix("angle"),
-    far: mix("far"),
-    high: a.high * (b.high / a.high) ** f,
-    yaw: mix("yaw"),
-    pitch: mix("pitch"),
-    lens: mix("lens"),
-    x: mix("x"),
-    y: mix("y"),
-  };
-};
-const down = MathUtils.radToDeg,
-  up = MathUtils.degToRad;
 
 /** What a box in this place would be lit by. Everything runs from 0 to 1 unless it says otherwise. */
 export interface Light {
@@ -124,29 +50,6 @@ export interface Light {
   lamp: { x: number; y: number };
   hands: { x: number; y: number }[];
 }
-
-/** What has to be seen at a rest, in degrees from the middle of the camera's view: left, right, top and bottom */
-type Subject = [number, number, number, number];
-/** The lens and the place in the frame that put a subject exactly in the free part of the picture, as large as fits */
-function fit([l, r, t, b]: Subject, room: Room, width: number, height: number, widest = 64) {
-  const from = (a: number) => Math.tan(up(a)),
-    x1 = from(l),
-    x2 = from(r),
-    y1 = from(b),
-    y2 = from(t);
-  const lens = MathUtils.clamp(
-    2 * down(Math.atan(height / 2 / Math.min((room.wide * width) / (x2 - x1), (room.high * height) / (y2 - y1)))),
-    22,
-    widest,
-  );
-  const size = height / 2 / Math.tan(up(lens / 2));
-  return {
-    lens,
-    x: room.x - 0.5 - ((x1 + x2) / 2) * (size / width),
-    y: 0.5 - room.y - ((y1 + y2) / 2) * (size / height),
-  };
-}
-const MIDDLE: Room = { x: 0.5, y: 0.5, wide: 0.9, high: 0.5 };
 
 export interface World {
   /** 0 to 1 through the shots and the climb */
@@ -454,7 +357,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       f = cameraAt(place - i),
       from = rest(i),
       to = rest(i + 1),
-      p = { ...mixed(from, to, f), ...around(LAMP_Y, from, to, f) };
+      p = between(LAMP_Y, from, to, f);
     spot(p.angle, p.far, p.high, camera.position);
     camera.rotation.set(up(p.pitch), up(p.yaw), 0, "YXZ");
     camera.fov = p.lens;

@@ -4,12 +4,14 @@ import tseslint from "typescript-eslint";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { cssRules, plainText, pluginRules, rules } from "./eslint-rules/index.mjs";
+import { evenCssRules, evenRules } from "./eslint-rules/even.mjs";
+import { oneHomeCss, oneHomeRules } from "./eslint-rules/one-home.mjs";
 import { oneWayRules } from "./eslint-rules/one-way.mjs";
 import { partRules } from "./eslint-rules/parts.mjs";
 import { testRules } from "./eslint-rules/tests.mjs";
 
 const a11y = nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"];
-const code = { ...rules, ...partRules, ...oneWayRules, ...pluginRules(a11y) };
+const code = { ...rules, ...partRules, ...oneWayRules, ...evenRules, ...oneHomeRules, ...pluginRules(a11y) };
 const TS = ["**/*.{ts,tsx}"];
 const on = (names, prefix) => Object.fromEntries(Object.keys(names).map((n) => [`${prefix}/${n}`, "error"]));
 
@@ -85,9 +87,9 @@ export default defineConfig([
       files: ["**/*.css"],
       language: "css/css",
       languageOptions: { tolerant: true },
-      plugins: { css, house: { rules: cssRules } },
+      plugins: { css, house: { rules: { ...cssRules, ...evenCssRules, ...oneHomeCss } } },
       rules: {
-        ...on(cssRules, "house"),
+        ...on({ ...cssRules, ...evenCssRules, ...oneHomeCss }, "house"),
         "css/no-duplicate-imports": "error",
         "css/no-empty-blocks": "error",
         // A value the browser does not understand is dropped without a word, like a background in 386a0bc
@@ -98,8 +100,8 @@ export default defineConfig([
       // The texts of the site
       files: ["content/**/*.md"],
       languageOptions: { parser: plainText },
-      plugins: { house: { rules } },
-      rules: { "house/house-words": "error" },
+      plugins: { house: { rules: { ...rules, ...oneHomeRules } } },
+      rules: { "house/house-words": "error", "house/one-fact": "error" },
     },
     { linterOptions: { reportUnusedDisableDirectives: "error" } },
   ]),

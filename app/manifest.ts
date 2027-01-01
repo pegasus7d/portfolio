@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
-import { nightBlue } from "@/lib/site";
+import { NAME } from "@/lib/address";
+import { nightBlue, oneLine } from "@/lib/site";
 
 /** What a phone shows when someone keeps the site on their home screen. The icons come from scripts/icons.mjs. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Debayan Biswas",
+    name: NAME,
     short_name: "Debayan",
-    description: "Backend engineer specialized in AI systems and integrations.",
+    description: oneLine,
     start_url: "/",
     display: "browser",
     background_color: nightBlue,

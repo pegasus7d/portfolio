@@ -8,12 +8,12 @@ import { tell } from "@/components/world/orders";
 import { useWorldMode } from "@/components/world/useWorldMode";
 import { itemAt } from "@/lib/list";
 import Choices from "@/components/ui/Choices";
+import Fold from "@/components/ui/Fold";
 import Lit from "@/components/world/Lit";
 import { useTurn } from "@/hooks/useTurn";
 import { FACES, ROLES, SHORT, hasWhy, why } from "./cargo";
 import { openPier } from "./pier";
 import "@/components/world/boxes.css";
-import "@/components/ui/fold.css";
 import "@/components/world/world.css";
 import "@/components/world/scene.css";
 import "./harbour.css";
@@ -84,6 +84,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
         data-place={place || undefined}
         data-low={place > 3 || undefined}
         aria-pressed={ship?.slug === s.slug}
+        // off for now: a ship without a match is not at sea. Only the roles and skills change that, never this button
         disabled={!place}
         style={{ order: s.rank }}
         onClick={() => setAsked(s.slug)}
@@ -175,8 +176,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
         </div>
       </div>
 
-      <details className="fold hb-more">
-        <summary>Need something else? Pick single skills</summary>
+      <Fold look="gold" title="Need something else? Pick single skills" className="hb-more">
         <div className="hb-picks">
           {groups.map((g) => (
             <div key={g.label} role="group" aria-label={g.label}>
@@ -197,7 +197,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
             </div>
           ))}
         </div>
-      </details>
+      </Fold>
     </div>
   );
 }

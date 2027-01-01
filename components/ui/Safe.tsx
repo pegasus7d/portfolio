@@ -3,7 +3,9 @@
 import { Component, createRef, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { report } from "@/lib/report";
+import { useTimer } from "@/hooks/useTimer";
 import { wayBack } from "./again";
+import BusyButton from "./BusyButton";
 
 interface Note {
   /** What did not work, in one sentence. Leave it out for a picture that nobody will miss. */
@@ -29,14 +31,14 @@ function Missing({
   const [high] = useState(() => document.getElementById(room)?.offsetHeight);
   const [busy, setBusy] = useState(false);
   const [words, setWords] = useState("");
+  const timer = useTimer();
   // A moment later, because a screen reader only reads what changes in a note that is already there
   useEffect(() => {
     if (busy) return;
-    const timer = setTimeout(setWords, 100, "This part did not load.");
-    return () => clearTimeout(timer);
-  }, [busy]);
+    timer.once(100, () => setWords("This part did not load."));
+    return timer.stop;
+  }, [busy, timer]);
   const ask = async () => {
-    if (busy) return;
     setBusy(true);
     setWords("Trying again…");
     try {
@@ -51,9 +53,9 @@ function Missing({
     <div style={{ minHeight: high }}>
       <div className="late-note">
         <p role="status">{words}</p>
-        <button type="button" className="btn-secondary" aria-disabled={busy} onClick={() => void ask()}>
+        <BusyButton className="btn-secondary" busy={busy} onClick={() => void ask()}>
           Try again
-        </button>
+        </BusyButton>
       </div>
     </div>
   );

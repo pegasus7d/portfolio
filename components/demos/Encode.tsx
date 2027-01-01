@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FACTS } from "@/lib/facts";
 import Choices from "@/components/ui/Choices";
 import { useTimer } from "@/hooks/useTimer";
 import "./demos.css";
@@ -18,7 +19,7 @@ const START: Farm = { queue: 0, workers: [0], done: 0, idle: 0, all: 0 };
 
 function step(f: Farm, auto: boolean): Farm {
   const busy = f.workers.filter(Boolean).length;
-  const want = auto ? Math.max(1, Math.min(5, Math.ceil((f.queue + busy) / 3))) : 5;
+  const want = auto ? Math.max(1, Math.min(FACTS.workers, Math.ceil((f.queue + busy) / 3))) : FACTS.workers;
   let { queue, done } = f;
   let workers = f.workers.map((w) => {
     if (w === 1) done++;
@@ -71,7 +72,7 @@ export default function Encode() {
         ))}
       </div>
       <div className="ec-farm">
-        {Array.from({ length: 5 }, (_, i) => {
+        {Array.from({ length: FACTS.workers }, (_, i) => {
           const w = farm.workers.at(i);
           return (
             <div key={i} data-state={w === undefined ? "off" : w ? "busy" : "idle"}>
@@ -104,7 +105,7 @@ export default function Encode() {
           Rush hour
         </button>
       </div>
-      <p className="demo-foot">A small simulation. In the real pipeline, scaling cut idle time by 35%.</p>
+      <p className="demo-foot">{`A small simulation. In the real pipeline, scaling cut idle time by ${FACTS.idleLess}%.`}</p>
     </div>
   );
 }

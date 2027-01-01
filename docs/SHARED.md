@@ -9,7 +9,9 @@ words are the comment above each function. Something shared that is missing here
 | --- | --- | --- |
 | `GithubIcon` | The GitHub logo, in the colour of the words around it | `components/icons.tsx` |
 | `LinkedinIcon` | The LinkedIn logo, in the colour of the words around it | `components/icons.tsx` |
+| `BusyButton` | A button that can be busy. | `components/ui/BusyButton.tsx` |
 | `Choices` | A row of buttons where one is chosen. | `components/ui/Choices.tsx` |
+| `Fold` | Something that is folded away until somebody asks for it. `title` is the line to press. | `components/ui/Fold.tsx` |
 | `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |
 | `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |
 | `SmallPicture` | A logo or a small picture from our own public folder. | `components/ui/SmallPicture.tsx` |
@@ -21,10 +23,15 @@ words are the comment above each function. Something shared that is missing here
 | `useInView` | Is it in view? | `hooks/useInView.ts` |
 | `useReducedMotion` | Follows the system setting live. | `hooks/useReducedMotion.ts` |
 | `useScroll` | Calls `onMove` once at the start, and then whenever the page scrolls or the window changes size, as long as `on` is true. | `hooks/useScroll.ts` |
-| `useTimer` | One repeating timer, for a press or for an effect. | `hooks/useTimer.ts` |
-| `OUT` | As long as --time-out in app/globals.css: the old words are gone, then the new ones come | `hooks/useTurn.ts` |
+| `useTimer` | One timer, for a press or for an effect: `start` repeats, `once` waits. | `hooks/useTimer.ts` |
+| `OUT` | As long as --time-out in app/globals.css, and a test compares them: the old words are gone, then the new ones come | `hooks/useTurn.ts` |
 | `useTurn` | For a box whose content is too heavy to keep twice: the old content stays until it has faded out, then the new one takes its place | `hooks/useTurn.ts` |
 | `useWidth` | The width of an element, also after it changes. | `hooks/useWidth.ts` |
+| `NAME` | Who I am, as it stands in every title | `lib/address.ts` |
+| `EMAIL` | How to reach me. | `lib/address.ts` |
+| `LINKEDIN` | How to reach me. | `lib/address.ts` |
+| `GITHUB` | How to reach me. | `lib/address.ts` |
+| `plainAddress` | An address as people write it: without https:// and www. | `lib/address.ts` |
 | `getAllProjects` | Every project, the newest first | `lib/content.ts` |
 | `getProjectBySlug` | One project with its text as HTML, or null | `lib/content.ts` |
 | `getProjectSlugs` | The address of every project | `lib/content.ts` |
@@ -37,11 +44,13 @@ words are the comment above each function. Something shared that is missing here
 | `agreed` | Gives the fields back with their type, or stops with every problem in the file | `lib/contract.ts` |
 | `shortDate` | One way to write a date everywhere: 1 Mar 2026 | `lib/date.ts` |
 | `enter` | Hides the parts of an element, and brings them in one after another as soon as it comes on screen. | `lib/entrance.ts` |
+| `FACTS` | Facts about my work that are told in more than one place. | `lib/facts.ts` |
 | `inter` | Fonts live in the project, so a build never has to download them. | `lib/fonts.ts` |
 | `jetbrainsMono` |  | `lib/fonts.ts` |
 | `whenMotionAllowed` | For a scene with many steps, like FilmStory.tsx. | `lib/gsap.ts` |
 | `whenIdle` | Runs something once the page has a free moment, and returns the way to call that off. | `lib/idle.ts` |
 | `holds` | For something that must always be true, where a mistake would otherwise pass in silence. | `lib/invariant.ts` |
+| `LOGOS` | Their logos. | `lib/jobs.ts` |
 | `JOBS` | My degree and my jobs, oldest first: the order the boat sails in | `lib/jobs.ts` |
 | `CHAPTERS` | The page as one night at sea. | `lib/journey.ts` |
 | `SCROLL_SPY_IDS` | Sections the menu and the address follow | `lib/journey.ts` |
@@ -60,11 +69,14 @@ words are the comment above each function. Something shared that is missing here
 | `pairs` | Every item with the one after it: a, b, c gives a with b, and b with c | `lib/list.ts` |
 | `swap` | Two items of a list change places | `lib/list.ts` |
 | `heedLostFiles` | For the files that come with a page. | `lib/lost-files.ts` |
+| `CALM` | What a visitor set on their device who wants less motion | `lib/motion.ts` |
 | `wantsCalm` | True when this visitor asked their device for less motion. | `lib/motion.ts` |
 | `whileMotionIsFine` | Runs something that moves only while motion is allowed. `build` gives back the way to undo it, for when that changes or the part goes. | `lib/motion.ts` |
 | `penFor` | A square to draw on that is not on the page, for pictures made in code. | `lib/pen.ts` |
 | `report` | Sends one line about a problem to our own server log (app/api/problem). | `lib/report.ts` |
 | `runScene` | Runs a 3D scene: loads it shortly before it is needed, draws only while it is on screen, lowers its own sharpness to stay smooth, and gives up politely. | `lib/scene.ts` |
+| `SCREENS` | The screens this site knows, each with one name. | `lib/screens.ts` |
+| `TOUCH` | Used with a finger, whatever its size. | `lib/screens.ts` |
 | `scrollPageTo` | Goes to a height of the page, in pixels from its top | `lib/scroll.ts` |
 | `scrollPageBy` | Goes this many pixels further down, or up when it is less than 0 | `lib/scroll.ts` |
 | `scrollToPart` | Brings the beginning of a part to the top, just below the menu | `lib/scroll.ts` |
@@ -76,8 +88,11 @@ words are the comment above each function. Something shared that is missing here
 | `siteFrom` | Canonical origin for Open Graph, sitemap, robots, and JSON-LD. | `lib/site.ts` |
 | `siteUrl` | The address of the site, without a slash at the end | `lib/site.ts` |
 | `siteUrlObject` | The same, for places that want a URL and not a text | `lib/site.ts` |
+| `oneLine` | What I do, in one line: for search engines, and for a phone that keeps the site on its home screen | `lib/site.ts` |
 | `shared` | What a page says about itself, in the browser tab and when its link is shared. | `lib/site.ts` |
-| `nightBlue` | --bg from app/globals.css, for the places that cannot read a style: the browser bar and the manifest | `lib/site.ts` |
+| `nightBlue` | Colours of the page for the places that cannot read a style: the browser bar, the manifest and the shared picture. | `lib/site.ts` |
+| `wordsColour` | Colours of the page for the places that cannot read a style: the browser bar, the manifest and the shared picture. | `lib/site.ts` |
+| `quietColour` | Colours of the page for the places that cannot read a style: the browser bar, the manifest and the shared picture. | `lib/site.ts` |
 | `share` | A part of a whole, never less than 0 and never more than 1 | `lib/smooth.ts` |
 | `smooth` | Goes from 0 to 1 while x goes from a to b, softly at both ends. | `lib/smooth.ts` |
 | `slowEnds` | For a way that takes a fixed time: slow at both ends. `t` goes from 0 to 1. | `lib/smooth.ts` |

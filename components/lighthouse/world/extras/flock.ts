@@ -25,6 +25,30 @@ const SKEINS = [
 /** Seconds from one passing to the next */
 const AGAIN = 52;
 
+type Point = [number, number, number];
+/** One wing in three triangles, from the body to its tip: x to the side, z to the front */
+const WING: Point[] = [
+  [0.05, 0, 0.16],
+  [0.5, 0, 0.1],
+  [0.05, 0, -0.16],
+  [0.5, 0, 0.1],
+  [0.46, 0, -0.16],
+  [0.05, 0, -0.16],
+  [0.5, 0, 0.1],
+  [0.95, 0, -0.12],
+  [0.46, 0, -0.16],
+];
+const BODY: Point[] = [
+  [0, 0.02, 0.72],
+  [0.08, 0, 0],
+  [-0.08, 0, 0],
+  [0.08, 0, 0],
+  [0, 0.02, -0.42],
+  [-0.08, 0, 0],
+];
+/** Both wings are the same, one seen in a mirror */
+const BIRD = [WING, WING.map(([x, y, z]): Point => [-x, y, z]), BODY];
+
 /** Birds on their way at sunrise, in the long angles that geese fly in. Each one beats its wings a moment after the one before it. */
 export function buildFlock(u: Shared): Extra {
   const next = random(61),
@@ -43,18 +67,7 @@ export function buildFlock(u: Shared): Extra {
       );
     }
   const wing = new BufferGeometry();
-  wing.setAttribute(
-    "position",
-    new BufferAttribute(
-      // prettier-ignore
-      new Float32Array([
-        0.05, 0, 0.16, 0.5, 0, 0.1, 0.05, 0, -0.16, 0.5, 0, 0.1, 0.46, 0, -0.16, 0.05, 0, -0.16, 0.5, 0, 0.1, 0.95, 0, -0.12, 0.46, 0, -0.16,
-        -0.05, 0, 0.16, -0.05, 0, -0.16, -0.5, 0, 0.1, -0.5, 0, 0.1, -0.05, 0, -0.16, -0.46, 0, -0.16, -0.5, 0, 0.1, -0.46, 0, -0.16, -0.95, 0, -0.12,
-        0, 0.02, 0.72, 0.08, 0, 0, -0.08, 0, 0, 0.08, 0, 0, 0, 0.02, -0.42, -0.08, 0, 0,
-      ]),
-      3,
-    ),
-  );
+  wing.setAttribute("position", new BufferAttribute(new Float32Array(BIRD.flat(2)), 3));
   const g = new InstancedBufferGeometry();
   g.setAttribute("position", wing.getAttribute("position"));
   g.setAttribute("aPlace", new InstancedBufferAttribute(new Float32Array(place), 4));

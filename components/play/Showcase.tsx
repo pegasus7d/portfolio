@@ -14,6 +14,7 @@ import { isLight } from "@/lib/light";
 import type { ProjectMeta } from "@/lib/types";
 import Lit from "@/components/world/Lit";
 import { useInView } from "@/hooks/useInView";
+import { useTimer } from "@/hooks/useTimer";
 import { useTurn } from "@/hooks/useTurn";
 import "@/components/world/boxes.css";
 import "@/components/world/scene.css";
@@ -27,6 +28,7 @@ const BEST = [
   { slug: "integrations", value: "1 question", note: "answered from several business apps at once" },
   { slug: "ai-video-studio", value: "Notes → film", note: "in seven steps, and a crash never means starting over" },
 ];
+/** How long a project stays, in ms, and how long on the guided trip. showcase.css empties the tab in the same time. */
 const STAY = 8000,
   HURRY = 4400;
 
@@ -39,15 +41,16 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
   const reading = useReading();
+  const timer = useTimer();
   const { ref: root, inView: near } = useInView<HTMLDivElement>({ rootMargin: "600px 0px" });
   const { inView: seen } = useInView({ ref: root, once: false, threshold: 0.4 });
 
   useEffect(() => {
     if (!seen || !playing || reading || wantsCalm()) return;
     // On the guided trip all three have to fit in the time we stay
-    const timer = setTimeout(() => setAt((n) => (n + 1) % list.length), onTrip() ? HURRY : STAY);
-    return () => clearTimeout(timer);
-  }, [seen, playing, reading, at, list.length]);
+    timer.once(onTrip() ? HURRY : STAY, () => setAt((n) => (n + 1) % list.length));
+    return timer.stop;
+  }, [seen, playing, reading, at, list.length, timer]);
 
   // Each project is a light at sea; the world behind the page sails to the one on show
   useEffect(() => {
@@ -57,7 +60,13 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
   const turn = useTurn(at),
     film = list[turn.shown];
   return (
-    <div className="sw" ref={root} data-trip data-running={(seen && playing && !reading) || undefined}>
+    <div
+      className="sw"
+      ref={root}
+      style={{ "--stay": `${STAY}ms`, "--hurry": `${HURRY}ms` }}
+      data-trip
+      data-running={(seen && playing && !reading) || undefined}
+    >
       <div className="scene">
         {children}
         <i data-view="" aria-hidden="true" />

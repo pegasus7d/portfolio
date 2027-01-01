@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Choices from "@/components/ui/Choices";
 import { useWhileInView } from "@/hooks/useInView";
+import { useTimer } from "@/hooks/useTimer";
 import type { ProofItem } from "@/lib/types";
 import "./proof.css";
 
@@ -11,14 +12,15 @@ export default function Proof({ items }: { items: ProofItem[] }) {
   const root = useRef<HTMLDivElement>(null);
   const [after, setAfter] = useState(false);
   const touched = useRef(false);
+  const timer = useTimer();
 
   useWhileInView(
     root,
     () => {
-      const wait = setTimeout(() => {
+      timer.once(900, () => {
         if (!touched.current) setAfter(true);
-      }, 900);
-      return () => clearTimeout(wait);
+      });
+      return timer.stop;
     },
     { threshold: 0.6, once: true },
   );

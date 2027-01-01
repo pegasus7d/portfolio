@@ -13,16 +13,21 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import { format, resolveConfig } from "prettier";
 import ts from "typescript";
 import tseslint from "typescript-eslint";
-import { cssRules, plainText, pluginRules, rules } from "./index.mjs";
+import { cssRules as houseCssRules, plainText, pluginRules, rules } from "./index.mjs";
+import { evenCssRules, evenRules } from "./even.mjs";
+import { oneHomeCss, oneHomeRules } from "./one-home.mjs";
 import { oneWayRules } from "./one-way.mjs";
 import { partRules } from "./parts.mjs";
 import { testRules } from "./tests.mjs";
 
+const cssRules = { ...houseCssRules, ...evenCssRules, ...oneHomeCss };
 const code = {
   ...rules,
   ...pluginRules(nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"]),
   ...partRules,
   ...oneWayRules,
+  ...oneHomeRules,
+  ...evenRules,
   ...testRules,
 };
 
@@ -53,6 +58,15 @@ const CASES = [
   ["shared-effect", "c450df9", "components/layout/PageBar.tsx", "Its own scroll listener"],
   ["scene-cleanup", "d83a3b9", "components/harbour/harbour.ts", "Textures and shadows never given back"],
   ["shared-colour", "d83a3b9", "components/journey/ChapterTitle.tsx", "Gold typed by hand"],
+  ["shared-effect", "ded30c0", "components/graph/SystemFlow.tsx", "A timer kept and stopped by hand", "added", "today"],
+  ["shared-effect", "ded30c0", "components/play/Voyage.tsx", "Another one", "added", "today"],
+  ["shared-effect", "ded30c0", "hooks/useTurn.ts", "And one in a hook", "added", "today"],
+  // even.mjs
+  ["busy-button", "ded30c0", "components/demos/ClaudeSkills.tsx", "The keyboard fell off the button", "added", "today"],
+  ["busy-button", "ded30c0", "components/demos/Compile.tsx", "So it did here", "added", "today"],
+  ["busy-button", "ded30c0", "components/demos/Judge.tsx", "And here", "added", "today"],
+  ["one-fold", "ded30c0", "components/play/Voyage.tsx", "A bare fold with a look of its own", "added", "today"],
+  ["one-fold", "ded30c0", "components/harbour/SkillHarbour.tsx", "The golden fold, built by hand", "added", "today"],
   [
     "scene-keeps-up",
     "283af3d",
@@ -134,10 +148,94 @@ const CASES = [
     "added",
     "today",
   ],
+  // One home for each value: eslint-rules/one-home.mjs
+  ["one-address", "ded30c0", "components/layout/Footer.tsx", "My addresses, typed a second time", "added", "today"],
+  ["one-address", "ded30c0", "components/sections/Contact.tsx", "And a third time", "added", "today"],
+  ["one-address", "ded30c0", "lib/jsonld.ts", "And for search engines", "added", "today"],
+  ["one-fact", "9f006ad", "content/projects/integrations.md", "15 apps here, 28 on the home page", "added", "today"],
+  ["one-rhythm", "597d98d", "components/projects/diagram.css", "One step, typed three times", "added", "today"],
+  ["one-rhythm", "597d98d", "components/play/voyage.css", "A sign that sways, twice", "added", "today"],
+  ["one-rhythm", "597d98d", "components/graph/flow.css", "90, 180, 270 and 360, worked out by hand", "added", "today"],
+  ["named-screen", "7bdb496", "components/story/FilmStory.tsx", "Its own idea of a phone", "added", "today"],
+  ["named-screen", "7bdb496", "components/world/scene.css", "Nine screens that had no name", "added", "today"],
+  ["one-paint", "b35f1ea", "components/lighthouse/world/island.ts", "The paint of the tower", "added", "today"],
+  ["one-paint", "b35f1ea", "components/lighthouse/world/life.ts", "The same paint on the boat", "added", "today"],
+  ["one-paint", "b35f1ea", "components/harbour/ship.ts", "One mast, three colours to change", "added", "today"],
+  ["one-paint", "b35f1ea", "app/opengraph-image.tsx", "The words of the page, copied", "added", "today"],
+  ["one-address", "ded30c0", "app/layout.tsx", "My name, five times", "added", "today"],
+  ["one-fact", "ded30c0", "lib/jobs.ts", "Fourteen numbers in the work history", "added", "today"],
+  ["one-fact", "d9e3139", "components/sections/Hero.tsx", "And two on the first screen", "added", "today"],
+  ["one-name", "ded30c0", "app/globals.css", "Fonts that were never used", "added", "today"],
+  ["important-reason", "fd8917a", "components/stageshow/posts.css", "Three that did nothing", "added", "today"],
+  ["one-name", "fd8917a", "components/resume/chest.css", "The size of the chest, typed three times", "added", "today"],
 ];
 
 /** [rule, file name, how many problems, wrong, right] */
 const SMALL = [
+  // One home for each value: eslint-rules/one-home.mjs
+  [
+    "important-reason",
+    "check.css",
+    2,
+    "/* A box */\n.a { color: red !important; } @media (prefers-reduced-motion: reduce) { .b { transition: none !important; } }",
+    "/* important: an engine writes this on the element */\n.a { color: red !important; }\n/* important: for less motion, over every state above */\n@media (prefers-reduced-motion: reduce) { .b { transition: none !important; } }",
+  ],
+  [
+    "one-name",
+    "check.css",
+    4,
+    ".d { color: var(--gold, red); } :root { --sea: #0a1830; --deep: #0a1830; } .a { --own: 1px; color: red; --own: 2px; } .b { width: var(--w, 120px); } .c { height: calc(var(--w, 120px) * 2); }",
+    ":root { --sea: #0a1830; --deep: var(--sea); } .a { --own: 1px; } .a i { --own: 2px; } .b { width: var(--w, 120px); opacity: var(--o, 0); } .c { opacity: var(--o, 0); }",
+  ],
+  [
+    "one-paint",
+    "check.tsx",
+    4,
+    "const a = [0xffd79a, '#FFD79A', 0xd8cfbf, 0x8d6a42, 0x8d6a42];",
+    "const MAST = 0x8d6a42; const a = [COAT.cream, MAST, 0x24405e, 0xffffff, 0xffffff, '#fff', '#123456', 0x6d2b79f5];",
+  ],
+  [
+    "named-screen",
+    "check.css",
+    3,
+    "@media (min-width: 768px) and (max-height: 500px) { .a { color: red; } } .b { @media (max-height: 699px) { color: red; } } @media (hover: hover) and (min-width: 900px) { .c { color: red; } }",
+    "@media (min-width: 768px) and (max-height: 499px) { .a { color: red; } } @media (max-width: 767px), (min-height: 500px) { .b { color: red; } } @media (hover: hover) and (min-width: 1024px) { .c { color: red; } } @media print { .d { color: red; } }\n/* by hand: an upright tablet */\n@media (min-width: 768px) and (orientation: portrait) { .e { color: red; } }",
+  ],
+  [
+    "named-screen",
+    "check.tsx",
+    2,
+    "matchMedia('(max-width: 767px)'); const q = `(min-height: ${h}px) and (min-width: 768px)`;",
+    "matchMedia(SCREENS.phone); matchMedia('(pointer: coarse)'); const a = <Image sizes='(max-width: 767px) 100vw, 50vw' />;",
+  ],
+  [
+    "one-rhythm",
+    "check.css",
+    4,
+    ".a-b { transition-delay: 260ms; } .a-c { transition-delay: calc(var(--i) * .26s); } .a-d { animation: x 2s infinite; } .a-e > i { animation: y 2000ms; } .r i:nth-child(2) { transition-delay: 90ms; } .r i:nth-child(3) { animation-delay: 180ms; }",
+    ".a-b { --step: 260ms; transition-delay: var(--step); } .a-c { transition-delay: calc(var(--i) * var(--step)); } .b-d { animation: x 2s infinite; } .c-e > i { animation: y 2s, z 2s; } .d { transition-duration: .01ms; } .d i { transition-duration: .01ms; } .r i:nth-child(2) { transition-delay: calc(var(--step) * 2); }",
+  ],
+  [
+    "one-fact",
+    "check.md",
+    6,
+    '27 built-in integrations, and 719 commits for 11 enterprise customers\n\n- { label: "Finding a user", before: 200, after: 55, from: "210 ms", to: "50 ms" }\n\nIdle 30% less, builds take 10 minutes instead of 32',
+    '28 built-in integrations, 2 connections\n\n- { label: "Time", before: 100, after: 65, from: "100%", to: "65%" }\n\nIt went from 9 to 5 ms',
+  ],
+  [
+    "one-fact",
+    "components/check.tsx",
+    3,
+    "const a = ['28 integrations', `for 10 customers`]; const b = <p>104 tests</p>;",
+    "const a = [`${FACTS.integrations} integrations`, '28 moved', '12 customers', '28 px'];",
+  ],
+  [
+    "one-address",
+    "check.tsx",
+    4,
+    "const a = <a href='mailto:debayan.iitkgp@gmail.com'>debayan.iitkgp@gmail.com</a>; const b = `see ${c} github.com/pegasus7d`; const d = 'https://linkedin.com/in/debayan-biswas/';",
+    "const a = <a href={`mailto:${EMAIL}`}>{EMAIL}</a>; const b = 'https://github.com/pegasus7d/IntentFlow'; const c = 'https://github.com/pegasus7dx';",
+  ],
   [
     "whole-selector",
     "check.css",
@@ -267,6 +365,20 @@ const SMALL = [
   ],
   [
     "effect-cleanup",
+    "shared.tsx",
+    2,
+    "function A() { const timer = useTimer(); useEffect(() => { if (on) timer.start(9, f); }, [on, timer]); useWhileInView(box, () => { const next = () => timer.once(9, next); next(); }); }",
+    "function A() { const timer = useTimer(); useEffect(() => { timer.start(9, f); return timer.stop; }, [timer]); useWhileInView(box, () => { const next = () => timer.once(9, next); next(); return () => { timer.stop(); g(); }; }); const go = () => timer.once(9, f); useEffect(() => { engine.start(9); }, [engine]); }",
+  ],
+  [
+    "shared-effect",
+    "hooks/useThing.ts",
+    2,
+    "export function useThing() { useEffect(() => { const t = setTimeout(f, 9), u = setInterval(f, 9); return () => { clearTimeout(t); clearInterval(u); }; }, []); }",
+    "export function useThing() { useEffect(() => { const seen = new IntersectionObserver(f); addEventListener('scroll', f); return () => { seen.disconnect(); removeEventListener('scroll', f); }; }, []); }",
+  ],
+  [
+    "effect-cleanup",
     "inline.tsx",
     1,
     "function A() { useEffect(() => { window.addEventListener('resize', () => f()); return () => window.removeEventListener('resize', () => f()); }, []); }",
@@ -296,9 +408,9 @@ const SMALL = [
   [
     "shared-effect",
     "components/x/copy.tsx",
-    6,
-    "function A() { useEffect(() => { const a = new IntersectionObserver(f), b = new window.ResizeObserver(f); const t = window.setInterval(f, 9); addEventListener('scroll', f); window.addEventListener('resize', f, { passive: true }); return stop; }, []); const go = () => { setInterval(f, 9); }; }",
-    "function A() { const timer = useTimer(); useScroll(f); useEffect(() => { const t = setTimeout(f, 9); addEventListener('keydown', f); return () => { clearTimeout(t); removeEventListener('keydown', f); removeEventListener('scroll', f); }; }, []); }",
+    7,
+    "function A() { useEffect(() => { const a = new IntersectionObserver(f), b = new window.ResizeObserver(f); const t = window.setInterval(f, 9); addEventListener('scroll', f); window.addEventListener('resize', f, { passive: true }); return stop; }, []); const go = () => { setInterval(f, 9); setTimeout(f, 9); }; }",
+    "function A() { const timer = useTimer(); useScroll(f); useEffect(() => { timer.once(9, f); addEventListener('keydown', f); return () => { timer.stop(); removeEventListener('keydown', f); removeEventListener('scroll', f); }; }, []); }",
   ],
   [
     "shared-effect",
@@ -542,6 +654,25 @@ const SMALL = [
     "const a = list.map((x, i) => <button key={x} type='button' aria-pressed={i === at} />); const b = <p><button aria-pressed={!on} /><button aria-pressed={on} /></p>; const c = all.map((x) => <button key={x.id} aria-pressed={x.on && ready} />); const d = <i role='tab' />; const e = <button aria-pressed={at === 'now'} />;",
     "const a = <Choices className='a' label='Pick one' names={NAMES} at={at} onPick={setAt} />; const b = <button aria-pressed={on} />; const c = all.map((x) => <button key={x} aria-pressed={!off.includes(x)} />); const d = <button role='switch' aria-checked={on} />;\n// own look: a ship on the water\nconst e = <button aria-pressed={ship === 'a'} />;",
   ],
+  // even.mjs
+  ["file-size", "components/x/long.ts", 1, "a();\n".repeat(401), "a();\n".repeat(400)],
+  ["file-size", "components/x/long.css", 1, ".a{top:0}\n".repeat(601), "/* long */"],
+  ["file-size", "components/lighthouse/world/world.ts", 1, "a();\n".repeat(900), "a();\n".repeat(500)],
+  ["file-size", "tests/e2e/long.ts", 0, "", "a();\n".repeat(900)],
+  [
+    "one-fold",
+    "fold.tsx",
+    2,
+    "const a = <details><summary>More</summary></details>; const b = <details className='fold' open />;",
+    "const a = <Fold look='gold' title='More'>{words}</Fold>; const b = <summary />;",
+  ],
+  [
+    "busy-button",
+    "busy.tsx",
+    3,
+    "const a = <button type='button' disabled={load > 0} onClick={go} />; const b = <button type='button' aria-disabled={on} onClick={go} />;\n// off for now: yes\nconst c = <button type='button' disabled />;",
+    "const a = <BusyButton busy={load > 0} onClick={go} />; const b = <button type='button' onClick={go} />; const d = <input disabled />;\nconst c = (\n  <button\n    type='button'\n    // off for now: a ship without a match is not at sea\n    disabled={!place}\n    onClick={go}\n  />\n);",
+  ],
 ];
 
 const show = (ref, file) => execFileSync("git", ["show", `${ref}:${file}`], { encoding: "utf8", maxBuffer: 1e8 });
@@ -568,7 +699,12 @@ const count = (name, file, text) => {
         ...only,
       }
     : file.endsWith(".md")
-      ? { files: ["**/*.md"], languageOptions: { parser: plainText }, plugins: { house: { rules } }, ...only }
+      ? {
+          files: ["**/*.md"],
+          languageOptions: { parser: plainText },
+          plugins: { house: { rules: { ...rules, ...oneHomeRules } } },
+          ...only,
+        }
       : {
           files: ["**/*.{ts,tsx}"],
           languageOptions: {

@@ -7,7 +7,7 @@ import { useScroll } from "@/hooks/useScroll";
 import { CHAPTERS, scrollToSectionId } from "@/lib/journey";
 import { gently, scrollPageTo } from "@/lib/scroll";
 import Lit from "@/components/world/Lit";
-import { offerTrip, startTrip, whereabouts } from "./trip";
+import { FILLS, offerTrip, startTrip, whereabouts } from "./trip";
 import "@/components/world/boxes.css";
 import "./guide.css";
 
@@ -60,7 +60,7 @@ export default function Guide() {
       data-arming={arming || undefined}
       data-start={(at === 0 && !trip) || undefined}
       data-end={!next || undefined}
-      style={{ "--n": CHAPTERS.length }}
+      style={{ "--n": CHAPTERS.length, "--fills": `${FILLS}ms` }}
     >
       <Lit over />
       <div ref={line} className="gu-line" aria-hidden="true">

@@ -1,5 +1,6 @@
 /* Runs down the page on phones and across it on wider screens */
 .sd {
+  --step: 260ms; /* from one box to the next */
   display: flex;
   flex-direction: column;
   padding: var(--spacing-6);
@@ -26,7 +27,7 @@
   transition:
     opacity var(--time-slow) ease,
     transform var(--time-slow) var(--ease-out-strong);
-  transition-delay: calc(var(--i) * 260ms);
+  transition-delay: calc(var(--i) * var(--step));
 }
 .sd-link {
   position: relative;
@@ -38,7 +39,7 @@
   transform: scaleY(0);
   transform-origin: top;
   transition: transform var(--time-normal) var(--ease-out-strong);
-  transition-delay: calc(var(--i) * 260ms - 130ms);
+  transition-delay: calc((var(--i) - 0.5) * var(--step));
 }
 /* The request: passes along each link in turn, three times, then rests */
 .sd-link i {
@@ -55,7 +56,7 @@
   transform: none;
 }
 .sd[data-on] .sd-link i {
-  animation: sd-down 1800ms ease-in-out calc(1400ms + var(--i) * 260ms) 3 both;
+  animation: sd-down 1800ms ease-in-out calc(1400ms + var(--i) * var(--step)) 3 both;
 }
 @keyframes sd-down {
   0% {

@@ -48,7 +48,8 @@
 .demo button {
   cursor: pointer;
 }
-.demo button:disabled {
+/* The marks of the judge show in their own way that they are off */
+.demo button:is(:disabled, [aria-disabled="true"]):where(:not([data-v])) {
   opacity: 0.45;
   cursor: default;
 }
@@ -566,7 +567,7 @@
 .cp {
   background: radial-gradient(90% 70% at 50% 0%, var(--accent-glow), transparent 70%), var(--panel);
 }
-.cp:focus {
+.demo:focus {
   outline: none;
 }
 .cp-sentence {
@@ -692,12 +693,18 @@
   font: inherit;
 }
 
+/* important: for less motion, over every state in this file */
 @media (prefers-reduced-motion: reduce) {
   .demo *,
   .demo *::before {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .gd *,
+  .gd-steps {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -961,13 +968,14 @@
   height: 8px;
   border-radius: 50%;
   background: var(--paper-quiet);
-  animation: ws-dot 900ms ease-in-out infinite;
+  --beat: 900ms;
+  animation: ws-dot var(--beat) ease-in-out infinite;
 }
 .ws-think i:nth-child(2) {
-  animation-delay: 150ms;
+  animation-delay: calc(var(--beat) / 6);
 }
 .ws-think i:nth-child(3) {
-  animation-delay: 300ms;
+  animation-delay: calc(var(--beat) / 3);
 }
 @keyframes ws-dot {
   50% {
@@ -1319,12 +1327,5 @@
     padding: 0;
     font-size: 0;
     gap: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gd *,
-  .gd-steps {
-    animation: none !important;
-    transition: none !important;
   }
 }
