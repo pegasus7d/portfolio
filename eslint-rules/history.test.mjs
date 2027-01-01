@@ -105,6 +105,7 @@ const CASES = [
     "today",
   ],
   ["one-choice-row", "8ccb9ac", "components/play/Proof.tsx", "Its own Before and After buttons", "added", "today"],
+  ["one-picture-part", "8ccb9ac", "components/play/Voyage.tsx", "Three pictures, three exceptions", "added", "today"],
   [
     "client-needs-browser",
     "8ccb9ac",
@@ -482,6 +483,13 @@ const SMALL = [
     5,
     'const all = document.getElementsByClassName("lit"); document.querySelectorAll<HTMLElement>(".a").forEach(f); const box = document.querySelector<HTMLElement>("[data-a]"); if (box) box.style.color = "red"; document.getElementById("b")?.setAttribute("x", "1"); const c = document.querySelector(".c")!; c.classList.add("on");',
     'export function start(box: HTMLElement) { box.style.color = "red"; box.querySelectorAll("i").forEach(f); const top = document.getElementById("about")?.getBoundingClientRect().top; const bar = document.querySelector(".gu"); return bar?.clientHeight; }\n// on purpose: only after a visitor moved\nconst stage = document.querySelector<HTMLElement>("[data-b]"); if (stage) stage.dataset.on = "";',
+  ],
+  [
+    "one-picture-part",
+    "picture.tsx",
+    1,
+    "const a = <img src='/icons/a.svg' alt='' width={1} height={1} />;",
+    "const a = <SmallPicture src='/icons/a.svg' alt='' width={1} height={1} />;",
   ],
   [
     "client-needs-browser",
