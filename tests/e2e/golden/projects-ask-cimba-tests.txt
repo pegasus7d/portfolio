@@ -10,7 +10,7 @@
         - /url: /projects/intentflow
     - heading "Ask Cimba Tests" [level=1]
     - paragraph: Asks the AI real questions, and lets a second AI mark the answers
-    - paragraph: Why it matters Wrong answers can be caught before a customer sees them, and builds take 10 minutes instead of 31.
+    - paragraph: What it is good for Wrong answers can be caught before a customer sees them, and builds take 10 minutes instead of 31.
     - text: Java GitHub Actions LLM as judge Slack
     - region "Try Ask Cimba Tests":
       - paragraph: Try it yourself, or just watch.

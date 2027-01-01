@@ -10,7 +10,7 @@
         - /url: /projects/distributed-encode
     - heading "Usage Insights" [level=1]
     - paragraph: Shows a company what its AI costs, how fast it answers and what fails
-    - paragraph: Why it matters 10 enterprise customers can see what their AI costs, who uses it and what fails.
+    - paragraph: What it is good for 10 enterprise customers can see what their AI costs, who uses it and what fails.
     - text: Java React ECharts Redis DuckDB Azure AI Search
     - region "Try Usage Insights":
       - paragraph: Try it yourself, or just watch.
@@ -77,13 +77,13 @@
     - group:
       - text: Read the full story
       - heading "Problem" [level=2]
-      - paragraph: Cimba.ai had no unified way to track KPIs across its AI agent platform. Latency, token usage, task failures, active users and task volume were scattered across services, and nobody could see them together.
+      - paragraph: "How fast the AI agents answered, what they cost, what failed and who used them: each number lay in a different service. Nobody could see them together."
       - heading "Approach" [level=2]
-      - paragraph: "Designed REST analytics and platform services end to end:"
+      - paragraph: "I built these parts, from the server to the screen:"
       - list:
         - listitem:
-          - strong: REST dispatcher and analytics endpoints
-          - text: for latency, token usage, failures, users, and tasks
+          - strong: REST APIs
+          - text: for answer time, tokens, failures, users and tasks
         - listitem:
           - strong: Production React/ECharts dashboard
           - text: with CSV export
@@ -92,15 +92,15 @@
           - text: ", so nobody has to watch the charts"
         - listitem:
           - strong: OAuth 2.0
-          - text: entity-sharing and refresh-token flows with Redis caching
+          - text: sign-in and sharing, with Redis to keep it quick
         - listitem:
-          - strong: Google Sheets to DuckDB
-          - text: ingestion pipeline
+          - strong: Google Sheets
+          - text: ", copied into DuckDB, a database for analysis"
         - listitem:
-          - strong: Enrich
-          - text: for JSON/CSV/XLSX ingestion with async processing and agent-builder table APIs
+          - strong: File uploads
+          - text: ": JSON, CSV and Excel files are read in the background and become tables that agents can use"
         - listitem:
-          - strong: Azure AI Search
-          - text: migration from Pinecone plus a Java agent runtime with async knowledge-base indexing
+          - strong: Search
+          - text: ", moved from Pinecone to Azure AI Search, and a Java service that runs the agents and indexes their knowledge in the background"
     - link "Next project Distributed Encode Pipeline Cuts videos into pieces and switches machines on only when they are needed":
       - /url: /projects/distributed-encode

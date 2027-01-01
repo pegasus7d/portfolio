@@ -22,19 +22,19 @@ featured: false
 
 ## Results
 
-A working alternative to open-loop agent frameworks: every run is predictable, and every step can be checked afterwards. Built over 24 merged pull requests, with lint, tests and builds in CI.
+It works: you see the plan before it runs, and you can check every step afterwards. I built it in 24 merged pull requests, and each one is linted, tested and built automatically.
 
 ## Problem
 
-Most LLM agent frameworks run open-ended loops with no user confirmation before execution. This makes them unreliable for real workflows where deterministic behavior and auditability matter.
+Most AI agents decide each step as they go and do not ask first. You learn what they did when it is done.
 
 ## Approach
 
-Designed IntentFlow as a Go CLI and OpenAPI control plane implementing a compiler-style pipeline: **intent → structured plan → explicit user confirm → deterministic local execution**. Each step is inspectable and reversible.
+IntentFlow is a command-line program in Go, with an OpenAPI server. You type a sentence, the AI writes a plan, and the program runs the plan on your computer without the AI. You say yes before it runs, and you can check every step afterwards.
 
 ### Key systems
 
-- **Registry LLM backends**: OpenAI, Gemini, Hugging Face Inference, swappable at runtime via a provider registry
-- **MCP orchestration**: TUI and API with per-user isolation, automatic token refresh, and workspace-aware injection for planning
-- **DAG runtime**: Parallel step execution with `depends_on` references and output piping between steps
-- **Auth**: Postgres-backed JWT + RBAC with automatic refresh token rotation
+- **AI models**: OpenAI, Gemini and Hugging Face. You can change the model while it runs.
+- **Tools over MCP**: in the terminal or over the API. Each person's sign-ins are kept apart and renewed, and the planner knows which tools you have.
+- **Running the plan**: steps that do not wait for each other (`depends_on`) run at the same time, and a step can use the output of an earlier one.
+- **Accounts**: sign-in with JWT, roles (RBAC) in PostgreSQL, and refresh tokens that change by themselves.

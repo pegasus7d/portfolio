@@ -100,6 +100,40 @@ test("the highlights button opens the list, and Escape closes it", async ({ page
   await expect(button).toBeFocused();
 });
 
+test("all seven results of the list can be reached at every size, and one sees when the list goes on", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Work highlights" }).click();
+  const box = page.getByRole("region", { name: "Work highlights" }),
+    list = box.getByRole("list"),
+    last = list.getByRole("listitem").last();
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+    [714, 900],
+    [1024, 600],
+    [1300, 480],
+    [1440, 900],
+  ] as const) {
+    await resizeTo(page, width, height);
+    const size = `in a window of ${width} x ${height}`;
+    await list.focus();
+    await page.keyboard.press("Home");
+    await expect(list.getByRole("listitem").first()).toBeInViewport({ ratio: 0.95 });
+    const goesOn = await list.evaluate((el) => el.scrollHeight - el.clientHeight > 8);
+    expect(goesOn && width === 390, "On a usual phone all seven should stand there at once").toBe(false);
+    await expect(list, `The list goes on ${size}, and nobody sees it`).toHaveCSS(
+      "mask-image",
+      goesOn ? /gradient/ : "none",
+    );
+    await page.keyboard.press("End");
+    await expect(last, `The last result cannot be reached ${size}`).toBeInViewport({ ratio: 0.95 });
+    await expect(list, `The end of the list is still faded ${size}`).toHaveCSS("mask-image", "none");
+  }
+});
+
 test.describe("the opening on an upright phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   /** How much can be seen of the first words, and of the result that is on show, from 0 to 1 */

@@ -127,4 +127,19 @@ test.describe("on a phone", () => {
     await keyboardStaysInside(page, page.locator("#mobile-menu").getByRole("link", { name: "Resume", exact: true }));
     await expect(page.locator("#mobile-menu")).toBeVisible();
   });
+  test("Back closes the resume that lies over the menu, and the next Back the menu", async ({ page }) => {
+    await page.goto("/blog");
+    const menu = page.locator("#mobile-menu"),
+      sheet = page.getByRole("dialog", { name: "Resume" });
+    await page.getByRole("button", { name: "Open menu" }).tap();
+    await menu.getByRole("link", { name: "Resume", exact: true }).tap();
+    await expect(sheet).toBeVisible();
+    await page.goBack();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole("button", { name: "Close menu" }).last()).toHaveAttribute("aria-expanded", "true");
+    await expect(menu).toBeVisible();
+    await page.goBack();
+    await expect(menu).toBeHidden();
+    await expect(page).toHaveURL(/\/blog$/);
+  });
 });

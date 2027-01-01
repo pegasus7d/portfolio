@@ -115,7 +115,7 @@ test("what the other ships carry is as many as their pages say", () => {
   expect(DECKS["distributed-encode"]?.ship.lanterns, "One lantern for each worker").toHaveLength(
     fact("distributed-encode", /from 1 to (\d+) on queue depth/),
   );
-  expect(pageOf("ai-video-studio")).toContain("### The seven stages");
+  expect(pageOf("ai-video-studio")).toContain("### The seven steps");
   expect(made("ai-video-studio", "paper"), "One film can, with its label, for each stage").toBe(7);
 });
 

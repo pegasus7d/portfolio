@@ -2,7 +2,7 @@
 title: "AI Video Studio"
 slug: "ai-video-studio"
 summary: "Turns a page of notes into a narrated film, all on one computer"
-why: "One person can turn notes into a narrated film, without a camera or a video editor."
+why: "You need no camera and no video editor, and there is no fee per minute of film."
 outcome: "A crashed render picks up where it stopped, and changing one shot redoes only what depends on it"
 repo: "https://github.com/pegasus7d/ai-video-studio"
 video:
@@ -25,17 +25,17 @@ A finished narrated video from one page of notes, with no API keys and no per-mi
 
 ## Problem
 
-Most AI video tools run in the cloud: they need API keys, charge by the minute, and start over when a render fails halfway.
+A film takes many steps, and a render can fail halfway. This one runs on one computer, needs no API keys, and goes on from the last finished step.
 
 ## Approach
 
 Built as a solo project (Dec 2026 to now):
 
-- **Local-first pipeline** that turns a topic and source notes into a 1080p narrated MP4 with burned captions
-- **Seven typed stages over a generated provider registry**, so swapping a model or canvas is a profile change, guarded by module-boundary and schema-drift checks in CI
-- **Content-addressed artifact store** with an append-only DAG run history, so a crashed render resumes and retiming one shot recomputes only the stages after it
+- **Runs on one computer**: a topic and notes become a 1080p video with a voice and captions
+- **Seven steps with fixed types**, so another AI model is one change in a settings file. CI checks that the parts stay separate.
+- **Every result is saved under a code made from its content**, so a crashed film goes on, and a new timing for one shot redoes only the steps after it
 - **Editing agent** that compiles natural-language instructions into typed, validated timeline edits, and refuses edits to clips the instruction did not name
 
-### The seven stages
+### The seven steps
 
-`script → beats → tts → stt → image → compose → render`
+Script, shots, voice, captions, pictures, assemble, film

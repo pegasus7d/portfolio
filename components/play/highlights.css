@@ -180,15 +180,37 @@
       transform: scale(0.96);
     }
   }
+  /* by hand: as high as the screen between the menu above it and the button below it */
   .hl-list ul {
-    max-height: min(560px, 62vh);
+    max-height: calc(100svh - 240px);
     overflow: auto;
-    padding: var(--spacing-4) var(--spacing-6);
+    overscroll-behavior: contain;
+    padding: var(--spacing-2) var(--spacing-6);
+  }
+  /* The list goes on: its last lines fade away until somebody has come to the end */
+  .hl-list ul[data-more] {
+    mask-image: linear-gradient(to top, transparent, var(--black) 64px);
+  }
+  .hl-list ul:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+    border-radius: var(--radius-card);
   }
   .hl-list li {
     display: flex;
     gap: var(--spacing-4);
-    padding: var(--spacing-2) 0;
+    padding: var(--spacing-1) 0;
+  }
+  /* Two beside each other where the window is wide, but not high */
+  @media (min-width: 1024px) and (max-height: 799px) {
+    .hl-list {
+      width: 760px;
+    }
+    .hl-list ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--spacing-8);
+    }
   }
   .hl-list li i {
     margin-top: var(--spacing-1);

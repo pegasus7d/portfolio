@@ -10,7 +10,7 @@
         - /url: /projects/ask-cimba-tests
     - heading "Integrations" [level=1]
     - paragraph: Connects Cimba's AI to 28 business apps and databases, with an admin in control
-    - paragraph: Why it matters The AI answers from a company's real sales, ads and finance data, and an admin decides what it may touch.
+    - paragraph: What it is good for The AI answers from a company's real sales, ads and finance data, and an admin decides what it may touch.
     - text: Java OAuth 2.0 REST APIs Redis SQL
     - region "Try Integrations":
       - paragraph: Try it yourself, or just watch.
@@ -105,7 +105,7 @@
     - heading "Results" [level=2]
     - list:
       - listitem: 28 built-in integrations, covering ads, commerce, finance, sales, support, files and data
-      - listitem: Business apps from Shopify and QuickBooks to Salesforce and SAP S/4HANA
+      - listitem: Business apps such as Shopify, QuickBooks, Salesforce and SAP S/4HANA
       - listitem: Data sources including BigQuery, Snowflake, Databricks, PostgreSQL and MySQL
     - group:
       - text: Read the full story

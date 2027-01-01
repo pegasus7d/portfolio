@@ -268,6 +268,11 @@
     display: grid;
     gap: var(--spacing-4) var(--spacing-10);
     margin-top: var(--spacing-2);
+    /* One quiet pane behind all of them: the lighthouse and the bright water ran through the words */
+    padding: var(--spacing-4);
+    border-radius: var(--radius-card);
+    background: var(--glass-chip);
+    box-shadow: var(--shadow-edge);
   }
   @media (min-width: 768px) {
     .hb-picks {

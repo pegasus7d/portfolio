@@ -48,7 +48,7 @@ export const TOURS = {
   "usage-insights": {
     shows: ".tale-stage",
     moments: [
-      { press: "Look at Thursday", say: "One day cost four times as much as the others.", look: 2600 },
+      { press: "Look at Thursday", say: "Thursday cost about four times as much as a normal weekday.", look: 2600 },
       { press: "Then who", say: "The dashboard shows people, failures and cost side by side.", look: 4600 },
       { press: "Alert me", say: "Nobody wants to look at charts all day.", look: 2200 },
       { press: "One week later", say: "The same thing happens again.", look: 3600 },
@@ -95,7 +95,7 @@ export const TOURS = {
       { press: "Run both", say: "The same task, given to both.", look: 3000 },
       { press: "Run both", say: "Again. The one on the left takes a different route each time.", look: 3400 },
     ],
-    meaning: "When the steps are the same every time, you can trust the result.",
+    meaning: "The steps are the same every time, so you know beforehand what will happen.",
   },
   "ask-cimba-test-infra": {
     shows: ".mf",

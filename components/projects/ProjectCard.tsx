@@ -87,7 +87,7 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
 
           {project.why && (
             <p className="why">
-              <b>Why it matters</b>
+              <b>What it is good for</b>
               {project.why}
             </p>
           )}

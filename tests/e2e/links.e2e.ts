@@ -349,6 +349,86 @@ test.describe("the menu on a phone", () => {
     await page.clock.runFor(1000);
     await expect(menu).toBeHidden();
   });
+  test("keeps the keyboard inside and gives it back, and Back closes it", async ({ page }) => {
+    await page.goto("/blog");
+    await page.goto("/");
+    const menu = page.locator("#mobile-menu"),
+      button = page.locator("button[aria-controls=mobile-menu]");
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(menu).toBeVisible();
+    for (const key of ["Tab", "Shift+Tab"])
+      for (let i = 1; i <= 10; i++) {
+        await page.keyboard.press(key);
+        expect(
+          await page.evaluate(() => Boolean(document.activeElement?.closest("header"))),
+          `The keyboard left the open menu after ${i} times ${key}`,
+        ).toBe(true);
+      }
+    await menu.getByRole("link", { name: "Skills" }).focus();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(button, "The keyboard should be back on the button of the menu").toBeFocused();
+    await button.click();
+    await expect(menu).toBeVisible();
+    await page.goBack();
+    await expect(menu, "Back should close the menu").toBeHidden();
+    await expect(page, "Back should not leave the page while the menu is open").toHaveURL(/\/$/);
+    // Nothing is left behind that would need an extra Back
+    await page.goBack();
+    await expect(page).toHaveURL(/\/blog$/);
+  });
+  test("leads to a section, and one Back returns to the very place, also for somebody quick", async ({ page }) => {
+    await page.goto("/blog");
+    await page.goto("/");
+    const menu = page.locator("#mobile-menu"),
+      button = page.locator("button[aria-controls=mobile-menu]");
+    const { x, y, width, height } = (await button.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+    // The section, not its title: that one rises a little as it comes in
+    const section = page.locator("#about");
+    await standsStill(section);
+    // There in one go and pressed at once, before the page names the place by itself. button.click() would first wait until everything is still
+    await scrollToY(page, await section.evaluate((e) => window.scrollY + e.getBoundingClientRect().top + 200));
+    const was = await section.evaluate((e) => e.getBoundingClientRect().top);
+    await page.mouse.click(x + width / 2, y + height / 2);
+    await menu.getByRole("link", { name: "Skills" }).click();
+    await landsOn(page, "skills");
+    await page.goBack();
+    await expect(page).toHaveURL(/\/#about$/);
+    await staysAt(section, was, 8);
+    await expect(menu).toBeHidden();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/blog$/);
+  });
+  test("stays when it is closed and opened again at once, and the page behind it stays out of reach", async ({
+    page,
+  }) => {
+    await page.goto("/blog");
+    const menu = page.locator("#mobile-menu"),
+      button = page.locator("button[aria-controls=mobile-menu]");
+    await button.click();
+    await expect(menu).toBeVisible();
+    // Both presses in one go. The browser tells of the step back only after that, so it always comes too late
+    await button.evaluate(async (menuButton: HTMLElement) => {
+      const told = new Promise((done) => {
+        window.addEventListener("popstate", done, { once: true });
+      });
+      menuButton.click();
+      await Promise.resolve();
+      menuButton.click();
+      await told;
+    });
+    await expect(button, "The late step back closed the menu that had been opened again").toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await expect(menu).toHaveCSS("opacity", "1");
+    await expect(page.locator("main"), "The page behind the open menu can be reached").toHaveAttribute("inert");
+    await page.goBack();
+    await expect(menu).toBeHidden();
+    await expect(page, "Back should close the menu, not leave the page").toHaveURL(/\/blog$/);
+    await expect(page.locator("main")).not.toHaveAttribute("inert");
+  });
   test.describe("for someone who wants less motion", () => {
     test.use({ contextOptions: { reducedMotion: "reduce" } });
     test("only fades", async ({ page }) => {

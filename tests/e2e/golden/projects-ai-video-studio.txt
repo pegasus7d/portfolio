@@ -10,7 +10,7 @@
         - /url: /projects/cimba
     - heading "AI Video Studio" [level=1]
     - paragraph: Turns a page of notes into a narrated film, all on one computer
-    - paragraph: Why it matters One person can turn notes into a narrated film, without a camera or a video editor.
+    - paragraph: What it is good for You need no camera and no video editor, and there is no fee per minute of film.
     - text: Bun TypeScript Python React Hono SQLite ffmpeg Whisper FLUX Ollama
     - link "View on GitHub":
       - /url: https://github.com/pegasus7d/ai-video-studio
@@ -23,8 +23,8 @@
         - button "Now"
       - paragraph: A render fails halfway, and you start all over.
     - region "How the studio makes a film":
-      - heading "And it is a film." [level=2]
-      - paragraph: Made by the studio, start to finish.
+      - heading "The film is ready." [level=2]
+      - paragraph: Pictures, voice and captions are put together.
     - figure "The whole film, 39 seconds, with sound"
     - region "Now try to break it":
       - heading "Now try to break it" [level=2]
@@ -51,24 +51,23 @@
     - group:
       - text: Read the full story
       - heading "Problem" [level=2]
-      - paragraph: "Most AI video tools run in the cloud: they need API keys, charge by the minute, and start over when a render fails halfway."
+      - paragraph: A film takes many steps, and a render can fail halfway. This one runs on one computer, needs no API keys, and goes on from the last finished step.
       - heading "Approach" [level=2]
       - paragraph: "Built as a solo project (Dec 2026 to now):"
       - list:
         - listitem:
-          - strong: Local-first pipeline
-          - text: that turns a topic and source notes into a 1080p narrated MP4 with burned captions
+          - strong: Runs on one computer
+          - text: ": a topic and notes become a 1080p video with a voice and captions"
         - listitem:
-          - strong: Seven typed stages over a generated provider registry
-          - text: ", so swapping a model or canvas is a profile change, guarded by module-boundary and schema-drift checks in CI"
+          - strong: Seven steps with fixed types
+          - text: ", so another AI model is one change in a settings file. CI checks that the parts stay separate."
         - listitem:
-          - strong: Content-addressed artifact store
-          - text: with an append-only DAG run history, so a crashed render resumes and retiming one shot recomputes only the stages after it
+          - strong: Every result is saved under a code made from its content
+          - text: ", so a crashed film goes on, and a new timing for one shot redoes only the steps after it"
         - listitem:
           - strong: Editing agent
           - text: that compiles natural-language instructions into typed, validated timeline edits, and refuses edits to clips the instruction did not name
-      - heading "The seven stages" [level=3]
-      - paragraph:
-        - code: script → beats → tts → stt → image → compose → render
-    - 'link "Next project AI Workspace The Cimba.ai product: ask your business a question, and act on the answer. I work on the screens, the server and the AI behind them"':
+      - heading "The seven steps" [level=3]
+      - paragraph: Script, shots, voice, captions, pictures, assemble, film
+    - 'link "Next project AI Workspace The Cimba.ai product: ask a question about your business, and act on the answer. I work on the screens, the server and the AI"':
       - /url: /projects/cimba

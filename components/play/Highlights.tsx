@@ -8,6 +8,7 @@ import { STAR_FOUND } from "@/components/lighthouse/lantern";
 import Lit from "@/components/world/Lit";
 import { FACTS } from "@/lib/facts";
 import { LOGOS } from "@/lib/jobs";
+import { goesOn } from "./goes-on";
 import "@/components/world/boxes.css";
 import "./highlights.css";
 
@@ -51,7 +52,7 @@ const HIGHLIGHTS = [
   {
     at: "3 0.5 0.7 0.42 0.74",
     value: `${FACTS.applications} applications`,
-    text: "with cleaner data from a better sign-up",
+    text: "through a sign-up form that checks what people type",
     where: ONELOT,
   },
 ];
@@ -98,7 +99,8 @@ export default function Highlights({ stage }: { stage: RefObject<HTMLDivElement 
         {open && (
           <section id="hl-list" className="hl-list box" aria-label="Work highlights">
             <Lit over />
-            <ul>
+            {/* A list that goes on can be reached with the keyboard, and moved with the arrow keys */}
+            <ul ref={goesOn} tabIndex={0}>
               {HIGHLIGHTS.map((h, i) => (
                 <li key={h.value} data-found={found.includes(i) || undefined}>
                   <i aria-hidden="true" />

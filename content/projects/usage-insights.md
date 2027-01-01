@@ -30,16 +30,16 @@ featured: true
 
 ## Problem
 
-Cimba.ai had no unified way to track KPIs across its AI agent platform. Latency, token usage, task failures, active users and task volume were scattered across services, and nobody could see them together.
+How fast the AI agents answered, what they cost, what failed and who used them: each number lay in a different service. Nobody could see them together.
 
 ## Approach
 
-Designed REST analytics and platform services end to end:
+I built these parts, from the server to the screen:
 
-- **REST dispatcher and analytics endpoints** for latency, token usage, failures, users, and tasks
+- **REST APIs** for answer time, tokens, failures, users and tasks
 - **Production React/ECharts dashboard** with CSV export
 - **Alerts**, so nobody has to watch the charts
-- **OAuth 2.0** entity-sharing and refresh-token flows with Redis caching
-- **Google Sheets to DuckDB** ingestion pipeline
-- **Enrich** for JSON/CSV/XLSX ingestion with async processing and agent-builder table APIs
-- **Azure AI Search** migration from Pinecone plus a Java agent runtime with async knowledge-base indexing
+- **OAuth 2.0** sign-in and sharing, with Redis to keep it quick
+- **Google Sheets**, copied into DuckDB, a database for analysis
+- **File uploads**: JSON, CSV and Excel files are read in the background and become tables that agents can use
+- **Search**, moved from Pinecone to Azure AI Search, and a Java service that runs the agents and indexes their knowledge in the background
