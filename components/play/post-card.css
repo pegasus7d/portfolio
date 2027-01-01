@@ -1,45 +1,47 @@
-.post-card {
-  position: relative;
-  height: 100%;
-}
-.post-card > a {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-}
-.post-card-film {
-  flex-shrink: 0;
-  height: 288px;
-  overflow: hidden;
-  background: var(--panel);
-}
-.post-card-words {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: var(--spacing-6);
-}
-.post-card-words h3 {
-  font-size: var(--text-xl);
-  line-height: var(--text-xl--line-height);
-  letter-spacing: var(--text-xl--letter-spacing);
-  font-weight: var(--font-weight-semibold);
-}
-.post-card-words p {
-  margin-top: var(--spacing-2);
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-  color: color-mix(in srgb, var(--text-primary) 80%, transparent);
-}
-.post-card-more {
-  margin-top: auto;
-  padding-top: var(--spacing-6);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--link);
-}
-.post-card-more .card-arrow {
-  display: inline-block;
+@layer parts {
+  .post-card {
+    position: relative;
+    height: 100%;
+  }
+  .post-card > a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+  }
+  .post-card-film {
+    flex-shrink: 0;
+    height: 288px;
+    overflow: hidden;
+    background: var(--panel);
+  }
+  .post-card-words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--spacing-6);
+  }
+  .post-card-words h3 {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    letter-spacing: var(--text-xl--letter-spacing);
+    font-weight: var(--font-weight-semibold);
+  }
+  .post-card-words p {
+    margin-top: var(--spacing-2);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+  }
+  .post-card-more {
+    margin-top: auto;
+    padding-top: var(--spacing-6);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--link);
+  }
+  .post-card-more .card-arrow {
+    display: inline-block;
+  }
 }

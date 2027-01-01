@@ -1,138 +1,140 @@
-/* AI Video Studio: a page of notes, seven steps, and the night when the power went */
-.nt-notes {
-  padding: var(--spacing-3) var(--spacing-4);
-  border-radius: 3px;
-  background: linear-gradient(#fbf6ea, #ece2cd); /* by hand: a sheet of paper under a lamp */
-  color: var(--paper-ink);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-}
-.nt-notes b {
-  display: block;
-}
-.nt-steps li {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--text-quiet);
-  transition: color var(--time-normal) ease;
-}
-.nt-steps [data-state] {
-  color: var(--text-primary);
-}
-.nt-steps [data-state="done"] span {
-  color: var(--good);
-}
-.nt-steps [data-state="now"] span {
-  color: var(--gold);
-}
-/* by hand: a living room late at night */
-.tale-picture:has(.nt-room) {
-  background:
-    radial-gradient(60% 50% at 72% 100%, color-mix(in srgb, var(--gold) 30%, transparent), transparent 85%),
-    linear-gradient(#3b2b22, #1e140e 72%, #65432a 72%, #33200f);
-}
-.nt-room {
-  /* by hand: the paint of the film */
-  --nt-sky: #13284a;
-  --nt-sea: #0a1a30;
-  --nt-rock: #1a2130;
-  --nt-tower: #f1ede2;
-  --nt-light: #ffe9b5;
-  --nt-roof: #b3402f;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--spacing-6);
-  padding: var(--spacing-8) var(--spacing-8) 88px var(--spacing-4);
-}
-.nt-screen {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  border: 10px solid #2b1c12; /* by hand: a wooden frame */
-  border-radius: var(--radius-small);
-  background: var(--black);
-  overflow: hidden;
-  box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.7);
-}
-.nt-screen svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 1s ease;
-}
-.nt-screen[data-ready] svg {
-  opacity: 1;
-}
-.nt-screen p {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--text-quiet);
-}
-.nt-screen[data-ready] p {
-  opacity: 0;
-}
-.nt-beam {
-  fill: color-mix(in srgb, var(--nt-light) 50%, transparent);
-  transform-origin: 232px 66px;
-  animation: nt-sweep 5s ease-in-out infinite alternate;
-}
-@keyframes nt-sweep {
-  from {
-    transform: rotate(-14deg);
+@layer parts {
+  /* AI Video Studio: a page of notes, seven steps, and the night when the power went */
+  .nt-notes {
+    padding: var(--spacing-3) var(--spacing-4);
+    border-radius: 3px;
+    background: linear-gradient(#fbf6ea, #ece2cd); /* by hand: a sheet of paper under a lamp */
+    color: var(--paper-ink);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
   }
-  to {
-    transform: rotate(14deg);
+  .nt-notes b {
+    display: block;
   }
-}
-.nt-cans {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: var(--spacing-3);
-}
-/* by hand: a can of film. Empty ones are dull, and full ones are brass */
-.nt-cans li {
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, #1e140e 0 13%, #6b6159 14% 18%, #463c35 19% 60%, #6b6159 61% 66%, #332b26 67%);
-  box-shadow: 0 8px 12px -4px rgba(0, 0, 0, 0.7);
-}
-/* by hand: the same can in brass */
-.nt-cans [data-state="done"] {
-  background: radial-gradient(circle, #1e140e 0 13%, #ffe9bd 14% 18%, #d6a24e 19% 60%, #ffe9bd 61% 66%, #a87a38 67%);
-  box-shadow: var(--shadow-glow);
-}
-/* by hand: it turns while it is filled */
-.nt-cans [data-state="now"] {
-  background: conic-gradient(#d6a24e 0 25%, #463c35 0 50%, #d6a24e 0 75%, #463c35 0);
-  animation: nt-turn 1.2s linear infinite;
-}
-@keyframes nt-turn {
-  to {
-    transform: rotate(360deg);
+  .nt-steps li {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-quiet);
+    transition: color var(--time-normal) ease;
   }
-}
-@media (max-width: 767px) {
+  .nt-steps [data-state] {
+    color: var(--text-primary);
+  }
+  .nt-steps [data-state="done"] span {
+    color: var(--good);
+  }
+  .nt-steps [data-state="now"] span {
+    color: var(--gold);
+  }
+  /* by hand: a living room late at night */
+  .tale-picture:has(.nt-room) {
+    background:
+      radial-gradient(60% 50% at 72% 100%, color-mix(in srgb, var(--gold) 30%, transparent), transparent 85%),
+      linear-gradient(#3b2b22, #1e140e 72%, #65432a 72%, #33200f);
+  }
   .nt-room {
-    gap: var(--spacing-3);
-    padding: var(--spacing-3) var(--spacing-4) var(--spacing-12);
+    /* by hand: the paint of the film */
+    --nt-sky: #13284a;
+    --nt-sea: #0a1a30;
+    --nt-rock: #1a2130;
+    --nt-tower: #f1ede2;
+    --nt-light: #ffe9b5;
+    --nt-roof: #b3402f;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spacing-6);
+    padding: var(--spacing-8) var(--spacing-8) 88px var(--spacing-4);
   }
   .nt-screen {
-    border-width: 6px;
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border: 10px solid #2b1c12; /* by hand: a wooden frame */
+    border-radius: var(--radius-small);
+    background: var(--black);
+    overflow: hidden;
+    box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.7);
   }
-  .nt-notes {
-    display: none;
+  .nt-screen svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1s ease;
   }
-  .nt-steps {
+  .nt-screen[data-ready] svg {
+    opacity: 1;
+  }
+  .nt-screen p {
+    position: absolute;
+    inset: 0;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: var(--spacing-6);
+    place-items: center;
+    color: var(--text-quiet);
+  }
+  .nt-screen[data-ready] p {
+    opacity: 0;
+  }
+  .nt-beam {
+    fill: color-mix(in srgb, var(--nt-light) 50%, transparent);
+    transform-origin: 232px 66px;
+    animation: nt-sweep 5s ease-in-out infinite alternate;
+  }
+  @keyframes nt-sweep {
+    from {
+      transform: rotate(-14deg);
+    }
+    to {
+      transform: rotate(14deg);
+    }
+  }
+  .nt-cans {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: var(--spacing-3);
+  }
+  /* by hand: a can of film. Empty ones are dull, and full ones are brass */
+  .nt-cans li {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #1e140e 0 13%, #6b6159 14% 18%, #463c35 19% 60%, #6b6159 61% 66%, #332b26 67%);
+    box-shadow: 0 8px 12px -4px rgba(0, 0, 0, 0.7);
+  }
+  /* by hand: the same can in brass */
+  .nt-cans [data-state="done"] {
+    background: radial-gradient(circle, #1e140e 0 13%, #ffe9bd 14% 18%, #d6a24e 19% 60%, #ffe9bd 61% 66%, #a87a38 67%);
+    box-shadow: var(--shadow-glow);
+  }
+  /* by hand: it turns while it is filled */
+  .nt-cans [data-state="now"] {
+    background: conic-gradient(#d6a24e 0 25%, #463c35 0 50%, #d6a24e 0 75%, #463c35 0);
+    animation: nt-turn 1.2s linear infinite;
+  }
+  @keyframes nt-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (max-width: 767px) {
+    .nt-room {
+      gap: var(--spacing-3);
+      padding: var(--spacing-3) var(--spacing-4) var(--spacing-12);
+    }
+    .nt-screen {
+      border-width: 6px;
+    }
+    .nt-notes {
+      display: none;
+    }
+    .nt-steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--spacing-6);
+    }
   }
 }

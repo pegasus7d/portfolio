@@ -1,129 +1,131 @@
-/* A race of one search. The shorter way is there first */
-.race {
-  /* by hand: the dot, and the height of the road it runs on */
-  --dot: 20px;
-}
-.race-lane {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 128px;
-  align-items: center;
-  gap: var(--spacing-3);
-  min-height: 72px;
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--text-quiet);
-}
-.race-lane > p {
-  position: relative;
-  height: 56px;
-}
-/* The road, low enough that the word for the stop stands above it and the dot never runs over it */
-.race-lane > p::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 15px;
-  height: 2px;
-  background: var(--fill-strong);
-}
-.race-lane small {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  translate: -50% 0;
-  padding: 0 var(--spacing-2);
-  border-radius: var(--radius-small);
-  background: var(--fill);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-  white-space: nowrap;
-}
-/* The stop itself: a ring on the road, where the dot has to wait */
-.race-lane small::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 27px;
-  width: 26px;
-  height: 26px;
-  translate: -50% 0;
-  border: 2px solid var(--fill-strong);
-  border-radius: 50%;
-}
-.race-lane i {
-  position: absolute;
-  left: 0;
-  bottom: 6px;
-  width: 100%;
-  height: var(--dot);
-  animation: race-straight var(--race) linear both var(--run, running);
-}
-.race-lane[data-lane="old"] i {
-  animation-name: race-stop;
-}
-.race-lane i::before {
-  content: "";
-  display: block;
-  width: var(--dot);
-  height: var(--dot);
-  border-radius: 50%;
-  background: var(--focus);
-}
-.race-lane[data-found] i::before {
-  opacity: 0;
-}
-@keyframes race-straight {
-  from {
-    transform: none;
+@layer parts {
+  /* A race of one search. The shorter way is there first */
+  .race {
+    /* by hand: the dot, and the height of the road it runs on */
+    --dot: 20px;
   }
-  to {
-    transform: translateX(calc(100% - var(--dot)));
+  .race-lane {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 128px;
+    align-items: center;
+    gap: var(--spacing-3);
+    min-height: 72px;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-quiet);
   }
-}
-@keyframes race-stop {
-  from {
-    transform: none;
+  .race-lane > p {
+    position: relative;
+    height: 56px;
   }
-  30%,
-  70% {
-    transform: translateX(calc(50% - var(--dot) / 2));
+  /* The road, low enough that the word for the stop stands above it and the dot never runs over it */
+  .race-lane > p::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 15px;
+    height: 2px;
+    background: var(--fill-strong);
   }
-  to {
-    transform: translateX(calc(100% - var(--dot)));
+  .race-lane small {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    translate: -50% 0;
+    padding: 0 var(--spacing-2);
+    border-radius: var(--radius-small);
+    background: var(--fill);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    white-space: nowrap;
   }
-}
-/* The person who is looked for */
-.race-lane > div {
-  display: grid;
-  grid-template-columns: var(--spacing-8) minmax(0, 1fr);
-  align-items: center;
-  gap: var(--spacing-2);
-  height: 56px;
-  padding: 0 var(--spacing-2);
-  border-radius: var(--radius-box);
-  box-shadow: var(--shadow-edge);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-}
-.race-lane b {
-  display: grid;
-  place-items: center;
-  width: var(--spacing-8);
-  height: var(--spacing-8);
-  border-radius: 50%;
-  background: var(--fill);
-}
-.race-lane[data-found] b::before {
-  content: "✓";
-}
-.race-lane[data-lane="new"][data-found] > div {
-  background: var(--good-wash);
-  box-shadow: inset 0 0 0 1px var(--good);
-  color: var(--text-primary);
-}
-.race-lane[data-lane="new"][data-found] b {
-  background: var(--good);
-  color: var(--bg);
-}
-.race-say b {
-  color: var(--good);
+  /* The stop itself: a ring on the road, where the dot has to wait */
+  .race-lane small::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 27px;
+    width: 26px;
+    height: 26px;
+    translate: -50% 0;
+    border: 2px solid var(--fill-strong);
+    border-radius: 50%;
+  }
+  .race-lane i {
+    position: absolute;
+    left: 0;
+    bottom: 6px;
+    width: 100%;
+    height: var(--dot);
+    animation: race-straight var(--race) linear both var(--run, running);
+  }
+  .race-lane[data-lane="old"] i {
+    animation-name: race-stop;
+  }
+  .race-lane i::before {
+    content: "";
+    display: block;
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 50%;
+    background: var(--focus);
+  }
+  .race-lane[data-found] i::before {
+    opacity: 0;
+  }
+  @keyframes race-straight {
+    from {
+      transform: none;
+    }
+    to {
+      transform: translateX(calc(100% - var(--dot)));
+    }
+  }
+  @keyframes race-stop {
+    from {
+      transform: none;
+    }
+    30%,
+    70% {
+      transform: translateX(calc(50% - var(--dot) / 2));
+    }
+    to {
+      transform: translateX(calc(100% - var(--dot)));
+    }
+  }
+  /* The person who is looked for */
+  .race-lane > div {
+    display: grid;
+    grid-template-columns: var(--spacing-8) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--spacing-2);
+    height: 56px;
+    padding: 0 var(--spacing-2);
+    border-radius: var(--radius-box);
+    box-shadow: var(--shadow-edge);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+  .race-lane b {
+    display: grid;
+    place-items: center;
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+    border-radius: 50%;
+    background: var(--fill);
+  }
+  .race-lane[data-found] b::before {
+    content: "✓";
+  }
+  .race-lane[data-lane="new"][data-found] > div {
+    background: var(--good-wash);
+    box-shadow: inset 0 0 0 1px var(--good);
+    color: var(--text-primary);
+  }
+  .race-lane[data-lane="new"][data-found] b {
+    background: var(--good);
+    color: var(--bg);
+  }
+  .race-say b {
+    color: var(--good);
+  }
 }

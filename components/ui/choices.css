@@ -1,48 +1,50 @@
-/* A row of buttons where one is chosen: 48 high, round, and gold when chosen. What a row has of its own, such as its
+@layer parts {
+  /* A row of buttons where one is chosen: 48 high, round, and gold when chosen. What a row has of its own, such as its
    columns, stands in the style file of that row, and always wins over this: :where() weighs nothing. */
-:where(.choices) {
-  display: flex;
-  gap: var(--spacing-2);
-}
-:where(.choices) > button {
-  min-height: 48px;
-  padding: 0 var(--spacing-6);
-  border-radius: var(--radius-full);
-  background: var(--fill);
-  cursor: pointer;
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  font-weight: var(--font-weight-semibold);
-  transition:
-    background-color var(--time-fast) ease,
-    color var(--time-fast) ease;
-}
-.choices > button[aria-pressed="true"] {
-  background: var(--gold);
-  color: var(--gold-ink);
-}
-:where(.choices) > button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-/* They give way a little under the finger */
-:where(.choices-press) > button {
-  transition:
-    background-color var(--time-fast) ease,
-    color var(--time-fast) ease,
-    transform var(--time-fast) var(--ease-out-strong);
-}
-:where(.choices-press) > button:active {
-  transform: scale(0.97);
-}
-/* All of them lie in one tray, for two or three that belong closely together */
-:where(.choices-tray) {
-  gap: normal;
-  padding: var(--spacing-1);
-  border-radius: var(--radius-box);
-  background: var(--fill);
-}
-:where(.choices-tray) > button {
-  background-color: transparent;
-  font-weight: inherit;
+  :where(.choices) {
+    display: flex;
+    gap: var(--spacing-2);
+  }
+  :where(.choices) > button {
+    min-height: 48px;
+    padding: 0 var(--spacing-6);
+    border-radius: var(--radius-full);
+    background: var(--fill);
+    cursor: pointer;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+    transition:
+      background-color var(--time-fast) ease,
+      color var(--time-fast) ease;
+  }
+  .choices > button[aria-pressed="true"] {
+    background: var(--gold);
+    color: var(--gold-ink);
+  }
+  :where(.choices) > button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  /* They give way a little under the finger */
+  :where(.choices-press) > button {
+    transition:
+      background-color var(--time-fast) ease,
+      color var(--time-fast) ease,
+      transform var(--time-fast) var(--ease-out-strong);
+  }
+  :where(.choices-press) > button:active {
+    transform: scale(0.97);
+  }
+  /* All of them lie in one tray, for two or three that belong closely together */
+  :where(.choices-tray) {
+    gap: normal;
+    padding: var(--spacing-1);
+    border-radius: var(--radius-box);
+    background: var(--fill);
+  }
+  :where(.choices-tray) > button {
+    background-color: transparent;
+    font-weight: inherit;
+  }
 }

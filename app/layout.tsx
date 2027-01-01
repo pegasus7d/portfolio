@@ -1,3 +1,4 @@
+import "./layers.css";
 import type { Metadata, Viewport } from "next";
 import { NAME } from "@/lib/address";
 import { inter, jetbrainsMono } from "@/lib/fonts";

@@ -1,38 +1,40 @@
-/* The list of posts, and one post */
-.blog {
-  position: relative;
-}
-.blog-posts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing-6);
-  margin-top: var(--spacing-10);
-}
-.blog-posts > p {
-  color: var(--text-muted);
-}
-@media (max-width: 767px) {
-  .blog-posts {
-    grid-template-columns: none;
+@layer parts {
+  /* The list of posts, and one post */
+  .blog {
+    position: relative;
   }
-}
-.post-bar,
-.post {
-  max-width: 48rem;
-}
-/* The bar lies under the menu and stays there */
-.post-bar {
-  position: sticky;
-  top: var(--spacing-20);
-  z-index: var(--layer-bar);
-  height: var(--spacing-14);
-}
-.post {
-  margin-top: var(--spacing-10);
-}
-.post-long {
-  margin-top: var(--spacing-6);
-}
-.post-long .prose-custom {
-  margin-top: var(--spacing-4);
+  .blog-posts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-6);
+    margin-top: var(--spacing-10);
+  }
+  .blog-posts > p {
+    color: var(--text-muted);
+  }
+  @media (max-width: 767px) {
+    .blog-posts {
+      grid-template-columns: none;
+    }
+  }
+  .post-bar,
+  .post {
+    max-width: 48rem;
+  }
+  /* The bar lies under the menu and stays there */
+  .post-bar {
+    position: sticky;
+    top: var(--spacing-20);
+    z-index: var(--layer-bar);
+    height: var(--spacing-14);
+  }
+  .post {
+    margin-top: var(--spacing-10);
+  }
+  .post-long {
+    margin-top: var(--spacing-6);
+  }
+  .post-long .prose-custom {
+    margin-top: var(--spacing-4);
+  }
 }

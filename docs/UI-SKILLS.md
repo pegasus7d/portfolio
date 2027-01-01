@@ -78,7 +78,6 @@ Visitors never see that button.
 
 - [product-launch-motion](https://github.com/AbubakrChan/product-launch-motion): a short promo video from the website link.
 - [cinetic](https://github.com/Leonxlnx/cinetic): another option for a promo film.
-- Our own parts in one `@layer`, with `app/calm.css` outside it: then the last seven `!important` can go. Every style file is indented anew for that, so it waits until nobody else works in them.
 
 ## House rules for the site
 
@@ -103,6 +102,7 @@ From the talk [Multiplayer Software Factories](https://www.youtube.com/watch?v=j
 Open, for the owner: not testing exactly the same commit a second time before a push, and one page that shows who does what and what waits for a yes.
 
 ## Change log
+| 2 Jan 2027 | The last seven `!important` are gone. All our styles stand in one layer, `parts`, and `app/calm.css` stands outside it, so less motion and the colours of a device win by themselves. Who wins between two parts is as before. A file that forgets the layer is stopped by a rule. The bundled kit keeps its nine; only its shield against the styles of a site moved into our layer, because it has to stand where ours stand | None | every style file of ours, `app/layers.css`, `app/calm.css`, `components/stageshow/kit/stage.css`, `eslint-rules/one-home.mjs` |
 | 2 Jan 2027 | A push does not run the tests a second time when exactly that commit passed a full run less than 24 hours ago: the rules, their proof and the build still run. The one who joins the branches notes the commit in `.git/health/green-commit`, and no switch can do it. The owner agreed on 2 Jan 2027 | None | `.githooks/pre-push`, `tests/logic/push.test.ts` |
 | 2 Jan 2027 | `bun run test:near` also works for a whole branch: with everything committed, or with `main` behind it, it takes all that differs from main. One list of which test reaches which file serves every worktree. A style in `app/` and a deleted file no longer slip through. The gate before a push takes all its places at once | None | `scripts/near.mjs`, `scripts/near/choose.mjs`, `scripts/health/saved.mjs`, `.githooks/pre-push` |
 | 1 Jan 2027 | Tailwind is gone. Only our own CSS is left, every shared name has its home in `app/names.css`, and two rules keep it so: a class has to stand in one of our style files, and nothing may bring Tailwind back. Every page is 7 to 8 KB lighter, the home page 76 KB in place of 83. The same browsers as before, from Chrome 111, Firefox 111 and Safari 16.4 on. Compared with the last version that had it, in 13 settings and with the 3D world: nothing looks different | None | `app/names.css`, `app/reset.css`, `eslint-rules/even.mjs`, `eslint-rules/index.mjs`, `package.json` |

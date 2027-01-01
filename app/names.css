@@ -1,218 +1,220 @@
-/* Every shared name of the site, each defined once: colours, sizes, space, times, layers and shadows. Nothing in here draws anything */
-:root {
-  /* ── Colours, named by use ── */
+@layer parts {
+  /* Every shared name of the site, each defined once: colours, sizes, space, times, layers and shadows. Nothing in here draws anything */
+  :root {
+    /* ── Colours, named by use ── */
 
-  /* Night by the sea: the page is the sky, and things in front of it get lighter */
-  --bg: #070d19;
-  --panel: #0d1524;
-  --surface: #111a2c;
-  --bg-elevated: #131d30;
-  --raised: #22304e; /* chosen, or under the pointer */
-  --well: rgba(4, 8, 18, 0.5); /* a box that lies deeper than the page */
-  --horizon: #11203a; /* the lighter end of a night sky */
-  --sea: #0a1830;
-  --starlight: #cfe0ff;
-  --copper: #b98a4e; /* the cables in the switchboard */
+    /* Night by the sea: the page is the sky, and things in front of it get lighter */
+    --bg: #070d19;
+    --panel: #0d1524;
+    --surface: #111a2c;
+    --bg-elevated: #131d30;
+    --raised: #22304e; /* chosen, or under the pointer */
+    --well: rgba(4, 8, 18, 0.5); /* a box that lies deeper than the page */
+    --horizon: #11203a; /* the lighter end of a night sky */
+    --sea: #0a1830;
+    --starlight: #cfe0ff;
+    --copper: #b98a4e; /* the cables in the switchboard */
 
-  /* Night glass, what the boxes are made of. "high" is the upper end of a pane, and "deep" its dense middle, behind words */
-  --glass-high: rgba(38, 72, 112, 0.5);
-  --glass-low: rgba(10, 34, 56, 0.58);
-  --glass-deep-high: rgba(12, 28, 50, 0.78);
-  --glass-deep-low: rgba(5, 18, 33, 0.82);
-  --glass-storm: rgba(30, 40, 50, 0.85);
-  --glass-storm-low: rgba(14, 22, 29, 0.85);
-  --glass-dawn: rgba(66, 42, 68, 0.86);
-  --glass-dawn-low: rgba(84, 44, 40, 0.88);
-  --glass-line: rgba(160, 190, 230, 0.3); /* its edge, before any light falls on it */
-  --glass-chip: rgba(22, 42, 70, 0.94); /* small things: tabs, folds, the names over the ships */
-  --pane: linear-gradient(
-    180deg,
-    #152743,
-    #0b1729
-  ); /* the same glass, solid: other pages, weak devices, less transparency */
+    /* Night glass, what the boxes are made of. "high" is the upper end of a pane, and "deep" its dense middle, behind words */
+    --glass-high: rgba(38, 72, 112, 0.5);
+    --glass-low: rgba(10, 34, 56, 0.58);
+    --glass-deep-high: rgba(12, 28, 50, 0.78);
+    --glass-deep-low: rgba(5, 18, 33, 0.82);
+    --glass-storm: rgba(30, 40, 50, 0.85);
+    --glass-storm-low: rgba(14, 22, 29, 0.85);
+    --glass-dawn: rgba(66, 42, 68, 0.86);
+    --glass-dawn-low: rgba(84, 44, 40, 0.88);
+    --glass-line: rgba(160, 190, 230, 0.3); /* its edge, before any light falls on it */
+    --glass-chip: rgba(22, 42, 70, 0.94); /* small things: tabs, folds, the names over the ships */
+    --pane: linear-gradient(
+      180deg,
+      #152743,
+      #0b1729
+    ); /* the same glass, solid: other pages, weak devices, less transparency */
 
-  /* Words */
-  --text-primary: #f5f5f7;
-  --text-soft: rgba(225, 235, 250, 0.82);
-  --text-quiet: rgba(225, 235, 250, 0.72);
-  --text-muted: rgba(235, 235, 245, 0.6);
+    /* Words */
+    --text-primary: #f5f5f7;
+    --text-soft: rgba(225, 235, 250, 0.82);
+    --text-quiet: rgba(225, 235, 250, 0.72);
+    --text-muted: rgba(235, 235, 245, 0.6);
 
-  /* Thin lines, and light fills */
-  --border: rgba(130, 155, 200, 0.24);
-  --line: rgba(130, 155, 200, 0.16);
-  --fill: rgba(255, 255, 255, 0.08);
-  --fill-strong: rgba(255, 255, 255, 0.16);
-  --shade: rgba(0, 0, 0, 0.45); /* the shadow of a drawing */
+    /* Thin lines, and light fills */
+    --border: rgba(130, 155, 200, 0.24);
+    --line: rgba(130, 155, 200, 0.16);
+    --fill: rgba(255, 255, 255, 0.08);
+    --fill-strong: rgba(255, 255, 255, 0.16);
+    --shade: rgba(0, 0, 0, 0.45); /* the shadow of a drawing */
 
-  /* Gold guides, and shows what is chosen. Change --gold and the rest follows. */
-  --gold: #ffd79a;
-  --gold-bright: #fff3d8;
-  --gold-ink: #1c1406; /* words on gold */
-  --gold-line: color-mix(in srgb, var(--gold) 50%, transparent);
-  --gold-wash: color-mix(in srgb, var(--gold) 16%, transparent);
+    /* Gold guides, and shows what is chosen. Change --gold and the rest follows. */
+    --gold: #ffd79a;
+    --gold-bright: #fff3d8;
+    --gold-ink: #1c1406; /* words on gold */
+    --gold-line: color-mix(in srgb, var(--gold) 50%, transparent);
+    --gold-wash: color-mix(in srgb, var(--gold) 16%, transparent);
 
-  /* Blue is for the main action and for links */
-  --action: #0071e3;
-  --action-bright: #147ce5;
-  --accent: #0a84ff;
-  --accent-glow: rgba(59, 130, 246, 0.15);
-  --focus: #64a8ff;
-  /* The mark for the keyboard on something that lies in the 3D picture. White beside dark can be seen on the night and on the sunrise */
-  --ring: 2px solid var(--white);
-  --ring-edge: 0 0 0 4px var(--bg);
-  --link: #7db4ff;
-  --link-soft: #a9c9ff; /* blue words on a blue wash */
-  --violet: #a78bfa;
+    /* Blue is for the main action and for links */
+    --action: #0071e3;
+    --action-bright: #147ce5;
+    --accent: #0a84ff;
+    --accent-glow: rgba(59, 130, 246, 0.15);
+    --focus: #64a8ff;
+    /* The mark for the keyboard on something that lies in the 3D picture. White beside dark can be seen on the night and on the sunrise */
+    --ring: 2px solid var(--white);
+    --ring-edge: 0 0 0 4px var(--bg);
+    --link: #7db4ff;
+    --link-soft: #a9c9ff; /* blue words on a blue wash */
+    --violet: #a78bfa;
 
-  /* Good is green, bad is red. "strong" can carry white words, and can be read on paper. */
-  --good: #5fe083;
-  --good-strong: #0f7a43;
-  --good-wash: color-mix(in srgb, var(--good) 15%, transparent);
-  --warn: #ffb340;
-  --warn-wash: color-mix(in srgb, var(--warn) 16%, transparent);
-  --bad: #ff6961;
-  --bad-soft: #ffb0ab; /* a sentence in red */
-  --bad-strong: #c62f2a;
-  --bad-wash: color-mix(in srgb, var(--bad) 15%, transparent);
+    /* Good is green, bad is red. "strong" can carry white words, and can be read on paper. */
+    --good: #5fe083;
+    --good-strong: #0f7a43;
+    --good-wash: color-mix(in srgb, var(--good) 15%, transparent);
+    --warn: #ffb340;
+    --warn-wash: color-mix(in srgb, var(--warn) 16%, transparent);
+    --bad: #ff6961;
+    --bad-soft: #ffb0ab; /* a sentence in red */
+    --bad-strong: #c62f2a;
+    --bad-wash: color-mix(in srgb, var(--bad) 15%, transparent);
 
-  /* Paper: the light screens in the demos, and the resume */
-  --paper: #f5f7fb;
-  --paper-fill: #f3f5f9;
-  --paper-ink: #16202c;
-  --paper-quiet: #55606f;
-  --paper-blue: #1f5fe0;
-  --paper-blue-soft: #5f8df0;
+    /* Paper: the light screens in the demos, and the resume */
+    --paper: #f5f7fb;
+    --paper-fill: #f3f5f9;
+    --paper-ink: #16202c;
+    --paper-quiet: #55606f;
+    --paper-blue: #1f5fe0;
+    --paper-blue-soft: #5f8df0;
 
-  /* Words on a strong colour, and the sheet itself */
-  --white: #fff;
-  --black: #000;
+    /* Words on a strong colour, and the sheet itself */
+    --white: #fff;
+    --black: #000;
 
-  /* How long a change takes. Loops, waits and anything over a second belong to one scene and keep their own time. */
-  --time-out: 120ms; /* old words leave a box, before the new ones come */
-  --time-fast: 200ms; /* colours and presses */
-  --time-normal: 300ms; /* small things that arrive */
-  --time-slow: 400ms; /* boxes that move */
-  --time-long: 700ms; /* something travels, and people watch it */
+    /* How long a change takes. Loops, waits and anything over a second belong to one scene and keep their own time. */
+    --time-out: 120ms; /* old words leave a box, before the new ones come */
+    --time-fast: 200ms; /* colours and presses */
+    --time-normal: 300ms; /* small things that arrive */
+    --time-slow: 400ms; /* boxes that move */
+    --time-long: 700ms; /* something travels, and people watch it */
 
-  /* What lies on top of what. Inside one component, plain numbers up to 10 are fine. */
-  --layer-sky: -20;
-  --layer-bar: 30; /* the back bar, and the caption that takes its place */
-  --layer-guide: 40; /* the boat at the foot of the screen */
-  --layer-menu: 50;
-  --layer-skip: 100; /* "Skip to content", above everything */
-}
+    /* What lies on top of what. Inside one component, plain numbers up to 10 are fine. */
+    --layer-sky: -20;
+    --layer-bar: 30; /* the back bar, and the caption that takes its place */
+    --layer-guide: 40; /* the boat at the foot of the screen */
+    --layer-menu: 50;
+    --layer-skip: 100; /* "Skip to content", above everything */
+  }
 
-:root {
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), system-ui, sans-serif;
-}
+  :root {
+    --font-sans:
+      -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+  }
 
-/* ── The scales ─────────────────────────────────────────────── */
-/* Each step has one name, and every style file writes that name: var(--text-sm) */
+  /* ── The scales ─────────────────────────────────────────────── */
+  /* Each step has one name, and every style file writes that name: var(--text-sm) */
 
-/* Text. A size, its line height and its letter spacing always go together */
-:root {
-  --text-xs: 0.75rem; /* 12, on lines of 16 */
-  --text-xs--line-height: 1rem;
-  --text-xs--letter-spacing: 0.01em;
-  --text-sm: 0.875rem; /* 14, 24 */
-  --text-sm--line-height: 1.5rem;
-  --text-base: 1rem; /* 16, 24 */
-  --text-base--line-height: 1.5rem;
-  --text-xl: 1.25rem; /* 20, 32 */
-  --text-xl--line-height: 2rem;
-  --text-xl--letter-spacing: -0.014em;
-  --text-2xl: 1.5rem; /* 24, 32 */
-  --text-2xl--line-height: 2rem;
-  --text-3xl: 2rem; /* 32, 40 */
-  --text-3xl--line-height: 2.5rem;
-  --text-3xl--letter-spacing: -0.022em;
-  --text-4xl: 2.5rem; /* 40, 48 */
-  --text-4xl--line-height: 3rem;
-  --text-4xl--letter-spacing: -0.022em;
-  --text-5xl: 3.5rem; /* 56, 64 */
-  --text-5xl--line-height: 4rem;
-  --text-5xl--letter-spacing: -0.022em;
-  --text-6xl: 6rem; /* 96, 104: only the name on the first screen */
-  --text-6xl--line-height: 6.5rem;
-  --text-6xl--letter-spacing: -0.022em;
+  /* Text. A size, its line height and its letter spacing always go together */
+  :root {
+    --text-xs: 0.75rem; /* 12, on lines of 16 */
+    --text-xs--line-height: 1rem;
+    --text-xs--letter-spacing: 0.01em;
+    --text-sm: 0.875rem; /* 14, 24 */
+    --text-sm--line-height: 1.5rem;
+    --text-base: 1rem; /* 16, 24 */
+    --text-base--line-height: 1.5rem;
+    --text-xl: 1.25rem; /* 20, 32 */
+    --text-xl--line-height: 2rem;
+    --text-xl--letter-spacing: -0.014em;
+    --text-2xl: 1.5rem; /* 24, 32 */
+    --text-2xl--line-height: 2rem;
+    --text-3xl: 2rem; /* 32, 40 */
+    --text-3xl--line-height: 2.5rem;
+    --text-3xl--letter-spacing: -0.022em;
+    --text-4xl: 2.5rem; /* 40, 48 */
+    --text-4xl--line-height: 3rem;
+    --text-4xl--letter-spacing: -0.022em;
+    --text-5xl: 3.5rem; /* 56, 64 */
+    --text-5xl--line-height: 4rem;
+    --text-5xl--letter-spacing: -0.022em;
+    --text-6xl: 6rem; /* 96, 104: only the name on the first screen */
+    --text-6xl--line-height: 6.5rem;
+    --text-6xl--letter-spacing: -0.022em;
 
-  --font-weight-normal: 400; /* reading */
-  --font-weight-semibold: 600; /* up to size 20 */
-  --font-weight-bold: 700; /* from size 24 */
-}
+    --font-weight-normal: 400; /* reading */
+    --font-weight-semibold: 600; /* up to size 20 */
+    --font-weight-bold: 700; /* from size 24 */
+  }
 
-/* Corners, by what they are on */
-:root {
-  --radius-small: 0.5rem; /* 8: chips, bars in a chart */
-  --radius-box: 1rem; /* 16: boxes inside a card */
-  --radius-card: 1.5rem; /* 24 */
-  --radius-stage: 2rem; /* 32: big stages */
-  --radius-full: 999px; /* buttons, and anything with round ends */
-}
+  /* Corners, by what they are on */
+  :root {
+    --radius-small: 0.5rem; /* 8: chips, bars in a chart */
+    --radius-box: 1rem; /* 16: boxes inside a card */
+    --radius-card: 1.5rem; /* 24 */
+    --radius-stage: 2rem; /* 32: big stages */
+    --radius-full: 999px; /* buttons, and anything with round ends */
+  }
 
-/* Space, counted in steps of 4: var(--spacing-4) is 16. Steps of 8, and 4 or 12 for small things. */
-:root {
-  --spacing-1: 0.25rem; /* 4 */
-  --spacing-2: 0.5rem; /* 8 */
-  --spacing-3: 0.75rem; /* 12 */
-  --spacing-4: 1rem; /* 16 */
-  --spacing-6: 1.5rem; /* 24 */
-  --spacing-8: 2rem; /* 32 */
-  --spacing-10: 2.5rem; /* 40 */
-  --spacing-12: 3rem; /* 48 */
-  --spacing-14: 3.5rem; /* 56 */
-  --spacing-16: 4rem; /* 64 */
-  --spacing-20: 5rem; /* 80 */
-  --spacing-24: 6rem; /* 96 */
-  --spacing-28: 7rem; /* 112 */
-  --spacing-32: 8rem; /* 128 */
-}
+  /* Space, counted in steps of 4: var(--spacing-4) is 16. Steps of 8, and 4 or 12 for small things. */
+  :root {
+    --spacing-1: 0.25rem; /* 4 */
+    --spacing-2: 0.5rem; /* 8 */
+    --spacing-3: 0.75rem; /* 12 */
+    --spacing-4: 1rem; /* 16 */
+    --spacing-6: 1.5rem; /* 24 */
+    --spacing-8: 2rem; /* 32 */
+    --spacing-10: 2.5rem; /* 40 */
+    --spacing-12: 3rem; /* 48 */
+    --spacing-14: 3.5rem; /* 56 */
+    --spacing-16: 4rem; /* 64 */
+    --spacing-20: 5rem; /* 80 */
+    --spacing-24: 6rem; /* 96 */
+    --spacing-28: 7rem; /* 112 */
+    --spacing-32: 8rem; /* 128 */
+  }
 
-/* Shadows, by what they do. The edges are thin lines that need no room */
-:root {
-  --shadow-edge: inset 0 0 0 1px var(--fill);
-  --shadow-edge-gold: inset 0 0 0 1px var(--gold-line);
-  --shadow-edge-gold-soft: inset 0 0 0 1px color-mix(in srgb, var(--gold) 28%, transparent);
-  --shadow-shine: inset 0 1px 0 var(--fill-strong); /* light on the upper rim */
-  --shadow-card: inset 0 1px 0 var(--fill), inset 0 0 0 1px var(--fill);
-  --shadow-button: inset 0 1px 0 var(--fill-strong), inset 0 0 0 1px var(--fill);
-  --shadow-pane:
-    inset 0 1px 0 color-mix(in srgb, var(--starlight) 32%, transparent), inset 0 0 0 1px var(--line); /* moonlight on the rim of a solid pane */
-  --shadow-chip: inset 0 0 0 1px color-mix(in srgb, var(--starlight) 55%, transparent); /* small glass on open water: at least 3 to 1 against it */
-  --shadow-float: 0 24px 64px -16px rgba(0, 0, 0, 0.7); /* lies above the page */
-  --shadow-glow: 0 0 32px color-mix(in srgb, var(--gold) 45%, transparent); /* chosen, and lit */
-}
+  /* Shadows, by what they do. The edges are thin lines that need no room */
+  :root {
+    --shadow-edge: inset 0 0 0 1px var(--fill);
+    --shadow-edge-gold: inset 0 0 0 1px var(--gold-line);
+    --shadow-edge-gold-soft: inset 0 0 0 1px color-mix(in srgb, var(--gold) 28%, transparent);
+    --shadow-shine: inset 0 1px 0 var(--fill-strong); /* light on the upper rim */
+    --shadow-card: inset 0 1px 0 var(--fill), inset 0 0 0 1px var(--fill);
+    --shadow-button: inset 0 1px 0 var(--fill-strong), inset 0 0 0 1px var(--fill);
+    --shadow-pane:
+      inset 0 1px 0 color-mix(in srgb, var(--starlight) 32%, transparent), inset 0 0 0 1px var(--line); /* moonlight on the rim of a solid pane */
+    --shadow-chip: inset 0 0 0 1px color-mix(in srgb, var(--starlight) 55%, transparent); /* small glass on open water: at least 3 to 1 against it */
+    --shadow-float: 0 24px 64px -16px rgba(0, 0, 0, 0.7); /* lies above the page */
+    --shadow-glow: 0 0 32px color-mix(in srgb, var(--gold) 45%, transparent); /* chosen, and lit */
+  }
 
-/* Screen widths. A media query cannot read a variable, so these are the numbers to type:
+  /* Screen widths. A media query cannot read a variable, so these are the numbers to type:
    up to 359 the smallest phones, 640 big phones, 768 tablets, 1024 laptops, 1280 wide screens.
    Write (min-width: 768px) for "from here", and (max-width: 767px) for "until here". */
 
-/* Where the light and the mouse are before one of them has moved. The engines write these on the element itself */
-:root {
-  --beam-x: 0.3;
-  --mouse-x: 50%;
-  --mouse-y: 50%;
-}
-
-/* How movement starts and ends. The words ease and linear are fine too. */
-:root {
-  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1); /* arrives */
-  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1); /* goes from one place to another */
-}
-
-/* Chrome, Edge and Firefox 111 and Safari 16.4 are the oldest browsers this site is made for. Firefox could mix colours only from
-   113 on, and without these the thin lines and washes would be missing there. */
-@supports not (color: color-mix(in srgb, red, red)) {
+  /* Where the light and the mouse are before one of them has moved. The engines write these on the element itself */
   :root {
-    --gold-line: var(--gold);
-    --gold-wash: var(--gold);
-    --good-wash: var(--good);
-    --warn-wash: var(--warn);
-    --bad-wash: var(--bad);
-    --shadow-edge-gold-soft: inset 0 0 0 1px var(--gold);
-    --shadow-pane: inset 0 1px 0 var(--starlight), inset 0 0 0 1px var(--line);
-    --shadow-chip: inset 0 0 0 1px var(--starlight);
-    --shadow-glow: 0 0 32px var(--gold);
+    --beam-x: 0.3;
+    --mouse-x: 50%;
+    --mouse-y: 50%;
+  }
+
+  /* How movement starts and ends. The words ease and linear are fine too. */
+  :root {
+    --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1); /* arrives */
+    --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1); /* goes from one place to another */
+  }
+
+  /* Chrome, Edge and Firefox 111 and Safari 16.4 are the oldest browsers this site is made for. Firefox could mix colours only from
+   113 on, and without these the thin lines and washes would be missing there. */
+  @supports not (color: color-mix(in srgb, red, red)) {
+    :root {
+      --gold-line: var(--gold);
+      --gold-wash: var(--gold);
+      --good-wash: var(--good);
+      --warn-wash: var(--warn);
+      --bad-wash: var(--bad);
+      --shadow-edge-gold-soft: inset 0 0 0 1px var(--gold);
+      --shadow-pane: inset 0 1px 0 var(--starlight), inset 0 0 0 1px var(--line);
+      --shadow-chip: inset 0 0 0 1px var(--starlight);
+      --shadow-glow: 0 0 32px var(--gold);
+    }
   }
 }

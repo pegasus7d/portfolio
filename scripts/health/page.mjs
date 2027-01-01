@@ -12,7 +12,7 @@ const SIGN = { [GOOD]: ["good", "✓"], [LOOK]: ["look", "!"] },
 /** The colours, sizes and corners of the site itself, so this page changes with it */
 function names() {
   const css = readFileSync("app/names.css", "utf8");
-  return [...css.matchAll(/^:root \{[\s\S]*?\n\}/gm)].map(([block]) => block).join("\n");
+  return [...css.matchAll(/^ {2}:root \{[\s\S]*?\n {2}\}/gm)].map(([block]) => block).join("\n");
 }
 
 const date = (at) =>

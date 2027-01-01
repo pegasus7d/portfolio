@@ -1,3 +1,4 @@
+import { Glob } from "bun";
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import resume from "@/components/resume/resume.json";
@@ -38,6 +39,16 @@ test("the resume tells the same facts as the page, and every fact is found in th
   const found = new Set([...inResume, ...factsIn(texts.join("\n"))].map((f) => f.name));
   // A fact that nobody finds any more is compared with nothing: teach TOLD in eslint-rules/one-home.mjs the new words
   expect([...found].sort()).toEqual(Object.keys(FACTS).sort());
+});
+test("the browser learns the order of the layers before it reads any style", () => {
+  expect(readFileSync("app/layout.tsx", "utf8")).toStartWith('import "./layers.css";\n');
+  expect(readFileSync("app/layers.css", "utf8")).toEndWith("@layer base, stageshow, parts;\n");
+});
+test("nothing in the bundled kit stands outside a layer, or it would win over every style of ours", () => {
+  for (const file of new Glob("components/stageshow/kit/**/*.css").scanSync()) {
+    const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect({ file, outside: css.match(/^(?!@layer )[^\s}].*/gm) }).toEqual({ file, outside: null });
+  }
 });
 test("new content waits in the code exactly as long as the styles need to fade out the old", () => {
   expect(readFileSync("app/names.css", "utf8")).toContain(`--time-out: ${OUT}ms;`);

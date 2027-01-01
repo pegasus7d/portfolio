@@ -1,128 +1,130 @@
-/* The second set of demos. Same surface and spacing as demos.css. */
-.cs {
-  display: grid;
-  gap: var(--spacing-6);
-}
-@media (min-width: 768px) {
+@layer parts {
+  /* The second set of demos. Same surface and spacing as demos.css. */
   .cs {
-    grid-template-columns: 224px minmax(0, 1fr);
+    display: grid;
+    gap: var(--spacing-6);
   }
-}
-.cs-list {
-  overflow-x: auto;
-  padding: var(--spacing-1);
-  margin: calc(var(--spacing-1) * -1);
-  scrollbar-width: none;
-}
-@media (min-width: 768px) {
+  @media (min-width: 768px) {
+    .cs {
+      grid-template-columns: 224px minmax(0, 1fr);
+    }
+  }
   .cs-list {
-    flex-direction: column;
+    overflow-x: auto;
+    padding: var(--spacing-1);
+    margin: calc(var(--spacing-1) * -1);
+    scrollbar-width: none;
   }
-}
-.cs-list button {
-  flex: none;
-  padding: 0 var(--spacing-4);
-  border-radius: var(--radius-box);
-  text-align: left;
-  color: var(--text-soft);
-  transition: background-color var(--time-fast) ease;
-}
-.cs-list button[aria-pressed="false"] {
-  font-weight: inherit;
-}
-.cs-screen {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-4);
-  min-width: 0;
-  min-height: 344px;
-  padding: var(--spacing-6);
-  border-radius: var(--radius-card);
-  background: var(--bg);
-  box-shadow: var(--shadow-edge);
-}
-.cs-screen > p {
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-  font-weight: var(--font-weight-semibold);
-}
-.cs-screen ol {
-  flex: 1;
-  display: grid;
-  align-content: start;
-  gap: var(--spacing-2);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--text-quiet);
-}
-.cs-screen li {
-  animation: jd-in var(--time-normal) var(--ease-out-strong);
-  overflow-wrap: anywhere;
-}
-.cs-screen [data-kind="ask"] {
-  color: var(--link-soft);
-}
-.cs-screen [data-kind="end"] {
-  color: var(--good);
-}
+  @media (min-width: 768px) {
+    .cs-list {
+      flex-direction: column;
+    }
+  }
+  .cs-list button {
+    flex: none;
+    padding: 0 var(--spacing-4);
+    border-radius: var(--radius-box);
+    text-align: left;
+    color: var(--text-soft);
+    transition: background-color var(--time-fast) ease;
+  }
+  .cs-list button[aria-pressed="false"] {
+    font-weight: inherit;
+  }
+  .cs-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+    min-width: 0;
+    min-height: 344px;
+    padding: var(--spacing-6);
+    border-radius: var(--radius-card);
+    background: var(--bg);
+    box-shadow: var(--shadow-edge);
+  }
+  .cs-screen > p {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: var(--font-weight-semibold);
+  }
+  .cs-screen ol {
+    flex: 1;
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-2);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-quiet);
+  }
+  .cs-screen li {
+    animation: jd-in var(--time-normal) var(--ease-out-strong);
+    overflow-wrap: anywhere;
+  }
+  .cs-screen [data-kind="ask"] {
+    color: var(--link-soft);
+  }
+  .cs-screen [data-kind="end"] {
+    color: var(--good);
+  }
 
-.ck-ideas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-2);
-  min-height: 48px;
-}
-/* What was saved stays as it is. Only what has to be done again moves */
+  .ck-ideas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+    min-height: 48px;
+  }
+  /* What was saved stays as it is. Only what has to be done again moves */
 
-.mf {
-  display: grid;
-  gap: var(--spacing-2);
-}
-.mf > div {
-  display: grid;
-  grid-template-columns: 88px 1fr;
-  align-items: center;
-  gap: var(--spacing-4);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-}
-.mf span {
-  color: var(--text-quiet);
-}
-.mf p {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(11, 1fr);
-  gap: var(--spacing-1);
-}
-.mf i {
-  height: 32px;
-  border-radius: var(--radius-small);
-  background: hsl(var(--h) 62% 62%);
-  --step: 18ms; /* from one square to the next */
-  transition:
-    transform var(--time-long) var(--ease-in-out-strong) calc(var(--i) * var(--step)),
-    opacity var(--time-normal) ease calc(var(--time-normal) + var(--i) * var(--step));
-}
-.mf[data-merged] i {
-  transform: translateY(calc(var(--r) * -40px));
-}
-.mf[data-merged] > div:not(:first-child) i {
-  opacity: 0;
-}
-.mf p::after {
-  content: "reads the shared set above";
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  opacity: 0;
-  color: var(--good);
-  transition: opacity var(--time-normal) ease;
-}
-.mf[data-merged] > div:not(:first-child) p::after {
-  opacity: 1;
-  transition-delay: var(--time-long); /* when the rows above have arrived */
+  .mf {
+    display: grid;
+    gap: var(--spacing-2);
+  }
+  .mf > div {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    align-items: center;
+    gap: var(--spacing-4);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+  .mf span {
+    color: var(--text-quiet);
+  }
+  .mf p {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: var(--spacing-1);
+  }
+  .mf i {
+    height: 32px;
+    border-radius: var(--radius-small);
+    background: hsl(var(--h) 62% 62%);
+    --step: 18ms; /* from one square to the next */
+    transition:
+      transform var(--time-long) var(--ease-in-out-strong) calc(var(--i) * var(--step)),
+      opacity var(--time-normal) ease calc(var(--time-normal) + var(--i) * var(--step));
+  }
+  .mf[data-merged] i {
+    transform: translateY(calc(var(--r) * -40px));
+  }
+  .mf[data-merged] > div:not(:first-child) i {
+    opacity: 0;
+  }
+  .mf p::after {
+    content: "reads the shared set above";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    opacity: 0;
+    color: var(--good);
+    transition: opacity var(--time-normal) ease;
+  }
+  .mf[data-merged] > div:not(:first-child) p::after {
+    opacity: 1;
+    transition-delay: var(--time-long); /* when the rows above have arrived */
+  }
 }

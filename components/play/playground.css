@@ -1,36 +1,38 @@
-.pg {
-  margin-top: var(--spacing-10);
-}
-/* The row of demos to play with */
-.pg-tabs {
-  overflow-x: auto;
-  padding: var(--spacing-1) var(--spacing-1) var(--spacing-4);
-  margin: 0 calc(var(--spacing-1) * -1);
-  scrollbar-width: none;
-}
-.pg-tabs button {
-  flex: none;
-  color: var(--text-soft);
-}
-@media (min-width: 768px) {
+@layer parts {
+  .pg {
+    margin-top: var(--spacing-10);
+  }
+  /* The row of demos to play with */
   .pg-tabs {
-    flex-wrap: wrap;
-    overflow: visible;
+    overflow-x: auto;
+    padding: var(--spacing-1) var(--spacing-1) var(--spacing-4);
+    margin: 0 calc(var(--spacing-1) * -1);
+    scrollbar-width: none;
   }
-}
-.pg-stage {
-  min-height: 640px;
-}
-@media (max-width: 767px) {
+  .pg-tabs button {
+    flex: none;
+    color: var(--text-soft);
+  }
+  @media (min-width: 768px) {
+    .pg-tabs {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+  }
   .pg-stage {
-    min-height: 820px;
+    min-height: 640px;
   }
-}
-.pg-more {
-  display: inline-block;
-  margin-top: var(--spacing-4);
-  padding: var(--spacing-2) 0;
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--link);
+  @media (max-width: 767px) {
+    .pg-stage {
+      min-height: 820px;
+    }
+  }
+  .pg-more {
+    display: inline-block;
+    margin-top: var(--spacing-4);
+    padding: var(--spacing-2) 0;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--link);
+  }
 }

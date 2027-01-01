@@ -203,37 +203,55 @@ const timesIn = (text) =>
     .filter(([, ms]) => ms > 1);
 
 /** Is there a comment "by hand: <why>" that ends right above this? */
-const reasonAbove = ({ sourceCode }, node, word = "by hand") =>
+const reasonAbove = ({ sourceCode }, node) =>
   sourceCode.comments.some(
-    ({ value, loc }) => loc.end.line === node.loc.start.line - 1 && new RegExp(`${word}:\\s*\\S+\\s+\\S+`).test(value),
+    ({ value, loc }) => loc.end.line === node.loc.start.line - 1 && /by hand:\s*\S+\s+\S+/.test(value),
   );
 
 export const oneHomeCss = {
   "important-reason": rule(
     {
-      why: say(
-        "This !important does not say why it is needed.",
-        "It wins over everything, so the next change below it does nothing and nobody sees why.",
-        "Say so above the rule: /* important: <why> */. It is only for what the device of a visitor asks for.",
-      ),
-      elsewhere: say(
-        "This is an !important outside app/calm.css.",
-        "There were 27 in 13 files on 1 Jan 2027. Twenty said the same about less motion, each a little differently, and the others beat something that should not have been there.",
-        "For less motion, and for the colours of a device, add the part to app/calm.css. Does an engine write a style on the element? Let it write a variable that the style reads, like components/harbour/pier.ts. Otherwise write it after what it has to win over, or with the state it is about. Never make a selector heavier on purpose, with an id that is nowhere or a class said twice: that is !important under another name.",
+      none: say(
+        "This is an !important.",
+        "It wins over everything, so the next change below it does nothing and nobody sees why. There were 27 in 13 files on 1 Jan 2027, and not one was needed.",
+        "For less motion, and for the colours of a device, add the part to app/calm.css: it stands in no @layer, so it wins by itself. Does an engine write a style on the element? Let it write a variable that the style reads, like components/harbour/pier.ts. Otherwise write it after what it has to win over, or with the state it is about. Never make a selector heavier on purpose, with an id that is nowhere or a class said twice: that is !important under another name.",
       ),
     },
     (context) => ({
       Declaration(node) {
-        if (!node.important) return;
-        if (!context.filename.endsWith("/app/calm.css")) {
-          context.report({ node, messageId: "elsewhere" });
-          return;
-        }
-        for (let n = node; n; n = context.sourceCode.getParent(n))
-          if (/^(Rule|Atrule)$/.test(n.type) && reasonAbove(context, n, "important")) return;
-        context.report({ node, messageId: "why" });
+        if (node.important) context.report({ node, messageId: "none" });
       },
     }),
+  ),
+
+  "in-layer": rule(
+    {
+      outside: say(
+        "This style stands in no @layer.",
+        "It would win over every style of ours, whatever their selectors say, and nobody would see why.",
+        "Put everything in this file inside @layer parts { … }. Only app/calm.css stands outside, because it has to win.",
+      ),
+      calm: say(
+        "This part of app/calm.css stands in a @layer.",
+        "Then it loses against the parts, and somebody who asked for less motion gets all of it.",
+        "Take the @layer around it away.",
+      ),
+    },
+    (context) => {
+      const calm = context.filename.endsWith("/app/calm.css");
+      return {
+        StyleSheet({ children }) {
+          for (const node of children) {
+            if (!/^(Rule|Atrule)$/.test(node.type)) continue;
+            const layered =
+              node.type === "Atrule" &&
+              node.name === "layer" &&
+              (!node.block || /^(base|parts)$/.test(context.sourceCode.getText(node.prelude).trim()));
+            if (layered === calm) context.report({ node, messageId: calm ? "calm" : "outside" });
+          }
+        },
+      };
+    },
   ),
 
   "one-name": rule(

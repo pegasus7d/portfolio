@@ -1,91 +1,93 @@
-/* The page of one project. Its top, on board the ship, is in components/projects/aboard.css */
-.project {
-  position: relative;
-}
-/* The bar lies under the menu and stays there */
-.project-bar {
-  position: sticky;
-  top: var(--spacing-20);
-  z-index: var(--layer-bar);
-  height: var(--spacing-14);
-}
-.project-part {
-  margin-top: var(--spacing-10);
-}
-/* Further down from what stands before it, because something new begins */
-.project-part[data-new] {
-  margin-top: var(--spacing-16);
-}
-.project-part > h2 {
-  margin-bottom: var(--spacing-4);
-  font-size: var(--text-xl);
-  line-height: var(--text-xl--line-height);
-  letter-spacing: var(--text-xl--letter-spacing);
-  font-weight: var(--font-weight-semibold);
-}
-/* A link leads here, and the menu and the bar lie over the top of the page */
-#skills.project-part,
-#film {
-  scroll-margin-top: var(--spacing-24);
-}
-.project-film {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-card);
-  background: var(--black);
-}
-#film figcaption {
-  margin-top: var(--spacing-4);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-  letter-spacing: var(--text-xs--letter-spacing);
-  color: var(--text-muted);
-  text-align: center;
-}
-.project-short,
-.project-long .prose-custom {
-  max-width: 48rem;
-}
-.project-short {
-  margin-top: var(--spacing-10);
-}
-.project-long {
-  margin-top: var(--spacing-6);
-}
-.project-long .prose-custom {
-  margin-top: var(--spacing-4);
-}
-.project-next {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-6);
-  margin-top: var(--spacing-16);
-  padding: var(--spacing-6);
-  border-radius: var(--radius-card);
-}
-.project-next > span:first-child {
-  min-width: 0;
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--text-muted);
-}
-.project-next b,
-.project-next small {
-  display: block;
-  margin-top: var(--spacing-1);
-}
-.project-next b {
-  font-size: var(--text-xl);
-  line-height: var(--text-xl--line-height);
-  letter-spacing: var(--text-xl--letter-spacing);
-  color: var(--text-primary);
-}
-.project-next small {
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: color-mix(in srgb, var(--text-primary) 65%, transparent);
-}
-.project-next .card-arrow {
-  color: var(--link);
+@layer parts {
+  /* The page of one project. Its top, on board the ship, is in components/projects/aboard.css */
+  .project {
+    position: relative;
+  }
+  /* The bar lies under the menu and stays there */
+  .project-bar {
+    position: sticky;
+    top: var(--spacing-20);
+    z-index: var(--layer-bar);
+    height: var(--spacing-14);
+  }
+  .project-part {
+    margin-top: var(--spacing-10);
+  }
+  /* Further down from what stands before it, because something new begins */
+  .project-part[data-new] {
+    margin-top: var(--spacing-16);
+  }
+  .project-part > h2 {
+    margin-bottom: var(--spacing-4);
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    letter-spacing: var(--text-xl--letter-spacing);
+    font-weight: var(--font-weight-semibold);
+  }
+  /* A link leads here, and the menu and the bar lie over the top of the page */
+  #skills.project-part,
+  #film {
+    scroll-margin-top: var(--spacing-24);
+  }
+  .project-film {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-card);
+    background: var(--black);
+  }
+  #film figcaption {
+    margin-top: var(--spacing-4);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    letter-spacing: var(--text-xs--letter-spacing);
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .project-short,
+  .project-long .prose-custom {
+    max-width: 48rem;
+  }
+  .project-short {
+    margin-top: var(--spacing-10);
+  }
+  .project-long {
+    margin-top: var(--spacing-6);
+  }
+  .project-long .prose-custom {
+    margin-top: var(--spacing-4);
+  }
+  .project-next {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-6);
+    margin-top: var(--spacing-16);
+    padding: var(--spacing-6);
+    border-radius: var(--radius-card);
+  }
+  .project-next > span:first-child {
+    min-width: 0;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-muted);
+  }
+  .project-next b,
+  .project-next small {
+    display: block;
+    margin-top: var(--spacing-1);
+  }
+  .project-next b {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    letter-spacing: var(--text-xl--letter-spacing);
+    color: var(--text-primary);
+  }
+  .project-next small {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: color-mix(in srgb, var(--text-primary) 65%, transparent);
+  }
+  .project-next .card-arrow {
+    color: var(--link);
+  }
 }

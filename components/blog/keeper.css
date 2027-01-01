@@ -1,113 +1,115 @@
-/* The keeper's room, for the blog, and one page of the logbook, for a post */
-/* A flame is never quite still */
-.kr-flame {
-  display: none;
-  position: absolute;
-  top: 47%;
-  left: 78%;
-  width: 22%;
-  aspect-ratio: 1;
-  border-radius: var(--radius-full);
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--gold) 30%, transparent),
-    color-mix(in srgb, var(--gold) 8%, transparent) 45%,
-    transparent
-  );
-  mix-blend-mode: screen;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
+@layer parts {
+  /* The keeper's room, for the blog, and one page of the logbook, for a post */
+  /* A flame is never quite still */
   .kr-flame {
-    animation: kr-flicker 5.2s ease-in-out infinite;
+    display: none;
+    position: absolute;
+    top: 47%;
+    left: 78%;
+    width: 22%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--gold) 30%, transparent),
+      color-mix(in srgb, var(--gold) 8%, transparent) 45%,
+      transparent
+    );
+    mix-blend-mode: screen;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
   }
-}
-@keyframes kr-flicker {
-  0%,
-  100% {
-    opacity: 0.72;
+  @media (prefers-reduced-motion: no-preference) {
+    .kr-flame {
+      animation: kr-flicker 5.2s ease-in-out infinite;
+    }
   }
-  22% {
-    opacity: 1;
-  }
-  37% {
-    opacity: 0.78;
-  }
-  55% {
-    opacity: 0.94;
-  }
-  71% {
-    opacity: 0.64;
-  }
-}
-.kr-words {
-  position: relative;
-  margin-top: calc(min(125vw, 62svh) - 11rem);
-}
-.kr-words p {
-  margin-top: var(--spacing-2);
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-  color: var(--text-soft);
-}
-
-/* One page of the logbook. The paper reaches from behind the menu to below the words, over the whole width, and sinks into the night. */
-.kr-entry {
-  position: relative;
-  /* The paper sinks into the night over this length, and the demo begins where it ends */
-  padding-bottom: var(--spacing-28);
-  color: var(--bg);
-}
-.kr-paper {
-  position: absolute;
-  z-index: -1;
-  inset: -12.5rem calc(50% - 50vw) 0;
-  mask-image: linear-gradient(transparent 2.5rem, black 6rem, black calc(100% - 7rem), transparent);
-}
-/* It reaches from the fold to the far edge, whatever the window is */
-.kr-paper img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-.kr-entry time {
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  font-weight: var(--font-weight-semibold);
-}
-.kr-entry h1 {
-  margin-top: var(--spacing-2);
-}
-/* In one piece where it fits. On a screen that is narrower than the word it may still break. */
-.kr-whole {
-  display: inline-block;
-  max-width: 100%;
-}
-.kr-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-2);
-  margin-top: var(--spacing-6);
-}
-.kr-tags span {
-  padding: var(--spacing-1) var(--spacing-3);
-  border-radius: var(--radius-full);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 55%, transparent);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-  font-weight: var(--font-weight-semibold);
-}
-
-/* On a computer the room fills the first screen. The title lies on its dark wall, and the posts begin where the desk ends. */
-@media (min-width: 1024px) {
-  .kr-flame {
-    display: block;
+  @keyframes kr-flicker {
+    0%,
+    100% {
+      opacity: 0.72;
+    }
+    22% {
+      opacity: 1;
+    }
+    37% {
+      opacity: 0.78;
+    }
+    55% {
+      opacity: 0.94;
+    }
+    71% {
+      opacity: 0.64;
+    }
   }
   .kr-words {
-    min-height: calc(var(--high) * 0.77 - 6rem);
-    margin-top: 0;
-    padding-top: var(--spacing-16);
+    position: relative;
+    margin-top: calc(min(125vw, 62svh) - 11rem);
+  }
+  .kr-words p {
+    margin-top: var(--spacing-2);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    color: var(--text-soft);
+  }
+
+  /* One page of the logbook. The paper reaches from behind the menu to below the words, over the whole width, and sinks into the night. */
+  .kr-entry {
+    position: relative;
+    /* The paper sinks into the night over this length, and the demo begins where it ends */
+    padding-bottom: var(--spacing-28);
+    color: var(--bg);
+  }
+  .kr-paper {
+    position: absolute;
+    z-index: -1;
+    inset: -12.5rem calc(50% - 50vw) 0;
+    mask-image: linear-gradient(transparent 2.5rem, black 6rem, black calc(100% - 7rem), transparent);
+  }
+  /* It reaches from the fold to the far edge, whatever the window is */
+  .kr-paper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .kr-entry time {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+  }
+  .kr-entry h1 {
+    margin-top: var(--spacing-2);
+  }
+  /* In one piece where it fits. On a screen that is narrower than the word it may still break. */
+  .kr-whole {
+    display: inline-block;
+    max-width: 100%;
+  }
+  .kr-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+    margin-top: var(--spacing-6);
+  }
+  .kr-tags span {
+    padding: var(--spacing-1) var(--spacing-3);
+    border-radius: var(--radius-full);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 55%, transparent);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* On a computer the room fills the first screen. The title lies on its dark wall, and the posts begin where the desk ends. */
+  @media (min-width: 1024px) {
+    .kr-flame {
+      display: block;
+    }
+    .kr-words {
+      min-height: calc(var(--high) * 0.77 - 6rem);
+      margin-top: 0;
+      padding-top: var(--spacing-16);
+    }
   }
 }

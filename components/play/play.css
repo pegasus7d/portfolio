@@ -1,7 +1,9 @@
-/* How a part comes in, for the sentences and the history of a project */
-@keyframes pl-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+@layer parts {
+  /* How a part comes in, for the sentences and the history of a project */
+  @keyframes pl-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
 }

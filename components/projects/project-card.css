@@ -1,88 +1,90 @@
-/* A project in the list of all projects. The large ones take the whole row */
-.project-card {
-  display: block;
-  height: 100%;
-  border-radius: var(--radius-card);
-}
-.project-card > div {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  height: 100%;
-  border-radius: var(--radius-card);
-}
-.project-card-film {
-  height: 15rem;
-  overflow: hidden;
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
-  background-position: center;
-  background-size: cover;
-}
-@media (min-width: 768px) {
-  .project-card[data-lead] {
-    grid-column: span 2 / span 2;
+@layer parts {
+  /* A project in the list of all projects. The large ones take the whole row */
+  .project-card {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-card);
   }
-  .project-card[data-lead] .project-card-film {
-    height: 20rem;
+  .project-card > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    border-radius: var(--radius-card);
   }
-}
-.project-card-words {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: var(--spacing-6);
-}
-.project-card-words h4 {
-  width: fit-content;
-  font-size: var(--text-xl);
-  line-height: var(--text-xl--line-height);
-  letter-spacing: var(--text-xl--letter-spacing);
-  font-weight: var(--font-weight-semibold);
-}
-.project-card-best,
-.project-card-tags > span {
-  padding: var(--spacing-1) var(--spacing-2);
-  border-radius: var(--radius-full);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-  letter-spacing: var(--text-xs--letter-spacing);
-}
-.project-card-best {
-  align-self: flex-start;
-  margin-bottom: var(--spacing-4);
-  background: color-mix(in srgb, var(--accent) 15%, transparent);
-  font-weight: var(--font-weight-semibold);
-  color: var(--link-soft);
-}
-.project-card-sum {
-  margin-top: var(--spacing-2);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: color-mix(in srgb, var(--text-primary) 60%, transparent);
-}
-.project-card-words .why {
-  margin-top: var(--spacing-4);
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-  color: var(--text-primary);
-}
-.project-card-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-2);
-  margin-top: var(--spacing-4);
-}
-.project-card-tags > span {
-  background: var(--fill);
-  color: color-mix(in srgb, var(--text-primary) 70%, transparent);
-}
-.project-card-more {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-1);
-  margin-top: auto;
-  padding-top: var(--spacing-6);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--link);
+  .project-card-film {
+    height: 15rem;
+    overflow: hidden;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    background-position: center;
+    background-size: cover;
+  }
+  @media (min-width: 768px) {
+    .project-card[data-lead] {
+      grid-column: span 2 / span 2;
+    }
+    .project-card[data-lead] .project-card-film {
+      height: 20rem;
+    }
+  }
+  .project-card-words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--spacing-6);
+  }
+  .project-card-words h4 {
+    width: fit-content;
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    letter-spacing: var(--text-xl--letter-spacing);
+    font-weight: var(--font-weight-semibold);
+  }
+  .project-card-best,
+  .project-card-tags > span {
+    padding: var(--spacing-1) var(--spacing-2);
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    letter-spacing: var(--text-xs--letter-spacing);
+  }
+  .project-card-best {
+    align-self: flex-start;
+    margin-bottom: var(--spacing-4);
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    font-weight: var(--font-weight-semibold);
+    color: var(--link-soft);
+  }
+  .project-card-sum {
+    margin-top: var(--spacing-2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+  }
+  .project-card-words .why {
+    margin-top: var(--spacing-4);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    color: var(--text-primary);
+  }
+  .project-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+    margin-top: var(--spacing-4);
+  }
+  .project-card-tags > span {
+    background: var(--fill);
+    color: color-mix(in srgb, var(--text-primary) 70%, transparent);
+  }
+  .project-card-more {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    margin-top: auto;
+    padding-top: var(--spacing-6);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--link);
+  }
 }

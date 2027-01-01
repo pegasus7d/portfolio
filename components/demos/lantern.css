@@ -1,35 +1,37 @@
-/* A brass lantern. by hand: the colours of its brass, its glass and its light */
-.lantern {
-  --brass: #a87a38;
-  display: block;
-  overflow: visible;
-}
-.lantern-wire {
-  fill: none;
-  stroke: var(--brass);
-  stroke-width: 2;
-}
-/* by hand: brass in the shade */
-.lantern-brass {
-  fill: #8a6430;
-}
-.lantern-glass {
-  fill: color-mix(in srgb, var(--starlight) 12%, transparent);
-  stroke: var(--brass);
-  stroke-width: 2;
-}
-.lantern-flame {
-  fill: var(--gold-bright);
-}
-.lantern-glow {
-  fill: color-mix(in srgb, var(--gold) 40%, transparent);
-  filter: blur(8px);
-}
-.lantern-flame,
-.lantern-glow {
-  opacity: 0;
-  transition: opacity var(--time-slow) ease;
-}
-.lantern[data-lit] :is(.lantern-flame, .lantern-glow) {
-  opacity: 1;
+@layer parts {
+  /* A brass lantern. by hand: the colours of its brass, its glass and its light */
+  .lantern {
+    --brass: #a87a38;
+    display: block;
+    overflow: visible;
+  }
+  .lantern-wire {
+    fill: none;
+    stroke: var(--brass);
+    stroke-width: 2;
+  }
+  /* by hand: brass in the shade */
+  .lantern-brass {
+    fill: #8a6430;
+  }
+  .lantern-glass {
+    fill: color-mix(in srgb, var(--starlight) 12%, transparent);
+    stroke: var(--brass);
+    stroke-width: 2;
+  }
+  .lantern-flame {
+    fill: var(--gold-bright);
+  }
+  .lantern-glow {
+    fill: color-mix(in srgb, var(--gold) 40%, transparent);
+    filter: blur(8px);
+  }
+  .lantern-flame,
+  .lantern-glow {
+    opacity: 0;
+    transition: opacity var(--time-slow) ease;
+  }
+  .lantern[data-lit] :is(.lantern-flame, .lantern-glow) {
+    opacity: 1;
+  }
 }

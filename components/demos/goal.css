@@ -1,162 +1,164 @@
-/* Distributed Encode: your video, twelve of them in a queue, and five lanterns that wake up */
-.go-video {
-  /* by hand: a pitch under floodlights */
-  --go-sky: #16364a;
-  --go-grass: #2c7a48;
-}
-.go-video svg {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1.55;
-  border-radius: var(--radius-box);
-  filter: brightness(0.45);
-  transition: filter var(--time-slow) ease;
-}
-.go-video[data-ready] svg {
-  filter: none;
-}
-.go-posts,
-.go-net {
-  fill: none;
-  stroke: var(--white);
-  stroke-width: 4;
-}
-.go-net {
-  stroke-width: 1;
-  opacity: 0.4;
-}
-.go-ball {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.go-video[data-ready] .go-ball {
-  transform: translate(118px, -54px);
-  animation: go-in 1.3s ease-out;
-}
-@keyframes go-in {
-  from {
-    transform: none;
-  }
-  60% {
-    transform: translate(84px, -72px) rotate(240deg);
-  }
-}
-.go-pieces {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--spacing-1);
-  margin-top: var(--spacing-3);
-}
-.go-video[data-ready] .go-pieces {
-  gap: 0;
-}
-.go-pieces i {
-  height: var(--spacing-3);
-  border-radius: var(--radius-small);
-  background: var(--fill-strong);
-  transition: background-color var(--time-normal) ease;
-}
-.go-pieces [data-done] {
-  background: var(--gold);
-}
-.go-video p {
-  display: flex;
-  justify-content: space-between;
-  margin-top: var(--spacing-2);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-}
-.go-video span {
-  color: var(--text-quiet);
-}
-.go-video[data-ready] span {
-  color: var(--good);
-}
-/* by hand: a workshop at night. The lanterns are its light */
-.tale-picture:has(.go-bench) {
-  background:
-    radial-gradient(70% 50% at 72% 62%, color-mix(in srgb, var(--gold) 26%, transparent), transparent 85%),
-    linear-gradient(#33261c, #1b120b 70%, #6a4427 70%, #2e1c0f);
-}
-.go-bench {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: var(--spacing-10) var(--spacing-8) var(--spacing-32) var(--spacing-4);
-}
-.go-queue {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: var(--spacing-3);
-}
-/* by hand: a can of film for every video */
-.go-queue i {
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, #1b120b 0 13%, #b7bfc9 14% 18%, #6d7783 19% 60%, #b7bfc9 61% 66%, #555e69 67%);
-  box-shadow: 0 8px 12px -4px rgba(0, 0, 0, 0.7);
-  opacity: 0;
-  transform: translateY(-28px);
-  transition:
-    opacity var(--time-normal) ease,
-    transform var(--time-slow) var(--ease-out-strong);
-  transition-delay: calc(var(--n) * 30ms);
-}
-/* by hand: yours is gold */
-.go-queue [data-mine] {
-  background: radial-gradient(circle, #1b120b 0 13%, #ffe9bd 14% 18%, #d6a24e 19% 60%, #ffe9bd 61% 66%, #a87a38 67%);
-}
-.go-queue [data-state="here"] {
-  opacity: 1;
-  transform: none;
-}
-/* Still on the phones of the other parents */
-.go-queue [data-state="phone"] {
-  opacity: 0.2;
-  transform: none;
-}
-.go-lamps {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--spacing-2);
-}
-.go-lamps li {
-  display: grid;
-  justify-items: center;
-  gap: var(--spacing-3);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--text-soft);
-  white-space: nowrap;
-}
-.go-lamps [data-yours] {
-  color: var(--gold);
-}
-.go-lamps .lantern {
-  width: min(92px, 100%);
-}
-@media (max-width: 767px) {
-  .go-bench {
-    height: 244px;
-    justify-content: flex-start;
-    gap: var(--spacing-4);
-    padding: var(--spacing-4) var(--spacing-4) 0;
-  }
-  .go-queue {
-    grid-template-columns: repeat(12, 1fr);
-    gap: var(--spacing-1);
-  }
-  .go-lamps li {
-    gap: var(--spacing-1);
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    letter-spacing: var(--text-xs--letter-spacing);
-  }
-  .go-lamps .lantern {
-    width: min(60px, 100%);
+@layer parts {
+  /* Distributed Encode: your video, twelve of them in a queue, and five lanterns that wake up */
+  .go-video {
+    /* by hand: a pitch under floodlights */
+    --go-sky: #16364a;
+    --go-grass: #2c7a48;
   }
   .go-video svg {
-    aspect-ratio: 2.1;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.55;
+    border-radius: var(--radius-box);
+    filter: brightness(0.45);
+    transition: filter var(--time-slow) ease;
+  }
+  .go-video[data-ready] svg {
+    filter: none;
+  }
+  .go-posts,
+  .go-net {
+    fill: none;
+    stroke: var(--white);
+    stroke-width: 4;
+  }
+  .go-net {
+    stroke-width: 1;
+    opacity: 0.4;
+  }
+  .go-ball {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .go-video[data-ready] .go-ball {
+    transform: translate(118px, -54px);
+    animation: go-in 1.3s ease-out;
+  }
+  @keyframes go-in {
+    from {
+      transform: none;
+    }
+    60% {
+      transform: translate(84px, -72px) rotate(240deg);
+    }
+  }
+  .go-pieces {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-1);
+    margin-top: var(--spacing-3);
+  }
+  .go-video[data-ready] .go-pieces {
+    gap: 0;
+  }
+  .go-pieces i {
+    height: var(--spacing-3);
+    border-radius: var(--radius-small);
+    background: var(--fill-strong);
+    transition: background-color var(--time-normal) ease;
+  }
+  .go-pieces [data-done] {
+    background: var(--gold);
+  }
+  .go-video p {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--spacing-2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  .go-video span {
+    color: var(--text-quiet);
+  }
+  .go-video[data-ready] span {
+    color: var(--good);
+  }
+  /* by hand: a workshop at night. The lanterns are its light */
+  .tale-picture:has(.go-bench) {
+    background:
+      radial-gradient(70% 50% at 72% 62%, color-mix(in srgb, var(--gold) 26%, transparent), transparent 85%),
+      linear-gradient(#33261c, #1b120b 70%, #6a4427 70%, #2e1c0f);
+  }
+  .go-bench {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--spacing-10) var(--spacing-8) var(--spacing-32) var(--spacing-4);
+  }
+  .go-queue {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--spacing-3);
+  }
+  /* by hand: a can of film for every video */
+  .go-queue i {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #1b120b 0 13%, #b7bfc9 14% 18%, #6d7783 19% 60%, #b7bfc9 61% 66%, #555e69 67%);
+    box-shadow: 0 8px 12px -4px rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    transform: translateY(-28px);
+    transition:
+      opacity var(--time-normal) ease,
+      transform var(--time-slow) var(--ease-out-strong);
+    transition-delay: calc(var(--n) * 30ms);
+  }
+  /* by hand: yours is gold */
+  .go-queue [data-mine] {
+    background: radial-gradient(circle, #1b120b 0 13%, #ffe9bd 14% 18%, #d6a24e 19% 60%, #ffe9bd 61% 66%, #a87a38 67%);
+  }
+  .go-queue [data-state="here"] {
+    opacity: 1;
+    transform: none;
+  }
+  /* Still on the phones of the other parents */
+  .go-queue [data-state="phone"] {
+    opacity: 0.2;
+    transform: none;
+  }
+  .go-lamps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--spacing-2);
+  }
+  .go-lamps li {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-3);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-soft);
+    white-space: nowrap;
+  }
+  .go-lamps [data-yours] {
+    color: var(--gold);
+  }
+  .go-lamps .lantern {
+    width: min(92px, 100%);
+  }
+  @media (max-width: 767px) {
+    .go-bench {
+      height: 244px;
+      justify-content: flex-start;
+      gap: var(--spacing-4);
+      padding: var(--spacing-4) var(--spacing-4) 0;
+    }
+    .go-queue {
+      grid-template-columns: repeat(12, 1fr);
+      gap: var(--spacing-1);
+    }
+    .go-lamps li {
+      gap: var(--spacing-1);
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+      letter-spacing: var(--text-xs--letter-spacing);
+    }
+    .go-lamps .lantern {
+      width: min(60px, 100%);
+    }
+    .go-video svg {
+      aspect-ratio: 2.1;
+    }
   }
 }
