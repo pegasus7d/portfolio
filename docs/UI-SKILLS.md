@@ -56,7 +56,7 @@ The main Taste Skill was used as a checklist only. It is not installed, because 
 1. **Look:** Agentation with `agent-browser`, without a window, on computer and phone sizes. Write a note on the page for
    everything that looks wrong, and repair each one.
 2. **Positions:** `bun run scroll` looks at every stop on eight screen sizes, also for covered logos and buttons.
-3. **Code:** `bun run check`: types, the rules, dead code, and the same thing written twice.
+3. **Code:** `bun run check`: types, one form for all files, the rules, dead code, and the same thing written twice.
 4. **Everything:** `bun run ci` adds the build, all tests and the coverage. A push runs it too.
 5. **Speed:** Lighthouse, when the computer is quiet. Aim for 100. Stageshow's filming tool for the product demos.
 
@@ -184,6 +184,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 1 Jan 2027 | After a jump to a section the page no longer pulls back a reader who scrolls on without a wheel, a touch or a key, as a screen reader does. Next in the guide does not glide for someone who wants less motion | `tdd`, `accessible-animation` | `lib/journey.ts` |
 | 1 Jan 2027 | The home page no longer changes its height while someone reads it: a weak phone, a slow connection or someone who saves data has the plain page from the first paint, and the demo of my years keeps the room of its longest sentence | `tdd`, `fix-layout-shift` | `components/world/OneWorld.tsx`, `components/harbour/harbour.css`, `components/play/JobDemos.tsx` |
 | 1 Jan 2027 | A direct link to a place on the page of the AI Video Studio, such as #film, always gets there. GSAP measures the page only when the scrolling is over | `tdd`, `gsap-scrolltrigger` | `lib/gsap.ts` |
+| 1 Jan 2027 | One formatter, Prettier, writes all our code in one form, 120 wide. The built pages are the same to the last letter. A commit formats its own files, and the check stops anything else. Comments that give a reason stand right above the line they are about, a comment between a selector and its block is refused, and every rule is also proven on formatted code | None | `.prettierrc.json`, `.prettierignore`, `.githooks/pre-commit`, `.git-blame-ignore-revs`, `eslint-rules/` |
 
 ## The design rules
 

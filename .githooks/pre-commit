@@ -10,7 +10,7 @@ set -f # keep the * for git
 
 changed $code '*.json' public/assets/resume-new.pdf || exit 0
 
-if [ ! -x node_modules/.bin/eslint ]; then
+if [ ! -x node_modules/.bin/eslint ] || [ ! -x node_modules/.bin/prettier ]; then
   echo "Commit stopped: the packages are not installed, so nothing could be checked."
   echo "    Fix: run \`bun install\`, then commit again."
   exit 1
@@ -19,11 +19,21 @@ fi
 half=$(files $code | xargs -0 sh -c '[ $# = 0 ] || git diff --name-only -- "$@"' sh)
 [ -z "$half" ] || printf 'Note: these files also have changes that are not in this commit. The check reads the whole file:\n%s\n' "$half"
 
+failed=
+# The formatter writes the files of this commit in one form. When a part of your changes stays out of the commit, or you named
+# the files, it only looks: writing would put more into the commit than you chose.
+case ${GIT_INDEX_FILE##*/} in next-index-*) named=1 ;; *) named= ;; esac
+if [ -z "$half$named" ]; then
+  files $code | xargs -0 sh -c '[ $# = 0 ] || { node_modules/.bin/prettier --write --log-level warn -- "$@" && git add -- "$@"; }' sh || failed=1
+elif ! files $code | xargs -0 sh -c '[ $# = 0 ] || node_modules/.bin/prettier --check --log-level warn -- "$@"' sh; then
+  echo "    Fix: run \`bun run format\`, then \`git add\` what belongs to this commit."
+  failed=1
+fi
+
 # Types need the whole project, but remember the last run. They run beside the rules.
 types=
 if changed '*.ts' '*.tsx' '*.json'; then node_modules/.bin/tsc --noEmit & types=$!; fi
 
-failed=
 files $code | xargs -0 sh -c '[ $# = 0 ] || node_modules/.bin/eslint --max-warnings 0 --no-warn-ignored -- "$@"' sh || failed=1
 if changed public/assets/resume-new.pdf components/resume/resume.json; then node scripts/resume.mjs --check || failed=1; fi
 [ -z "$types" ] || wait "$types" || failed=1

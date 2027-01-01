@@ -49,6 +49,18 @@ const CHEATS = [
     right: "/* a logo */ .a { color: red; }",
   },
   {
+    way: "code kept away from the formatter",
+    file: "app/a.tsx",
+    wrong: "// prettier-ignore\nconst a = <p>{/* prettier-ignore */}<b /></p>;",
+    right: "// prettier writes this file\nconst a = 1;",
+  },
+  {
+    way: "styles kept away from the formatter",
+    file: "app/a.css",
+    wrong: "/* prettier-ignore */ .a { color: red; }",
+    right: "/* a logo */ .a { color: red; }",
+  },
+  {
     way: "tests that do not run",
     file: "tests/e2e/a.e2e.ts",
     wrong:
@@ -86,6 +98,7 @@ const WANTED: Record<string, number> = {
   "a line that TypeScript skips": 2,
   "a type claimed in two steps": 3,
   "lines hidden from the coverage": 5,
+  "code kept away from the formatter": 2,
   "tests that do not run": 8,
   "an error that is hidden": 5,
 };

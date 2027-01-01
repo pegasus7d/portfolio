@@ -116,6 +116,9 @@ export async function settings(files, cheats) {
     mayNotFall: { "coverage, in percent": limits.coverage, "mistakes on purpose": MISTAKES.length },
     mayNotRise: {
       "home page, in KB": limits.homeKB,
+      "lines in .prettierignore": read(".prettierignore")
+        .split("\n")
+        .filter((line) => /^[^#\s]/.test(line)).length,
       "all checks before a push, in seconds": limits.gateSeconds,
       ...Object.fromEntries(
         Object.entries({ LEAST, LEAST_SHARED }).flatMap(([name, sizes]) =>

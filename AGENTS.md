@@ -18,11 +18,22 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## House rules for every change
 
-Run `bun run check` after each change and before every commit. It runs TypeScript (`bun run typecheck`), the rules, the search for dead code (`bun run dead`) and for what is written twice (`bun run twice`). `bun run build` runs the rules too, so
+Run `bun run check` after each change and before every commit. It runs TypeScript (`bun run typecheck`), the formatter (`bun run format:check`), the rules, the search for dead code (`bun run dead`) and for what is written twice (`bun run twice`). `bun run build` runs the rules too, so
 a change that breaks one cannot be published. It takes a few seconds. The rules in
 `eslint-rules/` come from bugs that really happened here: each message says what is wrong, why it
 matters with the commit that fixed it, and what to write instead. Follow the message. Do not switch a
 rule off to get past it; if a rule gives wrong advice, change the rule.
+
+**One form for all files.** Prettier writes them: `bun run format`, in about a second. A commit does it for the changed files by itself, so never
+line anything up by hand. The kit, texts and JSON stay as they are (`.prettierignore`). Three things to know:
+
+- A reason such as `/* by hand: … */`, `// by class: …` or an `eslint-disable-next-line` stands on its own line, right above the one line it is
+  about. It covers one style rule, not several.
+- A text in JSX that ends in a space before a tag is written as `{"Read and try it "}`. Otherwise the formatter makes two pieces of it, and the built page changes.
+- `git blame --ignore-revs-file .git-blame-ignore-revs <file>` looks past the commit that formatted everything.
+
+Is your branch older than that commit, `F` in that file? Do it in four steps, and no line is lost: `git merge F^`, then `bun run format` and commit,
+then `git merge -s ours F` (your files are formatted already), then `git merge main`.
 
 **Engines and views.** Code that moves things on every frame, presses buttons or scrolls the page is an
 engine. It lives in a plain `.ts` file, knows nothing about React, and gives back a way to stop it.
@@ -153,6 +164,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | Only `lib/scroll.ts` scrolls the page | `one-scroller` |
 | One row for choosing one of several: `<Choices>` | `one-choice-row` |
 | Links to a section are `/#about`; no long dashes, no "Click", no old names in the words | `section-links`, `house-words`, `links.e2e.ts` |
+| One form for all files, and nothing kept out of it | `bun run format:check`, the commit hook, `bun run honest` |
 | Nothing unused, nothing twice, no name in a text that leads nowhere | `bun run dead`, `bun run twice` |
 | The resume says what the PDF says, and every icon is the same drawing | `bun run check` |
 | The resume prints whole, on two sheets | `resume.e2e.ts` |
@@ -267,7 +279,7 @@ places, and the shared one to use if there is one.
 
 **Checks that run by themselves.** `bun run ci` runs everything on this computer in about a minute and a half and stops at the
 first failure: `check` and `lint:proof`, then the build, then `test:dev` and `test`, then `test:e2e`, then `coverage`. `bun run hooks`
-turns on two git hooks, once for all worktrees of a clone: a commit checks the changed files, and a push runs
+turns on two git hooks, once for all worktrees of a clone: a commit formats and checks the changed files, and a push runs
 `bun run ci` on the exact commit. Vercel publishes a push to main at once, so that push hook is the gate. Never use
 `--no-verify` on your own; it is for the owner, in an emergency. The bun and Node.js versions are set in
 `package.json` only. A build must work without a network.
@@ -276,7 +288,7 @@ When the same kind of error keeps coming back in one file, do not patch it a thi
 the code is in the wrong kind of file.
 
 To take back one step of a big style change, run `node scripts/take-back.mjs <commit>`. `git revert` works line by line, and
-our style files have several rules on one line.
+trips over every commit from before the formatter.
 
 After a new bug, add a rule for it and a case to `eslint-rules/history.test.mjs`, then run
 `bun run lint:proof`. It checks every rule against broken code, most of it real code from history, and
