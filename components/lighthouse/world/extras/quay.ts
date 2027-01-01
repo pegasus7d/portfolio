@@ -1,4 +1,5 @@
 import {
+  AdditiveBlending,
   BoxGeometry,
   BufferAttribute,
   CatmullRomCurve3,
@@ -6,9 +7,11 @@ import {
   CylinderGeometry,
   Group,
   IcosahedronGeometry,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
   Mesh,
-  MeshBasicMaterial,
-  SphereGeometry,
+  PlaneGeometry,
+  ShaderMaterial,
   TorusGeometry,
   Vector3,
 } from "three";
@@ -16,7 +19,6 @@ import type { BufferGeometry, Texture } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Breathe } from "@/components/lighthouse/world/breathe";
 import type { Shared } from "@/components/lighthouse/world/glsl";
-import { halo } from "@/components/lighthouse/world/life";
 import { PLAIN, surface } from "@/components/lighthouse/world/materials";
 import { random } from "@/components/lighthouse/world/noise";
 import { inHarbour } from "@/components/lighthouse/world/places";
@@ -56,11 +58,40 @@ function pot() {
   return mergeGeometries(parts);
 }
 
+/** All lamps at once: each is a small flame with soft light around it, and always faces the viewer. In each line: where it is, and how wide it shines. */
+function lights(lamps: number[][], glow: Texture) {
+  const quad = new PlaneGeometry(1, 1),
+    g = new InstancedBufferGeometry();
+  g.index = quad.index;
+  g.setAttribute("position", quad.getAttribute("position"));
+  g.setAttribute("aLamp", new InstancedBufferAttribute(new Float32Array(lamps.flat()), 4));
+  const all = new Mesh(
+    g,
+    new ShaderMaterial({
+      uniforms: { uGlow: { value: glow } },
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      vertexShader: /* glsl */ `attribute vec4 aLamp; varying vec2 vQ; varying float vWide;
+      void main(){ vQ=position.xy; vWide=aLamp.w; vec4 c=modelViewMatrix*vec4(aLamp.xyz,1.); c.xy+=position.xy*aLamp.w; gl_Position=projectionMatrix*c; }`,
+      fragmentShader: /* glsl */ `uniform sampler2D uGlow; varying vec2 vQ; varying float vWide;
+      void main(){ vec4 soft=texture2D(uGlow,vQ+.5); float flame=smoothstep(.22,.12,length(vQ)*vWide);
+        gl_FragColor=vec4(mix(soft.rgb*vec3(.90,.65,.36),vec3(3.,2.,.95),flame),max(soft.a,flame));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    }),
+  );
+  all.frustumCulled = false;
+  all.renderOrder = 6;
+  return all;
+}
+
 /** The walls that make it a harbour: loose stone outside, a flat way on top, a lamp at each end, and what fishermen leave standing. */
 export async function buildQuay(soft: Shared, glow: Texture, breathe: Breathe): Promise<Extra> {
   const next = random(83),
     parts: BufferGeometry[] = [],
-    lit: BufferGeometry[] = [],
+    lamps: number[][] = [],
     group = new Group(),
     v = new Vector3(),
     ahead = new Vector3();
@@ -91,10 +122,7 @@ export async function buildQuay(soft: Shared, glow: Texture, breathe: Breathe): 
       painted(new CylinderGeometry(0.07, 0.1, high, 6).translate(at.x, at.y + high / 2, at.z), DARK),
       painted(new CylinderGeometry(0.02, 0.26, 0.2, 8).translate(at.x, at.y + high + 0.42, at.z), DARK),
     );
-    lit.push(new SphereGeometry(0.17, 8, 6).translate(at.x, at.y + high + 0.18, at.z));
-    const light = halo(glow, 11 * bright, 0.9);
-    light.position.set(at.x, at.y + high + 0.18, at.z);
-    group.add(light);
+    lamps.push([at.x, at.y + high + 0.18, at.z, 11 * bright]);
   };
   for (const wall of walls) {
     const long = wall.getLength(),
@@ -170,7 +198,7 @@ export async function buildQuay(soft: Shared, glow: Texture, breathe: Breathe): 
   await breathe();
   const stone = new Mesh(mergeGeometries(parts), surface(soft, "plain", { vertexColors: true, roughness: 0.9 }, PLAIN));
   stone.receiveShadow = true;
-  group.add(stone, new Mesh(mergeGeometries(lit), new MeshBasicMaterial({ color: new Color(3, 2, 0.95) })));
+  group.add(stone, lights(lamps, glow));
   let much = 0;
   return {
     name: "quay",
