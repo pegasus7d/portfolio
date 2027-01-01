@@ -145,6 +145,11 @@
   outline: var(--ring);
   box-shadow: var(--ring-edge);
 }
+/* On the edge of the name and not outside of it, or it would lie on the date below */
+.vy-port:focus-visible b {
+  outline-offset: -2px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
 @media (max-width: 767px), (min-height: 500px) {
   .vy-port {
     left: calc(var(--tx) * 100%);
