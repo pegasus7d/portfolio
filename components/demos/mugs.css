@@ -8,17 +8,6 @@
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
 }
-.mg-says {
-  min-height: 3rem;
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  color: var(--text-soft);
-  text-wrap: pretty;
-}
-.mg-says b {
-  color: var(--text-primary);
-  font-weight: var(--font-weight-semibold);
-}
 .mg-note {
   visibility: hidden;
   opacity: 0;

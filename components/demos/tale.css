@@ -18,6 +18,8 @@
   --ss-text-strong: var(--text-primary);
   --ss-text-faint: var(--text-quiet);
   --ss-accent: var(--action);
+  --ss-mono:
+    ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* what the device has: our own would cost 29 KB for one terminal */
   --ss-radius-window: var(--radius-box);
   --ss-shadow-window: 0 0 0 1px var(--border), var(--shadow-float);
 }
@@ -32,6 +34,7 @@
 .tale-stage {
   position: relative;
   display: grid;
+  overflow: clip;
 }
 .tale-picture {
   position: relative;
@@ -62,6 +65,20 @@
   height: var(--spacing-12);
   gap: var(--spacing-3);
 }
+.tale-says {
+  min-height: 4.5rem;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+.tale-says[data-short] {
+  min-height: 3rem;
+}
+.tale-app :is(.tale-says, .ss-bubble) b {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
 .tale-keys {
   display: flex;
   flex-wrap: wrap;
@@ -72,6 +89,18 @@
   flex: 1 1 auto;
   justify-content: center;
   padding-inline: var(--spacing-4);
+}
+
+/* The power is gone: what says so, and the button, stay lit */
+.tale :is(.tale-who, .tale-picture, .ss-window__bar, .ss-window__body > :not(.tale-keys, [aria-live])) {
+  transition: filter var(--time-long) ease;
+}
+.tale[data-dark] :is(.tale-who, .tale-picture, .ss-window__bar, .ss-window__body > :not(.tale-keys, [aria-live])) {
+  filter: brightness(0.2);
+}
+.demo.tale[data-dark],
+.tale[data-dark] .tale-app {
+  background: var(--bg);
 }
 
 /* On a phone it is an app of its own: the picture above, the screen below it, from edge to edge */

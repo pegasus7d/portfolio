@@ -45,10 +45,6 @@
   content: "";
   flex: 1;
 }
-.ht-talk b {
-  color: var(--text-primary);
-  font-weight: var(--font-weight-semibold);
-}
 /* What an admin allows. It opens in the talk, where the AI says no */
 .ht-rules {
   display: none;

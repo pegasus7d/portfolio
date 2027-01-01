@@ -30,6 +30,15 @@ function Keys({ keys, busy, press }: Omit<Story<unknown>, "scene">) {
   );
 }
 
+/** What the product says in words. It keeps its room, so nothing below it moves. `short` is for two lines on a phone, and not three. */
+export function Says({ short, children }: { short?: boolean; children: ReactNode }) {
+  return (
+    <p className="tale-says" data-short={short || undefined} aria-live="polite">
+      {children}
+    </p>
+  );
+}
+
 interface Props {
   /** A person and a problem, in one short line */
   who: string;
@@ -37,6 +46,10 @@ interface Props {
   foot: string;
   /** The name of the screen, as it stands in the window */
   title: string;
+  /** A terminal and not an app */
+  terminal?: boolean;
+  /** The light is out. Only the words and the button can still be seen. */
+  dark?: boolean;
   /** Small things at the right end of the window's bar */
   bar?: ReactNode;
   /** The product: what happens on its screen */
@@ -47,16 +60,22 @@ interface Props {
 }
 
 /** The frame of a story: a screen of the product, standing in front of what it is about. */
-export default function Tale({ who, foot, title, bar, children, picture, story }: Props) {
+export default function Tale({ who, foot, title, terminal, dark, bar, children, picture, story }: Props) {
   return (
-    <div className="demo tale">
+    <div className="demo tale" data-dark={dark || undefined}>
       <p className="tale-who">{who}</p>
       <div className="tale-stage">
         <div className="tale-picture">
           {picture}
           <p className="tale-foot">{foot}</p>
         </div>
-        <Window className="tale-app" title={title} toolbar={bar} lights="grey">
+        <Window
+          className="tale-app"
+          title={title}
+          toolbar={bar}
+          chrome={terminal ? "terminal" : "native"}
+          lights="grey"
+        >
           {children}
           <Keys keys={story.keys} busy={story.busy} press={story.press} />
         </Window>

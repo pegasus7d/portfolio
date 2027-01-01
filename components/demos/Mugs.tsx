@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import SmallPicture from "@/components/ui/SmallPicture";
 import Lantern from "./Lantern";
-import Tale from "./Tale";
+import Tale, { Says } from "./Tale";
 import { useStory } from "./useStory";
 import type { Telling } from "./useStory";
 import "./mugs.css";
@@ -175,9 +175,7 @@ export default function Mugs() {
       }
     >
       {asked && <p className="mg-question">Who stopped coming?</p>}
-      <p className="mg-says" aria-live="polite">
-        {says}
-      </p>
+      <Says short>{says}</Says>
       <ul className="mg-list" key={String(found)}>
         {!found &&
           QUIET.map(({ week, cups }) => (
