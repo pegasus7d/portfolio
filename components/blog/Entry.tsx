@@ -3,6 +3,18 @@ import { shortDate } from "@/lib/date";
 import type { PostMeta } from "@/lib/types";
 import "./keeper.css";
 
+/** A word like "Re-architecting" stays in one piece. The browser would break it at its hyphen, and a phone shows half a word. */
+const whole = (title: string) =>
+  title.split(/(\S+-\S+)/).map((part, i) =>
+    i % 2 ? (
+      <span key={part} className="kr-whole">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+
 /** The beginning of a post, as an entry on an empty page of the logbook: date, title, and what it is about. Nothing moves behind it. */
 export default function Entry({ post }: { post: PostMeta }) {
   return (
@@ -18,7 +30,7 @@ export default function Entry({ post }: { post: PostMeta }) {
         />
       </div>
       <time>{shortDate(post.date)}</time>
-      <h1 className="page-title">{post.title}</h1>
+      <h1 className="page-title">{whole(post.title)}</h1>
       <div className="kr-tags">
         {post.tags.map((tag) => (
           <span key={tag}>{tag}</span>

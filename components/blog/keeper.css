@@ -80,6 +80,11 @@
 .kr-entry h1 {
   margin-top: var(--spacing-2);
 }
+/* In one piece where it fits. On a screen that is narrower than the word it may still break. */
+.kr-whole {
+  display: inline-block;
+  max-width: 100%;
+}
 .kr-tags {
   display: flex;
   flex-wrap: wrap;
