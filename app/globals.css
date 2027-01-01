@@ -117,7 +117,6 @@
   --color-*: initial;
   --color-bg: var(--bg);
   --color-panel: var(--panel);
-  --color-surface: var(--surface);
   --color-primary: var(--text-primary);
   --color-muted: var(--text-muted);
   --color-line: var(--line);

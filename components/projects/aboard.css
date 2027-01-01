@@ -99,8 +99,10 @@
 .ab-words > * {
   max-width: 27rem;
 }
+/* A little wider than the text, so a short name stays on one line */
 .ab-words h1 {
   width: fit-content;
+  max-width: 30rem;
   font-size: var(--text-5xl);
   line-height: var(--text-5xl--line-height);
   letter-spacing: var(--text-5xl--letter-spacing);
