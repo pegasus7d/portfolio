@@ -170,20 +170,27 @@ export const oneHomeRules = {
 
   "one-fact": rule(
     {
+      typed: say(
+        '"{{all}}" is a fact that lib/facts.ts already knows as {{name}}.',
+        "The same number stood in up to five files. After a change, one forgotten place tells a recruiter something else.",
+        "Write it as one text: {`${FACTS.{{name}}} integrations`}, with FACTS from @/lib/facts. In two pieces the letters move a little. Is it about something else? Use other words.",
+      ),
       other: say(
         '"{{all}}" says {{said}}, but {{name}} in lib/facts.ts is {{real}}.',
         "The same fact stands on several pages. A recruiter who reads two numbers believes neither.",
         "Find out which one is true and correct the other: here, or in lib/facts.ts. Is it about something else? Use other words.",
       ),
     },
-    // The texts in content/, where nothing can be read from a variable
-    (context) =>
-      context.filename.endsWith(".md")
-        ? texts((node, text) => {
-            for (const { said, real, ...fact } of factsIn(text))
-              if (said !== real) context.report({ node, messageId: "other", data: { said, real, ...fact } });
-          })
-        : {},
+    (context) => {
+      const isText = context.filename.endsWith(".md");
+      // A test says by itself what it expects
+      if (!isText && !/\/(app|components|hooks|lib)\//.test(context.filename)) return {};
+      return texts((node, text) => {
+        for (const { said, real, ...fact } of factsIn(text))
+          if (isText ? said !== real : said === real)
+            context.report({ node, messageId: isText ? "other" : "typed", data: { said, real, ...fact } });
+      });
+    },
   ),
 };
 

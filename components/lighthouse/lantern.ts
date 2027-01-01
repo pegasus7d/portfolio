@@ -2,12 +2,14 @@ import { holds } from "@/lib/invariant";
 import { report } from "@/lib/report";
 import { runScene } from "@/lib/scene";
 import { wantsCalm } from "@/lib/motion";
+import { TOUCH } from "@/lib/screens";
 import { nearer } from "@/lib/smooth";
 import { TALL, along, shown } from "@/components/play/chart";
 import { plotCourse } from "@/components/world/course";
 import { lightBoxes } from "@/components/world/boxes";
 import { orders, told } from "@/components/world/orders";
 import type { WorldMode } from "@/components/world/orders";
+import { ISLAND } from "./tower";
 import type { World } from "./world/world";
 
 /** Sent on the scene's parent when the visitor's light opens a star. `detail` is which one. */
@@ -31,13 +33,12 @@ function within(el: HTMLElement, section: HTMLElement) {
 
 /** How long the page has to be quiet before the picture comes to rest */
 const QUIET = 6;
-/** The island on the chart: 64 metres wide, and this share of the chart (see .vy-landing in voyage.css) */
-const ISLAND = 64,
-  SHARE = { wide: 0.15, tall: 0.22 };
+/** How much of the chart the island takes (see .vy-landing in voyage.css) */
+const SHARE = { wide: 0.15, tall: 0.22 };
 
 /** Everything that moves each frame in the one world behind the home page: the camera, the boat, the stars' places, and the steered light */
 export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMode: (mode: WorldMode) => void) {
-  const phone = window.matchMedia("(pointer: coarse)").matches;
+  const phone = window.matchMedia(TOUCH).matches;
   // on purpose: written on only after a visitor has moved the light, long after React has it
   const stage = document.querySelector<HTMLElement>("[data-opening]");
   holds(stage, "The world has no opening: Hero.tsx needs an element with data-opening around its words and stars");

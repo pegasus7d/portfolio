@@ -23,3 +23,6 @@ export const SCREENS = {
   roomy: "(max-width: 767px), (min-height: 500px)",
   tallTablet: "(min-width: 768px) and (min-height: 500px)",
 };
+
+/** Used with a finger, whatever its size. By itself, because every page needs it and none of the sizes. */
+export const TOUCH = "(pointer: coarse)";

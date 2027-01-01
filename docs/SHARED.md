@@ -74,6 +74,7 @@ words are the comment above each function. Something shared that is missing here
 | `report` | Sends one line about a problem to our own server log (app/api/problem). | `lib/report.ts` |
 | `runScene` | Runs a 3D scene: loads it shortly before it is needed, draws only while it is on screen, lowers its own sharpness to stay smooth, and gives up politely. | `lib/scene.ts` |
 | `SCREENS` | The screens this site knows, each with one name. | `lib/screens.ts` |
+| `TOUCH` | Used with a finger, whatever its size. | `lib/screens.ts` |
 | `scrollPageTo` | Goes to a height of the page, in pixels from its top | `lib/scroll.ts` |
 | `scrollPageBy` | Goes this many pixels further down, or up when it is less than 0 | `lib/scroll.ts` |
 | `scrollToPart` | Brings the beginning of a part to the top, just below the menu | `lib/scroll.ts` |

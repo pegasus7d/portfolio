@@ -151,6 +151,8 @@ const CASES = [
   ["one-paint", "b35f1ea", "components/harbour/ship.ts", "One mast, three colours to change", "added", "today"],
   ["one-paint", "b35f1ea", "app/opengraph-image.tsx", "The words of the page, copied", "added", "today"],
   ["one-address", "ded30c0", "app/layout.tsx", "My name, five times", "added", "today"],
+  ["one-fact", "ded30c0", "lib/jobs.ts", "Fourteen numbers in the work history", "added", "today"],
+  ["one-fact", "d9e3139", "components/sections/Hero.tsx", "And two on the first screen", "added", "today"],
   ["one-name", "ded30c0", "app/globals.css", "Fonts that were never used", "added", "today"],
   ["important-reason", "fd8917a", "components/stageshow/posts.css", "Three that did nothing", "added", "today"],
   ["one-name", "fd8917a", "components/resume/chest.css", "The size of the chest, typed three times", "added", "today"],
@@ -207,6 +209,13 @@ const SMALL = [
     6,
     '27 built-in integrations, and 719 commits for 11 enterprise customers\n\n- { label: "Finding a user", before: 200, after: 55, from: "210 ms", to: "50 ms" }\n\nIdle 30% less, builds take 10 minutes instead of 32',
     '28 built-in integrations, 2 connections\n\n- { label: "Time", before: 100, after: 65, from: "100%", to: "65%" }\n\nIt went from 9 to 5 ms',
+  ],
+  [
+    "one-fact",
+    "components/check.tsx",
+    3,
+    "const a = ['28 integrations', `for 10 customers`]; const b = <p>104 tests</p>;",
+    "const a = [`${FACTS.integrations} integrations`, '28 moved', '12 customers', '28 px'];",
   ],
   [
     "one-address",
