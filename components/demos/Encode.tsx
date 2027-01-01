@@ -105,7 +105,7 @@ export default function Encode() {
           Rush hour
         </button>
       </div>
-      <p className="demo-foot">A small simulation. In the real pipeline, scaling cut idle time by {FACTS.idleLess}%.</p>
+      <p className="demo-foot">{`A small simulation. In the real pipeline, scaling cut idle time by ${FACTS.idleLess}%.`}</p>
     </div>
   );
 }
