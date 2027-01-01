@@ -62,6 +62,8 @@ const CASES = [
   ["busy-button", "ded30c0", "components/demos/ClaudeSkills.tsx", "The keyboard fell off the button", "added", "today"],
   ["busy-button", "ded30c0", "components/demos/Compile.tsx", "So it did here", "added", "today"],
   ["busy-button", "ded30c0", "components/demos/Judge.tsx", "And here", "added", "today"],
+  ["one-fold", "ded30c0", "components/play/Voyage.tsx", "A bare fold with a look of its own", "added", "today"],
+  ["one-fold", "ded30c0", "components/harbour/SkillHarbour.tsx", "The golden fold, built by hand", "added", "today"],
   [
     "scene-keeps-up",
     "283af3d",
@@ -566,6 +568,13 @@ const SMALL = [
     "const a = <Choices className='a' label='Pick one' names={NAMES} at={at} onPick={setAt} />; const b = <button aria-pressed={on} />; const c = all.map((x) => <button key={x} aria-pressed={!off.includes(x)} />); const d = <button role='switch' aria-checked={on} />;\n// own look: a ship on the water\nconst e = <button aria-pressed={ship === 'a'} />;",
   ],
   // even.mjs
+  [
+    "one-fold",
+    "fold.tsx",
+    2,
+    "const a = <details><summary>More</summary></details>; const b = <details className='fold' open />;",
+    "const a = <Fold look='gold' title='More'>{words}</Fold>; const b = <summary />;",
+  ],
   [
     "busy-button",
     "busy.tsx",

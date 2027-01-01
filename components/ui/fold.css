@@ -1,4 +1,4 @@
-/* What is folded away until somebody asks for it: <details className="fold">, with a golden line around its button */
+/* The looks of <Fold>. Gold: a golden line around what you press */
 .fold > summary {
   display: flex;
   align-items: center;
@@ -29,4 +29,14 @@
 :where(.fold) > summary:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Words: only a blue line, for a longer version of what stands above it */
+.fold-words > summary {
+  width: fit-content;
+  padding: var(--spacing-2) 0;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--link);
+  cursor: pointer;
 }

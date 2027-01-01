@@ -26,4 +26,20 @@ export const evenRules = {
       };
     },
   ),
+
+  "one-fold": rule(
+    {
+      own: say(
+        "This is a <details> of its own.",
+        "There were seven on 1 Jan 2027 with four different looks, and two of those looks were the same one written twice.",
+        'Use <Fold look="gold" title="…"> from @/components/ui/Fold, or look="words" for a longer version of what stands above it. Does a box around it give it a look? Then look="own", with a class in the style file of that box.',
+      ),
+    },
+    (context) => ({
+      JSXOpeningElement(node) {
+        if (node.name.name === "details" && !isFile(context, "components/ui/Fold.tsx"))
+          context.report({ node, messageId: "own" });
+      },
+    }),
+  ),
 };

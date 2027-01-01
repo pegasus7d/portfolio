@@ -165,6 +165,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | Only `lib/scroll.ts` scrolls the page | `one-scroller` |
 | One row for choosing one of several: `<Choices>` | `one-choice-row` |
 | A busy button keeps the keyboard: `<BusyButton>` | `busy-button` |
+| One part for what is folded away: `<Fold>` | `one-fold` |
 | Links to a section are `/#about`; no long dashes, no "Click", no old names in the words | `section-links`, `house-words`, `links.e2e.ts` |
 | One form for all files, and nothing kept out of it | `bun run format:check`, the commit hook, `bun run honest` |
 | Nothing unused, nothing twice, no name in a text that leads nowhere | `bun run dead`, `bun run twice` |
@@ -277,7 +278,7 @@ a check for less motion, "is it on screen yet": it is probably there. `bun run t
 places, and the shared one to use if there is one.
 
 - New or changed in `lib/`, `hooks/` or `components/ui/`? Write one sentence above it, then run `bun run twice --write` and commit the list.
-- One way for each job: a row where one is chosen is `<Choices>`, a line that fills up is `<Track>`, a fold is `<details className="fold">` with `components/ui/fold.css`.
+- One way for each job: a row where one is chosen is `<Choices>`, a line that fills up is `<Track>`, what is folded away is `<Fold>`.
   Scrolling is in `lib/scroll.ts`, and "one step nearer to the goal" or "between 0 and 1" in `lib/smooth.ts`.
 - After a merge conflict in `docs/SHARED.md`, do not repair it by hand: run the same command.
 - Two that are alike by chance, or on purpose? Add both to `scripts/twice/known.mjs`, with the reason.

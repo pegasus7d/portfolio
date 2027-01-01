@@ -10,6 +10,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { wantsCalm } from "@/lib/motion";
 import { share } from "@/lib/smooth";
 import { onTrip } from "@/components/journey/trip";
+import Fold from "@/components/ui/Fold";
 import Safe from "@/components/ui/Safe";
 import type { Job } from "@/lib/jobs";
 import { tell } from "@/components/world/orders";
@@ -328,14 +329,13 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
               <Safe>
                 <JobDemo id={job.id} auto={inView && i === at} />
               </Safe>
-              <details>
-                <summary>{Math.min(4, job.highlights.length)} things I did there</summary>
+              <Fold look="words" title={`${Math.min(4, job.highlights.length)} things I did there`}>
                 <ul>
                   {job.highlights.slice(0, 4).map((h) => (
                     <li key={h}>{h}</li>
                   ))}
                 </ul>
-              </details>
+              </Fold>
             </div>
           </article>
         ))}

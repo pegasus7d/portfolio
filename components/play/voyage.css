@@ -407,12 +407,6 @@
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
 }
-.vy-jobs summary {
-  width: fit-content;
-  padding: var(--spacing-2) 0;
-  color: var(--link);
-  cursor: pointer;
-}
 .vy-jobs ul {
   display: grid;
   gap: var(--spacing-2);
