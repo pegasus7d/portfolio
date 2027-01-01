@@ -1,3 +1,4 @@
+// needs the browser: on the server the two are not kept apart, and every project page grew by 44 KB of GSAP (tried on 1 Jan 2027)
 "use client";
 
 import dynamic from "next/dynamic";

@@ -1,3 +1,4 @@
+// needs the browser: it hands the demos to Guided as functions, and a function cannot travel from the server
 "use client";
 
 import dynamic from "next/dynamic";

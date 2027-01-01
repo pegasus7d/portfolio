@@ -1,5 +1,3 @@
-"use client";
-
 import { Bubble, Receipt, Stamp, Thread } from "@/components/stageshow/kit/messages";
 import { Phone } from "@/components/stageshow/kit/phone";
 import "./more.css";

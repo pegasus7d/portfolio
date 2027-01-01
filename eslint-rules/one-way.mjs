@@ -10,6 +10,9 @@ const severalCanBeOn = (n) => (n?.type === "UnaryExpression" ? severalCanBeOn(n.
 /** Libraries that move things, other than gsap */
 const MOVERS = /^(framer-motion|motion|motion-dom|motion-v|popmotion|animejs|velocity-animate|react-motion|react-move|react-transition-group|@react-spring\/.+|react-spring|@formkit\/auto-animate|lottie-.+|@lottiefiles\/.+)(\/|$)/;
 
+/** What only a browser has */
+const BROWSER = new Set(["window", "document", "navigator", "location", "history", "localStorage", "sessionStorage", "matchMedia", "requestAnimationFrame", "IntersectionObserver", "ResizeObserver", "addEventListener"]);
+
 export const oneWayRules = {
   "one-choice-row": rule({
     row: say("This is a row of its own in which one button is chosen.", "There were eight of them on 1 Jan 2027, each with its own copy of the same 48 px, round corners and gold, and small differences that nobody had chosen.", "Use <Choices label=\"…\" className=\"…\" names={…} at={…} onPick={…} /> from @/components/ui/Choices. Does it have to look like something else, such as a ship or a port? Say why above it: // own look: and the reason."),
@@ -47,5 +50,22 @@ export const oneWayRules = {
   }, (context) => {
     const look = ({ source }) => { const name = source?.value; if (typeof name === "string" && MOVERS.test(name)) context.report({ node: source, messageId: "second", data: { name } }); };
     return { ImportDeclaration: look, ExportNamedDeclaration: look, ExportAllDeclaration: look, ImportExpression: look };
+  }),
+
+  "client-needs-browser": rule({
+    plain: say("This file says \"use client\", but nothing in it needs the browser.", "That line sends the file to every visitor, with all it imports, although the server could have done the work.", "Remove the line \"use client\", build, and look at the size of the page: a part that loads later can come along at once without it. A part that is only used inside a client part never needs it. Is it needed for another reason, such as a function that is handed to a client part? Say so above it: // needs the browser: and the reason."),
+  }, (context) => {
+    const line = context.sourceCode.ast.body.find((n) => n.directive === "use client");
+    // Next.js wants it in these two, whatever is in them
+    if (!line || /\/app\/(.+\/)?(global-)?error\.tsx$/.test(context.filename)) return {};
+    let needs = excused(context, line, "needs the browser");
+    const yes = () => { needs = true; };
+    return {
+      // A hook, an event, a part that keeps its own state, or one that the server must leave out
+      "CallExpression[callee.name=/^use[A-Z]/]": yes, "CallExpression[callee.property.name=/^use[A-Z]/]": yes, "JSXAttribute[name.name=/^on[A-Z]/]": yes,
+      "ClassDeclaration[superClass]": yes, "Property[key.name='ssr'][value.value=false]": yes,
+      Identifier(node) { if (BROWSER.has(node.name) && !(node.parent.type === "MemberExpression" && node.parent.property === node && !node.parent.computed) && !(node.parent.type === "Property" && node.parent.key === node)) yes(); },
+      "Program:exit"() { if (!needs) context.report({ node: line, messageId: "plain" }); },
+    };
   }),
 };

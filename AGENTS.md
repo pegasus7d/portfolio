@@ -146,6 +146,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | Styles are imported where they are used, and only cheap things are animated | `own-styles`, `cheap-motion` |
 | One set of names for colours, text, corners, space, times and widths | `shared-colour`, `type-scale`, `corner-scale`, `shared-step`, `real-variable`, `screen-widths` |
 | Imports in one order and one way, events with a name | `import-order`, `named-events` |
+| "use client" only where something needs the browser | `client-needs-browser` |
 | One library for movement: GSAP, with CSS and `lib/spring.ts` beside it | `one-motion-library` |
 | Only `lib/scroll.ts` scrolls the page | `one-scroller` |
 | One row for choosing one of several: `<Choices>` | `one-choice-row` |
