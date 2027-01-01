@@ -146,7 +146,7 @@ function Years({ auto }: DemoProps) {
   );
 }
 
-const CIMBA = ["Faster", "Moved, without a break"];
+const CIMBA = ["Faster", "Never off"];
 /** Two things at Cimba.ai, one at a time */
 function Searches({ auto }: DemoProps) {
   const [at, setAt] = useState(0);

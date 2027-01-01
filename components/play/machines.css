@@ -30,9 +30,6 @@
   line-height: var(--text-xs--line-height);
   font-style: normal;
   color: var(--text-quiet);
-  transition:
-    background-color var(--time-normal) ease,
-    color var(--time-normal) ease;
 }
 .mc i[data-state="work"] {
   background: var(--good-wash);

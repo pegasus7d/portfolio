@@ -57,8 +57,8 @@
         - text: Two things that got better for everyone who searches
         - group "What to see":
           - button "Faster" [pressed]
-          - button "Moved, without a break"
-        - paragraph: Look someone up. It runs 20 times slower, or nobody could see it.
+          - button "Never off"
+        - paragraph: Look someone up. Slowed down 20 times, so it can be seen.
         - group "Look someone up":
           - button "Asha" [pressed]
           - button "Leo"
