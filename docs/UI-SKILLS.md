@@ -196,6 +196,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 1 Jan 2027 | Speed, second block: GSAP is no longer in the first load of any page, 43 KB less code. The opening and the entrances move on the same curves as before, compared frame by frame | `gsap-scrolltrigger` | `lib/soften.ts`, `lib/entrance.ts`, `components/lighthouse/flight.ts` |
 | 1 Jan 2027 | The lighthouse is sharp on a phone: 2 points for each point of the page instead of 1.25. The world measures what the phone can carry before anyone sees it, gets softer when pictures come late and sharp again when there is room, with three tries at most | `agentation-self-driving` | `lib/sharpness.ts`, `lib/scene.ts`, `components/lighthouse/lantern.ts` |
 | 1 Jan 2027 | A suggestion for upright screens only, the owner decides: the first words leave before the lamp is there, results stay until the camera moves on, more light on rock and grass, and the third shot looks down from the other side, so the cottage is not under the words | `agentation-self-driving` | `components/lighthouse/results.ts`, `components/lighthouse/world/world.ts` |
+| 1 Jan 2027 | The words of a star in the sky stay whole on a phone. They find a place inside the screen, above the guide bar, and off the tower where there is room | `agentation-self-driving` | `components/lighthouse/starwords.ts`, `components/play/highlights.css` |
 
 ## The design rules
 
