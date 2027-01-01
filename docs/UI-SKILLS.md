@@ -82,6 +82,7 @@ Visitors never see that button.
 - Real facts only, from the resume and repos. No invented numbers.
 
 ## Change log
+| 1 Jan 2027 | A busy button keeps the keyboard, everywhere. In three demos it fell off the button that was pressed, and the reader had to start at the top of the page. The yes and no of the plan demo keep it too. Nothing looks different | None | `components/ui/BusyButton.tsx`, `components/demos/`, `eslint-rules/even.mjs` |
 
 History only. To make a change you need the rules below, not this table.
 

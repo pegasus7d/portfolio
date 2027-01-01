@@ -91,6 +91,7 @@
    "@typescript-eslint/triple-slash-reference": "",
    "@typescript-eslint/use-unknown-in-catch-callback-variable": "",
    "eqeqeq": "[\"smart\"]",
+   "house/busy-button": "",
    "house/client-needs-browser": "",
    "house/declarative-dom": "",
    "house/disable-reason": "",
@@ -275,6 +276,7 @@
    "@typescript-eslint/triple-slash-reference": "",
    "@typescript-eslint/use-unknown-in-catch-callback-variable": "",
    "eqeqeq": "[\"smart\"]",
+   "house/busy-button": "",
    "house/client-needs-browser": "",
    "house/declarative-dom": "",
    "house/disable-reason": "",
@@ -447,7 +449,7 @@
  },
  "mayNotFall": {
   "coverage, in percent": 100,
-  "mistakes on purpose": 77
+  "mistakes on purpose": 78
  },
  "mayNotRise": {
   "home page, in KB": 346,

@@ -240,10 +240,17 @@ export const MISTAKES = [
   },
   {
     name: "a busy button loses the keyboard",
-    file: "components/graph/SystemFlow.tsx",
-    from: 'aria-disabled={playing === "twist"}',
-    to: 'disabled={playing === "twist"}',
+    file: "components/ui/BusyButton.tsx",
+    from: "aria-disabled={busy || undefined}",
+    to: "disabled={busy}",
     test: "the keyboard stays on a button that is busy",
+  },
+  {
+    name: "a press on a busy button counts",
+    file: "components/ui/BusyButton.tsx",
+    from: "onClick={busy ? undefined : onClick}",
+    to: "onClick={onClick}",
+    test: "the keyboard stays on its button while a skill runs, and a second press does nothing",
   },
   {
     name: "Back leaves the page while the resume is open",

@@ -9,6 +9,7 @@ words are the comment above each function. Something shared that is missing here
 | --- | --- | --- |
 | `GithubIcon` | The GitHub logo, in the colour of the words around it | `components/icons.tsx` |
 | `LinkedinIcon` | The LinkedIn logo, in the colour of the words around it | `components/icons.tsx` |
+| `BusyButton` | A button that can be busy. | `components/ui/BusyButton.tsx` |
 | `Choices` | A row of buttons where one is chosen. | `components/ui/Choices.tsx` |
 | `PageError` | For app/error.tsx and app/global-error.tsx, which Next.js sends with every page. | `components/ui/Safe.tsx` |
 | `Safe` | Keeps a broken part from taking the page with it. | `components/ui/Safe.tsx` |

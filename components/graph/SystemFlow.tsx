@@ -7,6 +7,7 @@ import SmallPicture from "@/components/ui/SmallPicture";
 import { itemAt } from "@/lib/list";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { orders, tell } from "@/components/world/orders";
+import BusyButton from "@/components/ui/BusyButton";
 import Choices from "@/components/ui/Choices";
 import Lit from "@/components/world/Lit";
 import { useWhileInView } from "@/hooks/useInView";
@@ -62,10 +63,6 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
       else next(i);
     };
     next(0);
-  };
-  /** A button that plays does nothing until it is done. It is not really switched off: the browser would take the keyboard away from it. */
-  const press = (kind: "run" | "twist") => {
-    if (playing !== kind) play(which, kind);
   };
   const pick = (n: number) => {
     setWhich(n);
@@ -174,18 +171,17 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
           <span key={beat?.say}>{beat?.say ?? "Send something through, and follow the light."}</span>
         </p>
         <div className="fl-do">
-          <button type="button" className="btn-primary" aria-disabled={playing === "run"} onClick={() => press("run")}>
+          <BusyButton className="btn-primary" busy={playing === "run"} onClick={() => play(which, "run")}>
             {system.send}
-          </button>
-          <button
-            type="button"
+          </BusyButton>
+          <BusyButton
             className="fl-twist"
             data-next={(!playing && beat !== null && system.run.includes(beat)) || undefined}
-            aria-disabled={playing === "twist"}
-            onClick={() => press("twist")}
+            busy={playing === "twist"}
+            onClick={() => play(which, "twist")}
           >
             {system.twist.ask}
-          </button>
+          </BusyButton>
           <Link className="on-sea" href={`/projects/${system.slug}`}>
             How I built it <span aria-hidden="true">&rarr;</span>
           </Link>

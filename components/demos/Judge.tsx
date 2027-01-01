@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import BusyButton from "@/components/ui/BusyButton";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { useTimer } from "@/hooks/useTimer";
@@ -51,7 +52,6 @@ export default function Judge() {
   const now = itemAt(ROUNDS, round);
 
   const choose = (v: Verdict) => {
-    if (mark) return;
     setMark(v);
     if (v === now.verdict) setScore(score + 1);
   };
@@ -106,17 +106,16 @@ export default function Judge() {
           <div className="jd-marks" role="group" aria-label="Your verdict">
             {(["pass", "warn", "fail"] as const).map((v) => (
               // own look: a green, a yellow and a red mark
-              <button
+              <BusyButton
                 key={v}
-                type="button"
                 data-v={v}
                 aria-pressed={mark === v}
                 data-right={(mark !== null && now.verdict === v) || undefined}
-                aria-disabled={mark ? true : undefined}
+                busy={mark !== null}
                 onClick={() => choose(v)}
               >
                 {v === "pass" ? "Right" : v === "warn" ? "Mostly right" : "Wrong"}
-              </button>
+              </BusyButton>
             ))}
           </div>
           <div className="jd-why" aria-live="polite" data-on={mark ? true : undefined}>
@@ -177,17 +176,12 @@ export default function Judge() {
             ))}
           </dl>
           <div className="jd-end" data-on={done >= BATCH || undefined}>
-            <button
-              type="button"
-              className="btn-primary"
-              disabled={done < BATCH || rerun}
-              onClick={() => setRerun(true)}
-            >
+            <BusyButton className="btn-primary" busy={done < BATCH || rerun} onClick={() => setRerun(true)}>
               {rerun ? "Both passed this time" : "Run only the failed ones"}
-            </button>
-            <button type="button" className="btn-secondary" disabled={done < BATCH} onClick={again}>
+            </BusyButton>
+            <BusyButton className="btn-secondary" busy={done < BATCH} onClick={again}>
               Start again
-            </button>
+            </BusyButton>
           </div>
         </div>
       )}

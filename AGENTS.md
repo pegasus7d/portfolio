@@ -90,7 +90,7 @@ page has to be complete without it. A weak device gets that mark before the firs
 asks in CSS, `body:has(.world[data-world="flat"])`, and never `useWorldMode()`. Everything after the map loads later, in `world/night.ts`: keep it out of `world/world.ts`.
 
 **For everyone.** The words of a page come with the page: no `loading.tsx` and no `next/dynamic` around words, or someone without scripts sees
-nothing. A button that is busy gets `aria-disabled`, not `disabled`, because the browser takes the keyboard away from a disabled one. What turns by
+nothing. A button that is busy is `<BusyButton busy={…}>`, never `disabled`: the browser takes the keyboard away from a disabled one. What turns by
 itself stops when the keyboard goes inside. There is one resume, `components/resume/Resume.tsx`; a link only asks for it with `tell()`.
 The place of the reader is kept with the address in `components/journey/follow.ts`, so Back returns to it.
 
@@ -164,6 +164,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | One library for movement: GSAP, with CSS and `lib/spring.ts` beside it | `one-motion-library` |
 | Only `lib/scroll.ts` scrolls the page | `one-scroller` |
 | One row for choosing one of several: `<Choices>` | `one-choice-row` |
+| A busy button keeps the keyboard: `<BusyButton>` | `busy-button` |
 | Links to a section are `/#about`; no long dashes, no "Click", no old names in the words | `section-links`, `house-words`, `links.e2e.ts` |
 | One form for all files, and nothing kept out of it | `bun run format:check`, the commit hook, `bun run honest` |
 | Nothing unused, nothing twice, no name in a text that leads nowhere | `bun run dead`, `bun run twice` |

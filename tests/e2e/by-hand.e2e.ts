@@ -107,6 +107,55 @@ test("a plan only runs after a yes, also from the keyboard", async ({ page }) =>
   await said("Done. Steps that didn't depend on each other ran at the same time.");
 });
 
+/** Buttons that turn busy under the finger: what is pressed on the way there, the button itself, and what it says then */
+const BUSY = [
+  { what: "a plan is written", path: "/projects/intentflow", first: [], press: "Compile", then: "Compiling…" },
+  { what: "a skill runs", path: "/projects/cimba", which: 1, first: [], press: "Run it", then: "Run again" },
+  {
+    what: "the failed tests ran again",
+    path: "/projects/ask-cimba-tests",
+    first: ["Right", "Next answer", "Wrong", "Next answer", "Wrong", "Run the full suite"],
+    press: "Run only the failed ones",
+    then: "Both passed this time",
+  },
+];
+for (const { what, path, which = 0, first, press: name, then } of BUSY)
+  test(`the keyboard stays on its button while ${what}, and a second press does nothing`, async ({ page }) => {
+    await page.clock.install({ time: 0 });
+    await page.goto(path);
+    const demo = demoOn(page, which),
+      button = (says: string) => demo.getByRole("button", { name: says, exact: true });
+    await bringUp(demo);
+    await page.clock.pauseAt(60_000);
+    for (const step of first) await button(step).click();
+    await page.clock.runFor(3000);
+    await button(name).press("Enter");
+    await page.clock.runFor(700);
+    await expect(button(then)).toBeDisabled();
+    await expect(button(then), "Use <BusyButton>: the browser takes the keyboard from a disabled one").toBeFocused();
+    const before = await demo.innerHTML();
+    await page.keyboard.press("Enter");
+    expect(await demo.innerHTML(), "A press on a busy button should change nothing").toBe(before);
+  });
+
+test("the yes to a plan keeps the keyboard, and so does the no", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/projects/intentflow");
+  const demo = demoOn(page),
+    button = (says: string | RegExp) => demo.getByRole("button", { name: says });
+  await button("Compile").press("Enter");
+  await page.clock.runFor(2500);
+  await button("Run it").press("Enter");
+  await expect(button("Running…")).toBeFocused();
+  await page.clock.runFor(3500);
+  await expect(button("Compile again")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.clock.runFor(2500);
+  await button("Stop").press("Enter");
+  // The button for no is gone now, so the demo itself has the keyboard
+  await expect(demo.getByRole("group", { name: "Turn a sentence into a plan" })).toBeFocused();
+});
+
 test("nothing is sent before the visitor says so, and a cleared board is empty", async ({ page }) => {
   await page.clock.install();
   await page.goto("/projects/command-center");

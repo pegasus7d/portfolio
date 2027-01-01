@@ -84,6 +84,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
         data-place={place || undefined}
         data-low={place > 3 || undefined}
         aria-pressed={ship?.slug === s.slug}
+        // off for now: a ship without a match is not at sea. Only the roles and skills change that, never this button
         disabled={!place}
         style={{ order: s.rank }}
         onClick={() => setAsked(s.slug)}

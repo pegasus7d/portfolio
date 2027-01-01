@@ -14,6 +14,7 @@ import { format, resolveConfig } from "prettier";
 import ts from "typescript";
 import tseslint from "typescript-eslint";
 import { cssRules, plainText, pluginRules, rules } from "./index.mjs";
+import { evenRules } from "./even.mjs";
 import { oneWayRules } from "./one-way.mjs";
 import { partRules } from "./parts.mjs";
 import { testRules } from "./tests.mjs";
@@ -23,6 +24,7 @@ const code = {
   ...pluginRules(nextVitals.find((c) => c.plugins?.["jsx-a11y"]).plugins["jsx-a11y"]),
   ...partRules,
   ...oneWayRules,
+  ...evenRules,
   ...testRules,
 };
 
@@ -53,6 +55,10 @@ const CASES = [
   ["shared-effect", "c450df9", "components/layout/PageBar.tsx", "Its own scroll listener"],
   ["scene-cleanup", "d83a3b9", "components/harbour/harbour.ts", "Textures and shadows never given back"],
   ["shared-colour", "d83a3b9", "components/journey/ChapterTitle.tsx", "Gold typed by hand"],
+  // even.mjs
+  ["busy-button", "ded30c0", "components/demos/ClaudeSkills.tsx", "The keyboard fell off the button", "added", "today"],
+  ["busy-button", "ded30c0", "components/demos/Compile.tsx", "So it did here", "added", "today"],
+  ["busy-button", "ded30c0", "components/demos/Judge.tsx", "And here", "added", "today"],
   [
     "scene-keeps-up",
     "283af3d",
@@ -541,6 +547,14 @@ const SMALL = [
     6,
     "const a = list.map((x, i) => <button key={x} type='button' aria-pressed={i === at} />); const b = <p><button aria-pressed={!on} /><button aria-pressed={on} /></p>; const c = all.map((x) => <button key={x.id} aria-pressed={x.on && ready} />); const d = <i role='tab' />; const e = <button aria-pressed={at === 'now'} />;",
     "const a = <Choices className='a' label='Pick one' names={NAMES} at={at} onPick={setAt} />; const b = <button aria-pressed={on} />; const c = all.map((x) => <button key={x} aria-pressed={!off.includes(x)} />); const d = <button role='switch' aria-checked={on} />;\n// own look: a ship on the water\nconst e = <button aria-pressed={ship === 'a'} />;",
+  ],
+  // even.mjs
+  [
+    "busy-button",
+    "busy.tsx",
+    3,
+    "const a = <button type='button' disabled={load > 0} onClick={go} />; const b = <button type='button' aria-disabled={on} onClick={go} />;\n// off for now: yes\nconst c = <button type='button' disabled />;",
+    "const a = <BusyButton busy={load > 0} onClick={go} />; const b = <button type='button' onClick={go} />; const d = <input disabled />;\nconst c = (\n  <button\n    type='button'\n    // off for now: a ship without a match is not at sea\n    disabled={!place}\n    onClick={go}\n  />\n);",
   ],
 ];
 
