@@ -71,8 +71,8 @@ export function logbook(on, { thing, varied, chance }, { ribbon = true } = {}) {
   for (let k = 0; k < 15; k++) {
     const z = -PAGE.high / 2 + 0.05 + k * 0.0205;
     draw(
-      Array.from({ length: 18 }, (_, i) => -0.018 - (i / 17) * (PAGE.wide - 0.03)).map((x) =>
-        V(x, top(x, -1) - 0.0003, z + 0.0035),
+      Array.from({ length: 120 }, (_, i) => -0.018 - (i / 119) * (PAGE.wide - 0.03)).map((x) =>
+        V(x, top(x, -1) - 0.0001, z + 0.0035),
       ),
       0.00022,
       [0.2, 0.14, 0.1],

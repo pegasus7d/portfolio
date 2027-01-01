@@ -1,4 +1,5 @@
 - main:
+  - img "The keeper's desk in the lighthouse at night. An oil lamp lights an open logbook, and behind the wet window lie the sea and the lights of the harbour."
   - heading "Blog" [level=1]
   - paragraph: Two short reads, each with something to try.
   - 'link "Building IntentFlow: Why I Chose a Compiler Model Over Agent Loops Most AI agents make it up as they go. Mine writes a plan first, you approve it, and it runs the same steps each time. Read and try it"':
