@@ -13,7 +13,7 @@ export const MOST_LAMPS = 72,
 const READ = /* glsl */ `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 uniform sampler2D uTree, uShapes, uSkins, uFrames, uShore, uMarks;
-uniform vec3 uEye, uMoon; uniform mat3 uTurn; uniform vec2 uSize, uShift; uniform float uLens, uFocus, uOpen, uSkyLight, uGlow, uBeam, uMist;
+uniform vec3 uEye, uMoon; uniform mat3 uTurn; uniform vec2 uSize, uShift; uniform float uLens, uFocus, uOpen, uSkyLight, uGlow, uBeam, uMist, uFog;
 uniform int uRound, uLamps; uniform vec4 uLampAt[${MOST_LAMPS}]; uniform vec3 uLampIs[${MOST_LAMPS}];
 #define cameraPosition uEye
 layout(location=0) out vec4 oLight; layout(location=1) out vec4 oSkin; layout(location=2) out vec4 oShape;
@@ -55,7 +55,10 @@ const AIR = /* glsl */ `
 /** The night sky of the live world, with finer clouds and quieter stars */
 /** The colour of the air itself: deeper and bluer than on the home page, where words need it quieter */
 vec3 air(vec3 d){ return skyBase(vec3(d.x,max(d.y,.004),d.z))*vec3(1.05,1.45,1.9); }
+/** Thick fog before dawn: grey blue low over the water, darker above */
+vec3 foggy(vec3 d){ return mix(vec3(.034,.078,.138),vec3(.010,.026,.052),pow(clamp(d.y*1.7,0.,1.),.6)); }
 vec3 heaven(vec3 d, bool seen){
+  if(uFog>0.) return foggy(d);
   vec3 c=air(d);
   if(d.y<=0.) return c;
   vec2 q=d.xz/(d.y+.16); vec2 bend=vec2(fbm2(q*.8+3.),fbm2(q*.8+17.)); float n=fbm2(q*1.3+bend*1.9)*.72+fbm2(q*4.6+bend*3.)*.28;
@@ -76,16 +79,18 @@ vec3 glowing(vec3 ro, vec3 rd, float far){
   vec3 sum=vec3(0.);
   for(int i=0;i<uLamps;i++){ vec3 w=uLampAt[i].xyz-ro; float m=dot(w,rd), gap=sqrt(max(dot(w,w)-m*m,1e-5)+uLampAt[i].w*uLampAt[i].w); sum+=uLampIs[i]*(atan((far-m)/gap)-atan(-m/gap))/gap; }
   sum*=uGlow;
-  vec3 w=uLamp-ro; float m=dot(w,rd), gap=sqrt(max(dot(w,w)-m*m,1.5)); sum+=uWarm*uBeam*.0011*(atan((far-m)/gap)-atan(-m/gap))/gap;
+  vec3 w=uLamp-ro; float m=dot(w,rd), gap=sqrt(max(dot(w,w)-m*m,1.5)+uFog*800.); sum+=uWarm*uBeam*.0011*(atan((far-m)/gap)-atan(-m/gap))/gap;
+  // Fog makes a soft ball of light out of the lamp, where the two beams begin
+  if(uFog>0.&&m<far+60.) sum+=uWarm*uBeam*.00042*exp(-max(dot(w,w)-m*m,0.)/22.);
   // The two beams: one random place on the way through each, most often where the eye passes closest to its middle
   for(int k=0;k<2;k++){ vec3 way=k==0?uBeamA:uBeamB; float c=dot(rd,way), d1=dot(rd,w), d2=dot(way,w), den=max(1.-c*c,1e-4), s=clamp((c*d1-d2)/den,0.,420.), t=clamp(dot(uLamp+way*s-ro,rd),0.,1200.);
-    float width=.22+s*.022, near=width/sqrt(den)*.9, a=atan(-t/near), b=atan((far-t)/near); if(b<=a) continue;
-    float x=near*tan(mix(a,b,rnd())), pdf=near/((b-a)*(x*x+near*near)); vec3 p=ro+rd*(x+t), d=p-uLamp; float r=dot(d,way); if(r<.4) continue; float off=length(d-way*r), wide=.20+r*.020;
+    float width=(.22+s*.022)*(1.+uFog*14.), near=width/sqrt(den)*.9, a=atan(-t/near), b=atan((far-t)/near); if(b<=a) continue;
+    float x=near*tan(mix(a,b,rnd())), pdf=near/((b-a)*(x*x+near*near)); vec3 p=ro+rd*(x+t), d=p-uLamp; float r=dot(d,way); if(r<.4) continue; float off=length(d-way*r), wide=(.20+r*.020)*(1.+uFog*14.);
     float dust=.35+1.25*fbm3(p*vec3(.06,.10,.06)+3.); sum+=uWarm*uBeam*(exp(-off*off/(wide*wide))+.05*exp(-off/(wide*3.)))*exp(-r/110.)/(wide*wide+r*.35+1.)*.0042*dust/pdf; }
   return sum;
 }
 /** Haze takes a part of what is far away and gives the colour of the sky low over the water for it */
-float hazy(vec3 ro, vec3 rd, float far){ float mid=min(far,400.)*(.35+.3*rnd()); return 1.-exp(-uMist*far*(.0016+.0035*mistAt(ro+rd*mid))); }`;
+float hazy(vec3 ro, vec3 rd, float far){ float mid=min(far,400.)*(.35+.3*rnd()); return 1.-exp(-far*(uMist*(.0016+.0035*mistAt(ro+rd*mid))+uFog*(.55+.6*fbm3((ro+rd*mid)*.09+7.)))); }`;
 
 const LIGHT = /* glsl */ `
 vec3 about(vec3 n, vec3 v){ vec3 t=normalize(abs(n.y)<.9?cross(n,vec3(0,1,0)):cross(n,vec3(1,0,0))); return t*v.x+cross(n,t)*v.y+n*v.z; }
@@ -117,7 +122,7 @@ vec3 path(vec3 ro, vec3 rd){
   for(int step=0; step<14; step++){
     Hit h=follow(ro,rd,2000.,false); float far=h.id<0?2000.:h.t;
     if(clear){ sum+=left*min(glowing(ro,rd,far),vec3(40.)); }
-    float fog=h.id<0?0.:hazy(ro,rd,far); sum+=left*fog*air(vec3(rd.x,max(rd.y,.012),rd.z))*(clear?1.:uSkyLight); left*=1.-fog;
+    float fog=h.id<0?0.:hazy(ro,rd,far); sum+=left*fog*(uFog>0.?foggy(vec3(rd.x,max(rd.y,0.),rd.z)):air(vec3(rd.x,max(rd.y,.012),rd.z)))*(clear?1.:uSkyLight); left*=1.-fog;
     if(h.id<0){ sum+=left*heaven(rd,clear)*(clear?1.:uSkyLight); break; }
     vec4 a=at(uShapes,h.id*3), b=at(uShapes,h.id*3+1), c=at(uShapes,h.id*3+2); int kind=int(a.w), piece=int(b.w);
     vec4 n0=at(uSkins,h.id*3), n1=at(uSkins,h.id*3+1), n2=at(uSkins,h.id*3+2); vec3 colour=vec3(n0.w,n1.w,n2.w), p=ro+rd*far;

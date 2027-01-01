@@ -208,6 +208,20 @@ const KEEPER = {
   "page-tall": { ...PAGE, eye: [0.245, 1.3, -1.08], look: [0.245, 0.8, -1.37], lens: 39 },
 };
 
+/** Lost in the fog before dawn, behind the small boat. `uFog` is how thick it is: at 0.04 everything is gone after ninety metres. */
+const LOST = {
+  boat: true,
+  eye: [2.6, 2.7, -20],
+  look: [6.9, 3.6, 0],
+  lens: 38,
+  focus: 18,
+  open: 0.004,
+  beam: [-0.8, 0.13, -0.3],
+  moonlight: [0.16, 0.24, 0.32],
+  dials: { uFog: 0.04, uGlow: 0.0016, uBeam: 1350, uSkyLight: 4.5 },
+};
+const FOG = { lost: LOST, "lost-tall": { ...LOST, look: [2.3, 3.9, 0], lens: 42 } };
+
 /** Each ship twice: wide, and the same place framed upright for phones */
 export const DECKS = Object.fromEntries(
   Object.entries(SHIPS).flatMap(([name, { beam = DECK.beam, ...own }]) => {
@@ -219,4 +233,4 @@ export const DECKS = Object.fromEntries(
   }),
 );
 
-export const PLACES = { ...DECKS, ...KEEPER };
+export const PLACES = { ...DECKS, ...KEEPER, ...FOG };
