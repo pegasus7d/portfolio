@@ -67,6 +67,23 @@ const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
       ],
     ],
   },
+  {
+    name: "Ask Cimba Tests",
+    path: "/projects/ask-cimba-tests",
+    begins: "Which one do you trust the least?",
+    ways: [
+      [
+        ["The first", "Other words, same meaning."],
+        ["The third", "Right, and easy to see."],
+        ["The second", "Two digits changed places"],
+        ["Ask only this one again", "Right this time."],
+      ],
+      [
+        ["The second", "Far too much"],
+        ["Ask only this one again", "Means the same"],
+      ],
+    ],
+  },
 ];
 
 for (const { name, path, begins, ways } of STORIES)

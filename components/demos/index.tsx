@@ -10,7 +10,7 @@ import Guided, { GuidedFor } from "./Guided";
 const DEMOS: Partial<Record<string, ComponentType>> = {
   cimba: dynamic(() => again(() => import("./Mugs"))),
   integrations: dynamic(() => again(() => import("./Hats"))),
-  "ask-cimba-tests": dynamic(() => again(() => import("./Judge"))),
+  "ask-cimba-tests": dynamic(() => again(() => import("./Scales"))),
   "usage-insights": dynamic(() => again(() => import("./Bills"))),
   intentflow: dynamic(() => again(() => import("./Photos"))),
   "command-center": dynamic(() => again(() => import("./Cockpit"))),

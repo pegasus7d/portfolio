@@ -26,8 +26,8 @@ const DEMOS: Filled<{ slug: TourName; name: string; Play: ComponentType; hash?: 
   },
   {
     slug: "ask-cimba-tests",
-    name: "Judge an AI",
-    Play: dynamic(() => again(() => import("@/components/demos/Judge")), { ssr: false }),
+    name: "Weigh an answer",
+    Play: dynamic(() => again(() => import("@/components/demos/Scales")), { ssr: false }),
   },
   {
     slug: "usage-insights",
