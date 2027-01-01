@@ -8,8 +8,8 @@ async function keyboardStaysInside(page: Page, link: ReturnType<Page["locator"]>
   await page.keyboard.press("Enter");
   const sheet = page.getByRole("dialog", { name: "Resume" });
   await expect(sheet).toBeVisible();
-  // by class: the sheet of paper around all the words
-  await expect(sheet.locator("[data-paper]"), "The paper should get the keyboard, so the arrow keys scroll it").toBeFocused();
+  const paper = sheet.locator("[data-paper]"); // by class: the sheet of paper around all the words
+  await expect(paper, "The paper should get the keyboard, so the arrow keys scroll it").toBeFocused();
   await expect(sheet).toContainText("Cimba.ai");
   expect(await sheet.evaluate((d) => d.scrollWidth - d.clientWidth), "The resume is wider than the screen").toBeLessThanOrEqual(0);
 

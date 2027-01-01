@@ -27,8 +27,11 @@ export default function OneWorld() {
   useLayoutEffect(() => {
     const world = box.current;
     if (!world || (!calm && !isLight())) return;
-    // imperative: React hears of the mode only after the first paint, and the page would shrink. The early script sets the same mark.
-    keepPlace(() => { world.dataset.world = "flat"; setWorldMode("flat"); });
+    keepPlace(() => {
+      // imperative: React hears of the mode only after the first paint, and the page would shrink. The early script sets the same mark.
+      world.dataset.world = "flat";
+      setWorldMode("flat");
+    });
     return () => setWorldMode("waiting");
   }, [calm]);
   useEffect(() => {

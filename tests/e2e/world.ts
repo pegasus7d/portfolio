@@ -11,8 +11,9 @@ export const worldIs = (page: Page, how: keyof typeof MODES) => expect(world(pag
 /** Takes the graphics chip away from the world, as a busy phone does */
 export const loseTheChip = (page: Page) => world(page).locator("canvas").evaluate((el) => el.dispatchEvent(new Event("webglcontextlost", { cancelable: true })));
 /** Waits until the harbour shows its ships on the "sea", or as a "list" */
-// by class: the same words stand in both, only the drawing differs
-export const harbourIs = (page: Page, how: "sea" | "list") => expect(page.locator(".hb-stage")).toHaveAttribute("data-mode", how, { timeout: 20_000 });
+export const harbourIs = (page: Page, how: "sea" | "list") =>
+  // by class: the same words stand in both, only the drawing differs
+  expect(page.locator(".hb-stage")).toHaveAttribute("data-mode", how, { timeout: 20_000 });
 /** The chest on the shore with the resume in it. It is "new" until somebody has opened the resume, and then "found". */
 export const chest = (page: Page) => page.locator("[data-chest]"); // by class: "Resume" in the menu has the same name
 

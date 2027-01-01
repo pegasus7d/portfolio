@@ -25,8 +25,10 @@ function LoopOrPlan() {
         {[{ name: "Agent loop", rows: runs, say: runs.length > 1 ? `${[...new Set(runs.map((r) => r.length))].join(", then ")} steps. A new path each time.` : "It decides as it goes." }, { name: "IntentFlow", rows: runs.map(() => PLAN), say: runs.length > 1 ? "4 steps, every time." : "It plans once, then runs the plan." }].map((side) => (
           <section key={side.name}>
             <h2>{side.name}</h2><p>{side.say}</p>
-            {/* never changes: the steps of a run that is over */}
-            {side.rows.map((row, r) => <ol key={`${runs.length}-${r}-${row.length}`}>{row.map((m, i) => <li key={i} style={{ "--i": r ? 0 : i }} data-plan={side.name === "IntentFlow" || undefined}>{m}</li>)}</ol>)}
+            {side.rows.map((row, r) => <ol key={`${runs.length}-${r}-${row.length}`}>{row.map((m, i) => (
+              // never changes: the steps of a run that is over
+              <li key={i} style={{ "--i": r ? 0 : i }} data-plan={side.name === "IntentFlow" || undefined}>{m}</li>
+            ))}</ol>)}
           </section>
         ))}
       </div>

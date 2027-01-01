@@ -92,8 +92,10 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
                 <span className="fl-icon">
                   {stop.glyph
                     ? <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={PATHS[stop.glyph]} /></svg>
-                    // eslint-disable-next-line @next/next/no-img-element -- small local logo
-                    : stop.logos?.map(([file, label]) => <img key={file} src={`/icons/${file}.svg`} alt={label} width={28} height={28} loading="lazy" />)}
+                    : stop.logos?.map(([file, label]) => (
+                      // eslint-disable-next-line @next/next/no-img-element -- small local logo
+                      <img key={file} src={`/icons/${file}.svg`} alt={label} width={28} height={28} loading="lazy" />
+                    ))}
                 </span>
                 <span className="fl-name"><b>{stop.name}</b><small>{stop.note}</small></span>
                 {stop.name === "Queue" && <span className="fl-count">{beat?.waiting ?? 0} waiting</span>}

@@ -20,7 +20,7 @@ export default function PostCard({ post }: { post: PostMeta }) {
         <div className="flex flex-1 flex-col p-6">
           <h3 className="text-balance text-xl font-semibold">{post.title}</h3>
           <p className="mt-2 text-base text-primary/80">{post.summary}</p>
-          <span className="mt-auto pt-6 text-sm text-link">Read and try it <span aria-hidden="true" className="card-arrow inline-block">&rarr;</span></span>
+          <span className="mt-auto pt-6 text-sm text-link">{"Read and try it "}<span aria-hidden="true" className="card-arrow inline-block">&rarr;</span></span>
         </div>
       </Link>
       <button type="button" className="film-pause" aria-label={`${paused ? "Play" : "Pause"} the film for ${post.title}`} onClick={() => setPaused(!paused)}>
