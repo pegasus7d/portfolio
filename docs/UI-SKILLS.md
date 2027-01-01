@@ -134,7 +134,7 @@ It is [File Editor](https://github.com/stefanoginella/herdr-powertools/tree/main
 | `⌘⇧V` | Markdown, pictures and PDF as they look |
 | `⌘W` | Closes the file |
 
-Two changes of ours in its `main.js`, marked with "Changed here", so an update of the mod has to get them again: the code colours of the owner's study pages (blue words, turquoise types, orange numbers, green texts, grey comments, on `#141821`, in JetBrains Mono), and a pane made with `{ open: "/a/file" }` shows that file at once. A path that ends with a slash is a folder, and a folder shows its newest `.cpp` file. A column of the layout may hold this editor and a terminal below it, hidden, with a key for `layout.toggle`.
+Two changes of ours in its `main.js`, marked with "Changed here", so an update of the mod has to get them again: the code colours of the owner's study pages (blue words, turquoise types, orange numbers, green texts, grey comments, on `#141821`, in JetBrains Mono), and a pane made with `{ open: "/a/file" }` shows that file at once. A path that ends with a slash is a folder, and a folder shows its newest `.cpp` file. A column of the layout may hold this editor and a terminal below it, hidden, with a key for `layout.toggle`: ours is `⌘⌥E`. Not `⌘⌥D`, which macOS keeps for the Dock. Such a key has to stand in the sections `mod:file-editor` and `mod:file-editor > Input` of `keys.json` too, because the editor takes keys first.
 
 If an agent changes an open file, the new text appears. If there is unsaved text, the editor asks which one to keep.
 
