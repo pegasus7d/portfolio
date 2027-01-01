@@ -65,7 +65,9 @@
   line-height: var(--text-sm--line-height);
   white-space: nowrap;
   cursor: pointer;
-  visibility: hidden;
+  /* Above its ship, once pier.ts knows where that is */
+  visibility: var(--seen, hidden);
+  transform: var(--at, none);
   transition:
     background-color var(--time-fast) ease,
     box-shadow var(--time-fast) ease;
@@ -148,15 +150,15 @@ body:has(.world[data-world="flat"]) .hb-stage .hb-names {
   display: grid;
   gap: var(--spacing-2);
 }
-/* important: pier.ts wrote the place of each name on the name itself, and that stays when the sea gives up */
+/* The place of each name at sea, which pier.ts goes on writing, is not read here */
 body:has(.world[data-world="flat"]) .hb-stage .hb-names button {
   position: static;
   width: 100%;
   min-height: 48px;
   padding: 0 var(--spacing-4) 0 var(--spacing-3);
   border-radius: var(--radius-full);
-  transform: none !important;
-  visibility: visible !important;
+  transform: none;
+  visibility: visible;
 }
 .hb-names button:disabled {
   display: none;
@@ -273,12 +275,7 @@ body:has(.world[data-world="flat"]) .hb-stage .hb-names span {
   flex-wrap: wrap;
   gap: var(--spacing-2);
 }
-/* important: for less motion, over every state above */
-@media (prefers-reduced-motion: reduce) {
-  .hb * {
-    transition: none !important;
-  }
-}
+
 /* On the smallest phones a long name needs the room its score takes; the score is in the card below */
 @media (max-width: 359px) {
   .hb-stage[data-mode="sea"] .hb-names button {

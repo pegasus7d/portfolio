@@ -319,13 +319,7 @@ html:has(.gu) {
     scroll-padding-bottom: var(--spacing-4);
   }
 }
-/* important: for less motion, over every state above */
-@media (prefers-reduced-motion: reduce) {
-  .gu * {
-    animation: none !important;
-    transition: none !important;
-  }
-}
+
 @media print {
   .gu {
     display: none;

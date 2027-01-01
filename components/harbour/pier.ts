@@ -22,7 +22,7 @@ export function openPier(host: HTMLElement) {
       let x = at ? at.x * window.innerWidth - box.left : 0,
         y = at ? at.y * window.innerHeight - box.top : 0;
       const seen = at?.seen && y > 24 && y < box.height && x > -own && x < width + own;
-      plate.style.visibility = seen ? "visible" : "hidden";
+      plate.style.setProperty("--seen", seen ? "visible" : "hidden");
       if (!seen) continue;
       // Names stay whole at the edges
       x = Math.min(width - own - 8, Math.max(own + 8, x));
@@ -33,11 +33,11 @@ export function openPier(host: HTMLElement) {
       }
       // No room left above the ship: the harbour's own buttons are there. The name is in the list of the card as well
       if (y < high) {
-        plate.style.visibility = "hidden";
+        plate.style.setProperty("--seen", "hidden");
         continue;
       }
       taken.push({ x, y, half: own });
-      plate.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      plate.style.setProperty("--at", `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`);
     }
   };
   tell({ names });

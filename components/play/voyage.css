@@ -79,7 +79,7 @@
 }
 .vy-light[data-on] .vy-beam {
   opacity: 1;
-  animation: vy-turn 9s linear infinite;
+  animation: vy-turn 9s linear infinite var(--run, running);
 }
 @keyframes vy-turn {
   to {
@@ -98,7 +98,7 @@
 }
 .vy-ring {
   fill: var(--gold-wash);
-  animation: vy-pulse 2.4s ease-in-out infinite;
+  animation: vy-pulse 2.4s ease-in-out infinite var(--run, running);
 }
 @keyframes vy-pulse {
   50% {
@@ -175,7 +175,7 @@
   --sway: 6s;
   --arrive: 1.3s;
   transform-style: preserve-3d;
-  animation: vy-sway var(--sway) ease-in-out infinite alternate;
+  animation: vy-sway var(--sway) ease-in-out infinite alternate var(--run, running);
 }
 .vy-mark i,
 .vy-mark img {
@@ -227,8 +227,8 @@
 }
 .vy-port[aria-pressed="true"] .vy-mark > span {
   animation:
-    vy-arrive var(--arrive) var(--ease-out-strong),
-    vy-sway var(--sway) ease-in-out var(--arrive) infinite alternate;
+    vy-arrive var(--arrive) var(--ease-out-strong) var(--run, running),
+    vy-sway var(--sway) ease-in-out var(--arrive) infinite alternate var(--run, running);
 }
 @keyframes vy-sway {
   from {
@@ -416,17 +416,13 @@
   list-style: disc;
   color: var(--text-soft);
 }
-/* important: for less motion, over every state above */
-@media (prefers-reduced-motion: reduce) {
-  .vy *,
-  .vy-beam {
-    animation: none !important;
-    transition: none !important;
-  }
+
+/* Out of sight, all that turns by itself holds still: the animations of this part read --run */
+.vy[data-away] {
+  --run: paused;
 }
-/* important: every animation above starts itself again */
-.vy[data-away] * {
-  animation-play-state: paused !important;
+.vy[data-away] .jb-workers i {
+  animation-play-state: paused;
 }
 /* A point, as wide as the island should look from above */
 .vy-landing {

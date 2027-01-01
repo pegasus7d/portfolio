@@ -589,6 +589,20 @@ export const MISTAKES = [
     test: "on the trip the boat calls at every port once",
   },
   {
+    name: "the chart goes on turning out of sight",
+    file: "components/play/voyage.css",
+    from: "  --run: paused;",
+    to: "  --run: running;",
+    test: "out of sight everything on the chart holds still",
+  },
+  {
+    name: "the list of ships reads the places from the sea",
+    file: "components/harbour/harbour.css",
+    from: "  transform: none;\n  visibility: visible;\n",
+    to: "",
+    test: "the names of the ships leave their ships and stand below each other",
+  },
+  {
     name: "the boat stays at the first port it reaches",
     file: "components/play/Voyage.tsx",
     from: "timer.once(quick ? 2300 : STAY + (to ? 1700 : 2100), next);",

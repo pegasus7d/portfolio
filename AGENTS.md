@@ -173,7 +173,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | A screen size is one of the list in `lib/screens.ts`, in styles and in `matchMedia` | `named-screen` |
 | A paint that two things in the 3D world wear is in `world/paints.ts`, a colour of the page for where no style can be read in `lib/site.ts` | `one-paint`, `one-home.test.ts` |
 | One name for one value, and a variable gets its first value once | `one-name`, `real-variable` |
-| `!important` only with a reason above it: `/* important: … */` | `important-reason` |
+| Less motion, and the colours of a device, are in `app/calm.css`. `!important` anywhere else only with a reason above it: `/* important: … */` | `important-reason` |
 | No file grows without an end: 400 lines of code, 600 of styles, and a ceiling of its own for seven older ones | `file-size`, `scripts/health/limits.json` |
 | A busy button keeps the keyboard: `<BusyButton>` | `busy-button` |
 | One part for what is folded away: `<Fold>` | `one-fold` |

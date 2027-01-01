@@ -353,14 +353,6 @@
     padding: 0 var(--spacing-2);
   }
 }
-/* important: for less motion, over every state above */
-@media (prefers-reduced-motion: reduce) {
-  .fl *,
-  .fl-light i {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
-  }
-}
 
 /* The line under it, which leads to the posts */
 .fl-more {

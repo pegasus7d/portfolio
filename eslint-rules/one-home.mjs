@@ -214,7 +214,7 @@ export const oneHomeCss = {
       why: say(
         "This !important does not say why it is needed.",
         "It wins over everything, so the next change below it does nothing and nobody sees why. Five of 32 were not needed at all.",
-        "Try it without: a more exact selector is often enough, and the styles of the Stageshow kit never win over ours. Needed for less motion, for the colours of the device, or over a style that an engine writes? Say so above the rule: /* important: <why> */.",
+        "Try it without: a more exact selector is often enough, and the styles of the Stageshow kit never win over ours. For less motion, and for the colours of the device, there is app/calm.css. An engine writes a variable that a style reads, so nothing has to be beaten. Never make a selector heavier on purpose, with an id that is nowhere or a class said twice: that is !important under another name. No other way? Say so above the rule: /* important: <why> */.",
       ),
     },
     (context) => ({

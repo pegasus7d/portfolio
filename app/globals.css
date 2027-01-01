@@ -291,20 +291,6 @@ body {
   transform: none;
 }
 
-/* important: someone set the colours of their device, and those win over ours. Every button gets the same colours, so the chosen one keeps two of their own */
-@media (forced-colors: active) {
-  button[aria-pressed="true"],
-  [aria-current]:not([aria-current="false"]) {
-    forced-color-adjust: none;
-    background: Highlight !important;
-    color: HighlightText !important;
-  }
-  button[aria-pressed="true"] *,
-  [aria-current]:not([aria-current="false"]) * {
-    color: inherit !important;
-  }
-}
-
 @media (pointer: coarse) {
   a,
   button {
