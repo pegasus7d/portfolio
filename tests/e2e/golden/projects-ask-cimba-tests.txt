@@ -1,8 +1,9 @@
 - main:
   - article:
+    - img "The deck of the Ask Cimba Tests ship at night. A brass balance holds weights on one side and a bag on the other, and it is level. The lighthouse shines behind the wheelhouse."
     - navigation "Page":
-      - link "Projects":
-        - /url: /#projects
+      - link "Harbour":
+        - /url: /#skills
       - 'link "Previous: Integrations"':
         - /url: /projects/integrations
       - 'link "Next: IntentFlow"':

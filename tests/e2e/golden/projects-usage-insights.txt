@@ -1,8 +1,9 @@
 - main:
   - article:
+    - img "The deck of the Usage Insights ship at night. Ten brass gauges hang on one board under a lantern. The lighthouse shines behind the wheelhouse."
     - navigation "Page":
-      - link "Projects":
-        - /url: /#projects
+      - link "Harbour":
+        - /url: /#skills
       - 'link "Previous: IntentFlow"':
         - /url: /projects/intentflow
       - 'link "Next: Distributed Encode Pipeline"':
