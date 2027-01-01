@@ -257,16 +257,11 @@
   line-height: var(--text-xs--line-height);
   color: var(--text-quiet);
 }
-.rr [data-state="kept"] {
-  background: var(--focus-wash);
-}
-.rr [data-state="kept"] span {
-  color: var(--link-soft);
-}
-.rr [data-state="done"] {
+/* What was saved stays as it is. Only what has to be done again moves */
+.rr :is([data-state="kept"], [data-state="done"]) {
   background: var(--good-wash);
 }
-.rr [data-state="done"] span {
+.rr :is([data-state="kept"], [data-state="done"]) span {
   color: var(--good);
 }
 .rr [data-state="run"] {
