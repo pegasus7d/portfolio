@@ -107,6 +107,17 @@ const STORIES: { name: string; path: string; begins: string; ways: Way[] }[] = [
       ],
     ],
   },
+  {
+    name: "AI Video Studio",
+    path: "/projects/ai-video-studio",
+    begins: "He has a page of notes, and no camera.",
+    ways: [
+      [
+        ["Make my film", "Four of seven steps were done. Is it all lost?"],
+        ["Turn it back on", "Saved", 7],
+      ],
+    ],
+  },
 ];
 
 for (const { name, path, begins, ways } of STORIES)

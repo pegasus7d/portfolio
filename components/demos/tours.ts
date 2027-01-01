@@ -84,13 +84,12 @@ export const TOURS = {
     meaning: `The work gets done, and nobody pays for machines that sit and wait. Idle time fell by ${FACTS.idleLess}%.`,
   },
   "ai-video-studio": {
-    shows: ".rr",
+    shows: ".tale-stage",
     moments: [
-      { press: "@edit", say: "The film is finished. You change one small thing.", look: 1500 },
-      { press: "Pull the plug", say: "Half way through, the computer crashes.", look: 2600 },
-      { press: "Carry on", say: "It carries on from that step. Nothing before it is done again.", look: 4200 },
+      { press: "Make my film", say: "A page of notes becomes a film, step by step.", look: 5200 },
+      { press: "Turn it back", say: "Nothing that was finished is done again.", look: 5200 },
     ],
-    meaning: "A small change or a crash means redoing one part, not the whole film.",
+    meaning: "A crash means redoing one step, not the whole film.",
   },
   "building-intentflow": {
     shows: ".lp",

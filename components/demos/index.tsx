@@ -15,7 +15,7 @@ const DEMOS: Partial<Record<string, ComponentType>> = {
   intentflow: dynamic(() => again(() => import("./Photos"))),
   "command-center": dynamic(() => again(() => import("./Friday"))),
   "distributed-encode": dynamic(() => again(() => import("./Goal"))),
-  "ai-video-studio": dynamic(() => again(() => import("./Rerun"))),
+  "ai-video-studio": dynamic(() => again(() => import("./Night"))),
 };
 const ClaudeSkills = dynamic(() => again(() => import("./ClaudeSkills")));
 

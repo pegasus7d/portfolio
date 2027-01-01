@@ -52,7 +52,7 @@ const DEMOS: Filled<{ slug: TourName; name: string; Play: ComponentType; hash?: 
   {
     slug: "ai-video-studio",
     name: "Survive a crash",
-    Play: dynamic(() => again(() => import("@/components/demos/Rerun")), { ssr: false }),
+    Play: dynamic(() => again(() => import("@/components/demos/Night")), { ssr: false }),
   },
   {
     slug: "cimba",
