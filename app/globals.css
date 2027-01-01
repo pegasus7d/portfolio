@@ -115,7 +115,6 @@
 
 @theme inline {
   --color-*: initial;
-  --color-bg: var(--bg);
   --color-panel: var(--panel);
   --color-surface: var(--surface);
   --color-primary: var(--text-primary);

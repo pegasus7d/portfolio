@@ -1,4 +1,16 @@
 /* What every page is made of */
+body {
+  min-height: 100vh;
+}
+#main-content {
+  padding-top: var(--spacing-16);
+}
+/* Nothing in a page may make it wider than the screen */
+.whole {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
 
 /* As wide as a page may be, in the middle of the screen */
 .page {

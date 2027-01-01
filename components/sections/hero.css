@@ -1,3 +1,193 @@
+/* The first screen: a tall section, and a stage in it that stays while the reader scrolls through the flight */
+.hero {
+  position: relative;
+  height: 480svh;
+  margin-top: calc(var(--spacing-16) * -1);
+}
+.hero-stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  padding-inline: var(--spacing-6);
+  overflow: hidden;
+}
+.hero-back {
+  position: absolute;
+  inset: 0;
+}
+.dusk {
+  background: var(--bg);
+}
+/* The sea at the foot of the picture goes dark, so the words on it can be read */
+.hero-ground {
+  --middle: color-mix(in srgb, var(--bg) 40%, transparent);
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  background: linear-gradient(to top, var(--bg), var(--middle), transparent);
+  background: linear-gradient(to top in oklab, var(--bg), var(--middle), transparent);
+}
+.hero-words {
+  position: relative;
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+}
+.hero-words h1 {
+  width: fit-content;
+  letter-spacing: var(--text-5xl--letter-spacing);
+  font-weight: var(--font-weight-bold);
+}
+.hero-job {
+  max-width: 28rem;
+  margin-top: var(--spacing-4);
+}
+/* What I do, and what each stop on the flight says */
+.hero-job,
+.hero-stop p + p {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  letter-spacing: var(--text-xl--letter-spacing);
+  color: color-mix(in srgb, var(--text-primary) 85%, transparent);
+}
+.hero-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-8);
+}
+/* The results as a list, for someone who wants less motion and sees no flight */
+.hero-results {
+  display: none;
+  gap: var(--spacing-12);
+  margin-top: var(--spacing-12);
+}
+.hero-results > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.hero-results dt {
+  margin-top: var(--spacing-1);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  color: color-mix(in srgb, var(--text-primary) 90%, transparent);
+}
+.hero-results dd {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  letter-spacing: var(--text-xl--letter-spacing);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+.hero-hint {
+  position: absolute;
+  inset: auto 0 var(--spacing-28);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+  text-align: center;
+}
+.hero-finger {
+  display: none;
+}
+@media (pointer: coarse) {
+  .hero-mouse {
+    display: none;
+  }
+  .hero-finger {
+    display: inline;
+  }
+}
+.hero-stop {
+  position: absolute;
+  /* by hand: above the guide and the small hint */
+  inset: auto 0 176px;
+  padding-inline: var(--spacing-6);
+}
+.hero-stop > div {
+  max-width: 64rem;
+  margin-inline: auto;
+}
+.hero-stop .on-shore {
+  max-width: 24rem;
+}
+.hero-stop p:first-child {
+  font-size: var(--text-5xl);
+  line-height: var(--text-5xl--line-height);
+  letter-spacing: var(--text-5xl--letter-spacing);
+  font-weight: var(--font-weight-bold);
+  text-wrap: balance;
+}
+.hero-stop p + p {
+  margin-top: var(--spacing-4);
+}
+@media (orientation: landscape) {
+  .hero-stage {
+    justify-content: center;
+  }
+  .hero-ground {
+    --middle: transparent;
+    height: 10rem;
+  }
+  .hero-stop {
+    inset: 50% 0 auto;
+    translate: 0 -50%;
+  }
+  .hero-stop[data-right] .on-shore {
+    margin-left: auto;
+  }
+}
+@media (max-width: 639px) {
+  .hero-stage,
+  .hero-stop {
+    padding-inline: var(--spacing-4);
+  }
+  .hero-job,
+  .hero-stop p + p {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    letter-spacing: normal;
+  }
+  .hero-results {
+    gap: var(--spacing-6);
+  }
+  .hero-results dt {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+  .hero-results dd {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    letter-spacing: normal;
+  }
+  .hero-hint {
+    bottom: 10rem;
+  }
+  .hero-stop p:first-child {
+    font-size: var(--text-4xl);
+    line-height: var(--text-4xl--line-height);
+    letter-spacing: var(--text-4xl--letter-spacing);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    height: auto;
+  }
+  .hero-stage {
+    position: relative;
+  }
+  .hero-results {
+    display: flex;
+  }
+  .hero-stop {
+    display: none;
+  }
+}
+
 /* What the opening shows. The numbers come from the scroll (components/lighthouse/flight.ts) and sit on the section, so
    any element is right from its first moment. The second value is for before the scroll is known, and for reduced motion. */
 #intro [data-intro] {
@@ -22,6 +212,7 @@
   #intro h1 {
     font-size: min(var(--text-6xl), 17.6vw, 16svh);
     line-height: min(var(--text-6xl--line-height), 20.1vw, 18svh);
+    letter-spacing: var(--text-6xl--letter-spacing);
   }
 }
 #intro [data-opening] {

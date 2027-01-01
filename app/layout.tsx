@@ -57,7 +57,7 @@ export default function RootLayout({
         {/* First in the page, so it hears of every file that gets lost. See lib/lost-files.ts */}
         <script dangerouslySetInnerHTML={{ __html: `(${String(heedLostFiles)})(document)` }} />
       </head>
-      <body className="min-h-screen max-w-full overflow-x-clip bg-bg font-sans text-primary antialiased">
+      <body>
         {/* The sky */}
         <div className="ambient-glow" aria-hidden="true" />
 
@@ -65,7 +65,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <Navbar />
-        <main id="main-content" className="min-w-0 max-w-full overflow-x-clip pt-16">
+        <main id="main-content" className="whole">
           {children}
         </main>
         <Safe>
