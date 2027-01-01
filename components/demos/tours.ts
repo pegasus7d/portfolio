@@ -1,6 +1,16 @@
 /** One moment of a guided run: what is pressed (or slid), and what it means in plain words */
-interface Moment { press?: string; slide?: number; say: string; look: number; /** Only when this step shows its result somewhere else */ shows?: string }
-export interface Tour { moments: Moment[]; meaning: string; /** Where the result of each step shows, so the page can keep it in view */ shows: string }
+interface Moment {
+  press?: string;
+  slide?: number;
+  say: string;
+  look: number;
+  /** Only when this step shows its result somewhere else */ shows?: string;
+}
+export interface Tour {
+  moments: Moment[];
+  meaning: string;
+  /** Where the result of each step shows, so the page can keep it in view */ shows: string;
+}
 
 export const TOURS = {
   cimba: {
@@ -63,7 +73,11 @@ export const TOURS = {
     shows: ".ck-jobs",
     moments: [
       { press: "Write tests", say: "You give a second AI helper something to do.", look: 1600 },
-      { press: "Send", say: "You watch the progress and the cost. When it is done, it asks before sending.", look: 2600 },
+      {
+        press: "Send",
+        say: "You watch the progress and the cost. When it is done, it asks before sending.",
+        look: 2600,
+      },
     ],
     meaning: "You can hand work to several AI helpers and still know what they do and what they cost.",
   },
@@ -104,7 +118,11 @@ export const TOURS = {
   skills: {
     shows: ".cs-screen",
     moments: [
-      { press: "Double-check", say: "One helper looks for problems, and a second tries to prove it wrong.", look: 4200 },
+      {
+        press: "Double-check",
+        say: "One helper looks for problems, and a second tries to prove it wrong.",
+        look: 4200,
+      },
       { press: "Write my standup", say: "Another writes the daily update from the day's work.", look: 4200 },
     ],
     meaning: "Jobs that came back every day now take one command.",

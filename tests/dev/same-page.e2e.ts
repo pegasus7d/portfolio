@@ -14,7 +14,17 @@ for (const device of ["strong", "weak"] as const) {
         await page.goto(path);
         await readDown(page);
         // React leaves a mark on every element it has taken over
-        await expect.poll(() => page.locator("main, footer").evaluateAll((all) => all.every((el) => Object.keys(el).some((key) => key.startsWith("__reactFiber$")))), "React never took over this page").toBe(true);
+        await expect
+          .poll(
+            () =>
+              page
+                .locator("main, footer")
+                .evaluateAll((all) =>
+                  all.every((el) => Object.keys(el).some((key) => key.startsWith("__reactFiber$"))),
+                ),
+            "React never took over this page",
+          )
+          .toBe(true);
       });
     }
   });

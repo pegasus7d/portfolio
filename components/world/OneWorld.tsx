@@ -18,8 +18,10 @@ const EARLY = `if((${String(wantsCalm)})()||(${String(ask)})())document.currentS
 
 /** The one 3D world behind the whole home page. Someone who wants less motion gets the plain page instead. */
 export default function OneWorld() {
-  const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const calm = useReducedMotion(), mode = useWorldMode();
+  const box = useRef<HTMLDivElement>(null),
+    canvas = useRef<HTMLCanvasElement>(null);
+  const calm = useReducedMotion(),
+    mode = useWorldMode();
 
   const flat = mode === "flat";
 
@@ -36,16 +38,27 @@ export default function OneWorld() {
   }, [calm]);
   useEffect(() => {
     if (flat || calm || isLight() || !box.current || !canvas.current) return;
-    const stop = lightLantern(canvas.current, box.current, (next) => (next === "flat" ? keepPlace(() => setWorldMode(next)) : setWorldMode(next)));
+    const stop = lightLantern(canvas.current, box.current, (next) =>
+      next === "flat" ? keepPlace(() => setWorldMode(next)) : setWorldMode(next),
+    );
     // A world that gave up stays flat. One that was left is built again on the way back.
-    return () => { stop(); if (worldMode() !== "flat") setWorldMode("waiting"); };
+    return () => {
+      stop();
+      if (worldMode() !== "flat") setWorldMode("waiting");
+    };
   }, [calm, flat]);
 
   return (
     <>
-      <div ref={box} className="world" data-world={mode} aria-hidden="true" suppressHydrationWarning><canvas ref={canvas} /></div>
+      <div ref={box} className="world" data-world={mode} aria-hidden="true" suppressHydrationWarning>
+        <canvas ref={canvas} />
+      </div>
       {/* Only the server's copy runs. React warns about a script that it makes itself, so that one is plain text. */}
-      <script type={typeof window === "undefined" ? "text/javascript" : "text/plain"} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: EARLY }} />
+      <script
+        type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: EARLY }}
+      />
     </>
   );
 }

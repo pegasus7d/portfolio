@@ -9,7 +9,8 @@ const PER_DAY = 12;
 const N = DAYS.length * PER_DAY;
 const BAD = 3 * PER_DAY + 7; // Thursday, 2 pm
 
-const wiggle = (i: number, k: number) => Math.sin(i * k) * 0.5 + Math.sin(i * k * 2.7 + 1) * 0.3 + Math.sin(i * k * 5.1) * 0.2;
+const wiggle = (i: number, k: number) =>
+  Math.sin(i * k) * 0.5 + Math.sin(i * k * 2.7 + 1) * 0.3 + Math.sin(i * k * 5.1) * 0.2;
 const DATA = Array.from({ length: N }, (_, i) => {
   const hour = (i % PER_DAY) * 2;
   const busy = Math.exp(-(((hour - 13) / 4.6) ** 2)) * (i >= 5 * PER_DAY ? 0.3 : 1);
@@ -28,7 +29,8 @@ const METRICS: { key: Key; name: string; show: (v: number) => string }[] = [
   { key: "tokens", name: "AI usage (tokens)", show: (v) => `${Math.round(v)}K` },
   { key: "people", name: "Active users", show: (v) => String(v) },
 ];
-const W = 960, H = 240;
+const W = 960,
+  H = 240;
 
 function shape(key: Key) {
   const top = Math.max(...DATA.map((d) => d[key])) * 1.12;
@@ -42,7 +44,9 @@ export default function Week() {
   const [touched, setTouched] = useState(false);
   const [armed, setArmed] = useState(false);
   const [seen, setSeen] = useState(false);
-  const points = shape(key), [x, y] = points[at] ?? [0, H], now = DATA[at];
+  const points = shape(key),
+    [x, y] = points[at] ?? [0, H],
+    now = DATA[at];
   const line = points.map(([px, py], i) => `${i ? "L" : "M"}${px.toFixed(1)} ${py.toFixed(1)}`).join("");
   const found = Math.abs(at - BAD) <= 2;
   const hour = (at % PER_DAY) * 2;
@@ -72,7 +76,9 @@ export default function Week() {
               <stop offset="0" stopColor="currentColor" stopOpacity=".32" />
               <stop offset="1" stopColor="currentColor" stopOpacity="0" />
             </linearGradient>
-            <clipPath id="wk-seen"><rect width={x} height={H} /></clipPath>
+            <clipPath id="wk-seen">
+              <rect width={x} height={H} />
+            </clipPath>
           </defs>
           <path d={line} className="wk-rest" />
           <g clipPath="url(#wk-seen)">
@@ -81,14 +87,32 @@ export default function Week() {
           </g>
         </svg>
         <span className="wk-at" style={{ left: `${(x / W) * 100}%` }} aria-hidden="true" />
-        <span className="wk-dot" data-hint={!touched || undefined} style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` }} aria-hidden="true" />
+        <span
+          className="wk-dot"
+          data-hint={!touched || undefined}
+          style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` }}
+          aria-hidden="true"
+        />
         <input
-          type="range" min={0} max={N - 1} value={at}
-          onChange={(e) => { const to = Number(e.target.value); setAt(to); setTouched(true); if (Math.abs(to - BAD) <= 2) setSeen(true); }}
-          aria-label="Moment in the week" aria-valuetext={when}
+          type="range"
+          min={0}
+          max={N - 1}
+          value={at}
+          onChange={(e) => {
+            const to = Number(e.target.value);
+            setAt(to);
+            setTouched(true);
+            if (Math.abs(to - BAD) <= 2) setSeen(true);
+          }}
+          aria-label="Moment in the week"
+          aria-valuetext={when}
         />
       </div>
-      <div className="wk-days" aria-hidden="true">{DAYS.map((d) => <span key={d}>{d.slice(0, 3)}</span>)}</div>
+      <div className="wk-days" aria-hidden="true">
+        {DAYS.map((d) => (
+          <span key={d}>{d.slice(0, 3)}</span>
+        ))}
+      </div>
 
       <p className="wk-note" aria-live="polite">
         {found
@@ -97,8 +121,14 @@ export default function Week() {
       </p>
       <div className="al" data-on={seen || undefined} inert={!seen}>
         <i aria-hidden="true">!</i>
-        <p>{armed ? "Alert is on. Next time, a message arrives before anyone has to look." : "11 tasks failed on Thursday afternoon. Want to hear about it sooner next time?"}</p>
-        <button type="button" className="btn-secondary" onClick={() => setArmed(!armed)}>{armed ? "Turn it off" : "Alert me next time"}</button>
+        <p>
+          {armed
+            ? "Alert is on. Next time, a message arrives before anyone has to look."
+            : "11 tasks failed on Thursday afternoon. Want to hear about it sooner next time?"}
+        </p>
+        <button type="button" className="btn-secondary" onClick={() => setArmed(!armed)}>
+          {armed ? "Turn it off" : "Alert me next time"}
+        </button>
       </div>
       <p className="demo-foot">Sample data. The real dashboard shows each customer their own.</p>
     </div>

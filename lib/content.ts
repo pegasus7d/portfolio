@@ -37,22 +37,31 @@ function readAll<T extends { slug: string }>(dir: string, contract: Parameters<t
 }
 
 /** One file by its address, with its text as HTML */
-async function readOne<T extends { slug: string }>(dir: string, contract: Parameters<typeof agreed<Written<T>>>[2], slug: string) {
+async function readOne<T extends { slug: string }>(
+  dir: string,
+  contract: Parameters<typeof agreed<Written<T>>>[2],
+  slug: string,
+) {
   const found = readAll<T>(dir, contract).find(({ meta }) => meta.slug === slug);
   return found ? { ...found.meta, html: await markdownToHtml(found.content) } : null;
 }
 
-const newestFirst = (a: { date: string }, b: { date: string }) => new Date(b.date).getTime() - new Date(a.date).getTime();
+const newestFirst = (a: { date: string }, b: { date: string }) =>
+  new Date(b.date).getTime() - new Date(a.date).getTime();
 
 // ---------------------------------------------------------------------------
 // Projects
 // ---------------------------------------------------------------------------
 
 /** Every project, the newest first */
-export const getAllProjects = (): ProjectMeta[] => readAll<ProjectMeta>(PROJECTS_DIR, PROJECT).map(({ meta }) => meta).sort(newestFirst);
+export const getAllProjects = (): ProjectMeta[] =>
+  readAll<ProjectMeta>(PROJECTS_DIR, PROJECT)
+    .map(({ meta }) => meta)
+    .sort(newestFirst);
 
 /** One project with its text as HTML, or null */
-export const getProjectBySlug = (slug: string): Promise<Project | null> => readOne<ProjectMeta>(PROJECTS_DIR, PROJECT, slug);
+export const getProjectBySlug = (slug: string): Promise<Project | null> =>
+  readOne<ProjectMeta>(PROJECTS_DIR, PROJECT, slug);
 
 /** The address of every project */
 export const getProjectSlugs = () => getAllProjects().map((p) => p.slug);
@@ -62,7 +71,11 @@ export const getProjectSlugs = () => getAllProjects().map((p) => p.slug);
 // ---------------------------------------------------------------------------
 
 /** Every post that is not a draft, the newest first */
-export const getAllPosts = (): PostMeta[] => readAll<PostMeta>(BLOG_DIR, POST).map(({ meta }) => meta).filter((p) => !p.draft).sort(newestFirst);
+export const getAllPosts = (): PostMeta[] =>
+  readAll<PostMeta>(BLOG_DIR, POST)
+    .map(({ meta }) => meta)
+    .filter((p) => !p.draft)
+    .sort(newestFirst);
 
 /** One post with its text as HTML, or null */
 export const getPostBySlug = (slug: string): Promise<Post | null> => readOne<PostMeta>(BLOG_DIR, POST, slug);

@@ -3,9 +3,15 @@ import { Group, PerspectiveCamera, Texture } from "three";
 import { buildHarbour } from "@/components/harbour/harbour";
 
 /** The harbour as the 3D world uses it, with ships that have no body: where they go, whose name shows, and where the light rests */
-const SLUGS = ["a", "b", "c", "d", "e", "f", "g", "h"], FRAME = 1 / 60;
+const SLUGS = ["a", "b", "c", "d", "e", "f", "g", "h"],
+  FRAME = 1 / 60;
 async function open() {
-  const harbour = await buildHarbour(() => ({ group: new Group(), rock: new Group(), setSpeed: () => {} }), new Texture(), SLUGS, async () => {});
+  const harbour = await buildHarbour(
+    () => ({ group: new Group(), rock: new Group(), setSpeed: () => {} }),
+    new Texture(),
+    SLUGS,
+    async () => {},
+  );
   const camera = new PerspectiveCamera(40, 1.6, 0.5, 3000);
   camera.position.set(-50, 40, -260);
   camera.lookAt(-50, 0, -120);
@@ -13,7 +19,9 @@ async function open() {
   return {
     harbour,
     rank: (order: string[]) => harbour.load(order.map((slug, rank) => ({ slug, crates: [], rank }))),
-    sail: (frames: number) => { for (let f = 0; f < frames; f++) harbour.update(f * FRAME, FRAME, camera); },
+    sail: (frames: number) => {
+      for (let f = 0; f < frames; f++) harbour.update(f * FRAME, FRAME, camera);
+    },
     where: () => harbour.group.children.map(({ position }) => position.x.toFixed(6)).join(),
     named: () => SLUGS.filter((slug) => harbour.labels.get(slug)?.seen),
   };
@@ -22,12 +30,17 @@ async function open() {
 test("when no ship finds a way at once all of them wait, and then they sail", async () => {
   const { harbour, rank, sail, where } = await open();
   // In 1,440 random changes this happened 7 times. This is one of them, found by trying seeds.
-  let now = 3, waits = 0;
+  let now = 3,
+    waits = 0;
   const roll = () => (now = (now * 16807) % 2147483647) / 2147483647;
   roll();
   for (let change = 0; change < 5; change++) {
     const before = where();
-    rank(SLUGS.map((slug) => ({ slug, at: roll() })).sort((a, b) => a.at - b.at).map(({ slug }) => slug));
+    rank(
+      SLUGS.map((slug) => ({ slug, at: roll() }))
+        .sort((a, b) => a.at - b.at)
+        .map(({ slug }) => slug),
+    );
     sail(1);
     if (change && where() === before) waits++;
     sail(20 + Math.floor(roll() * 160));

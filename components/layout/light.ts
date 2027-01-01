@@ -9,15 +9,23 @@ let last: { left: number; width: number } | undefined;
  * last one was, so it looks like one light that glides along. Give it to the light as its ref.
  */
 export function glide(light: HTMLElement) {
-  const { left, width } = light.getBoundingClientRect(), from = last;
+  const { left, width } = light.getBoundingClientRect(),
+    from = last;
   light.style.transformOrigin = "0 50%";
-  const put = ([x = left, wide = width]: number[]) => { light.style.transform = x === left && wide === width ? "none" : `translateX(${x - left}px) scaleX(${wide / width})`; };
+  const put = ([x = left, wide = width]: number[]) => {
+    light.style.transform = x === left && wide === width ? "none" : `translateX(${x - left}px) scaleX(${wide / width})`;
+  };
   const { to, stop } = spring(GLIDE, [left, width], put);
-  if (from) { put([from.left, from.width]); to([left, width], [from.left, from.width]); }
+  if (from) {
+    put([from.left, from.width]);
+    to([left, width], [from.left, from.width]);
+  }
   return () => {
     stop();
     const now = light.getBoundingClientRect();
     last = { left: now.left, width: now.width };
-    queueMicrotask(() => { last = undefined; });
+    queueMicrotask(() => {
+      last = undefined;
+    });
   };
 }

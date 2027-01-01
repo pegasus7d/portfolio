@@ -1,7 +1,19 @@
 import type { Locator, Page } from "@playwright/test";
 import { SYSTEMS } from "@/components/graph/systems";
 import { itemAt } from "@/lib/list";
-import { backToTop, bringUp, expect, jumpTo, landsOn, MENU, playUntil, scrollToY, standsStill, staysAt, test } from "./site";
+import {
+  backToTop,
+  bringUp,
+  expect,
+  jumpTo,
+  landsOn,
+  MENU,
+  playUntil,
+  scrollToY,
+  standsStill,
+  staysAt,
+  test,
+} from "./site";
 
 for (const [name, id] of MENU) {
   test.describe(`the link to ${name}`, () => {
@@ -9,7 +21,10 @@ for (const [name, id] of MENU) {
       await page.goto(`/#${id}`);
       await landsOn(page, id);
     });
-    for (const [where, path] of [["the home page", "/"], ["the blog", "/blog"]] as const) {
+    for (const [where, path] of [
+      ["the home page", "/"],
+      ["the blog", "/blog"],
+    ] as const) {
       test(`lands from the menu on ${where}`, async ({ page }) => {
         await page.goto(path);
         await page.locator("header").getByRole("link", { name, exact: true }).click();
@@ -24,7 +39,11 @@ test.describe("without the glide", () => {
   test("a section stays in place when a part above it grows late", async ({ page }) => {
     await page.goto("/#skills");
     // Growing before the page has arrived proves nothing: the browser would still correct its course
-    await expect.poll(() => page.locator("#skills").evaluate((e) => Math.round(e.getBoundingClientRect().top)), { intervals: [50] }).toBe(80);
+    await expect
+      .poll(() => page.locator("#skills").evaluate((e) => Math.round(e.getBoundingClientRect().top)), {
+        intervals: [50],
+      })
+      .toBe(80);
     await page.locator("#projects").evaluate((above) => {
       // Chrome keeps the page still by itself when something above grows. Safari does not, so this does without.
       document.documentElement.style.overflowAnchor = "none";
@@ -35,7 +54,10 @@ test.describe("without the glide", () => {
 });
 
 test("the buttons in the opening land on their sections", async ({ page }) => {
-  for (const [name, id] of [["View projects", "projects"], ["Contact", "contact"]] as const) {
+  for (const [name, id] of [
+    ["View projects", "projects"],
+    ["Contact", "contact"],
+  ] as const) {
     await page.goto("/");
     await page.locator("#intro").getByRole("link", { name, exact: true }).click();
     await landsOn(page, id);
@@ -43,7 +65,11 @@ test("the buttons in the opening land on their sections", async ({ page }) => {
 });
 
 /** Every place on the other pages that a link can name */
-for (const [path, id] of [["/projects/ai-video-studio", "film"], ["/projects/ai-video-studio", "try"], ["/projects/cimba", "skills"]] as const) {
+for (const [path, id] of [
+  ["/projects/ai-video-studio", "film"],
+  ["/projects/ai-video-studio", "try"],
+  ["/projects/cimba", "skills"],
+] as const) {
   test(`a direct link lands on #${id} of ${path}`, async ({ page }) => {
     await page.goto(`${path}#${id}`);
     await landsOn(page, id, path);
@@ -52,21 +78,50 @@ for (const [path, id] of [["/projects/ai-video-studio", "film"], ["/projects/ai-
 
 test("a page that is ready during the way to a place does not stop it", async ({ page }) => {
   let arrive = () => {};
-  const late = new Promise<void>((done) => { arrive = done; });
+  const late = new Promise<void>((done) => {
+    arrive = done;
+  });
   // The browser says "load" when the last picture is there. This one comes when we want it
-  await page.route("**/last-picture", async (route) => { await late; await route.fulfill({ contentType: "image/svg+xml", body: "<svg xmlns='http://www.w3.org/2000/svg'/>" }); });
+  await page.route("**/last-picture", async (route) => {
+    await late;
+    await route.fulfill({ contentType: "image/svg+xml", body: "<svg xmlns='http://www.w3.org/2000/svg'/>" });
+  });
   await page.addInitScript(() => {
-    document.addEventListener("DOMContentLoaded", () => { const last = new Image(); last.src = "/last-picture"; last.hidden = true; document.body.append(last); }, { once: true });
+    document.addEventListener(
+      "DOMContentLoaded",
+      () => {
+        const last = new Image();
+        last.src = "/last-picture";
+        last.hidden = true;
+        document.body.append(last);
+      },
+      { once: true },
+    );
   });
   await page.goto("/projects/ai-video-studio", { waitUntil: "domcontentloaded" });
   // by class: GSAP has hidden the film of the story, so it is there and listening
   await expect(page.locator(".fs-film")).toHaveCSS("visibility", "hidden");
   // Next writes the address once when it starts, and would take away the #place that is set here
   await expect.poll(() => page.evaluate(() => window.history.state !== null)).toBe(true);
-  const ready = page.evaluate(() => new Promise<number>((say) => { window.addEventListener("load", () => { say(window.scrollY); }, { once: true }); }));
-  await page.evaluate(async () => { window.location.hash = "film"; while (window.scrollY < 20) await new Promise(requestAnimationFrame); });
+  const ready = page.evaluate(
+    () =>
+      new Promise<number>((say) => {
+        window.addEventListener(
+          "load",
+          () => {
+            say(window.scrollY);
+          },
+          { once: true },
+        );
+      }),
+  );
+  await page.evaluate(async () => {
+    window.location.hash = "film";
+    while (window.scrollY < 20) await new Promise(requestAnimationFrame);
+  });
   arrive();
-  const at = await ready, end = await page.locator("#film").evaluate((el) => window.scrollY + el.getBoundingClientRect().top);
+  const at = await ready,
+    end = await page.locator("#film").evaluate((el) => window.scrollY + el.getBoundingClientRect().top);
   expect(at, "The page was ready before or after the way, so this test saw nothing").toBeGreaterThan(0);
   expect(at, "The page was ready before or after the way, so this test saw nothing").toBeLessThan(end - 200);
   await landsOn(page, "film", "/projects/ai-video-studio");
@@ -83,7 +138,10 @@ test("the address and the menu follow the reader", async ({ page }) => {
   for (const [name, id] of MENU.slice(0, 4)) {
     await jumpTo(page, `#${id}`);
     await expect(page).toHaveURL(new RegExp(`/#${id}$`));
-    await expect(page.locator("header").getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "location");
+    await expect(page.locator("header").getByRole("link", { name, exact: true })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
   }
   await backToTop(page);
   await expect(page).toHaveURL(/\/$/);
@@ -93,13 +151,34 @@ test("every section is seen after a jump, also when the page got shorter on the 
   await page.goto("/");
   for (const id of ["about", "projects", "skills", "graph"]) {
     await jumpTo(page, `#${id}`);
-    await expect(page.locator(`#${id} h2`).first(), `#${id} stays invisible after a jump to it. See hooks/useEntrance.ts.`).toBeVisible();
-    await expect.poll(() => page.locator(`#${id} h2`).first().evaluate((el) => { let seen = 1; for (let e: Element | null = el; e; e = e.parentElement) seen *= Number(getComputedStyle(e).opacity); return seen; }), `#${id} stays invisible after a jump to it. See hooks/useEntrance.ts.`).toBe(1);
+    await expect(
+      page.locator(`#${id} h2`).first(),
+      `#${id} stays invisible after a jump to it. See hooks/useEntrance.ts.`,
+    ).toBeVisible();
+    await expect
+      .poll(
+        () =>
+          page
+            .locator(`#${id} h2`)
+            .first()
+            .evaluate((el) => {
+              let seen = 1;
+              for (let e: Element | null = el; e; e = e.parentElement) seen *= Number(getComputedStyle(e).opacity);
+              return seen;
+            }),
+        `#${id} stays invisible after a jump to it. See hooks/useEntrance.ts.`,
+      )
+      .toBe(1);
   }
 });
 
 test.describe("on a phone, without the glide", () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, contextOptions: { reducedMotion: "reduce" } });
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    contextOptions: { reducedMotion: "reduce" },
+  });
   test("someone who uses the keyboard always sees where they are", async ({ page }) => {
     await page.goto("/#about");
     await landsOn(page, "about");
@@ -110,14 +189,21 @@ test.describe("on a phone, without the glide", () => {
         await new Promise(requestAnimationFrame);
         const el = document.activeElement,
           // by class: this is about what lies over the page, not about what it says
-          bar = document.querySelector(".gu")?.getBoundingClientRect(), menu = document.querySelector("header nav")?.getBoundingClientRect();
+          bar = document.querySelector(".gu")?.getBoundingClientRect(),
+          menu = document.querySelector("header nav")?.getBoundingClientRect();
         if (!el || !bar || !menu || !el.closest("main") || el.closest("#intro")) return "";
-        const { top, bottom } = el.getBoundingClientRect(), middle = (top + bottom) / 2;
-        return middle > bar.top || middle < menu.bottom ? [el.textContent, el.getAttribute("aria-label"), el.tagName].find(Boolean)?.trim().slice(0, 40) : "";
+        const { top, bottom } = el.getBoundingClientRect(),
+          middle = (top + bottom) / 2;
+        return middle > bar.top || middle < menu.bottom
+          ? [el.textContent, el.getAttribute("aria-label"), el.tagName].find(Boolean)?.trim().slice(0, 40)
+          : "";
       });
       if (lost) hidden.add(lost);
     }
-    expect([...hidden], "Someone who uses the keyboard cannot see where they are. See scroll-padding in components/journey/guide.css.").toEqual([]);
+    expect(
+      [...hidden],
+      "Someone who uses the keyboard cannot see where they are. See scroll-padding in components/journey/guide.css.",
+    ).toEqual([]);
   });
 });
 
@@ -133,8 +219,14 @@ test("the light in the menu glides to the next section and stays there", async (
   await expect(light).toHaveCSS("transform", "none");
   await page.clock.install();
   await page.clock.pauseAt(Date.now() + 60_000);
-  const links = page.locator("header nav"), middle = (part: Locator) => part.evaluate((el) => { const { left, width } = el.getBoundingClientRect(); return Math.round(left + width / 2); });
-  const from = await middle(links.getByRole("link", { name: "About" })), to = await middle(links.getByRole("link", { name: "Skills" }));
+  const links = page.locator("header nav"),
+    middle = (part: Locator) =>
+      part.evaluate((el) => {
+        const { left, width } = el.getBoundingClientRect();
+        return Math.round(left + width / 2);
+      });
+  const from = await middle(links.getByRole("link", { name: "About" })),
+    to = await middle(links.getByRole("link", { name: "Skills" }));
   await jumpTo(page, "#skills");
   await expect(links.getByRole("link", { name: "Skills" })).toHaveAttribute("aria-current", "location");
   await page.clock.runFor(120);
@@ -142,14 +234,15 @@ test("the light in the menu glides to the next section and stays there", async (
   expect(at).toBeGreaterThan(from);
   expect(at).toBeLessThan(to);
   await page.clock.runFor(1500);
-  expect(Math.abs(await middle(light) - to)).toBeLessThanOrEqual(1);
+  expect(Math.abs((await middle(light)) - to)).toBeLessThanOrEqual(1);
 });
 
 test.describe("the menu on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test("closes with a tap beside it, and after a link was picked", async ({ page }) => {
     await page.goto("/blog");
-    const menu = page.locator("#mobile-menu"), open = page.getByRole("button", { name: "Open menu" });
+    const menu = page.locator("#mobile-menu"),
+      open = page.getByRole("button", { name: "Open menu" });
     await open.click();
     await expect(menu).toBeVisible();
     await page.mouse.click(200, 800);
@@ -162,7 +255,8 @@ test.describe("the menu on a phone", () => {
   test("comes back when it is opened again on its way out, and Escape closes it", async ({ page }) => {
     await page.clock.install();
     await page.goto("/blog");
-    const menu = page.locator("#mobile-menu"), button = page.locator("button[aria-controls=mobile-menu]");
+    const menu = page.locator("#mobile-menu"),
+      button = page.locator("button[aria-controls=mobile-menu]");
     await button.click();
     await page.clock.runFor(1000);
     await expect(menu).toHaveCSS("transform", "none");
@@ -182,7 +276,8 @@ test.describe("the menu on a phone", () => {
     test("only fades", async ({ page }) => {
       await page.clock.install();
       await page.goto("/blog");
-      const menu = page.locator("#mobile-menu"), button = page.locator("button[aria-controls=mobile-menu]");
+      const menu = page.locator("#mobile-menu"),
+        button = page.locator("button[aria-controls=mobile-menu]");
       await page.clock.pauseAt(Date.now() + 60_000);
       for (const open of [true, false]) {
         await button.click();
@@ -197,7 +292,10 @@ test.describe("the menu on a phone", () => {
   });
 });
 
-for (const [device, width, height] of [["a computer", 1280, 800], ["a phone", 390, 844]] as const) {
+for (const [device, width, height] of [
+  ["a computer", 1280, 800],
+  ["a phone", 390, 844],
+] as const) {
   test.describe(`Back on ${device}`, () => {
     test.use({ viewport: { width, height }, hasTouch: width < 500, isMobile: width < 500 });
     for (const id of ["projects", "skills", "graph"]) {
@@ -212,7 +310,18 @@ for (const [device, width, height] of [["a computer", 1280, 800], ["a phone", 39
         // Pressed on its way up it would be measured too low, and the page would seem to come back to another place
         await standsStill(link);
         // Measured in the moment of the press: Playwright may still move the page until the link can be pressed
-        const pressed = link.evaluate((e) => new Promise<number>((say) => { e.addEventListener("click", () => { say(Math.round(e.getBoundingClientRect().top)); }, { once: true }); }));
+        const pressed = link.evaluate(
+          (e) =>
+            new Promise<number>((say) => {
+              e.addEventListener(
+                "click",
+                () => {
+                  say(Math.round(e.getBoundingClientRect().top));
+                },
+                { once: true },
+              );
+            }),
+        );
         await link.click();
         const was = await pressed;
         await expect(page).toHaveURL(/\/projects\//);
@@ -237,7 +346,12 @@ test("loading the page again keeps the reader where they were", async ({ page })
   const title = page.locator("#skills h2").first();
   await expect.poll(() => title.evaluate((e) => e.getBoundingClientRect().top)).toBeLessThan(-100);
   const kept = () => page.evaluate(() => JSON.stringify(window.history.state));
-  await expect.poll(kept, "The place of the reader is not kept with the address. See keepPlace() in components/journey/follow.ts.").toMatch(/"id":"skills","past":[2-9]\d\d/);
+  await expect
+    .poll(
+      kept,
+      "The place of the reader is not kept with the address. See keepPlace() in components/journey/follow.ts.",
+    )
+    .toMatch(/"id":"skills","past":[2-9]\d\d/);
   const was = await title.evaluate((e) => Math.round(e.getBoundingClientRect().top));
   await page.reload();
   await staysAt(title, was, 8);
@@ -253,7 +367,9 @@ async function scrollOnInAbout(page: Page) {
   return { title, was: await title.evaluate((e) => e.getBoundingClientRect().top) };
 }
 
-test("Back between two sections returns to where the reader was in the first one, also right after the jump", async ({ page }) => {
+test("Back between two sections returns to where the reader was in the first one, also right after the jump", async ({
+  page,
+}) => {
   const { title, was } = await scrollOnInAbout(page);
   await page.locator("header").getByRole("link", { name: "Skills", exact: true }).click();
   await landsOn(page, "skills");
@@ -273,27 +389,44 @@ test.describe("for someone who wants less motion", () => {
   test("Next in the guide is there at once, without a glide", async ({ page }) => {
     await page.goto("/");
     await jumpTo(page, "#about");
-    const next = page.getByRole("complementary", { name: "Your guide through this page" }).getByRole("button", { name: /^Next/ });
+    const next = page
+      .getByRole("complementary", { name: "Your guide through this page" })
+      .getByRole("button", { name: /^Next/ });
     await expect(next).toContainText("What have I built?");
     // Read in the same moment as the press: a glide has not moved the page yet
-    const top = await next.evaluate((button: HTMLElement) => { button.click(); return document.getElementById("projects")?.getBoundingClientRect().top; });
-    expect(Math.abs((top ?? 9999) - 80), "The page glides, although the visitor asked for less motion. See scrollToSectionId() in lib/journey.ts.").toBeLessThanOrEqual(4);
+    const top = await next.evaluate((button: HTMLElement) => {
+      button.click();
+      return document.getElementById("projects")?.getBoundingClientRect().top;
+    });
+    expect(
+      Math.abs((top ?? 9999) - 80),
+      "The page glides, although the visitor asked for less motion. See scrollToSectionId() in lib/journey.ts.",
+    ).toBeLessThanOrEqual(4);
   });
 });
 
 test("a box with the keyboard inside does not turn", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
-  for (const [id, before] of [["projects", "Stop turning"], ["about", "Sail through my career"]] as const) {
+  for (const [id, before] of [
+    ["projects", "Stop turning"],
+    ["about", "Sail through my career"],
+  ] as const) {
     await jumpTo(page, `#${id}`);
     const part = page.locator(`#${id}`);
     // on purpose: the boat begins its tour when the chart comes into view. While one card takes the place of another, neither can have the keyboard
-    if (id === "about") { await expect(part.getByLabel(before)).toHaveValue("0"); await expect(part.getByRole("heading", { name: "IIT Kharagpur" })).toBeVisible(); }
+    if (id === "about") {
+      await expect(part.getByLabel(before)).toHaveValue("0");
+      await expect(part.getByRole("heading", { name: "IIT Kharagpur" })).toBeVisible();
+    }
     await part.getByLabel(before).focus();
     await page.keyboard.press("Tab");
     // The box shows another job or project after 5 to 9 seconds
     await page.clock.runFor(12_000);
-    const now = () => part.evaluate((el) => (el.contains(document.activeElement) && !document.activeElement?.closest("[inert]") ? "in the box" : "lost"));
+    const now = () =>
+      part.evaluate((el) =>
+        el.contains(document.activeElement) && !document.activeElement?.closest("[inert]") ? "in the box" : "lost",
+      );
     expect(await now(), `#${id} turned by itself and the keyboard is lost`).toBe("in the box");
   }
 });
@@ -302,18 +435,29 @@ test("the keyboard stays on a button that is busy", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   await jumpTo(page, "#graph");
-  const what = page.getByRole("button", { name: /^What if/ }), words = page.locator("#graph [aria-live]");
+  const what = page.getByRole("button", { name: /^What if/ }),
+    words = page.locator("#graph [aria-live]");
   // The first system starts by itself when it comes into view. A press before that would be overtaken by it
   await expect(words).not.toHaveText("Send something through, and follow the light.");
   await what.press("Enter");
   await expect(what, "It plays, so it cannot be pressed again for now").toBeDisabled();
   const [, second, third] = itemAt(SYSTEMS, 0).twist.run;
-  await playUntil(page, 5, async () => (await words.innerText()) === second?.say, "The system never got to its second step.");
+  await playUntil(
+    page,
+    5,
+    async () => (await words.innerText()) === second?.say,
+    "The system never got to its second step.",
+  );
   // Only now: the browser takes the keyboard away a moment after the press
-  await expect(what, "The keyboard fell off the button. Use aria-disabled, because the browser takes the keyboard away from a disabled button.").toBeFocused();
+  await expect(
+    what,
+    "The keyboard fell off the button. Use aria-disabled, because the browser takes the keyboard away from a disabled button.",
+  ).toBeFocused();
   await page.keyboard.press("Enter");
   // Each step takes 1.9 seconds. Beginning again would need two more of them.
-  await expect(words, "A press while it plays should not begin again").toHaveText(third?.say ?? "a third step", { timeout: 3000 });
+  await expect(words, "A press while it plays should not begin again").toHaveText(third?.say ?? "a third step", {
+    timeout: 3000,
+  });
 });
 
 test("a reader keeps their place when a changed window makes a part above them grow late", async ({ page }) => {
@@ -322,6 +466,9 @@ test("a reader keeps their place when a changed window makes a part above them g
   await page.mouse.wheel(0, 1);
   await page.setViewportSize({ width: 1000, height: 700 });
   // Chrome keeps the page still by itself when something above grows. Safari does not, so this does without.
-  await page.locator("#projects").evaluate((above) => { document.documentElement.style.overflowAnchor = "none"; above.style.paddingBottom = "500px"; });
+  await page.locator("#projects").evaluate((above) => {
+    document.documentElement.style.overflowAnchor = "none";
+    above.style.paddingBottom = "500px";
+  });
   await landsOn(page, "skills");
 });

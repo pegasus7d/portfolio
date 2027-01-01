@@ -3,9 +3,11 @@ import { expect, jumpTo, landsOn, resizeTo, test } from "./site";
 
 /** Once the map is up, the words and buttons of the opening must be gone: they once stayed on top of the map */
 async function openingIsGone(page: Page, when: string) {
-  for (const part of ["h1", ".steer-hint", ".hl-box"]) await expect(page.locator(`#intro ${part}`), `${part} is still on top of the map ${when}`).toBeHidden();
+  for (const part of ["h1", ".steer-hint", ".hl-box"])
+    await expect(page.locator(`#intro ${part}`), `${part} is still on top of the map ${when}`).toBeHidden();
   // by class: the results of the flight are pictures of words, hidden from a screen reader
-  for (const stop of await page.locator("[data-stop]").all()) await expect(stop, `A result of the flight is still on top of the map ${when}`).toBeHidden();
+  for (const stop of await page.locator("[data-stop]").all())
+    await expect(stop, `A result of the flight is still on top of the map ${when}`).toBeHidden();
 }
 
 test("the opening is gone once the map is up, however you get there", async ({ page }) => {
@@ -43,8 +45,18 @@ test("the opening stays gone when React swaps its parts for new ones", async ({ 
   await expect(parts).toHaveCount(4);
   for (const part of await parts.all()) await expect(part).toBeHidden();
   // A new element has none of the styles that an animation wrote on the old one
-  await parts.evaluateAll((all) => { for (const old of all) { const fresh = document.importNode(old, true); fresh.removeAttribute("style"); old.replaceWith(fresh); } });
-  for (const part of await parts.all()) await expect(part, "A new part of the opening shows on top of the map. What is visible must come from the section, see components/lighthouse/flight.ts").toBeHidden({ timeout: 1000 });
+  await parts.evaluateAll((all) => {
+    for (const old of all) {
+      const fresh = document.importNode(old, true);
+      fresh.removeAttribute("style");
+      old.replaceWith(fresh);
+    }
+  });
+  for (const part of await parts.all())
+    await expect(
+      part,
+      "A new part of the opening shows on top of the map. What is visible must come from the section, see components/lighthouse/flight.ts",
+    ).toBeHidden({ timeout: 1000 });
 });
 
 test("the opening comes back at the top of the page", async ({ page }) => {

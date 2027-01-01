@@ -89,7 +89,13 @@ function CommandCenter() {
           <Window url="localhost:5757" className="pj-win" style={{ width: width - 48 }}>
             <div className="pj-cockpit">
               <div className="pj-rail">
-                {([["Needs review", 16], ["CI", 12], ["Cost", 20]] as const).map(([name, wide]) => (
+                {(
+                  [
+                    ["Needs review", 16],
+                    ["CI", 12],
+                    ["Cost", 20],
+                  ] as const
+                ).map(([name, wide]) => (
                   <span key={name} className="pj-kpi">
                     <span className="pj-label">{name}</span>
                     <Bar w={wide} h={8} r={4} tone={5} />
@@ -108,7 +114,12 @@ function CommandCenter() {
               ))}
               <span className="pj-send">
                 <Text className="pj-session__name">Reply to the PR review</Text>
-                <span className="pj-approve" data-target="approve" data-cursor="pointer" data-on={step >= 4 || undefined}>
+                <span
+                  className="pj-approve"
+                  data-target="approve"
+                  data-cursor="pointer"
+                  data-on={step >= 4 || undefined}
+                >
                   <span>Approve</span>
                   <span>Sent</span>
                 </span>
@@ -180,7 +191,12 @@ function UsageInsights() {
               <Text className="pj-title">Agent usage</Text>
               <span className="pj-export">Export CSV</span>
             </div>
-            <Tabs items={METRICS} targets={["latency", "tokens", "failures", "users"]} value={metric} className="pj-tabs" />
+            <Tabs
+              items={METRICS}
+              targets={["latency", "tokens", "failures", "users"]}
+              value={metric}
+              className="pj-tabs"
+            />
             <div className="pj-plot">
               <Chart data={itemAt(SHAPES, metric)} max={100} width={width - 80} height={112} show={step >= 1} />
             </div>
@@ -249,7 +265,16 @@ function VideoStudio() {
             {(wide || step >= 9) && (
               <div className="pj-film" data-on={step >= 6 || undefined}>
                 {/* The picture is there from the first moment, and sharpens as the stages finish */}
-                <SmallPicture src="/videos/lighthouse-loop.webp" alt="" width={960} height={420} style={{ filter: `blur(${Math.max(0, 6 - step) * 2.5}px) brightness(${0.62 + Math.min(step, 6) * 0.063})` }} loading="eager" />
+                <SmallPicture
+                  src="/videos/lighthouse-loop.webp"
+                  alt=""
+                  width={960}
+                  height={420}
+                  style={{
+                    filter: `blur(${Math.max(0, 6 - step) * 2.5}px) brightness(${0.62 + Math.min(step, 6) * 0.063})`,
+                  }}
+                  loading="eager"
+                />
                 {step >= 6 && (
                   <video
                     src="/videos/lighthouse-loop.mp4"

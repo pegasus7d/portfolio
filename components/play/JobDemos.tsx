@@ -9,7 +9,9 @@ import { useTimer } from "@/hooks/useTimer";
 import "./play.css";
 
 /** `auto` is true while this job is the one on show: the demo then plays by itself. Never for someone who wants less motion, see Voyage.tsx. */
-interface DemoProps { auto: boolean }
+interface DemoProps {
+  auto: boolean;
+}
 
 /** Starts something a moment after the demo comes on show */
 function useAuto(auto: boolean, start: () => void | (() => void)) {
@@ -17,13 +19,20 @@ function useAuto(auto: boolean, start: () => void | (() => void)) {
   useEffect(() => {
     if (!auto) return;
     let stop: void | (() => void);
-    const timer = setTimeout(() => { stop = run(); }, 700);
-    return () => { clearTimeout(timer); stop?.(); };
+    const timer = setTimeout(() => {
+      stop = run();
+    }, 700);
+    return () => {
+      clearTimeout(timer);
+      stop?.();
+    };
   }, [auto]);
 }
 
 /** Milliseconds for one slow search, before and after: the p99 in the resume */
-const BEFORE = 210, AFTER = 55, MOST = 100;
+const BEFORE = 210,
+  AFTER = 55,
+  MOST = 100;
 /** What a fifth of a second means once many people are waiting */
 function Lookup({ auto }: DemoProps) {
   const [searches, setSearches] = useState(1);
@@ -38,12 +47,19 @@ function Lookup({ auto }: DemoProps) {
     return timer.stop;
   });
   // Below a second in ms, then in seconds. What is saved is counted from the two numbers on show, so it always adds up.
-  const short = searches * BEFORE < 1000, shown = (ms: number) => (short ? ms : Math.round(ms / 10) * 10);
+  const short = searches * BEFORE < 1000,
+    shown = (ms: number) => (short ? ms : Math.round(ms / 10) * 10);
   const say = (ms: number) => (short ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`);
-  const before = shown(searches * BEFORE), after = shown(searches * AFTER);
+  const before = shown(searches * BEFORE),
+    after = shown(searches * AFTER);
   return (
     <div className="jb">
-      {([["old", "Before", before], ["new", "After", after]] as const).map(([id, name, all]) => (
+      {(
+        [
+          ["old", "Before", before],
+          ["new", "After", after],
+        ] as const
+      ).map(([id, name, all]) => (
         <div key={id} className="jb-lane" data-done={id === "new" || undefined}>
           <span>{name}</span>
           <Track at={all / (MOST * BEFORE)} />
@@ -51,8 +67,20 @@ function Lookup({ auto }: DemoProps) {
         </div>
       ))}
       <label className="jb-foot">
-        <input type="range" min={1} max={MOST} value={searches} onChange={(e) => { timer.stop(); setSearches(Number(e.target.value)); }} aria-label="Searches, one after another" />
-        <output>{searches} {searches === 1 ? "search" : "searches"}, {say(before - after)} less waiting</output>
+        <input
+          type="range"
+          min={1}
+          max={MOST}
+          value={searches}
+          onChange={(e) => {
+            timer.stop();
+            setSearches(Number(e.target.value));
+          }}
+          aria-label="Searches, one after another"
+        />
+        <output>
+          {searches} {searches === 1 ? "search" : "searches"}, {say(before - after)} less waiting
+        </output>
       </label>
     </div>
   );
@@ -75,20 +103,55 @@ function Scale({ auto }: DemoProps) {
   const workers = Math.max(1, Math.min(5, Math.ceil(jobs / 4)));
   return (
     <div className="jb">
-      <div className="jb-jobs" aria-hidden="true">{Array.from({ length: 20 }, (_, i) => <i key={i} data-on={i < jobs || undefined} />)}</div>
+      <div className="jb-jobs" aria-hidden="true">
+        {Array.from({ length: 20 }, (_, i) => (
+          <i key={i} data-on={i < jobs || undefined} />
+        ))}
+      </div>
       <div className="jb-workers" aria-hidden="true">
-        {Array.from({ length: 5 }, (_, i) => <span key={i} data-on={i < workers || undefined}><i /></span>)}
+        {Array.from({ length: 5 }, (_, i) => (
+          <span key={i} data-on={i < workers || undefined}>
+            <i />
+          </span>
+        ))}
       </div>
       <label className="jb-foot">
-        <input type="range" min={0} max={20} value={jobs} onChange={(e) => { timer.stop(); setJobs(Number(e.target.value)); }} aria-label="Videos waiting" />
-        <output>{jobs} waiting, {workers} {workers === 1 ? "worker" : "workers"}</output>
+        <input
+          type="range"
+          min={0}
+          max={20}
+          value={jobs}
+          onChange={(e) => {
+            timer.stop();
+            setJobs(Number(e.target.value));
+          }}
+          aria-label="Videos waiting"
+        />
+        <output>
+          {jobs} waiting, {workers} {workers === 1 ? "worker" : "workers"}
+        </output>
       </label>
     </div>
   );
 }
 
 /** Checks as you type, and keeps what you typed */
-const TYPED: Filled<string> = ["9", "98", "987", "9876", "9876x", "9876x", "9876x", "9876", "98765", "987650", "9876501", "98765012", "987650123", "9876501234"];
+const TYPED: Filled<string> = [
+  "9",
+  "98",
+  "987",
+  "9876",
+  "9876x",
+  "9876x",
+  "9876x",
+  "9876",
+  "98765",
+  "987650",
+  "9876501",
+  "98765012",
+  "987650123",
+  "9876501234",
+];
 function Check({ auto }: DemoProps) {
   const [value, setValue] = useState("");
   const timer = useTimer();
@@ -112,8 +175,21 @@ function Check({ auto }: DemoProps) {
   }[state];
   return (
     <div className="jb" data-state={state}>
-      <input className="jb-input" inputMode="tel" autoComplete="off" maxLength={22} placeholder="Type a made-up phone number" value={value} onFocus={timer.stop} onChange={(e) => setValue(e.target.value)} aria-label="Made-up phone number" aria-describedby="jb-say" />
-      <p id="jb-say" className="jb-say" aria-live="polite">{say}</p>
+      <input
+        className="jb-input"
+        inputMode="tel"
+        autoComplete="off"
+        maxLength={22}
+        placeholder="Type a made-up phone number"
+        value={value}
+        onFocus={timer.stop}
+        onChange={(e) => setValue(e.target.value)}
+        aria-label="Made-up phone number"
+        aria-describedby="jb-say"
+      />
+      <p id="jb-say" className="jb-say" aria-live="polite">
+        {say}
+      </p>
     </div>
   );
 }
@@ -136,27 +212,54 @@ function Years({ auto }: DemoProps) {
   useAuto(auto, () => {
     let m = 0;
     setAt(0);
-    timer.start(95, () => { setAt(++m); if (m >= END) timer.stop(); });
+    timer.start(95, () => {
+      setAt(++m);
+      if (m >= END) timer.stop();
+    });
     return timer.stop;
   });
   const month = `${MONTHS[(10 + at) % 12]} ${2021 + Math.floor((10 + at) / 12)}`;
   const doing = LIVES.filter((l) => at >= l.from && at <= l.to);
-  const work = doing.find((l) => l.kind === "work"), study = doing.some((l) => l.kind === "study");
-  const say = at >= END ? ALL
-    : `${month}: ${work ? (study ? `studying, and working at ${work.name}` : `full time at ${work.name}`) : "studying physics"}.`;
+  const work = doing.find((l) => l.kind === "work"),
+    study = doing.some((l) => l.kind === "study");
+  const say =
+    at >= END
+      ? ALL
+      : `${month}: ${work ? (study ? `studying, and working at ${work.name}` : `full time at ${work.name}`) : "studying physics"}.`;
   return (
     <div className="jb">
       <div className="yr" aria-hidden="true">
         {LIVES.map((l) => (
           <div key={l.name} data-kind={l.kind} data-now={doing.includes(l) || undefined}>
             <span>{l.name}</span>
-            <p><i style={{ left: `${(l.from / (END + 1)) * 100}%`, width: `${((l.to - l.from + 1) / (END + 1)) * 100}%` }}><b style={{ transform: `scaleX(${share((at - l.from + 1) / (l.to - l.from + 1))})` }} /></i></p>
+            <p>
+              <i
+                style={{ left: `${(l.from / (END + 1)) * 100}%`, width: `${((l.to - l.from + 1) / (END + 1)) * 100}%` }}
+              >
+                <b style={{ transform: `scaleX(${share((at - l.from + 1) / (l.to - l.from + 1))})` }} />
+              </i>
+            </p>
           </div>
         ))}
       </div>
-      <label className="jb-foot yr-foot"><input type="range" min={0} max={END} value={at} onChange={(e) => { timer.stop(); setAt(Number(e.target.value)); }} aria-label="Month" aria-valuetext={say} /></label>
+      <label className="jb-foot yr-foot">
+        <input
+          type="range"
+          min={0}
+          max={END}
+          value={at}
+          onChange={(e) => {
+            timer.stop();
+            setAt(Number(e.target.value));
+          }}
+          aria-label="Month"
+          aria-valuetext={say}
+        />
+      </label>
       {/* The sentence it ends on is the longest. Its room is kept all the time, or the page below would go up and down while it plays */}
-      <p className="jb-say" data-room={ALL}><span>{say}</span></p>
+      <p className="jb-say" data-room={ALL}>
+        <span>{say}</span>
+      </p>
     </div>
   );
 }
@@ -171,5 +274,10 @@ const JOBS: Partial<Record<string, { title: string; Play: (p: DemoProps) => Reac
 export default function JobDemo({ id, auto }: { id: string; auto: boolean }) {
   const job = JOBS[id];
   if (!job) return null;
-  return <figure className="jb-wrap"><figcaption>{job.title}</figcaption><job.Play auto={auto} /></figure>;
+  return (
+    <figure className="jb-wrap">
+      <figcaption>{job.title}</figcaption>
+      <job.Play auto={auto} />
+    </figure>
+  );
 }

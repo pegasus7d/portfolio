@@ -16,7 +16,8 @@ import "./boxes.css";
  */
 export default function Lit({ fit, round, over }: { fit?: number; round?: "card" | "bar"; over?: boolean }) {
   const root = useRef<HTMLSpanElement>(null);
-  const [high, setHigh] = useState<number>(), begun = useRef(false);
+  const [high, setHigh] = useState<number>(),
+    begun = useRef(false);
   useEffect(() => (root.current ? readyToBeLit(root.current) : undefined), []);
   useEffect(() => {
     const box = root.current?.parentElement;
@@ -26,10 +27,25 @@ export default function Lit({ fit, round, over }: { fit?: number; round?: "card"
     return stop;
   }, [fit]);
   return (
-    <span ref={root} className="lit" data-round={round} data-over={over || undefined} aria-hidden="true" style={high ? { height: high } : undefined}>
-      <i data-part="storm" /><i data-part="dawn" />
-      <span className="lit-edge"><i data-part="left" /><i data-part="right" /><i data-part="flash" /><i data-part="rim" /></span>
-      <span className="lit-beam"><i data-part="gleam" /></span>
+    <span
+      ref={root}
+      className="lit"
+      data-round={round}
+      data-over={over || undefined}
+      aria-hidden="true"
+      style={high ? { height: high } : undefined}
+    >
+      <i data-part="storm" />
+      <i data-part="dawn" />
+      <span className="lit-edge">
+        <i data-part="left" />
+        <i data-part="right" />
+        <i data-part="flash" />
+        <i data-part="rim" />
+      </span>
+      <span className="lit-beam">
+        <i data-part="gleam" />
+      </span>
     </span>
   );
 }

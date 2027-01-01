@@ -24,9 +24,6 @@ export function getPersonSchema() {
       "Kubernetes",
       "DuckDB",
     ],
-    sameAs: [
-      "https://www.linkedin.com/in/debayan-biswas",
-      "https://github.com/pegasus7d",
-    ],
+    sameAs: ["https://www.linkedin.com/in/debayan-biswas", "https://github.com/pegasus7d"],
   };
 }

@@ -7,9 +7,7 @@ import ResumeLink from "@/components/resume/ResumeLink";
 import { RESUME_HREF } from "@/components/resume/file";
 import Lit from "@/components/world/Lit";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import {
-  JOURNEY_EVENT,
-} from "@/lib/journey";
+import { JOURNEY_EVENT } from "@/lib/journey";
 import type { JourneyDetail } from "@/lib/journey";
 import { ABOVE, dropDown } from "./drop";
 import { glide } from "./light";
@@ -34,8 +32,7 @@ function useHomeJourney() {
   useEffect(() => {
     const onJourney = ({ detail }: CustomEvent<JourneyDetail>) => setJourney(detail);
     window.addEventListener(JOURNEY_EVENT, onJourney);
-    return () =>
-      window.removeEventListener(JOURNEY_EVENT, onJourney);
+    return () => window.removeEventListener(JOURNEY_EVENT, onJourney);
   }, []);
 
   const activeSection = pathname === "/" ? journey.activeId : "";
@@ -47,14 +44,17 @@ function useHomeJourney() {
 export default function Navbar() {
   const pathname = usePathname();
   /** "leaving": closed, but still to be seen for a moment */
-  const [menu, setMenu] = useState<"shut" | "open" | "leaving">("shut"), mobileOpen = menu === "open", shown = menu !== "shut";
+  const [menu, setMenu] = useState<"shut" | "open" | "leaving">("shut"),
+    mobileOpen = menu === "open",
+    shown = menu !== "shut";
   const close = () => setMenu((now) => (now === "open" ? "leaving" : now));
-  const panel = useRef<HTMLDivElement>(null), shade = useRef<HTMLButtonElement>(null), drop = useRef<ReturnType<typeof dropDown>>(undefined);
+  const panel = useRef<HTMLDivElement>(null),
+    shade = useRef<HTMLButtonElement>(null),
+    drop = useRef<ReturnType<typeof dropDown>>(undefined);
   const reduced = useReducedMotion();
   const { activeSection, scrollProgress } = useHomeJourney();
 
-  const blogActive =
-    pathname.startsWith("/blog");
+  const blogActive = pathname.startsWith("/blog");
 
   const linkIsActive = useMemo(
     () => (sectionId: (typeof NAV_LINKS)[number]["sectionId"]) => {
@@ -76,15 +76,21 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!panel.current || !shade.current) return;
-    const { stop } = drop.current = dropDown(panel.current, shade.current);
+    const { stop } = (drop.current = dropDown(panel.current, shade.current));
     return stop;
   }, [shown]);
-  useEffect(() => { if (mobileOpen) drop.current?.come(); else drop.current?.leave(() => setMenu("shut")); }, [mobileOpen]);
+  useEffect(() => {
+    if (mobileOpen) drop.current?.come();
+    else drop.current?.leave(() => setMenu("shut"));
+  }, [mobileOpen]);
 
   const showProgress = pathname === "/";
 
   return (
-    <header data-menu={mobileOpen || undefined} className="pointer-events-none fixed inset-x-0 top-0 z-menu px-4 pt-[max(var(--spacing-2),env(safe-area-inset-top))]">
+    <header
+      data-menu={mobileOpen || undefined}
+      className="pointer-events-none fixed inset-x-0 top-0 z-menu px-4 pt-[max(var(--spacing-2),env(safe-area-inset-top))]"
+    >
       <div className="scroll-edge absolute inset-x-0 top-0" aria-hidden />
       {showProgress && (
         <div className="absolute inset-x-0 top-0 h-0.5 overflow-hidden" aria-hidden>
@@ -97,16 +103,22 @@ export default function Navbar() {
         </div>
       )}
 
-      {shown && <button ref={shade} type="button" className="pointer-events-auto fixed inset-0 bg-black/60 lg:hidden" aria-label="Close menu" onClick={close} style={{ opacity: 0 }} />}
+      {shown && (
+        <button
+          ref={shade}
+          type="button"
+          className="pointer-events-auto fixed inset-0 bg-black/60 lg:hidden"
+          aria-label="Close menu"
+          onClick={close}
+          style={{ opacity: 0 }}
+        />
+      )}
 
       <div className="pointer-events-auto relative mx-auto max-w-5xl">
         <nav className="box flex h-14 items-center justify-between gap-6 pl-6 pr-1 lg:pr-2">
           <Lit round="bar" over />
 
-          <Link
-            href="/"
-              className="flex shrink-0 items-center text-base font-semibold"
-          >
+          <Link href="/" className="flex shrink-0 items-center text-base font-semibold">
             Debayan<span className="text-primary/60">.dev</span>
           </Link>
 
@@ -124,7 +136,11 @@ export default function Navbar() {
                       }`}
                     >
                       {active && (
-                        <span ref={reduced ? undefined : glide} className="absolute inset-0 -z-10 rounded-full bg-fill-strong shadow-shine" aria-hidden />
+                        <span
+                          ref={reduced ? undefined : glide}
+                          className="absolute inset-0 -z-10 rounded-full bg-fill-strong shadow-shine"
+                          aria-hidden
+                        />
                       )}
                       {link.label}
                     </Link>
@@ -140,7 +156,12 @@ export default function Navbar() {
 
           {/* Without JavaScript the phone menu cannot open, so the PDF gets its own link */}
           <noscript>
-            <a href={RESUME_HREF} className="flex h-12 items-center rounded-full bg-white px-4 text-sm font-semibold text-black lg:hidden">Resume</a>
+            <a
+              href={RESUME_HREF}
+              className="flex h-12 items-center rounded-full bg-white px-4 text-sm font-semibold text-black lg:hidden"
+            >
+              Resume
+            </a>
           </noscript>
 
           <button
@@ -157,9 +178,7 @@ export default function Navbar() {
               }`}
             />
             <span
-              className={`block h-0.5 w-5 bg-primary transition-opacity duration-fast ${
-                mobileOpen ? "opacity-0" : ""
-              }`}
+              className={`block h-0.5 w-5 bg-primary transition-opacity duration-fast ${mobileOpen ? "opacity-0" : ""}`}
             />
             <span
               className={`block h-0.5 w-5 bg-primary transition-transform duration-fast ${
@@ -169,10 +188,15 @@ export default function Navbar() {
           </button>
         </nav>
 
-          {shown && (
-            <div ref={panel} id="mobile-menu" className="box absolute inset-x-0 top-full mt-2 origin-top-right lg:hidden" style={{ opacity: 0, transform: reduced ? undefined : ABOVE }}>
-              <Lit round="card" over />
-              <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto p-2">
+        {shown && (
+          <div
+            ref={panel}
+            id="mobile-menu"
+            className="box absolute inset-x-0 top-full mt-2 origin-top-right lg:hidden"
+            style={{ opacity: 0, transform: reduced ? undefined : ABOVE }}
+          >
+            <Lit round="card" over />
+            <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto p-2">
               <ul>
                 {NAV_LINKS.map((link) => (
                   <li key={link.href}>
@@ -180,9 +204,7 @@ export default function Navbar() {
                       href={link.href}
                       onClick={close}
                       className={`pressable flex h-12 items-center rounded-box px-4 text-base font-semibold ${
-                        linkIsActive(link.sectionId)
-                          ? "bg-fill-strong text-white"
-                          : "text-primary/80"
+                        linkIsActive(link.sectionId) ? "bg-fill-strong text-white" : "text-primary/80"
                       }`}
                     >
                       {link.label}
@@ -191,9 +213,9 @@ export default function Navbar() {
                 ))}
               </ul>
               <ResumeLink className="pressable mt-2 flex h-12 items-center justify-center rounded-box bg-white text-base font-semibold text-black" />
-              </div>
             </div>
-          )}
+          </div>
+        )}
       </div>
     </header>
   );

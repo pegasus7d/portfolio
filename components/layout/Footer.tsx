@@ -3,7 +3,11 @@ import { Mail } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 
-const SOCIAL_LINKS: { label: string; href: string; icon: ComponentType<SVGProps<SVGSVGElement> & { size?: number }> }[] = [
+const SOCIAL_LINKS: {
+  label: string;
+  href: string;
+  icon: ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
+}[] = [
   {
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/debayan-biswas",
@@ -30,14 +34,10 @@ export default function Footer() {
             href="/"
             className="group flex items-center text-sm font-semibold text-[var(--text-soft)] transition-colors duration-fast hover:text-primary"
           >
-            <span className="inline-block text-primary">
-              Debayan.dev
-            </span>
+            <span className="inline-block text-primary">Debayan.dev</span>
           </Link>
           <span className="text-xs text-fill-strong">/</span>
-          <p className="text-xs text-[var(--text-soft)]">
-            &copy; 2027 Debayan Biswas
-          </p>
+          <p className="text-xs text-[var(--text-soft)]">&copy; 2027 Debayan Biswas</p>
         </div>
 
         <ul className="flex items-center gap-1">
@@ -51,10 +51,7 @@ export default function Footer() {
                   aria-label={link.label}
                   className="group flex items-center gap-2 rounded-small px-4 py-2 text-[var(--text-soft)] transition-colors duration-fast hover:text-primary hover:bg-fill"
                 >
-                  <Icon
-                    size={14}
-                    className="shrink-0"
-                  />
+                  <Icon size={14} className="shrink-0" />
                   <span className="hidden text-xs transition-colors duration-normal group-hover:text-primary sm:inline">
                     {link.label}
                   </span>

@@ -9,11 +9,7 @@ interface SectionWrapperProps {
   className?: string;
 }
 
-export default function SectionWrapper({
-  id,
-  children,
-  className = "",
-}: SectionWrapperProps) {
+export default function SectionWrapper({ id, children, className = "" }: SectionWrapperProps) {
   const ref = useEntrance<HTMLElement>();
 
   return (

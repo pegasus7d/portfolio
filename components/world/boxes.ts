@@ -7,8 +7,17 @@ import { smooth } from "@/lib/smooth";
  */
 type Part = "storm" | "dawn" | "left" | "right" | "gleam" | "rim" | "flash";
 const PARTS: Part[] = ["storm", "dawn", "left", "right", "gleam", "rim", "flash"];
-interface Box { parts: Map<Part, HTMLElement | null>; said: Record<string, string> }
-interface Seen { box: Box; x: number; y: number; width: number; height: number }
+interface Box {
+  parts: Map<Part, HTMLElement | null>;
+  said: Record<string, string>;
+}
+interface Seen {
+  box: Box;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 /** How far to each side of the viewer a passing beam still reaches a box, in degrees */
 const REACH = 38;
@@ -18,16 +27,26 @@ const REACH = 38;
  * and a style written before that differs from what React expects, so it would report a page that does not match.
  */
 const all = new Set<HTMLElement>();
-export function readyToBeLit(box: HTMLElement) { all.add(box); return () => { all.delete(box); }; }
+export function readyToBeLit(box: HTMLElement) {
+  all.add(box);
+  return () => {
+    all.delete(box);
+  };
+}
 
 export function lightBoxes() {
   const known = new WeakMap<Element, Box>();
-  let seen: Seen[] = [], wide = 1, high = 1;
+  let seen: Seen[] = [],
+    wide = 1,
+    high = 1;
 
   const boxOf = (el: Element) => {
     const old = known.get(el);
     if (old) return old;
-    const box: Box = { said: {}, parts: new Map(PARTS.map((p) => [p, el.querySelector<HTMLElement>(`[data-part="${p}"]`)])) };
+    const box: Box = {
+      said: {},
+      parts: new Map(PARTS.map((p) => [p, el.querySelector<HTMLElement>(`[data-part="${p}"]`)])),
+    };
     known.set(el, box);
     return box;
   };
@@ -42,10 +61,13 @@ export function lightBoxes() {
   return {
     /** Which boxes are on screen, and where. Called before anything is written in this frame. */
     find(width: number, height: number) {
-      wide = width; high = height; seen = [];
+      wide = width;
+      high = height;
+      seen = [];
       for (const el of all) {
         const r = el.getBoundingClientRect();
-        if (r.width && r.bottom > 0 && r.top < height) seen.push({ box: boxOf(el), x: r.left, y: r.top, width: r.width, height: r.height });
+        if (r.width && r.bottom > 0 && r.top < height)
+          seen.push({ box: boxOf(el), x: r.left, y: r.top, width: r.width, height: r.height });
       }
     },
     /** The world gives up or is left: the boxes go back to their calm look */
@@ -56,13 +78,21 @@ export function lightBoxes() {
       const night = 1 - now.dawn;
       for (const { box, x, y, width, height } of seen) {
         // At sea the beam sweeps past the viewer from one side to the other, and past the box with them
-        let at = 0.5 + now.passing / 50, much = (1 - smooth(REACH * 0.3, REACH, Math.abs(now.passing))) * (1 - now.above);
+        let at = 0.5 + now.passing / 50,
+          much = (1 - smooth(REACH * 0.3, REACH, Math.abs(now.passing))) * (1 - now.above);
         // Over the map it turns like the hand of a clock, and the box is lit where the hand lies on it
         for (const hand of now.above ? now.hands : []) {
-          const long = Math.hypot(hand.x * wide, hand.y * high) || 1, dx = (hand.x * wide) / long, dy = (hand.y * high) / long;
-          const down = y + height / 2 - now.lamp.y * high, go = Math.abs(dy) > 0.05 ? down / dy : -1, cross = (now.lamp.x * wide + dx * go - x) / width;
+          const long = Math.hypot(hand.x * wide, hand.y * high) || 1,
+            dx = (hand.x * wide) / long,
+            dy = (hand.y * high) / long;
+          const down = y + height / 2 - now.lamp.y * high,
+            go = Math.abs(dy) > 0.05 ? down / dy : -1,
+            cross = (now.lamp.x * wide + dx * go - x) / width;
           const lit = go > 0 ? (1 - smooth(0.5, 0.9, Math.abs(cross - 0.5))) * now.above : 0;
-          if (lit > much) { much = lit; at = cross; }
+          if (lit > much) {
+            much = lit;
+            at = cross;
+          }
         }
         // The same light twice: a breath of it on the pane, and all of it on the edge
         for (const part of ["gleam", "rim"] as const) {

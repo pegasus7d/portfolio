@@ -11,13 +11,19 @@ async function keyboardStaysInside(page: Page, link: ReturnType<Page["locator"]>
   const paper = sheet.locator("[data-paper]"); // by class: the sheet of paper around all the words
   await expect(paper, "The paper should get the keyboard, so the arrow keys scroll it").toBeFocused();
   await expect(sheet).toContainText("Cimba.ai");
-  expect(await sheet.evaluate((d) => d.scrollWidth - d.clientWidth), "The resume is wider than the screen").toBeLessThanOrEqual(0);
+  expect(
+    await sheet.evaluate((d) => d.scrollWidth - d.clientWidth),
+    "The resume is wider than the screen",
+  ).toBeLessThanOrEqual(0);
 
   const stops = await sheet.locator("a[href], button").count();
   for (const key of ["Tab", "Shift+Tab"]) {
     for (let i = 0; i < stops + 2; i++) {
       await page.keyboard.press(key);
-      expect(await sheet.evaluate((d) => d.contains(document.activeElement)), `The keyboard left the resume after ${i + 1} times ${key}`).toBe(true);
+      expect(
+        await sheet.evaluate((d) => d.contains(document.activeElement)),
+        `The keyboard left the resume after ${i + 1} times ${key}`,
+      ).toBe(true);
     }
   }
   await page.keyboard.press("Escape");
@@ -53,9 +59,15 @@ test("printing with the resume open gives the whole resume on two sheets, and no
   await page.locator("header").getByRole("link", { name: "Resume", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Resume" })).toBeVisible();
   const sheets = (await page.pdf({ format: "A4" })).toString("latin1").match(/\/Type\s*\/Page\b/g) ?? [];
-  expect(sheets, "It once printed the first screen of the resume again and again. See @media print in components/resume/resume.css.").toHaveLength(2);
+  expect(
+    sheets,
+    "It once printed the first screen of the resume again and again. See @media print in components/resume/resume.css.",
+  ).toHaveLength(2);
   await page.emulateMedia({ media: "print" });
-  await expect(page.getByRole("heading", { name: "Debayan Biswas" }), "The page behind the resume is printed as well").toHaveCount(1);
+  await expect(
+    page.getByRole("heading", { name: "Debayan Biswas" }),
+    "The page behind the resume is printed as well",
+  ).toHaveCount(1);
   await expect(page.getByText("Kharagpur, West Bengal"), "The end of the resume is missing").toBeVisible();
 });
 
@@ -65,7 +77,8 @@ test("Back closes the resume, and only the next Back leaves the page", async ({ 
   await landsOn(page, "about");
   await scrollToY(page, await page.evaluate(() => window.scrollY + 200));
   const title = page.locator("#about h2");
-  const resume = page.locator("header").getByRole("link", { name: "Resume", exact: true }), sheet = page.getByRole("dialog", { name: "Resume" });
+  const resume = page.locator("header").getByRole("link", { name: "Resume", exact: true }),
+    sheet = page.getByRole("dialog", { name: "Resume" });
   await resume.click();
   await expect(sheet).toBeVisible();
   const was = await title.evaluate((e) => e.getBoundingClientRect().top);

@@ -14,13 +14,11 @@ export const metadata: Metadata = {
     default: "Debayan Biswas, Software Engineer",
     template: "%s | Debayan Biswas",
   },
-  description:
-    "Backend engineer specialized in AI systems and integrations.",
+  description: "Backend engineer specialized in AI systems and integrations.",
   metadataBase: siteUrlObject,
   openGraph: {
     title: "Debayan Biswas, Software Engineer",
-    description:
-      "Backend engineer specialized in AI systems and integrations.",
+    description: "Backend engineer specialized in AI systems and integrations.",
     url: siteUrl,
     siteName: "Debayan Biswas",
     locale: "en_US",
@@ -29,8 +27,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Debayan Biswas, Software Engineer",
-    description:
-      "Backend engineer specialized in AI systems and integrations.",
+    description: "Backend engineer specialized in AI systems and integrations.",
   },
   robots: {
     index: true,
@@ -62,9 +59,13 @@ export default function RootLayout({
         <main id="main-content" className="min-w-0 max-w-full overflow-x-clip pt-16">
           {children}
         </main>
-        <Safe><Guide /></Safe>
+        <Safe>
+          <Guide />
+        </Safe>
         <Footer />
-        <Safe><Resume /></Safe>
+        <Safe>
+          <Resume />
+        </Safe>
         <DevAnnotations />
       </body>
     </html>

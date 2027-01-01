@@ -27,7 +27,12 @@ export default function Switchboard() {
   // Measure each cable from its app to the hub
   useLayoutEffect(() => {
     if (!board.current || !hub.current) return;
-    return followCables(board.current, hub.current, plugged.map((app) => app.id), setCables);
+    return followCables(
+      board.current,
+      hub.current,
+      plugged.map((app) => app.id),
+      setCables,
+    );
   }, [plugged]);
 
   const timer = useTimer();
@@ -86,23 +91,59 @@ export default function Switchboard() {
         )}
       </svg>
 
-      <div className="sb-hub" ref={hub} data-used={plugged.length > 0 || undefined} data-on={(plugged.length > 0 && ready) || undefined}>
+      <div
+        className="sb-hub"
+        ref={hub}
+        data-used={plugged.length > 0 || undefined}
+        data-on={(plugged.length > 0 && ready) || undefined}
+      >
         <ol className="sb-steps" aria-label={newest ? `Connecting ${newest.name}` : "Connection steps"}>
           {STEPS.map((name, i) => (
-            <li key={name} data-done={(newest !== undefined && i <= step) || undefined}>{name}</li>
+            <li key={name} data-done={(newest !== undefined && i <= step) || undefined}>
+              {name}
+            </li>
           ))}
         </ol>
         <p className="sb-ask" aria-live="polite">
-          {!newest ? "Nothing plugged in yet" : !ready ? `Connecting ${newest.name}…`
-            : tried ? (may.change ? `Here is the change for ${newest.name}. Waiting for your yes.` : `I am not allowed to change ${newest.name}. Ask an admin.`)
-            : may.read ? question(newest, plugged.slice(0, -1)) : `I cannot see ${newest.name}. An admin switched that off.`}
+          {!newest
+            ? "Nothing plugged in yet"
+            : !ready
+              ? `Connecting ${newest.name}…`
+              : tried
+                ? may.change
+                  ? `Here is the change for ${newest.name}. Waiting for your yes.`
+                  : `I am not allowed to change ${newest.name}. Ask an admin.`
+                : may.read
+                  ? question(newest, plugged.slice(0, -1))
+                  : `I cannot see ${newest.name}. An admin switched that off.`}
         </p>
         {newest && ready && (
           <div className="pm">
             <span>You are the admin. The AI may:</span>
-            <button type="button" role="switch" aria-checked={may.read} onClick={() => { setMay({ ...may, read: !may.read }); setTried(false); }}><i />See {newest.name}</button>
-            <button type="button" role="switch" aria-checked={may.change} onClick={() => setMay({ ...may, change: !may.change })}><i />Change {newest.name}</button>
-            <button type="button" className="btn-secondary" onClick={() => setTried(!tried)}>{tried ? "Back to the question" : "Ask it to change something"}</button>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={may.read}
+              onClick={() => {
+                setMay({ ...may, read: !may.read });
+                setTried(false);
+              }}
+            >
+              <i />
+              See {newest.name}
+            </button>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={may.change}
+              onClick={() => setMay({ ...may, change: !may.change })}
+            >
+              <i />
+              Change {newest.name}
+            </button>
+            <button type="button" className="btn-secondary" onClick={() => setTried(!tried)}>
+              {tried ? "Back to the question" : "Ask it to change something"}
+            </button>
           </div>
         )}
       </div>

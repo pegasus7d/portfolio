@@ -3,7 +3,10 @@ import { bringUp, demoOn, expect, jumpTo, playUntil, test } from "./site";
 
 /** Everything a visitor can press, pick, drag or type themselves. The guided runs are in demos.e2e.ts. */
 
-const press = (page: Page, name: string | RegExp) => demoOn(page).getByRole("button", { name, exact: typeof name === "string" }).click();
+const press = (page: Page, name: string | RegExp) =>
+  demoOn(page)
+    .getByRole("button", { name, exact: typeof name === "string" })
+    .click();
 
 test.describe("the shop", () => {
   test("a message goes only to the people who were picked, in the visitor's own words", async ({ page }) => {
@@ -46,7 +49,8 @@ test.describe("the shop", () => {
 test("an app can be unplugged again, and an admin decides what the AI may see", async ({ page }) => {
   await page.clock.install();
   await page.goto("/projects/integrations");
-  const demo = demoOn(page), said = (words: string) => expect(demo.getByText(words)).toBeVisible();
+  const demo = demoOn(page),
+    said = (words: string) => expect(demo.getByText(words)).toBeVisible();
   await press(page, "Slack");
   await page.clock.runFor(4000);
   await said("What are people asking about today?");
@@ -80,7 +84,8 @@ test("the judge can be tried again from the start, and a wrong mark costs a poin
 test("a plan only runs after a yes, also from the keyboard", async ({ page }) => {
   await page.clock.install();
   await page.goto("/projects/intentflow");
-  const demo = demoOn(page), said = (words: string) => expect(demo.getByText(words)).toBeVisible();
+  const demo = demoOn(page),
+    said = (words: string) => expect(demo.getByText(words)).toBeVisible();
   await press(page, "Send a report");
   await expect(demo.getByText("Find the March invoices")).toBeVisible();
   await press(page, "Compile");
@@ -120,7 +125,8 @@ test("nothing is sent before the visitor says so, and a cleared board is empty",
 test("without scaling all five machines stay on and wait", async ({ page }) => {
   await page.clock.install();
   await page.goto("/projects/distributed-encode");
-  const demo = demoOn(page), waste = async () => Number((await demo.getByRole("definition").last().innerText()).replace("%", ""));
+  const demo = demoOn(page),
+    waste = async () => Number((await demo.getByRole("definition").last().innerText()).replace("%", ""));
   await press(page, "Add a video");
   await page.clock.runFor(30_000);
   await expect(demo.getByText("Switched off")).toHaveCount(4);
@@ -136,7 +142,8 @@ test("without scaling all five machines stay on and wait", async ({ page }) => {
 test("a skill can be run again after it has finished", async ({ page }) => {
   await page.clock.install();
   await page.goto("/projects/cimba");
-  const skills = demoOn(page, 1), lines = skills.getByRole("list").getByRole("listitem");
+  const skills = demoOn(page, 1),
+    lines = skills.getByRole("list").getByRole("listitem");
   await skills.getByRole("button", { name: "Run it" }).click();
   await page.clock.runFor(5000);
   await expect(lines).toHaveCount(5);
@@ -146,7 +153,8 @@ test("a skill can be run again after it has finished", async ({ page }) => {
 
 test("before and after flip by themselves once, and then follow the visitor", async ({ page }) => {
   await page.goto("/projects/cimba");
-  const proof = page.getByRole("group", { name: "Compare before and after my change" }), now = (name: string) => proof.getByRole("button", { name, pressed: true });
+  const proof = page.getByRole("group", { name: "Compare before and after my change" }),
+    now = (name: string) => proof.getByRole("button", { name, pressed: true });
   await expect(now("Before")).toBeVisible();
   await bringUp(proof);
   await expect(now("After")).toBeVisible();
@@ -170,7 +178,10 @@ test("a visitor who presses first is not flipped away from it", async ({ page })
 test("the story and the chapters of a project stay where the visitor puts them", async ({ page }) => {
   await page.clock.install();
   await page.goto("/projects/cimba");
-  for (const [group, name] of [["The story in three steps", "Now"], ["Chapters", "Jan to Jun 2026"]] as const) {
+  for (const [group, name] of [
+    ["The story in three steps", "Now"],
+    ["Chapters", "Jan to Jun 2026"],
+  ] as const) {
     const parts = page.getByRole("group", { name: group });
     await bringUp(parts);
     await parts.getByRole("button", { name }).click();
@@ -191,7 +202,10 @@ test("a sentence of a post opens its detail, one at a time", async ({ page }) =>
 
 test("the film of a post can be paused, and then shows its end", async ({ page }) => {
   await page.goto("/blog");
-  await page.getByRole("button", { name: /^Pause the film/ }).first().click();
+  await page
+    .getByRole("button", { name: /^Pause the film/ })
+    .first()
+    .click();
   await expect(page.getByRole("button", { name: /^Play the film/ })).toHaveCount(1);
   await expect(page.getByText(/still going/i).first()).toBeVisible();
 });
@@ -201,7 +215,10 @@ test.describe("on the home page", () => {
     await page.goto("/");
     await page.getByText("Play with all nine demos here").click();
     const tabs = page.getByRole("group", { name: "Choose a demo" });
-    for (const [name, words, path] of [["Find the bad day", "Something went wrong one afternoon.", "/projects/usage-insights"], ["Run my Claude skills", "Pick a skill and watch it work.", "/projects/cimba#skills"]] as const) {
+    for (const [name, words, path] of [
+      ["Find the bad day", "Something went wrong one afternoon.", "/projects/usage-insights"],
+      ["Run my Claude skills", "Pick a skill and watch it work.", "/projects/cimba#skills"],
+    ] as const) {
       await tabs.getByRole("button", { name }).click();
       await expect(page.getByText(words)).toBeVisible();
       await expect(page.getByRole("link", { name: "How I built this" })).toHaveAttribute("href", path);
@@ -212,7 +229,8 @@ test.describe("on the home page", () => {
     await page.clock.install();
     await page.goto("/");
     await jumpTo(page, "#projects");
-    const tabs = page.getByRole("group", { name: "My three best projects" }), now = (name: string) => tabs.getByRole("button", { name, pressed: true });
+    const tabs = page.getByRole("group", { name: "My three best projects" }),
+      now = (name: string) => tabs.getByRole("button", { name, pressed: true });
     await expect(now("AI Workspace")).toBeVisible();
     await page.clock.runFor(8500);
     await expect(now("Integrations")).toBeVisible();
@@ -228,7 +246,8 @@ test.describe("on the home page", () => {
     await page.clock.install();
     await page.goto("/");
     await jumpTo(page, "#graph");
-    const chapter = page.locator("#graph"), said = (words: string) => expect(chapter.getByText(words)).toBeVisible();
+    const chapter = page.locator("#graph"),
+      said = (words: string) => expect(chapter.getByText(words)).toBeVisible();
     await chapter.getByRole("button", { name: "Answer a question" }).click();
     await chapter.getByRole("button", { name: /^Permission:/ }).click();
     await expect(chapter.getByRole("button", { name: /^Permission:/ })).toHaveAttribute("aria-current", "step");
@@ -250,15 +269,23 @@ test.describe("on the home page", () => {
     await page.clock.install();
     await page.goto("/");
     await jumpTo(page, "#about");
-    const slider = page.getByRole("slider", { name: "Sail through my career" }), calls = [0, 1, 2, 3, 0];
-    for (const port of calls) await playUntil(page, 15, async () => Number(await slider.inputValue()) === port, `The boat never came to port ${port + 1}. See next() in components/play/Voyage.tsx.`);
+    const slider = page.getByRole("slider", { name: "Sail through my career" }),
+      calls = [0, 1, 2, 3, 0];
+    for (const port of calls)
+      await playUntil(
+        page,
+        15,
+        async () => Number(await slider.inputValue()) === port,
+        `The boat never came to port ${port + 1}. See next() in components/play/Voyage.tsx.`,
+      );
     await expect(slider).toHaveValue("0");
   });
 
   test("the boat follows a drag, the slider and the pause button", async ({ page }) => {
     await page.goto("/");
     await jumpTo(page, "#about");
-    const slider = page.getByRole("slider", { name: "Sail through my career" }), at = () => slider.evaluate((el: HTMLInputElement) => Number(el.value));
+    const slider = page.getByRole("slider", { name: "Sail through my career" }),
+      at = () => slider.evaluate((el: HTMLInputElement) => Number(el.value));
     await page.getByRole("button", { name: "Pause the voyage" }).click();
     await expect(page.getByRole("button", { name: "Play the voyage" })).toBeVisible();
     await slider.fill("1");
@@ -288,14 +315,16 @@ test.describe("on the home page", () => {
   test("a single skill or a ship's name changes the answer below", async ({ page }) => {
     await page.goto("/");
     await jumpTo(page, "#skills");
-    const answer = page.locator("#skills [aria-live]").first(), ships = page.getByRole("group", { name: "Projects, best match first" });
+    const answer = page.locator("#skills [aria-live]").first(),
+      ships = page.getByRole("group", { name: "Projects, best match first" });
     await page.getByRole("button", { name: "Backend", exact: true }).click();
     const second = ships.getByRole("button").filter({ has: page.locator("i", { hasText: /^2$/ }) });
     const name = await second.locator("b").innerText();
     await second.click();
     await expect(answer).toContainText(name);
     await page.getByText("Need something else? Pick single skills").click();
-    for (const skill of ["Java", "PostgreSQL", "Redis", "REST APIs"]) await page.locator("#skills details").getByRole("button", { name: skill, exact: true }).click();
+    for (const skill of ["Java", "PostgreSQL", "Redis", "REST APIs"])
+      await page.locator("#skills details").getByRole("button", { name: skill, exact: true }).click();
     await expect(page.locator("#skills").getByText("Pick a skill below to bring a ship in.")).toBeVisible();
     await page.locator("#skills details").getByRole("button", { name: "Go", exact: true }).click();
     await expect(answer).toContainText("IntentFlow used 1 of the 1 skills you need");
@@ -303,21 +332,64 @@ test.describe("on the home page", () => {
 
   /** Each port, what its small demo shows on the way and when it has played by itself, and what a visitor's own choice gives */
   const PORTS = [
-    { port: /^IIT/, slider: "Month", on: "studying physics", ends: "Two internships during the degree", value: "31", gives: "studying, and working at Ittiam" },
-    { port: /^OneLot/, slider: "", on: "digits to go", ends: "Looks right.", value: "98x", gives: "A phone number can only have digits." },
-    { port: /^Ittiam/, slider: "Videos waiting", on: "20 waiting, 5 workers", ends: "0 waiting, 1 worker", value: "20", gives: "20 waiting, 5 workers" },
-    { port: /^Cimba.ai/, slider: "Searches, one after another", on: "searches", ends: "100 searches", value: "1", gives: "1 search, 155 ms less waiting" },
+    {
+      port: /^IIT/,
+      slider: "Month",
+      on: "studying physics",
+      ends: "Two internships during the degree",
+      value: "31",
+      gives: "studying, and working at Ittiam",
+    },
+    {
+      port: /^OneLot/,
+      slider: "",
+      on: "digits to go",
+      ends: "Looks right.",
+      value: "98x",
+      gives: "A phone number can only have digits.",
+    },
+    {
+      port: /^Ittiam/,
+      slider: "Videos waiting",
+      on: "20 waiting, 5 workers",
+      ends: "0 waiting, 1 worker",
+      value: "20",
+      gives: "20 waiting, 5 workers",
+    },
+    {
+      port: /^Cimba.ai/,
+      slider: "Searches, one after another",
+      on: "searches",
+      ends: "100 searches",
+      value: "1",
+      gives: "1 search, 155 ms less waiting",
+    },
   ];
   for (const { port, slider, on, ends, value, gives } of PORTS) {
-    test(`the small demo of the port ${String(port).slice(2, -1)} plays by itself, and then follows the visitor`, async ({ page }) => {
+    test(`the small demo of the port ${String(port).slice(2, -1)} plays by itself, and then follows the visitor`, async ({
+      page,
+    }) => {
       await page.clock.install();
       await page.goto("/");
       await jumpTo(page, "#about");
       await page.getByRole("button", { name: port }).click();
-      const card = page.getByRole("group", { name: "What I did at each port" }), field = slider ? card.getByRole("slider", { name: slider }) : card.getByRole("textbox", { name: "Made-up phone number" });
+      const card = page.getByRole("group", { name: "What I did at each port" }),
+        field = slider
+          ? card.getByRole("slider", { name: slider })
+          : card.getByRole("textbox", { name: "Made-up phone number" });
       await bringUp(field);
-      await playUntil(page, 15, () => card.getByText(on).first().isVisible(), `The demo never shows "${on}", so it does not play. See components/play/JobDemos.tsx.`);
-      await playUntil(page, 15, () => card.getByText(ends).isVisible(), `The demo never shows "${ends}". See components/play/JobDemos.tsx.`);
+      await playUntil(
+        page,
+        15,
+        () => card.getByText(on).first().isVisible(),
+        `The demo never shows "${on}", so it does not play. See components/play/JobDemos.tsx.`,
+      );
+      await playUntil(
+        page,
+        15,
+        () => card.getByText(ends).isVisible(),
+        `The demo never shows "${ends}". See components/play/JobDemos.tsx.`,
+      );
       await field.fill(value);
       await page.clock.runFor(3000);
       await expect(card.getByText(gives), "The demo goes on by itself over what the visitor chose").toBeVisible();

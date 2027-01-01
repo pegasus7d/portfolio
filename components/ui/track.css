@@ -1,3 +1,17 @@
-.track { display: block; height: 8px; border-radius: var(--radius-full); background: var(--fill); overflow: hidden; }
-.track i { display: block; height: 100%; border-radius: var(--radius-full); background: var(--focus); transform-origin: left; }
-.track i[data-done] { background: var(--good); }
+.track {
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--focus);
+  transform-origin: left;
+}
+.track i[data-done] {
+  background: var(--good);
+}

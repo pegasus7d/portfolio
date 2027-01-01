@@ -11,9 +11,13 @@ export default function Ideas({ ideas }: { ideas: { say: string; more: string }[
       {ideas.map((idea, i) => (
         <li key={idea.say} data-open={open === i || undefined}>
           <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
-            <span aria-hidden="true">{i + 1}</span><b>{idea.say}</b><i aria-hidden="true" />
+            <span aria-hidden="true">{i + 1}</span>
+            <b>{idea.say}</b>
+            <i aria-hidden="true" />
           </button>
-          <div inert={open !== i}><p>{idea.more}</p></div>
+          <div inert={open !== i}>
+            <p>{idea.more}</p>
+          </div>
         </li>
       ))}
     </ol>

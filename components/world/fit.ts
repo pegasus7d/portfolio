@@ -6,5 +6,8 @@ export function followHeight(box: HTMLElement, wait: number, onHeight: (height: 
   const shown = [...box.querySelectorAll<HTMLElement>("[data-on]")].filter((el) => el.offsetParent === box);
   const grown = new ResizeObserver(() => onHeight(Math.max(...shown.map((el) => el.offsetTop + el.offsetHeight))));
   const timer = setTimeout(() => shown.forEach((el) => grown.observe(el)), wait);
-  return () => { clearTimeout(timer); grown.disconnect(); };
+  return () => {
+    clearTimeout(timer);
+    grown.disconnect();
+  };
 }

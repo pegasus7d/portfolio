@@ -12,15 +12,23 @@ const up = (px: number) => (px ? `translateY(${px.toFixed(2)}px)` : "none");
 /** Everything the opening shows at one place on the way, 0 to 1. The same place always gives the same answer. */
 function pictureAt(at: number, stops: number) {
   const last = stops / (stops + 1);
-  const intro = 1 - part(at, FIRST_WORDS.stay, FIRST_WORDS.gone - FIRST_WORDS.stay), ends = 1 - part(at, RESULTS_END + 0.04, 0.06), dusk = part(at, RESULTS_END + 0.06, 0.12);
+  const intro = 1 - part(at, FIRST_WORDS.stay, FIRST_WORDS.gone - FIRST_WORDS.stay),
+    ends = 1 - part(at, RESULTS_END + 0.04, 0.06),
+    dusk = part(at, RESULTS_END + 0.06, 0.12);
   // The words move with the very first bit of scrolling. The screen itself is pinned here, so nothing else shows that the page answers.
   const look: Record<string, string> = {
-    "--intro": intro.toFixed(3), "--intro-seen": seen(intro), "--intro-move": up(-80 * part(at, 0, FIRST_WORDS.gone)),
-    "--ends": ends.toFixed(3), "--ends-seen": seen(ends),
-    "--dusk": dusk.toFixed(3), "--dusk-seen": seen(dusk),
+    "--intro": intro.toFixed(3),
+    "--intro-seen": seen(intro),
+    "--intro-move": up(-80 * part(at, 0, FIRST_WORDS.gone)),
+    "--ends": ends.toFixed(3),
+    "--ends-seen": seen(ends),
+    "--dusk": dusk.toFixed(3),
+    "--dusk-seen": seen(dusk),
   };
   for (let i = 1; i <= stops; i++) {
-    const middle = middleOf(i), come = part(at, middle - READ.before, 0.04), go = part(at, middle + READ.after - 0.035, 0.035);
+    const middle = middleOf(i),
+      come = part(at, middle - READ.before, 0.04),
+      go = part(at, middle + READ.after - 0.035, 0.035);
     look[`--stop-${i}`] = (come - go).toFixed(3);
     look[`--stop-${i}-seen`] = seen(come - go);
     look[`--stop-${i}-move`] = up(32 * (1 - come) - 32 * go);
@@ -42,10 +50,14 @@ export function followScroll(section: HTMLElement, flight: RefObject<number>, st
       const { look, camera } = pictureAt(place.at, stops);
       flight.current = camera;
       // Only what changed, so the browser has nothing to restyle while the camera flies between two stops
-      for (const [name, value] of Object.entries(look)) if (section.style.getPropertyValue(name) !== value) section.style.setProperty(name, value);
+      for (const [name, value] of Object.entries(look))
+        if (section.style.getPropertyValue(name) !== value) section.style.setProperty(name, value);
     };
     gsap.to(place, {
-      at: 1, duration: 1, ease: "none", onUpdate: show,
+      at: 1,
+      duration: 1,
+      ease: "none",
+      onUpdate: show,
       scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: 0.6, onRefresh: show },
     });
     return () => {

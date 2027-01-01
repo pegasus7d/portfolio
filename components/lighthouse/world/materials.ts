@@ -13,7 +13,10 @@ export function surface(u: Shared, name: string, params: MeshStandardMaterialPar
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vPos;\nvarying vec3 vNor;\nvarying vec3 vOwn;\nuniform float uTime;")
+      .replace(
+        "#include <common>",
+        "#include <common>\nvarying vec3 vPos;\nvarying vec3 vNor;\nvarying vec3 vOwn;\nuniform float uTime;",
+      )
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
@@ -29,8 +32,14 @@ export function surface(u: Shared, name: string, params: MeshStandardMaterialPar
         vOwn = transformed; vPos = (modelMatrix*wp).xyz; vNor = normalize(mat3(modelMatrix)*wn);`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vPos;\nvarying vec3 vNor;\nvarying vec3 vOwn;\n${COMMON}\nfloat bumpH = 0.;`)
-      .replace("#include <color_fragment>", `#include <color_fragment>\n{ vec3 P=vPos, N=normalize(vNor), Q=vOwn; ${look} }`)
+      .replace(
+        "#include <common>",
+        `#include <common>\nvarying vec3 vPos;\nvarying vec3 vNor;\nvarying vec3 vOwn;\n${COMMON}\nfloat bumpH = 0.;`,
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>\n{ vec3 P=vPos, N=normalize(vNor), Q=vOwn; ${look} }`,
+      )
       .replace(
         "#include <normal_fragment_maps>",
         `#include <normal_fragment_maps>
@@ -46,7 +55,10 @@ export function surface(u: Shared, name: string, params: MeshStandardMaterialPar
           float face=max(dot(Nw,L),0.)*.8+.2; float r=length(uLamp-vPos);
           totalEmissiveRadiance += diffuseColor.rgb*uWarm*(beamOn(vPos)*face + 5./(6.+r*r)*mix(1.,.15,uDawn)); }`,
       )
-      .replace("#include <opaque_fragment>", "#include <opaque_fragment>\ngl_FragColor.rgb = haze(gl_FragColor.rgb, vPos);");
+      .replace(
+        "#include <opaque_fragment>",
+        "#include <opaque_fragment>\ngl_FragColor.rgb = haze(gl_FragColor.rgb, vPos);",
+      );
   };
   return material;
 }

@@ -21,9 +21,17 @@ const RESULTS = [
 
 /** One per stop on the flight. The lighthouse changes sides each time, and so do the words. */
 const STOPS = [
-  { value: "8 s → 0.1 s", text: "to open a month of questions at Cimba.ai, measured on my own computer.", side: "landscape:ml-auto" },
+  {
+    value: "8 s → 0.1 s",
+    text: "to open a month of questions at Cimba.ai, measured on my own computer.",
+    side: "landscape:ml-auto",
+  },
   { value: "28 integrations", text: "so one question can reach a company's ads, sales and finance.", side: "" },
-  { value: "719 commits", text: "at Cimba.ai since May 2025, across the product, the backend and the AI agents.", side: "landscape:ml-auto" },
+  {
+    value: "719 commits",
+    text: "at Cimba.ai since May 2025, across the product, the backend and the AI agents.",
+    side: "landscape:ml-auto",
+  },
 ];
 
 /** Scrolling flies the camera from the sea up to the lamp, stopping at each result, then high above the island. */
@@ -36,9 +44,17 @@ export default function Hero() {
 
   return (
     <section id="intro" ref={follow} className="relative -mt-16 h-[480svh] motion-reduce:h-auto">
-      <div ref={stage} data-opening="" className="sticky top-0 flex h-[100svh] flex-col overflow-hidden px-4 pt-28 sm:px-6 motion-reduce:relative landscape:justify-center landscape:pt-16">
+      <div
+        ref={stage}
+        data-opening=""
+        className="sticky top-0 flex h-[100svh] flex-col overflow-hidden px-4 pt-28 sm:px-6 motion-reduce:relative landscape:justify-center landscape:pt-16"
+      >
         <div className="night world-end absolute inset-0" aria-hidden="true" />
-        {flat && <Safe><FlatScene /></Safe>}
+        {flat && (
+          <Safe>
+            <FlatScene />
+          </Safe>
+        )}
         {/* The flat picture cannot climb, so it goes dark before the map comes. The 3D scene does not need this. */}
         <div data-dusk className="dusk world-end absolute inset-0 bg-bg" aria-hidden="true" />
         <div
@@ -48,10 +64,7 @@ export default function Hero() {
         />
 
         <div data-intro className="relative mx-auto w-full max-w-5xl">
-          <h1
-            className="rise beam-text w-fit text-5xl font-bold lg:text-6xl"
-            style={{ "--rise-from": "16px" }}
-          >
+          <h1 className="rise beam-text w-fit text-5xl font-bold lg:text-6xl" style={{ "--rise-from": "16px" }}>
             Debayan
             <br />
             Biswas
@@ -83,7 +96,11 @@ export default function Hero() {
 
         <Highlights stage={stage} />
 
-        <p data-intro className="steer-hint absolute inset-x-0 bottom-40 sm:bottom-28 text-center text-sm text-primary/80" aria-hidden="true">
+        <p
+          data-intro
+          className="steer-hint absolute inset-x-0 bottom-40 sm:bottom-28 text-center text-sm text-primary/80"
+          aria-hidden="true"
+        >
           <span className="pointer-coarse:hidden">Point the light at a star to see what I achieved</span>
           <span className="hidden pointer-coarse:inline">Tap a star to see what I achieved</span>
         </p>
@@ -92,7 +109,11 @@ export default function Hero() {
           <div
             key={stop.value}
             data-stop
-            style={{ "--shown": `var(--stop-${i + 1})`, "--seen": `var(--stop-${i + 1}-seen)`, "--move": `var(--stop-${i + 1}-move)` }}
+            style={{
+              "--shown": `var(--stop-${i + 1})`,
+              "--seen": `var(--stop-${i + 1}-seen)`,
+              "--move": `var(--stop-${i + 1}-move)`,
+            }}
             className="absolute inset-x-0 bottom-44 px-4 motion-reduce:hidden sm:px-6 landscape:bottom-auto landscape:top-1/2 landscape:-translate-y-1/2"
           >
             <div className="mx-auto max-w-5xl">

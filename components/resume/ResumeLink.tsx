@@ -11,8 +11,18 @@ import { RESUME_HREF } from "./file";
  * It stays a real link to the PDF: that is what you get without JavaScript, in a new tab, or if loading fails.
  * `children` takes the place of the word Resume. With `chest` it is the button that lies over the chest in the world.
  */
-export default function ResumeLink({ className, children, chest }: { className: string; children?: ReactNode; chest?: boolean }) {
-  const link = useRef<HTMLAnchorElement>(null), found = useFound(), { state } = useResume();
+export default function ResumeLink({
+  className,
+  children,
+  chest,
+}: {
+  className: string;
+  children?: ReactNode;
+  chest?: boolean;
+}) {
+  const link = useRef<HTMLAnchorElement>(null),
+    found = useFound(),
+    { state } = useResume();
 
   // The world moves this button along with its chest
   useEffect(() => {
@@ -42,10 +52,23 @@ export default function ResumeLink({ className, children, chest }: { className: 
   };
 
   // The chest looks like a button, so the space bar opens it as well. On a link it would only scroll the page.
-  const space = (e: KeyboardEvent<HTMLAnchorElement>) => { if (e.key !== " " || e.repeat) return; e.preventDefault(); e.currentTarget.click(); };
+  const space = (e: KeyboardEvent<HTMLAnchorElement>) => {
+    if (e.key !== " " || e.repeat) return;
+    e.preventDefault();
+    e.currentTarget.click();
+  };
 
   return (
-    <a ref={link} href={RESUME_HREF} onClick={open} onKeyDown={chest ? space : undefined} aria-haspopup="dialog" aria-busy={state === "coming" || undefined} data-chest={chest ? (found ? "found" : "new") : undefined} className={className}>
+    <a
+      ref={link}
+      href={RESUME_HREF}
+      onClick={open}
+      onKeyDown={chest ? space : undefined}
+      aria-haspopup="dialog"
+      aria-busy={state === "coming" || undefined}
+      data-chest={chest ? (found ? "found" : "new") : undefined}
+      className={className}
+    >
       {children ?? (state === "coming" ? "Opening…" : "Resume")}
     </a>
   );
