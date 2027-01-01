@@ -220,7 +220,7 @@ export const backToTop = (page: Page) => page.evaluate(() => window.scrollTo({ t
 
 /**
  * The code that holds these words never arrives, as with a bad connection. Gives back the way to let it through again,
- * and how often it was lost. With `late` it waits for that way instead, and with a `status` the server answers, but without the code.
+ * and how often it was lost. With `late` it waits until you say `back()` or `drop()`, and with a `status` the server answers, but without the code.
  */
 export async function loseTheCode(page: Page, words: string, late = false, status = 0) {
   const files = readdirSync(".next/static", { recursive: true, encoding: "utf8" })
@@ -231,23 +231,29 @@ export async function loseTheCode(page: Page, words: string, late = false, statu
   let lost = 0,
     off = false,
     open = () => {};
+  /** Asked again after the wait */
+  const isBack = () => off;
   const opened = new Promise<void>((done) => {
     open = done;
   });
   await page.route(
     (url) => files.includes(basename(decodeURIComponent(url.pathname))),
     async (route) => {
-      if (off) return route.continue();
+      if (isBack()) return route.continue();
       lost++;
       if (status) return route.fulfill({ status });
       if (!late) return route.abort();
       await opened;
-      return route.continue();
+      return isBack() ? route.continue() : route.abort();
     },
   );
   return {
     back: () => {
       off = true;
+      open();
+    },
+    /** Lets go of what waits, and it is lost */
+    drop: () => {
       open();
     },
     times: () => lost,

@@ -404,7 +404,7 @@ export const MISTAKES = [
     file: "lib/lost-files.ts",
     from: "e.stopImmediatePropagation();",
     to: "",
-    test: "without the code of the chapters the home page keeps its words",
+    test: "without the code of the chapters, lost while React waits for it,",
   },
   {
     name: "nobody hears that something broke",

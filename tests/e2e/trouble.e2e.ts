@@ -114,17 +114,22 @@ test("the demos on the home page say so too, and one that is missing leaves the 
 });
 
 /** Files that come with the home page. Without one of them every button on it is dead. */
-for (const { what, words } of [
-  { what: "the chapters", words: "Three to remember" },
-  { what: "React itself", words: "Minified React error" },
+for (const { what, words, late } of [
+  { what: "the chapters", words: "Three to remember", late: false },
+  { what: "the chapters, lost while React waits for it,", words: "Three to remember", late: true },
+  { what: "React itself", words: "Minified React error", late: false },
 ]) {
   test(`without the code of ${what} the home page keeps its words, says so, and wakes up when asked`, async ({
     page,
     troubles,
   }) => {
     const reports = reportsOf(page),
-      code = await loseTheCode(page, words);
-    await page.goto("/#skills");
+      code = await loseTheCode(page, words, late);
+    await page.goto("/#skills", { waitUntil: late ? "commit" : "load" });
+    // The loader takes the place of a plain list as soon as it runs. Two free moments later React has asked for its files.
+    if (late) await page.waitForFunction(() => !Array.isArray(Reflect.get(window, "TURBOPACK") ?? []));
+    if (late) for (let i = 0; i < 2; i++) await page.evaluate(() => new Promise((done) => requestIdleCallback(done)));
+    code.drop();
     await mark(page);
     const skills = page.locator("#skills"),
       roles = page.getByRole("group", { name: "What are you hiring for?" });
