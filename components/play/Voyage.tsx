@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent, ReactNode } from "react";
+import SmallPicture from "@/components/ui/SmallPicture";
 import { itemAt } from "@/lib/list";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -93,10 +94,9 @@ function Mark({ src, round }: { src: string; round: boolean }) {
     <span className="vy-mark" data-round={round || undefined} aria-hidden="true">
       <span>
         {Array.from({ length: 12 }, (_, i) => <i key={i} style={{ transform: `translateZ(${i - 11}px)` }} />)}
-        {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
-        <img src={src} alt="" width={96} height={96} draggable={false} loading="lazy" />
-        {/* eslint-disable-next-line @next/next/no-img-element -- the same logo on the back, so a spin never shows a blank */}
-        <img src={src} alt="" width={96} height={96} draggable={false} loading="lazy" />
+        <SmallPicture src={src} alt="" width={96} height={96} draggable={false} />
+        {/* The same logo on the back, so a spin never shows a blank */}
+        <SmallPicture src={src} alt="" width={96} height={96} draggable={false} />
       </span>
     </span>
   );
@@ -208,8 +208,7 @@ export default function Voyage({ jobs, children }: { jobs: Job[]; children: Reac
         {jobs.map((job, i) => (
           <article key={job.id} className="box-each" data-on={i === at || undefined} inert={i !== at}>
             <header>
-              {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
-              <img src={job.logo} alt="" width={64} height={40} loading="lazy" />
+              <SmallPicture src={job.logo} alt="" width={64} height={40} />
               <h3>{job.company}</h3>
               <p>{job.jobTitle}</p>
               <p>{job.period}</p>

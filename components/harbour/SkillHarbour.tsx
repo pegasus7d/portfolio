@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import SmallPicture from "@/components/ui/SmallPicture";
 import { tell } from "@/components/world/orders";
 import { useWorldMode } from "@/components/world/useWorldMode";
 import { itemAt } from "@/lib/list";
@@ -93,8 +94,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
           <ul>
             {best.crates.map((skill) => (
               <li key={skill}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
-                <i aria-hidden="true">{FACES[skill] ? <img src={`/icons/${FACES[skill]}.svg`} alt="" width={24} height={24} loading="lazy" /> : (SHORT[skill] ?? skill.slice(0, 3))}</i>
+                <i aria-hidden="true">{FACES[skill] ? <SmallPicture src={`/icons/${FACES[skill]}.svg`} alt="" width={24} height={24} /> : (SHORT[skill] ?? skill.slice(0, 3))}</i>
                 <p><b>{skill}</b>{why(best.slug, skill)}</p>
               </li>
             ))}

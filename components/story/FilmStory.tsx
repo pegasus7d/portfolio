@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import SmallPicture from "@/components/ui/SmallPicture";
 import type { Filled } from "@/lib/list";
 import { gsap, whenMotionAllowed } from "@/lib/gsap";
 import { isLight } from "@/lib/light";
@@ -129,8 +130,7 @@ export default function FilmStory() {
             {SHOTS.map((shot) => (
               <div key={shot.image} className="fs-shot">
                 <p>{shot.line}</p>
-                {/* eslint-disable-next-line @next/next/no-img-element -- small, already sized for this frame */}
-                <img src={shot.image} alt="" loading="lazy" width={800} height={450} />
+                <SmallPicture src={shot.image} alt="" width={800} height={450} />
               </div>
             ))}
           </div>

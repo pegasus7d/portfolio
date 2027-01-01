@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import SmallPicture from "@/components/ui/SmallPicture";
 import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { isLight } from "@/lib/light";
@@ -248,8 +249,7 @@ function VideoStudio() {
             {(wide || step >= 9) && (
               <div className="pj-film" data-on={step >= 6 || undefined}>
                 {/* The picture is there from the first moment, and sharpens as the stages finish */}
-                {/* eslint-disable-next-line @next/next/no-img-element -- small local poster */}
-                <img src="/videos/lighthouse-loop.webp" alt="" width={960} height={420} style={{ filter: `blur(${Math.max(0, 6 - step) * 2.5}px) brightness(${0.62 + Math.min(step, 6) * 0.063})` }} />
+                <SmallPicture src="/videos/lighthouse-loop.webp" alt="" width={960} height={420} style={{ filter: `blur(${Math.max(0, 6 - step) * 2.5}px) brightness(${0.62 + Math.min(step, 6) * 0.063})` }} loading="eager" />
                 {step >= 6 && (
                   <video
                     src="/videos/lighthouse-loop.mp4"
