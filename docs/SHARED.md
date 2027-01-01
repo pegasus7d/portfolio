@@ -92,6 +92,7 @@ The steps and the data that tests share. What a test expects stays in the test i
 | `needsChip` | Skips a test about the 3D world on a machine without a graphics chip | `tests/e2e/site.ts` |
 | `landsOn` | Waits until a section has been at the top of the screen, below the menu, for half a second. | `tests/e2e/site.ts` |
 | `staysAt` | Waits until a part has stood at this height of the screen for half a second, give or take a few pixels | `tests/e2e/site.ts` |
+| `standsStill` | Waits until a part has found its place. | `tests/e2e/site.ts` |
 | `jumpTo` | Puts a part of the page on screen at once, without the smooth scroll | `tests/e2e/site.ts` |
 | `playUntil` | Lets the page's own clock run fast until something is true, for parts that play for a long time. | `tests/e2e/site.ts` |
 | `bringUp` | Puts a part that was already found in the middle of the screen at once | `tests/e2e/site.ts` |

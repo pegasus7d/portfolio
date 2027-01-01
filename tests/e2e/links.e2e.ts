@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { SYSTEMS } from "@/components/graph/systems";
 import { itemAt } from "@/lib/list";
 import { backToTop, bringUp, expect, jumpTo, landsOn, MENU, playUntil, scrollToY, standsStill, staysAt, test } from "./site";
@@ -213,15 +213,19 @@ test("loading the page again keeps the reader where they were", async ({ page })
   await staysAt(title, was, 8);
 });
 
-test("Back between two sections returns to where the reader was in the first one, also right after the jump", async ({ page }) => {
+/** Jumps to About and scrolls on right after that. Without a wheel, a touch or a key: this is how a screen reader or the search of the browser moves the page */
+async function scrollOnInAbout(page: Page) {
   await page.goto("/");
-  const menu = page.locator("header");
-  await menu.getByRole("link", { name: "About", exact: true }).click();
+  await page.locator("header").getByRole("link", { name: "About", exact: true }).click();
   await landsOn(page, "about");
   const title = page.locator("#about h2");
   await scrollToY(page, await page.evaluate(() => window.scrollY + 200));
-  const was = await title.evaluate((e) => e.getBoundingClientRect().top);
-  await menu.getByRole("link", { name: "Skills", exact: true }).click();
+  return { title, was: await title.evaluate((e) => e.getBoundingClientRect().top) };
+}
+
+test("Back between two sections returns to where the reader was in the first one, also right after the jump", async ({ page }) => {
+  const { title, was } = await scrollOnInAbout(page);
+  await page.locator("header").getByRole("link", { name: "Skills", exact: true }).click();
   await landsOn(page, "skills");
   await page.goBack();
   await staysAt(title, was, 2);
@@ -229,13 +233,7 @@ test("Back between two sections returns to where the reader was in the first one
 
 /** After a jump the page holds its section for a few seconds, because parts above it load late. It may not hold the reader. */
 test("a reader who scrolls on right after a jump is not pulled back", async ({ page }) => {
-  await page.goto("/");
-  await page.locator("header").getByRole("link", { name: "About", exact: true }).click();
-  await landsOn(page, "about");
-  const title = page.locator("#about h2");
-  // No wheel, touch or key: this is how a screen reader or the search of the browser moves the page
-  await scrollToY(page, await page.evaluate(() => window.scrollY + 200));
-  const was = await title.evaluate((e) => e.getBoundingClientRect().top);
+  const { title, was } = await scrollOnInAbout(page);
   // settleOn() would put the page "right" 160 ms after the last scroll, and staysAt() watches for longer than that
   await staysAt(title, was, 2);
 });
