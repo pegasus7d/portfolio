@@ -1,0 +1,24 @@
+/* In place of a part that broke, or of a whole page */
+.broken {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-4);
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: var(--spacing-24) var(--spacing-4);
+  text-align: center;
+}
+.broken h2 {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  letter-spacing: var(--text-xl--letter-spacing);
+  font-weight: var(--font-weight-semibold);
+}
+.broken p {
+  color: var(--text-muted);
+}
+/* The space above a part belongs to its height */
+.room {
+  display: flow-root;
+}

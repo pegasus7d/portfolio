@@ -1,3 +1,6 @@
+.pg {
+  margin-top: var(--spacing-10);
+}
 /* The row of demos to play with */
 .pg-tabs {
   overflow-x: auto;

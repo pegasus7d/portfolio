@@ -7,6 +7,7 @@ import Ideas from "@/components/play/Ideas";
 import PostDemo from "@/components/demos/Posts";
 import { getAllPosts, getPostBySlug, getPostSlugs } from "@/lib/content";
 import { shared } from "@/lib/site";
+import "@/app/blog/blog.css";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -34,34 +35,32 @@ export default async function BlogPost({ params }: Props) {
   const next = all.length > 1 ? all[(at + 1) % all.length] : undefined;
 
   return (
-    <div className="pb-20 pt-6 sm:pb-24 md:pb-32">
-      <div className="sticky top-20 z-bar mx-auto h-14 w-full max-w-3xl px-4 sm:px-6">
+    <div className="page-room">
+      <div className="page post-bar">
         <PageBar
           back={{ href: "/blog", title: "Blog" }}
           title={post.title}
           next={next && { href: `/blog/${next.slug}`, title: next.title }}
         />
       </div>
-      <article className="mx-auto mt-10 w-full min-w-0 max-w-3xl px-4 sm:px-6">
-        <header className="mt-6">
-          <time className="text-xs text-muted">{shortDate(post.date)}</time>
-          <h1 className="mt-2 text-balance text-4xl font-bold sm:text-5xl">{post.title}</h1>
-          <div className="mt-4 flex flex-wrap gap-2">
+      <article className="page post">
+        <header>
+          <time>{shortDate(post.date)}</time>
+          <h1 className="page-title">{post.title}</h1>
+          <div className="tags">
             {post.tags.map((tag) => (
-              <span key={tag} className="rounded-full bg-surface px-2 py-1 text-xs text-muted">
-                {tag}
-              </span>
+              <span key={tag}>{tag}</span>
             ))}
           </div>
         </header>
 
-        <div className="mt-10">
+        <div className="post-demo">
           <PostDemo slug={slug} />
         </div>
 
         {post.ideas && <Ideas ideas={post.ideas} />}
-        <Fold look="words" title="Read the technical version" className="mt-6">
-          <div className="prose-custom mt-4" dangerouslySetInnerHTML={{ __html: post.html }} />
+        <Fold look="words" title="Read the technical version" className="post-long">
+          <div className="prose-custom" dangerouslySetInnerHTML={{ __html: post.html }} />
         </Fold>
       </article>
     </div>

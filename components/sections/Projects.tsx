@@ -10,6 +10,7 @@ import Fold from "@/components/ui/Fold";
 import Safe from "@/components/ui/Safe";
 import { useInView } from "@/hooks/useInView";
 import type { ProjectMeta } from "@/lib/types";
+import "./sections.css";
 
 // Folded away, so it loads when a reader comes near it and is ready before they can open it
 const Playground = dynamic(() => again(() => import("@/components/play/Playground")), { ssr: false });
@@ -28,14 +29,12 @@ export default function Projects({ projects }: ProjectsSectionProps) {
       </Showcase>
 
       <Fold look="gold" title={`See all ${projects.length} projects`} className="more-work">
-        <div className="mt-6 grid min-w-0 gap-6 md:grid-cols-2">
+        <div className="all-projects">
           {projects.map((project, i) => (
             <ProjectCard key={project.slug} lead={i === 0 || project.slug === "cimba"} project={project} />
           ))}
         </div>
-        <p className="mt-6 text-center text-xs text-muted">
-          The AI Video Studio film is real. The other pictures are illustrations, not screenshots.
-        </p>
+        <p>The AI Video Studio film is real. The other pictures are illustrations, not screenshots.</p>
       </Fold>
       <Fold look="gold" title="Play with all nine demos here" className="more-work" ref={demos}>
         {nearDemos && (

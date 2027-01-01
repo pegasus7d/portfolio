@@ -1,4 +1,114 @@
-/* The last chapter in front of the 3D world: its box, the picture beside it and the footer. Without the world it is a plain page. */
+/* The page ends here, at sunrise: a panel, and the shore beside it. The second half of this file places both in front of the 3D world */
+.contact {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: var(--spacing-24) var(--spacing-6) 0;
+  overflow: hidden;
+}
+.contact > .scene {
+  position: relative;
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+}
+.contact-box {
+  max-width: 28rem;
+  padding: var(--spacing-10);
+}
+/* The words lie on the glass */
+.contact-box > :not(.lit) {
+  position: relative;
+  z-index: 10;
+}
+.contact-box h2 {
+  display: inline-block;
+  font-size: var(--text-4xl);
+  line-height: var(--text-4xl--line-height);
+  letter-spacing: var(--text-4xl--letter-spacing);
+  font-weight: var(--font-weight-bold);
+}
+.contact-box > p {
+  margin-top: var(--spacing-4);
+  color: color-mix(in srgb, var(--text-primary) 75%, transparent);
+}
+.contact-mail,
+.contact-others {
+  margin-top: var(--spacing-8);
+}
+.contact-mail p {
+  margin-top: var(--spacing-2);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: color-mix(in srgb, var(--text-primary) 70%, transparent);
+}
+.contact-mail .btn-primary {
+  justify-content: center;
+}
+.contact-others {
+  display: grid;
+  gap: var(--spacing-2);
+}
+.contact-link {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-box);
+  background: var(--fill);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  text-align: left;
+}
+.contact-link > svg {
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+}
+.contact-link > span:not(.card-arrow) {
+  min-width: 0;
+}
+.contact-link b,
+.contact-link small {
+  display: block;
+}
+.contact-link small {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--text-xs--letter-spacing);
+  color: color-mix(in srgb, var(--text-primary) 70%, transparent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.contact-link .card-arrow {
+  margin-left: auto;
+  color: color-mix(in srgb, var(--text-primary) 75%, transparent);
+}
+@media (max-width: 767px) {
+  .contact {
+    align-items: flex-start;
+    min-height: 150svh;
+  }
+}
+@media (max-width: 639px) {
+  .contact {
+    padding-inline: var(--spacing-4);
+  }
+  .contact-box {
+    padding-inline: var(--spacing-6);
+  }
+  .contact-box h2 {
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+    letter-spacing: var(--text-3xl--letter-spacing);
+  }
+  .contact-mail .btn-primary {
+    width: 100%;
+  }
+}
+
+/* In front of the 3D world: where the box, the picture beside it and the footer stand. Without the world this is a plain page. */
 @media (prefers-reduced-motion: no-preference) {
   body:has(.world:not([data-world="flat"])) {
     /* Shall we talk? The lighthouse is beside the panel, or below it on a tall screen. The footer lies on the end of it. */
