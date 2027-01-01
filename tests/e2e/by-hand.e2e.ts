@@ -58,6 +58,48 @@ test("what takes less time is done first, and a share shows what is missing", as
   await expect(slices, "Only the time to set up a machine is a time").toHaveCount(2);
 });
 
+for (const path of ["/projects/distributed-encode", "/projects/cimba"])
+  test(`each number stands beside its picture on a tablet: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await bringUp(page.getByRole("heading", { name: "What changed" }));
+    for (const width of [768, 844, 899, 1024]) {
+      await page.setViewportSize({ width, height: 844 });
+      // by class: dials, squares and sheets, only drawn
+      const below = await page.locator(".pf dd").evaluateAll((all) =>
+        all.flatMap((one) => {
+          const [picture, words] = ["svg", "p"].map((part) => one.querySelector(part)?.getBoundingClientRect());
+          return picture && words && words.left >= picture.right ? [] : [one.textContent];
+        }),
+      );
+      expect(below, `Below its picture in a window ${width} wide. See .pf dd in proof.css.`).toEqual([]);
+    }
+  });
+
+test.describe("with a finger", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test("the small links in the menu and in the harbour are high enough to be pressed", async ({ page }) => {
+    await page.goto("/");
+    await jumpTo(page, "#skills");
+    for (const link of [
+      page.locator("header").getByRole("link", { name: /^Debayan/ }),
+      page.locator("#skills").getByRole("link", { name: "See the project" }),
+    ]) {
+      await bringUp(link);
+      const high = await link.evaluate((el) => {
+        const { left, top, width, height } = el.getBoundingClientRect(),
+          x = left + width / 2;
+        let from = top + height / 2,
+          to = from;
+        const isHere = (y: number) => el.contains(document.elementFromPoint(x, y));
+        while (isHere(from - 1)) from--;
+        while (isHere(to + 1)) to++;
+        return Math.round(to - from);
+      });
+      expect(high, "A finger needs at least 32 pixels").toBeGreaterThanOrEqual(31);
+    }
+  });
+});
+
 test("the story and the chapters of a project stay where the visitor puts them", async ({ page }) => {
   await page.clock.install();
   await page.goto("/projects/cimba");

@@ -32,18 +32,17 @@
   }
   .pf dd {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-1) var(--spacing-4);
+    gap: var(--spacing-2);
   }
   .pf svg {
     display: block;
-    width: var(--spacing-16);
-    height: var(--spacing-16);
+    width: var(--spacing-12);
+    height: var(--spacing-12);
   }
   .pf dd p {
-    font-size: var(--text-xl);
-    line-height: var(--text-xl--line-height);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
     font-weight: var(--font-weight-semibold);
     white-space: nowrap;
   }
@@ -99,19 +98,18 @@
     fill: color-mix(in srgb, var(--bad) 60%, transparent);
   }
 
-  /* On a phone the dial is smaller, so its number always stands beside it */
-  @media (max-width: 767px) {
+  /* A number always stands beside its picture. Only a wide window has room for both in large */
+  @media (min-width: 1024px) {
     .pf dd {
-      flex-wrap: nowrap;
-      gap: var(--spacing-2);
+      gap: var(--spacing-4);
     }
     .pf svg {
-      width: var(--spacing-12);
-      height: var(--spacing-12);
+      width: var(--spacing-16);
+      height: var(--spacing-16);
     }
     .pf dd p {
-      font-size: var(--text-base);
-      line-height: var(--text-base--line-height);
+      font-size: var(--text-xl);
+      line-height: var(--text-xl--line-height);
     }
   }
 

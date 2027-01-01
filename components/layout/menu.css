@@ -47,11 +47,18 @@
   }
   /* Its size is in app/globals.css, because it follows large text */
   .menu-name {
+    position: relative;
     display: flex;
     flex-shrink: 0;
     align-items: center;
     line-height: var(--text-base--line-height);
     font-weight: var(--font-weight-semibold);
+  }
+  /* A finger needs more than the height of a line. This can only be felt, and moves nothing */
+  .menu-name::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--spacing-2));
   }
   .menu-name span {
     color: color-mix(in srgb, var(--text-primary) 60%, transparent);

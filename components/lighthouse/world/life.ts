@@ -66,7 +66,10 @@ export function buildMist(u: Shared, shore: Float32Array) {
   return mist;
 }
 
-/** Gulls circling the tower. The wings are two triangles each; the shader does the flying. */
+/**
+ * Gulls circling the tower. The wings are two triangles each; the shader does the flying. They rise from the body, come down
+ * again and point back: with straight wings and a long body a gull had four points, like the stars that a visitor looks for.
+ */
 export function buildBirds(u: Shared, centre: Vector3) {
   const next = random(5);
   const count = 11;
@@ -76,9 +79,9 @@ export function buildBirds(u: Shared, centre: Vector3) {
     "position",
     new BufferAttribute(
       new Float32Array([
-        0, 0, 0.34, 0.95, 0, 0.02, 0, 0, -0.24, 0.95, 0, 0.02, 1.85, 0, -0.3, 0.8, 0, -0.2, 0, 0, 0.34, 0, 0, -0.24,
-        -0.95, 0, 0.02, -0.95, 0, 0.02, -0.8, 0, -0.2, -1.85, 0, -0.3, 0, 0.03, 0.75, 0.1, 0, 0, -0.1, 0, 0, 0.1, 0, 0,
-        0, 0.02, -0.75, -0.1, 0, 0,
+        0, 0, 0.26, 0.85, 0.34, 0.3, 0, 0, -0.16, 0.85, 0.34, 0.3, 1.85, 0.02, -0.5, 0.8, 0.3, 0.04, 0, 0, 0.26, 0, 0,
+        -0.16, -0.85, 0.34, 0.3, -0.85, 0.34, 0.3, -0.8, 0.3, 0.04, -1.85, 0.02, -0.5, 0, 0.02, 0.4, 0.09, 0, 0, -0.09,
+        0, 0, 0.09, 0, 0, 0, 0.02, -0.5, -0.09, 0, 0,
       ]),
       3,
     ),
@@ -97,7 +100,7 @@ export function buildBirds(u: Shared, centre: Vector3) {
       vertexShader: /* glsl */ `attribute vec4 aPath; uniform float uTime; varying vec3 vP;
       void main(){ float a=aPath.z+uTime*aPath.w; float g=sin(uTime*.6+aPath.z*3.)*.5+.5;
         float beat=sin(uTime*7.+aPath.z*9.)*mix(.12,.62,g); vec3 p=position; float s=abs(p.x);
-        p.y+=beat*s*s*.34+s*.10;
+        p.y+=beat*s*s*.34;
         float bank=.35; p.xy=mat2(cos(bank),-sin(bank),sin(bank),cos(bank))*p.xy;
         vec3 dir=vec3(-sin(a),0.,cos(a)), side=vec3(cos(a),0.,sin(a));
         vec3 middle=vec3(${centre.x.toFixed(1)},${centre.y.toFixed(1)},${centre.z.toFixed(1)})+side*aPath.x+vec3(0.,aPath.y+sin(uTime*.4+aPath.z)*1.6,0.);
@@ -106,7 +109,7 @@ export function buildBirds(u: Shared, centre: Vector3) {
         vP=middle+(side*p.x+vec3(0.,p.y,0.)+dir*p.z)*.78*room;
         gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
       fragmentShader: /* glsl */ `${COMMON} varying vec3 vP;
-      void main(){ vec3 c=mix(vec3(.10,.14,.19),vec3(.10,.065,.07),uDawn)+uWarm*beamOn(vP)*.4;
+      void main(){ vec3 c=mix(vec3(.10,.14,.19),vec3(.10,.065,.07),uDawn)+uWarm*beamOn(vP)*.16;
         gl_FragColor=vec4(haze(c,vP),1.); ${OUTPUT} }`,
     }),
   );
