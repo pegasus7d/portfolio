@@ -3,7 +3,7 @@
 .kr-flame {
   display: none;
   position: absolute;
-  top: 46%;
+  top: 47%;
   left: 78%;
   width: 22%;
   aspect-ratio: 1;
@@ -55,6 +55,7 @@
 /* One page of the logbook. The paper reaches from behind the menu to below the words, over the whole width, and sinks into the night. */
 .kr-entry {
   position: relative;
+  /* The paper sinks into the night over this length, and the demo begins where it ends */
   padding-bottom: var(--spacing-28);
   color: var(--paper-ink);
 }

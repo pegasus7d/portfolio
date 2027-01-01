@@ -46,9 +46,7 @@ export default async function BlogPost({ params }: Props) {
       <article className="page post">
         <Entry post={post} />
 
-        <div className="post-demo">
-          <PostDemo slug={slug} />
-        </div>
+        <PostDemo slug={slug} />
 
         {post.ideas && <Ideas ideas={post.ideas} />}
         <Fold look="words" title="Read the technical version" className="post-long">
