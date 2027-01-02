@@ -4,7 +4,7 @@
     position: fixed;
     inset: 0;
     height: 100lvh;
-    z-index: -10;
+    z-index: var(--layer-world);
     pointer-events: none;
     opacity: 0;
   }
@@ -43,7 +43,7 @@
     content: "";
     position: absolute;
     inset: -16px -48px;
-    z-index: -1;
+    z-index: var(--layer-behind);
     background: radial-gradient(
       closest-side,
       color-mix(in srgb, var(--bg) 76%, transparent) 40%,

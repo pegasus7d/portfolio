@@ -10,7 +10,7 @@
   }
   .sw-tabs span {
     position: relative;
-    z-index: 1;
+    z-index: var(--layer-front);
   }
   /* The chosen tab empties as its time runs out. --stay and --hurry come from Showcase.tsx, which turns the card. */
   .sw-tabs i {

@@ -37,6 +37,49 @@ const NO_TAILWIND = {
 const TAILWIND = /tailwind/i;
 export const evenCssRules = {
   "file-size": fileSize,
+  "named-layer": rule(
+    {
+      typed: say(
+        "Who lies on top is a number here (z-index: {{got}}).",
+        "On 2 Jan 2027 there were -10, -1, 1, 2, 3 and 10 in 24 places. A number says nothing by itself, so the next one is always a bigger one.",
+        "Use a name from app/names.css: var(--layer-behind), --layer-front or --layer-over inside one part, and --layer-bar, --layer-guide or --layer-menu for what lies over the whole page.",
+      ),
+    },
+    (context) => ({
+      Declaration(node) {
+        const got = context.sourceCode.getText(node.value).trim();
+        if (node.property === "z-index" && !/^(auto|inherit|var\(--layer-[\w-]+\))$/.test(got))
+          context.report({ node, messageId: "typed", data: { got } });
+      },
+    }),
+  ),
+  "one-press": rule(
+    {
+      typed: say(
+        "This gives way under a finger in its own way ({{got}}).",
+        "On 2 Jan 2027 there were 0.95, 0.96 and 0.97, and half of them still moved for somebody who asked for less motion.",
+        "Write transform: var(--press). It means no movement by itself when somebody wants less motion.",
+      ),
+      unseen: say(
+        "A press only moves here, and no colour changes.",
+        "With less motion nothing moves, and under a finger the small movement is hidden. Then nobody knows whether the press counted.",
+        "Add background: var(--pressed), or another colour or a filter: brightness( ) for a card. Does another rule for the same press do that? Then write both together.",
+      ),
+    },
+    (context) => ({
+      Rule(node) {
+        const { sourceCode } = context;
+        if (!/:active/.test(sourceCode.getText(node.prelude))) return;
+        const own = node.block.children.filter((n) => n.type === "Declaration"),
+          moves = own.find((n) => /^(transform|scale)$/.test(n.property));
+        if (!moves) return;
+        const got = sourceCode.getText(moves.value).trim();
+        if (got !== "var(--press)") context.report({ node: moves, messageId: "typed", data: { got } });
+        else if (!own.some((n) => /^(background|color|filter)/.test(n.property)))
+          context.report({ node: moves, messageId: "unseen" });
+      },
+    }),
+  ),
   "lit-button": rule(
     {
       lit: say(

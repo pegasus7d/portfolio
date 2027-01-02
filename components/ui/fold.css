@@ -40,15 +40,12 @@
   }
   .fold-words > summary:active {
     color: var(--text-primary);
-    transform: scale(0.97);
+    transform: var(--press);
     transition: transform var(--time-fast) var(--ease-out-strong);
   }
   @media (prefers-reduced-motion: reduce) {
     :is(.fold, .fold-words) > summary::before {
       transition: none;
-    }
-    .fold-words > summary:active {
-      transform: none;
     }
   }
 }

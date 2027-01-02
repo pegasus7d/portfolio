@@ -34,6 +34,9 @@
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
+  .id button:active {
+    background: var(--pressed);
+  }
   .id button span {
     display: grid;
     place-items: center;

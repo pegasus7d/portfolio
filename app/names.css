@@ -99,6 +99,11 @@
 
     /* What lies on top of what. Inside one component, plain numbers up to 10 are fine. */
     --layer-sky: -20;
+    --layer-world: -10;
+    /* Inside one part: behind its words, in front of its neighbours, and over both, such as a bar that stays while the rest moves */
+    --layer-behind: -1;
+    --layer-front: 1;
+    --layer-over: 2;
     --layer-bar: 30; /* the back bar, and the caption that takes its place */
     --layer-guide: 40; /* the boat at the foot of the screen */
     --layer-menu: 50;
@@ -197,6 +202,16 @@
     --beam-x: 0.3;
     --mouse-x: 50%;
     --mouse-y: 50%;
+  }
+
+  /* Under a finger everything gives way a little. With less motion only its colour changes */
+  :root {
+    --press: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --press: none;
+    }
   }
 
   /* How movement starts and ends. The words ease and linear are fine too. */

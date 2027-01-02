@@ -91,7 +91,7 @@
   .nav-light {
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: var(--layer-behind);
     border-radius: var(--radius-full);
     background: var(--fill-strong);
     box-shadow: var(--shadow-shine);
@@ -114,6 +114,11 @@
     .menu-resume:hover {
       background: var(--starlight);
     }
+  }
+  /* White, so under a finger it gets darker and not lighter */
+  .menu-bar .menu-resume.pressable:active {
+    background: var(--white);
+    filter: brightness(0.8);
   }
   /* As wide for "Opening…" as for "Resume". :where, so that the width for a finger in app/globals.css still wins */
   :where(.menu-resume) {
@@ -181,13 +186,6 @@
   .menu-list a[data-here] {
     background: var(--fill-strong);
     color: var(--white);
-  }
-  .menu-list > a {
-    justify-content: center;
-    margin-top: var(--spacing-2);
-    padding-inline: 0;
-    background: var(--white);
-    color: var(--black);
   }
   @media (min-width: 1024px) {
     .menu-bar {

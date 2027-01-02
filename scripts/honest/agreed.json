@@ -187,8 +187,10 @@
    "house/important-reason": "",
    "house/in-layer": "",
    "house/lit-button": "",
+   "house/named-layer": "",
    "house/named-screen": "",
    "house/one-name": "",
+   "house/one-press": "",
    "house/one-rhythm": "",
    "house/own-css-only": "",
    "house/real-variable": "",
@@ -477,7 +479,7 @@
  },
  "mayNotFall": {
   "coverage, in percent": 100,
-  "mistakes on purpose": 111
+  "mistakes on purpose": 118
  },
  "mayNotRise": {
   "home page, in KB": 346,

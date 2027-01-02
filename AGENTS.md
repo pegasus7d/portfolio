@@ -55,6 +55,7 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | `components/journey/hold.ts` | Keeps the reader at the same place when the window changes size |
 | `lib/on-top.ts` | What lies over the page, such as the resume and the phone menu: the keyboard stays inside and comes back, and Back closes it |
 | `components/resume/sheet.ts` | Opening and closing the resume |
+| `components/resume/walk.ts` | The way from the menu to the chest, before the resume opens by itself |
 | `components/play/glide.ts` | The boat sailing from port to port |
 | `lib/spring.ts` | Anything that follows the visitor as if it hung on a spring. It moves the three below |
 | `components/layout/drop.ts` | The phone menu coming down and going away |
@@ -205,6 +206,8 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | Everything in a style file of ours stands inside `@layer parts { … }`. Only `app/calm.css` stands outside, for less motion and the colours of a device, so it wins by itself. Nobody writes `!important` | `in-layer`, `important-reason` |
 | No file grows without an end: 400 lines of code, 600 of styles, and a ceiling of its own for seven older ones | `file-size`, `scripts/health/limits.json` |
 | Everything one presses is `<Button look="main, second, line, round">`. Filled gold is the lamp that is on: one main button at a time. A look of its own needs a reason | `one-button`, `one-lamp` |
+| Who lies on top has a name: `var(--layer-behind)`, `-front` and `-over` inside a part, `-bar`, `-guide` and `-menu` over the page | `named-layer` |
+| Everything gives way in one way: `transform: var(--press)` together with a colour, such as `var(--pressed)` | `one-press` |
 | Every state of a button can be seen and read, a press also without movement: it changes the colour. A rule from outside about a shared part goes into `:where( )`, or it beats the mouse and the press | `buttons.e2e.ts` |
 | The words of a link to a page of this site come from `LEADS` in `lib/links.ts`: one page, one name | `link-words` |
 | Words have four whites: `--text-primary`, `-soft`, `-quiet`, `-muted`. Filled gold behind words is the main button alone; a line, a lamp or a knob may be gold | `word-colour`, `lit-button` |

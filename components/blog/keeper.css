@@ -62,7 +62,7 @@
   }
   .kr-paper {
     position: absolute;
-    z-index: -1;
+    z-index: var(--layer-behind);
     inset: -12.5rem calc(50% - 50vw) 0;
     mask-image: linear-gradient(transparent 2.5rem, black 6rem, black calc(100% - 7rem), transparent);
   }

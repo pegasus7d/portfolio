@@ -18,6 +18,9 @@
     color: var(--text-quiet);
     cursor: pointer;
   }
+  .ch-line button:active {
+    color: var(--gold-pressed);
+  }
   .ch-line button::before {
     content: "";
     position: absolute;
@@ -44,7 +47,7 @@
   }
   .ch-line i {
     position: absolute;
-    z-index: 1;
+    z-index: var(--layer-front);
     left: 0;
     top: 8px;
     width: 16px;

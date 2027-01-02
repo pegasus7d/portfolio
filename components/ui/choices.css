@@ -32,13 +32,8 @@
   /* Under a finger: another colour at once, and then it gives way a little */
   .choices > button[aria-pressed]:active {
     background: var(--pressed);
-    transform: scale(0.97);
+    transform: var(--press);
     transition: transform var(--time-fast) var(--ease-out-strong);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .choices > button[aria-pressed]:active {
-      transform: none;
-    }
   }
   :where(.choices) > button:focus-visible {
     outline: 2px solid var(--focus);

@@ -135,7 +135,7 @@
     .ab-words::before {
       content: "";
       position: absolute;
-      z-index: -1;
+      z-index: var(--layer-behind);
       top: -5rem;
       left: -4rem;
       width: 39rem;
