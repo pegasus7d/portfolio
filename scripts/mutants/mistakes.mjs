@@ -85,6 +85,13 @@ export const MISTAKES = [
     test: "the boat can be dragged",
   },
   {
+    name: "the lamp burns on at sunrise",
+    file: "components/lighthouse/last-light.ts",
+    from: "done = seen > MOMENT || at.bottom < MENU;",
+    to: "done = false;",
+    test: "at sunrise the light of the lamp",
+  },
+  {
     name: "ships may pass through each other",
     file: "components/harbour/traffic.ts",
     from: "const CLEAR = 12.2;",

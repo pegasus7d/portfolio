@@ -47,6 +47,7 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | `components/world/course.ts` | Which chapter the world shows at each place of the scroll |
 | `components/lighthouse/flight.ts` | The opening: the camera, and what is visible at each place of the scroll |
 | `components/lighthouse/leading/helm.ts` | The hand on the near light of the opening, and the place of the first result |
+| `components/lighthouse/last-light.ts` | At sunrise the lamp goes out, and its light comes into "Email me" |
 | `components/lighthouse/flat.ts` | The flat lighthouse for weak devices |
 | `components/harbour/pier.ts` | The names over the ships |
 | `components/demos/player.ts` | "Play it for me" |

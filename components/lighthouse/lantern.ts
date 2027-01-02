@@ -10,6 +10,7 @@ import { plotCourse } from "@/components/world/course";
 import { lightBoxes } from "@/components/world/boxes";
 import { orders, told } from "@/components/world/orders";
 import type { WorldMode } from "@/components/world/orders";
+import { theLastLight } from "./last-light";
 import { takeTheHelm } from "./leading/helm";
 import { CHART_POINTS, LEGS } from "./leading/marks";
 import { ISLAND } from "./tower";
@@ -50,7 +51,9 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
    */
   const mark = document.querySelector<HTMLElement>("[data-landing]"),
     map = mark?.closest("section");
-  const helm = stage ? takeTheHelm(stage) : undefined;
+  const helm = stage ? takeTheHelm(stage) : undefined,
+    end = document.getElementById("contact"),
+    lastLight = end ? theLastLight(end) : undefined;
   const course = plotCourse(),
     boxes = lightBoxes();
   let fleet: typeof orders.ships | undefined;
@@ -219,6 +222,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       }
       world.render(clock);
       if (place === 0) helm?.follow(world, world.progress * LEGS);
+      world.out = lastLight?.follow(place, world.lampAt().y * height, step) ?? 0;
       const { chestButton: button, paper } = orders,
         around = button?.offsetParent?.getBoundingClientRect(),
         sheet = orders.reading ? paper?.getBoundingClientRect() : undefined;
@@ -256,7 +260,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       if (paper && sheet?.width)
         paper.style.setProperty(
           "--lamp-x",
-          `${Math.round(Math.min(100, Math.max(0, ((world.lampX() * width - sheet.left) / sheet.width) * 100)))}%`,
+          `${Math.round(Math.min(100, Math.max(0, ((world.lampAt().x * width - sheet.left) / sheet.width) * 100)))}%`,
         );
       name?.style.setProperty("--beam-x", world.beamX().toFixed(3));
     },
@@ -289,6 +293,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     window.removeEventListener("pointerdown", steer);
     clearTimeout(letGo);
     helm?.stop();
+    lastLight?.stop();
     gone = true;
     course.stop();
     boxes.stop();

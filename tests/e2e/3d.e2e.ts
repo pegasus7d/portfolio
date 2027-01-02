@@ -616,3 +616,38 @@ for (const [width, height] of [
       );
     }
   });
+
+/** The one colour of a lamp that is on. Taken from the button of the first screen, which is always lit, also while nobody sees it. */
+const lit = (page: Page) =>
+  page
+    .locator("#intro")
+    .getByRole("link", { name: "View projects", includeHidden: true })
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+for (const [name, width, height] of [
+  ["a computer", 1440, 900],
+  ["a phone", 390, 664],
+] as const)
+  test(`at sunrise the light of the lamp goes into the button, on ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    // By scrolling, because after a link the page holds its place for a while
+    await page.goto("/");
+    await jumpTo(page, "#graph");
+    await worldIs(page, "afloat");
+    const button = page.locator("#contact").getByRole("link", { name: "Email me" }),
+      gold = await lit(page);
+    await expect(button, "In the night the lamp of the tower burns, and the button waits").not.toHaveCSS(
+      "background-color",
+      gold,
+    );
+    await scrollToY(page, await button.evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 140));
+    await expect(button).toBeInViewport();
+    await expect(button, "The lamp never went out. See last-light.ts.").toHaveCSS("background-color", gold, {
+      timeout: 15_000,
+    });
+    // Without the world there is no lamp to wait for
+    await jumpTo(page, "#graph");
+    await expect(button).not.toHaveCSS("background-color", gold);
+    await loseTheChip(page);
+    await worldIs(page, "flat");
+    await expect(button).toHaveCSS("background-color", gold);
+  });

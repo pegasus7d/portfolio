@@ -4,6 +4,8 @@ import {
   DirectionalLight,
   HemisphereLight,
   MathUtils,
+  Mesh,
+  MeshBasicMaterial,
   PCFShadowMap,
   PerspectiveCamera,
   Scene,
@@ -73,8 +75,10 @@ export interface World {
   chestAt: { x: number; y: number; wide: number; seen: boolean };
   /** 0 to 1 while the resume lies open: darker, calmer, and the beam rests on the paper */
   reading: number;
-  /** Where the lamp is across the frame, 0 left to 1 right. Beyond that it is out of the picture. */
-  lampX(): number;
+  /** Where the lamp is in the frame, from 0 to 1 across and down. Beyond that it is out of the picture. */
+  lampAt(): { x: number; y: number };
+  /** How far the keeper has put the lamp out, 0 to 1 */
+  out: number;
   /** Brings in what the boat meets after the map */
   welcome(night: Night): Promise<void>;
   night(): Night | undefined;
@@ -153,6 +157,9 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     scene.add(light);
   }
 
+  const warm = u.uWarm.value.clone(),
+    lens = group.getObjectByName("lens"),
+    burning = lens instanceof Mesh && lens.material instanceof MeshBasicMaterial ? lens.material.color.clone() : warm;
   const lights = buildLeadingLights(u, map, shore, LAMP_Y);
   scene.add(lights.group);
   // The two ends of its roof, and its chimney
@@ -427,10 +434,11 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     reading: 0,
     chest: { open: false, found: false },
     chestAt: { x: 0.5, y: 1.1, wide: 0, seen: false },
-    lampX: () => {
+    lampAt() {
       const v = u.uLamp.value.clone().project(camera);
-      return v.z > 1 ? 0.5 : v.x * 0.5 + 0.5;
+      return v.z > 1 ? { x: 0.5, y: -1 } : { x: v.x * 0.5 + 0.5, y: 0.5 - v.y * 0.5 };
     },
+    out: 0,
     route: { x: 0, z: 0, turn: 0 },
     window: { x: 0.5, y: 0.5, high: 0.5, tall: false },
     kit: { u, glow: map, shore },
@@ -505,7 +513,11 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
             upright: width < height,
             high: u.uRes.value.y,
           });
-      glare.material.opacity = Math.min(1, glow);
+      glare.material.opacity = Math.min(1, glow) * (1 - world.out);
+      // Every thing the lamp shines on goes dark with it. The lens itself is glass then, with the morning in it
+      u.uWarm.value.copy(warm).multiplyScalar(1 - world.out);
+      if (lens instanceof Mesh && lens.material instanceof MeshBasicMaterial)
+        lens.material.color.copy(burning).multiplyScalar(1 - 0.95 * world.out);
       if (place > 2.5 && place < 3.6) {
         // The viewer is at sea as well
         camera.position.y += swell(u, camera.position.x, camera.position.z) * 0.45;
@@ -552,7 +564,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       }
       if (world.reading > 0) {
         // The paper lies in the middle of the screen. The beam comes to the side of it where the lamp stands.
-        const lamp = MathUtils.clamp(world.lampX() * 2 - 1, -0.3, 0.3);
+        const lamp = MathUtils.clamp(world.lampAt().x * 2 - 1, -0.3, 0.3);
         pointAt(lamp, 0.35, wanted).sub(u.uLamp.value).normalize();
         // There are two beams, so half a turn is the most it ever has to go. Its own turning waits, and goes on from there.
         const far = Math.atan2(wanted.x, wanted.z) - turn,

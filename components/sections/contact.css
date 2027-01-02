@@ -46,6 +46,18 @@
   }
   .contact-mail .btn-main {
     justify-content: center;
+    /* by hand: as slowly as the lamp goes out */
+    transition:
+      background-color 900ms ease,
+      box-shadow 900ms ease,
+      color 900ms ease,
+      transform var(--time-fast) var(--ease-out-strong);
+  }
+  /* The lamp of the tower still burns (components/lighthouse/last-light.ts). At sunrise its light comes into this button. */
+  .contact[data-lamp="on"] .contact-mail .btn-main {
+    background: transparent;
+    box-shadow: var(--shadow-edge-gold);
+    color: var(--gold);
   }
   .contact-others {
     display: grid;
