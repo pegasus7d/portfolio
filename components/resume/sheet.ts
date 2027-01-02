@@ -23,8 +23,9 @@ export function openSheet(dialog: HTMLDialogElement, onClosed: () => void) {
   const top = keepOnTop({
     name: "resume",
     box: dialog,
-    // The link may be gone, like the chest when the 3D world gave up. Then the menu has the same resume, or the button that opens the menu
-    otherwise: () => [inMenu("a[aria-haspopup=dialog]"), inMenu("button")],
+    // The link may be gone, like the chest when the 3D world gave up, or the one in the phone menu. The chest and the menu have
+    // the same resume, or else there is the button that opens the menu
+    otherwise: () => [orders.chestButton ?? null, inMenu("a[aria-haspopup=dialog]"), inMenu("button")],
     isOpen: () => dialog.open,
     close: () => dialog.close(),
     onClosed,
