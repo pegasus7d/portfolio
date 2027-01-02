@@ -204,6 +204,7 @@ From the talk [Multiplayer Software Factories](https://www.youtube.com/watch?v=j
 Open, for the owner: not testing exactly the same commit a second time before a push, and one page that shows who does what and what waits for a yes.
 
 ## Change log
+| 2 Jan 2027 | A press changes the colour at once, on every button, row and fold of words. So it can be seen on a phone and with less motion too, where nothing moves | emil-design-eng | `app/names.css`, `components/ui/button.css`, `choices.css`, `fold.css`, `tests/e2e/buttons.e2e.ts` |
 | 2 Jan 2027 | Words have four whites instead of twelve, and filled gold stands behind words only on the main button. The difference is a few percent | None | `eslint-rules/even.mjs`, eight style files |
 | 2 Jan 2027 | One page has one name: a link to a project says "Try it" where its demo cannot be played yet, and "See the project" where one has just played with it. All words of links come from one list | None | `lib/links.ts`, `eslint-rules/even.mjs` |
 | 2 Jan 2027 | Every button answers in every state, and a test compares them: rest, keyboard, mouse, pressed, busy, and chosen in a row. In the 3D world the gold line, three rows of choices and the pause button did not answer the mouse, four rows and a fold of words did not show a press, and the light of the lighthouse washed out the words of the second button of the first screen | emil-design-eng | `tests/e2e/buttons.e2e.ts`, `components/ui/choices.css`, `fold.css`, `components/world/world.css`, `components/sections/hero.css` |

@@ -60,13 +60,9 @@
     margin-top: var(--spacing-8);
   }
   /* The light of the lighthouse passes behind it: through clear glass its words fell to 1.3 to 1 */
-  .hero-do .btn-second {
-    background: var(--glass-chip);
-  }
-  @media (hover: hover) {
-    .hero-do .btn-second:hover {
-      background: var(--raised);
-    }
+  .hero-do {
+    --second: var(--glass-chip);
+    --second-hover: var(--raised);
   }
   /* The results as a list, for someone who wants less motion and sees no flight */
   .hero-results {

@@ -262,7 +262,7 @@ export const MISTAKES = [
   {
     name: "a press in a row of choices cannot be seen",
     file: "components/ui/choices.css",
-    from: "transform: scale(0.97);",
+    from: "background: var(--pressed);",
     to: "",
     test: "on a weak device every state in a row of choices looks different and can be read",
   },

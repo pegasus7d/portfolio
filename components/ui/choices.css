@@ -19,9 +19,6 @@
       color var(--time-fast) ease,
       transform var(--time-fast) var(--ease-out-strong);
   }
-  :where(.choices) > button:active {
-    transform: scale(0.97);
-  }
   .choices > button[aria-pressed="true"] {
     background: var(--chosen);
     box-shadow: var(--shadow-chosen);
@@ -30,6 +27,17 @@
   @media (hover: hover) {
     .choices > button[aria-pressed="false"]:hover {
       background: var(--raised);
+    }
+  }
+  /* Under a finger: another colour at once, and then it gives way a little */
+  .choices > button[aria-pressed]:active {
+    background: var(--pressed);
+    transform: scale(0.97);
+    transition: transform var(--time-fast) var(--ease-out-strong);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .choices > button[aria-pressed]:active {
+      transform: none;
     }
   }
   :where(.choices) > button:focus-visible {

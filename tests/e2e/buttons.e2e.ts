@@ -2,13 +2,13 @@ import type { Locator, Page } from "@playwright/test";
 import { lowest } from "./contrast";
 import { bringUp, expect, jumpTo, solid, test } from "./site";
 
-/** What a visitor sees change on a button */
+/** The colours and lines of a button. Not its movement: with less motion there is none, and every state has to be seen then too */
 const look = (button: Locator) =>
   button.evaluate(async (e) => {
     // Asking for them also begins a change of colour that is due
     await Promise.allSettled(e.getAnimations().map((a) => a.finished));
     const s = getComputedStyle(e);
-    return [s.color, s.backgroundColor, s.boxShadow, s.transform, s.outlineStyle].join(" | ");
+    return [s.color, s.backgroundColor, s.boxShadow, s.outlineStyle].join(" | ");
   });
 
 /** Every state of one button: no two look the same, and its words can be read in all of them */
@@ -47,7 +47,7 @@ async function eachStateIsClear(page: Page, name: string, at: string, last: "bus
     // Not hover(): that scrolls the page when something is in the way for a moment
     const box = (await button.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await note("mouse");
+    if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) await note("mouse");
     if (last === "chosen") {
       const chosen = at.replace('"false"', '"true"');
       await note("chosen", page.locator(chosen).first(), chosen);
@@ -85,6 +85,17 @@ for (const device of ["weak", "strong"] as const)
       await eachStateIsClear(page, "the three systems", row("#graph .fl-tabs"), "chosen");
     });
   });
+
+test.describe("with a finger", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test("a press can be seen on every button", async ({ page }) => {
+    await page.goto("/");
+    await eachStateIsClear(page, "main button", "#intro .btn-main", "busy");
+    await eachStateIsClear(page, "second button", "#intro .btn-second", "busy");
+    await eachStateIsClear(page, "gold line", "#projects .more-work > summary", "busy");
+    await eachStateIsClear(page, "my best projects", row("#projects .sw-tabs"), "chosen");
+  });
+});
 
 test("every state of a fold of words looks different and can be read", async ({ page }) => {
   await page.goto("/projects/intentflow");
