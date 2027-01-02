@@ -61,7 +61,7 @@
     inset: calc(-1 * var(--spacing-2));
   }
   .menu-name span {
-    color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+    color: var(--text-muted);
   }
 
   /* On a wide screen: the links in a row */
@@ -82,7 +82,7 @@
     border-radius: var(--radius-full);
     line-height: var(--text-sm--line-height);
     font-weight: var(--font-weight-semibold);
-    color: color-mix(in srgb, var(--text-primary) 75%, transparent);
+    color: var(--text-quiet);
   }
   .nav-link:where([aria-current]) {
     color: var(--white);
@@ -176,7 +176,7 @@
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
     font-weight: var(--font-weight-semibold);
-    color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+    color: var(--text-soft);
   }
   .menu-list a[data-here] {
     background: var(--fill-strong);

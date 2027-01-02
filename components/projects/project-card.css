@@ -59,7 +59,7 @@
     margin-top: var(--spacing-2);
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
-    color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+    color: var(--text-muted);
   }
   .project-card-words .why {
     margin-top: var(--spacing-4);
@@ -75,7 +75,7 @@
   }
   .project-card-tags > span {
     background: var(--fill);
-    color: color-mix(in srgb, var(--text-primary) 70%, transparent);
+    color: var(--text-quiet);
   }
   .project-card-more {
     display: flex;

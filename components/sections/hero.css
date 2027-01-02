@@ -51,7 +51,7 @@
     font-size: var(--text-xl);
     line-height: var(--text-xl--line-height);
     letter-spacing: var(--text-xl--letter-spacing);
-    color: color-mix(in srgb, var(--text-primary) 85%, transparent);
+    color: var(--text-soft);
   }
   .hero-do {
     display: flex;
@@ -84,7 +84,7 @@
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
     letter-spacing: var(--text-xs--letter-spacing);
-    color: color-mix(in srgb, var(--text-primary) 90%, transparent);
+    color: var(--text-soft);
   }
   .hero-results dd {
     font-size: var(--text-xl);
@@ -98,7 +98,7 @@
     inset: auto 0 var(--spacing-28);
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
-    color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+    color: var(--text-soft);
     text-align: center;
   }
   .hero-finger {

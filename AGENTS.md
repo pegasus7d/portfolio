@@ -200,6 +200,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | Everything one presses is `<Button look="main, second, line, round">`. Filled gold is the lamp that is on: one main button at a time. A look of its own needs a reason | `one-button`, `one-lamp` |
 | Every state of a button can be seen and read. A rule from outside about a shared part goes into `:where( )`, or it beats the mouse and the press | `buttons.e2e.ts` |
 | The words of a link to a page of this site come from `LEADS` in `lib/links.ts`: one page, one name | `link-words` |
+| Words have four whites: `--text-primary`, `-soft`, `-quiet`, `-muted`. Filled gold behind words is the main button alone; a line, a lamp or a knob may be gold | `word-colour`, `lit-button` |
 | A busy button keeps the keyboard: `<Button busy>` | `busy-button` |
 | One part for what is folded away: `<Fold>` | `one-fold` |
 | Links to a section are `/#about`; no long dashes, no "Click", no old names in the words | `section-links`, `house-words`, `links.e2e.ts` |

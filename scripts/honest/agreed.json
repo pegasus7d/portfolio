@@ -187,6 +187,7 @@
    "house/first-words-visible": "",
    "house/important-reason": "",
    "house/in-layer": "",
+   "house/lit-button": "",
    "house/named-screen": "",
    "house/one-name": "",
    "house/one-rhythm": "",
@@ -196,7 +197,8 @@
    "house/shared-colour": "",
    "house/shared-step": "",
    "house/type-scale": "",
-   "house/whole-selector": ""
+   "house/whole-selector": "",
+   "house/word-colour": ""
   },
   "the kit": {
    "@typescript-eslint/ban-ts-comment": "[{\"ts-nocheck\":true,\"ts-ignore\":true,\"ts-expect-error\":true}]"

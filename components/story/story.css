@@ -40,7 +40,7 @@
     margin-top: var(--spacing-2);
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
-    color: color-mix(in srgb, var(--text-primary) 70%, transparent);
+    color: var(--text-quiet);
   }
   .fs-set {
     position: relative;
@@ -65,7 +65,7 @@
     letter-spacing: -0.022em;
   }
   .fs-topic span {
-    color: color-mix(in srgb, var(--text-primary) 50%, transparent);
+    color: var(--text-muted);
   }
   .fs-topic i {
     width: 3px;

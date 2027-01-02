@@ -32,7 +32,7 @@
   }
   .contact-box > p {
     margin-top: var(--spacing-4);
-    color: color-mix(in srgb, var(--text-primary) 75%, transparent);
+    color: var(--text-quiet);
   }
   .contact-mail,
   .contact-others {
@@ -42,7 +42,7 @@
     margin-top: var(--spacing-2);
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
-    color: color-mix(in srgb, var(--text-primary) 70%, transparent);
+    color: var(--text-quiet);
   }
   .contact-mail .btn-main {
     justify-content: center;
@@ -64,7 +64,7 @@
   }
   .contact-link > svg {
     flex-shrink: 0;
-    color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+    color: var(--text-soft);
   }
   .contact-link > span:not(.card-arrow) {
     min-width: 0;
@@ -78,13 +78,13 @@
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
     letter-spacing: var(--text-xs--letter-spacing);
-    color: color-mix(in srgb, var(--text-primary) 70%, transparent);
+    color: var(--text-quiet);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .contact-link .card-arrow {
     margin-left: auto;
-    color: color-mix(in srgb, var(--text-primary) 75%, transparent);
+    color: var(--text-quiet);
   }
   @media (max-width: 767px) {
     .contact {

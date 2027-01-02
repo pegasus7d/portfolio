@@ -37,6 +37,63 @@ const NO_TAILWIND = {
 const TAILWIND = /tailwind/i;
 export const evenCssRules = {
   "file-size": fileSize,
+  "lit-button": rule(
+    {
+      lit: say(
+        "Words stand on filled {{name}} here, so this looks like the main button.",
+        "Filled gold is the lamp that is on: it says what to do next. Every second thing that shines like it takes that away. Until 2 Jan 2027 chosen tabs did.",
+        'Is it something to press? Use <Button look="main">. Is it chosen? var(--chosen). Is it a mark? var(--gold-wash) with words in var(--gold). A button inside the picture of a product says so in the line above: /* a picture: and the reason */',
+      ),
+    },
+    (context) => {
+      if (isFile(context, "components/ui/button.css")) return {};
+      const { sourceCode } = context;
+      return {
+        Rule(node) {
+          const own = node.block.children.filter((n) => n.type === "Declaration"),
+            value = (n) => sourceCode.getText(n.value).trim();
+          // A line, a lamp or the knob of a slider carries no words, and may be as gold as it likes
+          if (!own.some((n) => /^(color|cursor|font|padding)/.test(n.property))) return;
+          for (const n of own) {
+            const name =
+              /^background(-color)?$/.test(n.property) && /^var\(--(gold|gold-bright|action)\)$/.exec(value(n))?.[1];
+            if (!name) continue;
+            const line = n.loc.start.line;
+            const said = sourceCode.comments.some(
+              (c) =>
+                c.loc.end.line >= line - 1 &&
+                c.loc.end.line <= line &&
+                /a picture:\s*\S+(\s+\S+){2,}/.test(sourceCode.getText(c)),
+            );
+            if (!said) context.report({ node: n, messageId: "lit", data: { name } });
+          }
+        },
+      };
+    },
+  ),
+  "word-colour": rule(
+    {
+      mixed: say(
+        "The colour of these words is mixed by hand ({{got}}).",
+        "On 2 Jan 2027 the words had twelve whites, and nobody could say what the difference meant.",
+        "Use one of the four in app/names.css: var(--text-primary) for what matters, --text-soft to read, --text-quiet for what stands beside it, --text-muted for the smallest. Gold and links have names too.",
+      ),
+    },
+    (context) => ({
+      Declaration(node) {
+        const got = context.sourceCode.getText(node.value).trim();
+        // In @supports it only asks the browser what it can do
+        if (context.sourceCode.getParent(node).type !== "Block") return;
+        // The colour of a drawing is fill or stroke. A mix of its own colour, as in a field one writes in, follows its words
+        if (
+          /^(color|-webkit-text-fill-color)$/.test(node.property) &&
+          /color-mix|rgba?\(|hsl|#[\da-f]{3}/i.test(got) &&
+          !/currentcolor/i.test(got)
+        )
+          context.report({ node, messageId: "mixed", data: { got } });
+      },
+    }),
+  ),
   "own-css-only": rule(NO_TAILWIND, (context) => ({
     Atrule(node) {
       if (

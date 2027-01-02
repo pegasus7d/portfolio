@@ -40,7 +40,7 @@
     line-height: var(--text-xs--line-height);
     letter-spacing: var(--text-xs--letter-spacing);
     font-weight: var(--font-weight-normal);
-    color: color-mix(in srgb, var(--text-primary) 65%, transparent);
+    color: var(--text-quiet);
   }
   .sd-link {
     position: relative;

@@ -83,6 +83,7 @@
     margin: var(--spacing-2) var(--spacing-3) 0;
     padding: 0 var(--spacing-3);
     border-radius: var(--radius-full);
+    /* a picture: the button of the product in the film, not one of ours */
     background: var(--action);
     color: var(--white);
     font-size: var(--text-xs);
