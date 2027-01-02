@@ -101,13 +101,7 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
         {children}
         <i data-view="" aria-hidden="true" />
       </div>
-      <Choices
-        className="choices-press fl-tabs"
-        label="Pick a system"
-        names={SYSTEMS.map((s) => s.name)}
-        at={which}
-        onPick={pick}
-      />
+      <Choices className="fl-tabs" label="Pick a system" names={SYSTEMS.map((s) => s.name)} at={which} onPick={pick} />
       <div ref={box} className="fl-card" data-rest="">
         <div className="fl-sky box" data-mood={beat?.mood} style={{ "--at": at }}>
           <Lit />

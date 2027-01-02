@@ -34,6 +34,12 @@
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
     color: var(--link);
+    transition:
+      color var(--time-fast) ease,
+      transform var(--time-fast) var(--ease-out-strong);
+  }
+  .fold-words > summary:active {
+    transform: scale(0.97);
   }
   @media (hover: hover) {
     .fold-words > summary:hover {

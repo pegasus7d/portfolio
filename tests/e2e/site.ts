@@ -176,6 +176,13 @@ export async function bringUp(part: Locator) {
   await part.waitFor(); // as in jumpTo
   await part.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
 }
+/** How far a part has come up, from 0 to 1: it fades in together with everything around it */
+export const solid = (part: Locator) =>
+  part.evaluate((el) => {
+    let seen = 1;
+    for (let e: Element | null = el; e; e = e.parentElement) seen *= Number(getComputedStyle(e).opacity);
+    return seen;
+  });
 /**
  * Gives the window another size, and waits until the page has heard of it. The browser lays the page out first and tells
  * it after that. A test that scrolls in between is taken back, because the page still holds the place from before.

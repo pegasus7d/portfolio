@@ -106,7 +106,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
       <div className="scene">
         {children}
         <Choices
-          className="choices-press hb-roles"
+          className="hb-roles"
           label="What are you hiring for?"
           names={ROLES.map((r) => r.name)}
           before={<span className="on-sea">I need someone for</span>}

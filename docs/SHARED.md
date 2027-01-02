@@ -130,6 +130,7 @@ The steps and the data that tests share. What a test expects stays in the test i
 | `jumpTo` | Puts a part of the page on screen at once, without the smooth scroll | `tests/e2e/site.ts` |
 | `playUntil` | Lets the page's own clock run fast until something is true, for parts that play for a long time. | `tests/e2e/site.ts` |
 | `bringUp` | Puts a part that was already found in the middle of the screen at once | `tests/e2e/site.ts` |
+| `solid` | How far a part has come up, from 0 to 1: it fades in together with everything around it | `tests/e2e/site.ts` |
 | `resizeTo` | Gives the window another size, and waits until the page has heard of it. | `tests/e2e/site.ts` |
 | `scrollToY` | Scrolls to a height of the page, in pixels from its top, and lets the page draw it | `tests/e2e/site.ts` |
 | `readDown` | Reads down the whole page like a visitor, so every part that loads late does load | `tests/e2e/site.ts` |

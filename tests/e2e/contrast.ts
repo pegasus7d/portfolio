@@ -7,7 +7,7 @@ const light = ([r, g, b]: Rgb) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.07
 
 /**
  * The weakest contrast of any words inside a box, measured on the picture itself: the words are hidden for a moment,
- * so what lies behind them can be seen. Leaves out the small product films, which are pictures, and buttons with their own colour.
+ * so what lies behind them can be seen. Leaves out the small product films, which are pictures, and filled buttons, unless the box is that button.
  */
 export async function lowest(page: Page, box: string) {
   const texts = await page
@@ -16,9 +16,10 @@ export async function lowest(page: Page, box: string) {
     .evaluate((root) => {
       const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
       const found: { x: number; y: number; wide: number; high: number; ink: number[] }[] = [];
-      for (const el of root.querySelectorAll("*")) {
+      for (const el of [root, ...root.querySelectorAll("*")]) {
         const words = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent?.trim());
-        if (!pen || !words || el.closest("[inert], .sw-film, .btn-main, details:not([open]) > :not(summary)")) continue;
+        if (!pen || !words || el.closest("[inert], .sw-film, details:not([open]) > :not(summary)")) continue;
+        if (el !== root && el.closest(".btn-main")) continue;
         const range = document.createRange();
         range.selectNode(words);
         const r = range.getBoundingClientRect();
@@ -32,8 +33,9 @@ export async function lowest(page: Page, box: string) {
       return found;
     });
   if (!texts.length) throw new Error(`No words were found in ${box}, so nothing was measured`);
+  // Not their colour: a button would change that slowly, and back again
   const hide = await page.addStyleTag({
-    content: "* { color: transparent !important; text-shadow: none !important; transition: none !important; }",
+    content: "* { -webkit-text-fill-color: transparent !important; text-shadow: none !important; }",
   });
   const { data, info } = await sharp(await page.screenshot())
     .removeAlpha()

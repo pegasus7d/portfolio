@@ -4,7 +4,7 @@ import "./choices.css";
 interface Props {
   /** What this row is for, read out by a screen reader */
   label: string;
-  /** Its own class, for what only this row has. "choices-tray" puts the buttons into one tray, "choices-press" lets them give way. */
+  /** Its own class, for what only this row has. "choices-tray" puts the buttons into one tray. */
   className?: string;
   names: readonly string[];
   /** The place of the chosen one, or -1 for none */

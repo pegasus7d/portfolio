@@ -198,6 +198,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | Everything in a style file of ours stands inside `@layer parts { … }`. Only `app/calm.css` stands outside, for less motion and the colours of a device, so it wins by itself. Nobody writes `!important` | `in-layer`, `important-reason` |
 | No file grows without an end: 400 lines of code, 600 of styles, and a ceiling of its own for seven older ones | `file-size`, `scripts/health/limits.json` |
 | Everything one presses is `<Button look="main, second, line, round">`. Filled gold is the lamp that is on: one main button at a time. A look of its own needs a reason | `one-button`, `one-lamp` |
+| Every state of a button can be seen and read. A rule from outside about a shared part goes into `:where( )`, or it beats the mouse and the press | `buttons.e2e.ts` |
 | A busy button keeps the keyboard: `<Button busy>` | `busy-button` |
 | One part for what is folded away: `<Fold>` | `one-fold` |
 | Links to a section are `/#about`; no long dashes, no "Click", no old names in the words | `section-links`, `house-words`, `links.e2e.ts` |
