@@ -182,13 +182,6 @@
     background: var(--fill-strong);
     color: var(--white);
   }
-  .menu-list > a {
-    justify-content: center;
-    margin-top: var(--spacing-2);
-    padding-inline: 0;
-    background: var(--white);
-    color: var(--black);
-  }
   @media (min-width: 1024px) {
     .menu-bar {
       padding-right: var(--spacing-2);

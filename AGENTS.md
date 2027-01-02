@@ -53,6 +53,7 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | `components/journey/hold.ts` | Keeps the reader at the same place when the window changes size |
 | `lib/on-top.ts` | What lies over the page, such as the resume and the phone menu: the keyboard stays inside and comes back, and Back closes it |
 | `components/resume/sheet.ts` | Opening and closing the resume |
+| `components/resume/walk.ts` | The way from the menu to the chest, before the resume opens by itself |
 | `components/play/glide.ts` | The boat sailing from port to port |
 | `lib/spring.ts` | Anything that follows the visitor as if it hung on a spring. It moves the three below |
 | `components/layout/drop.ts` | The phone menu coming down and going away |

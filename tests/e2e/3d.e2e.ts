@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
+import { steady } from "@/scripts/scroll/look.mjs";
 import { lowest } from "./contrast";
-import { bringUp, expect, jumpTo, landsOn, needsChip, resizeTo, scrollToY, test } from "./site";
+import { bringUp, expect, jumpTo, landsOn, loseTheCode, needsChip, resizeTo, scrollToY, test } from "./site";
 import { BOXES, chest, glassOf, harbourIs, lightOn, loseTheChip, partIsStill, worldIs } from "./world";
 
 /** The same promises as in the flat picture, on a real graphics chip. Machines without one, like GitHub's, skip these. */
@@ -169,8 +170,21 @@ test("the names of the ships leave their ships and stand below each other when t
   for (const name of await names.all()) await expect(name).toBeVisible();
 });
 
+/** The same tests on a computer and on a phone */
+function onBoth(tests: (device: "a computer" | "a phone") => void) {
+  test.describe("on a computer", () => {
+    tests("a computer");
+  });
+  test.describe("on a phone", () => {
+    test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    tests("a phone");
+  });
+}
+
 test.describe("the chest with the resume", () => {
   test.beforeEach(async ({ page }) => {
+    // On a busy computer the world gives up, and the chest goes with it
+    await steady(page);
     await page.goto("/");
     // The rest of the night loads when a visitor comes near, and the chest is part of it
     await jumpTo(page, "#contact");
@@ -216,31 +230,28 @@ test.describe("the chest with the resume", () => {
       const mark = (part: Element | null) => (part ? getComputedStyle(part).outlineStyle !== "none" : null);
       return { chest: mark(el), sign: mark(el.querySelector("span")) };
     });
-  for (const device of ["a computer", "a phone"] as const)
-    test.describe(`on ${device}`, () => {
-      if (device === "a phone") test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-      test("nobody gets a rectangle in the picture, and the keyboard gets its mark on the sign", async ({ page }) => {
-        const box = chest(page),
-          sheet = page.getByRole("dialog", { name: "Resume" }),
-          hand: Press = (what) => (device === "a phone" ? what.tap() : what.click()),
-          keyboard: Press = (what) => what.press("Enter");
-        for (const [name, press] of Object.entries({ hand, keyboard }))
-          for (const [way, close] of Object.entries(WAYS)) {
-            await press(box);
-            await expect(sheet).toBeVisible();
-            await close(page, press);
-            await expect(sheet).toBeHidden();
-            await expect(box).toBeFocused();
-            expect(
-              await marks(page),
-              `Opened with the ${name}, closed with ${way}. See sheet.ts and chest.css.`,
-            ).toEqual({
+  onBoth((device) => {
+    test("nobody gets a rectangle in the picture, and the keyboard gets its mark on the sign", async ({ page }) => {
+      const box = chest(page),
+        sheet = page.getByRole("dialog", { name: "Resume" }),
+        hand: Press = (what) => (device === "a phone" ? what.tap() : what.click()),
+        keyboard: Press = (what) => what.press("Enter");
+      for (const [name, press] of Object.entries({ hand, keyboard }))
+        for (const [way, close] of Object.entries(WAYS)) {
+          await press(box);
+          await expect(sheet).toBeVisible();
+          await close(page, press);
+          await expect(sheet).toBeHidden();
+          await expect(box).toBeFocused();
+          expect(await marks(page), `Opened with the ${name}, closed with ${way}. See sheet.ts and chest.css.`).toEqual(
+            {
               chest: false,
               sign: name === "keyboard",
-            });
-          }
-      });
+            },
+          );
+        }
     });
+  });
 
   test("the chest is ajar as well after the resume was opened from the menu", async ({ page }) => {
     await page.locator("header").getByRole("link", { name: "Resume", exact: true }).click();
@@ -248,6 +259,101 @@ test.describe("the chest with the resume", () => {
     await page.keyboard.press("Escape");
     await expect(chest(page)).toHaveAttribute("data-chest", "found");
   });
+});
+
+test.describe("Resume in the menu leads to the chest", () => {
+  const sheetOf = (page: Page) => page.getByRole("dialog", { name: "Resume" }),
+    atTheEnd = (page: Page) =>
+      page.evaluate(() => window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2),
+    inBar = (page: Page) => page.locator("header").getByRole("link", { name: "Resume", exact: true }),
+    byMenu = async (page: Page) => {
+      await page.getByRole("button", { name: "Open menu" }).tap();
+      await page.locator("#mobile-menu").getByRole("link", { name: "Resume", exact: true }).tap();
+    };
+
+  onBoth((device) => {
+    for (const [start, ready] of [
+      ["/", (page: Page) => worldIs(page, "drawn")],
+      ["/blog", (page: Page) => expect(page.locator("h1")).toBeVisible()],
+    ] as const)
+      test(`from ${start}, where the resume opens, and Back leads to where the visitor was`, async ({ page }) => {
+        await steady(page);
+        await page.goto(start);
+        await ready(page);
+        await scrollToY(page, 300);
+        await (device === "a phone" ? byMenu(page) : inBar(page).click());
+        await expect(sheetOf(page)).toBeVisible({ timeout: 20_000 });
+        expect(await atTheEnd(page), "The resume opened before the visitor was at the chest. See walk.ts").toBe(true);
+        await expect(page).toHaveURL(/\/#contact$/);
+        await page.keyboard.press("Escape");
+        await expect(sheetOf(page)).toBeHidden();
+        await worldIs(page, "afloat");
+        await expect(chest(page)).toHaveAttribute("data-chest", "found");
+        // The link in the phone menu has gone with its menu
+        const keeper = device === "a phone" ? chest(page) : inBar(page);
+        await expect(keeper, "The keyboard has lost its place").toBeFocused();
+        expect(await atTheEnd(page), "Closing the resume took the visitor away from the chest").toBe(true);
+        await page.goBack();
+        await expect(page).toHaveURL(new RegExp(`${start}$`));
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
+      });
+  });
+
+  test.describe("on a phone with a slow connection", () => {
+    test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    test("a world that is late keeps nobody waiting for two seconds", async ({ page }) => {
+      await page.clock.install();
+      await page.goto("/");
+      await worldIs(page, "drawn");
+      // by words that only stand in the code of the night, where the chest is
+      const { back } = await loseTheCode(page, "Q*5.5", true);
+      await byMenu(page);
+      await page.clock.runFor(2000);
+      await expect(sheetOf(page)).toBeVisible();
+      expect(await atTheEnd(page)).toBe(true);
+      back();
+      await worldIs(page, "afloat");
+      await page.keyboard.press("Escape");
+      await expect(chest(page), "The chest has come in the meantime, and the keyboard belongs there").toBeFocused();
+    });
+  });
+
+  /** The page's own clock stands still, so the visitor is under way for as long as the test needs */
+  const underWay = async (page: Page) => {
+    await page.clock.install();
+    await page.goto("/");
+    await worldIs(page, "drawn");
+    await page.clock.pauseAt(Date.now() + 60_000);
+    await inBar(page).click();
+    await expect(page).toHaveURL(/#contact$/);
+    await page.clock.runFor(300);
+    expect(await atTheEnd(page)).toBe(false);
+  };
+  for (const [what, act] of [
+    ["a scroll", (page: Page) => page.mouse.wheel(0, -50)],
+    ["a key", (page: Page) => page.keyboard.press("ArrowUp")],
+    ["a press on the page", (page: Page) => page.mouse.click(700, 500)],
+  ] as const)
+    test(`${what} on the way to the chest opens the resume at once`, async ({ page }) => {
+      await underWay(page);
+      await act(page);
+      // React shows a part that has just loaded after up to 300 ms
+      await page.clock.runFor(400);
+      await expect(sheetOf(page)).toBeVisible();
+      expect(await atTheEnd(page), "It only opened because the visitor had arrived").toBe(false);
+    });
+  for (const [what, act] of [
+    ["Escape", (page: Page) => page.keyboard.press("Escape")],
+    ["Back", (page: Page) => page.goBack()],
+    ["another link", (page: Page) => page.getByRole("link", { name: "Debayan.dev" }).first().click()],
+  ] as const)
+    test(`${what} on the way to the chest calls the resume off`, async ({ page }) => {
+      await underWay(page);
+      await act(page);
+      await page.clock.runFor(3000);
+      await expect(inBar(page), "The link still says that the resume is coming").toBeVisible();
+      await expect(sheetOf(page)).toBeHidden();
+    });
 });
 
 test("no light falls on a box before React has it", async ({ page }) => {

@@ -54,6 +54,10 @@ export default function Navbar() {
   const close = () => setMenu((now) => (now === "open" ? "leaving" : now));
   /** A link was picked, and its address takes the place of the menu's step in the history. So there is no step to take back. */
   const picked = useRef(false);
+  const leave = () => {
+    picked.current = true;
+    close();
+  };
   const room = useRef<HTMLDivElement>(null),
     button = useRef<HTMLButtonElement>(null),
     panel = useRef<HTMLDivElement>(null),
@@ -205,10 +209,7 @@ export default function Navbar() {
                     <Link
                       href={link.href}
                       replace
-                      onClick={() => {
-                        picked.current = true;
-                        close();
-                      }}
+                      onClick={leave}
                       className="pressable"
                       data-here={linkIsActive(link.sectionId) || undefined}
                     >
@@ -216,8 +217,10 @@ export default function Navbar() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <ResumeLink className="pressable" closeMenu={leave} />
+                </li>
               </ul>
-              <ResumeLink className="pressable" />
             </div>
           </div>
         )}
