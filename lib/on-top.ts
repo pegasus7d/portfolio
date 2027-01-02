@@ -19,7 +19,8 @@ function focusQuietly(link: HTMLElement) {
 /** The browser tells of a step back a moment later. Then everything that listens has to know that the step was ours, not the reader's. */
 let ourStep: "coming" | PopStateEvent | undefined;
 
-/** Looks after the keyboard for a moment when something has closed. Ends when the next one opens. */
+/** Looks after the keyboard for a moment when something has closed: this long, in ms. Ends when the next one opens. */
+const CARE = 500;
 let caring = 0;
 
 interface OnTop {
@@ -98,26 +99,27 @@ export function keepOnTop({ name, box, alone, otherwise, isOpen, close, onClosed
     if (held) rest(false);
     held = false;
   };
-  /** What goes out of the picture loses the keyboard, even for one frame, as the chest can. Then it gets it once more. */
-  const stay = (frames = 30) => {
-    caring = requestAnimationFrame(() => {
-      if (document.activeElement === document.body && (!frames || canBeSeen(ways().at(0)))) giveBack();
-      if (frames) stay(frames - 1);
+  /**
+   * The best way back may be out of the picture for a moment, as the chest is while the browser steps back, and what goes out of
+   * the picture loses the keyboard. So it gets the keyboard when it shows itself, unless the visitor has taken it somewhere else.
+   */
+  const care = (given: Element | null, until?: number) => {
+    caring = requestAnimationFrame((now) => {
+      const at = document.activeElement,
+        best = ways().at(0);
+      if (at !== document.body && at !== given) return;
+      const end = (until ??= now + CARE) <= now;
+      if (at !== best && (end ? at === document.body : canBeSeen(best))) giveBack();
+      if (!end) care(document.activeElement, until);
     });
   };
   let frame = 0;
-  // After a step back to an address like /#contact the browser takes the keyboard to that section, so it is given back a moment later.
-  // It also shows the beginning of the section for a moment, and there the chest is out of the picture. That passes, so it waits for
-  // it, for half a second at most.
-  const over = (frames = 30) => {
+  // After a step back to an address like /#contact the browser takes the keyboard to that section, so it is given back a moment later
+  const over = () => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      if (frames && !canBeSeen(ways().at(0))) {
-        over(frames - 1);
-        return;
-      }
       giveBack();
-      stay();
+      care(document.activeElement);
       onClosed();
     });
   };

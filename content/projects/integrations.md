@@ -26,6 +26,8 @@ featured: true
 - Business apps such as Shopify, QuickBooks, Salesforce and SAP S/4HANA
 - Data sources including BigQuery, Snowflake, Databricks, PostgreSQL and MySQL
 
+These integrations are team work at Cimba.
+
 ## Problem
 
 An AI agent can only answer from the data it can reach. A company's data sits in its ad accounts, its shop, its books and its databases, and each one signs in and answers in its own way.

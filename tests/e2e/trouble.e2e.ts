@@ -178,7 +178,8 @@ test("a file that is lost only once comes back without a word", async ({ page, t
   code.back();
   const list = page.getByRole("region", { name: "Work highlights" });
   await expect(async () => {
-    await page.getByRole("button", { name: "Work highlights" }).click({ timeout: 500 });
+    // On a busy computer the list opens later than the half second below. The button is called "Close" by then
+    if (!(await list.isVisible())) await page.getByRole("button", { name: "Work highlights" }).click({ timeout: 500 });
     await expect(list).toBeVisible({ timeout: 500 });
   }, "The button is still dead").toPass();
   await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
@@ -203,6 +204,9 @@ test("a picture that cannot load just stays away", async ({ page, troubles }) =>
   await expect.poll(code.times, "The picture was never asked for, so this test saw nothing").toBeGreaterThan(0);
   await expect(page.locator("#projects").getByRole("heading", { level: 3, name: "AI Workspace" })).toBeVisible();
   await expect(page.getByRole("alert").filter({ hasText: "This page did not load" })).toHaveCount(0);
+  // The picture may be asked for once more at any time, and the console tells of it a moment later. So no more is lost, and all of it is told
+  code.back();
+  await expect.poll(() => troubles.filter((t) => t.includes("ERR_FAILED")).length).toBeGreaterThanOrEqual(code.times());
   troubles.length = 0;
 });
 

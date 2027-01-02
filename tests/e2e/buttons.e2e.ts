@@ -11,6 +11,9 @@ const look = (button: Locator) =>
     return [s.color, s.backgroundColor, s.boxShadow, s.outlineStyle].join(" | ");
   });
 
+/** The three best projects turn by themselves every 8 seconds. On a busy computer the mouse would then be on another button than the one looked at. */
+const standStill = (page: Page) => page.getByRole("button", { name: "Stop turning" }).click();
+
 /** Every state of one button: no two look the same, and its words can be read in all of them */
 async function eachStateIsClear(page: Page, name: string, at: string, last: "busy" | "chosen" | "none", words = true) {
   await test.step(name, async () => {
@@ -80,6 +83,7 @@ for (const device of ["weak", "strong"] as const)
     });
     test("every state in a row of choices looks different and can be read", async ({ page }) => {
       await page.goto("/");
+      await standStill(page);
       await eachStateIsClear(page, "my best projects", row("#projects .sw-tabs"), "chosen");
       await eachStateIsClear(page, "the jobs in the harbour", row("#skills .hb-roles"), "chosen");
       await eachStateIsClear(page, "the three systems", row("#graph .fl-tabs"), "chosen");
@@ -117,6 +121,7 @@ test.describe("with a finger", () => {
     await eachStateIsClear(page, "main button", "#intro .btn-main", "busy");
     await eachStateIsClear(page, "second button", "#intro .btn-second", "busy");
     await eachStateIsClear(page, "gold line", "#projects .more-work > summary", "busy");
+    await standStill(page);
     await eachStateIsClear(page, "my best projects", row("#projects .sw-tabs"), "chosen");
   });
   test("a press can be seen on everything with a look of its own", async ({ page }) => {
