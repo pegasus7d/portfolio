@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { itemAt } from "@/lib/list";
 import { CHAPTERS } from "@/lib/journey";
-import { expect, finger, jumpTo, landsOn, playUntil, test } from "./site";
+import { expect, finger, jumpTo, landsOn, playUntil, scrollToY, test } from "./site";
 
 const sailing = (page: Page) => page.locator("html[data-trip-on]"); // by class: the whole page is under way, not one part
 const start = async (page: Page) => {
@@ -252,6 +252,30 @@ test("the boat rests exactly on a light while the page rests at the beginning of
     await page.getByRole("button", { name: /^Next/ }).click();
     await landsOn(page, id);
     expect(await boatAt(page), `The page rests at "${id}", and the boat is somewhere else`).toBe(i);
+  }
+});
+
+test("each of three quick presses of an arrow key counts", async ({ page }) => {
+  await page.goto("/");
+  await course(page).focus();
+  // While the page is still gliding to the first one
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight", { delay: 60 });
+  await landsOn(page, "skills");
+  for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowLeft", { delay: 60 });
+  await landsOn(page, "about");
+});
+
+test("the bar never invites to the chapter that somebody is already reading", async ({ page }) => {
+  await page.goto("/");
+  const top = (id: string) =>
+    page.evaluate((name) => (document.getElementById(name)?.getBoundingClientRect().top ?? 0) + window.scrollY, id);
+  for (const [i, { id, question }] of [...CHAPTERS.entries()].slice(1)) {
+    // Its title stands in the upper third, and the page has not come to rest yet
+    await scrollToY(page, (await top(id)) - 240);
+    await expect(course(page), `The title of "${id}" can be read`).toHaveAttribute("aria-valuetext", question);
+    await expect(page.getByRole("button", { name: /^(Next|The end)/ })).toContainText(
+      CHAPTERS.at(i + 1)?.question ?? "Back to the start",
+    );
   }
 });
 

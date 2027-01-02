@@ -272,10 +272,12 @@
    grows into the sky once the name has left: --glide goes from 0 to 1 on the way. */
   #intro [data-lay] {
     --way: var(--glide, 0);
-    --size: calc(1 / var(--lay-grow) + (1 - 1 / var(--lay-grow)) * var(--way));
-    /* They grow faster than they come to the left, so the edge of the screen holds them back */
+    /* First up, past the lamp and its beam, and only then to the left and larger. Before that it would lie on the tower */
+    --late: calc(var(--way) * var(--way) * var(--way));
+    --size: calc(1 / var(--lay-grow) + (1 - 1 / var(--lay-grow)) * var(--late));
+    /* It may grow faster than it comes to the left, so the edge of the screen holds it back */
     --x: min(
-      calc(var(--lay-x) + (var(--end-x) - var(--lay-x)) * var(--way) * var(--way) * var(--way)),
+      calc(var(--lay-x) + (var(--end-x) - var(--lay-x)) * var(--late)),
       calc(100vw - var(--spacing-3) - var(--lay-wide) * var(--lay-grow) * var(--size))
     );
     --y: calc(var(--lay-y) + (var(--end-y, var(--spacing-24)) - var(--lay-y)) * var(--way));
@@ -294,7 +296,7 @@
     /* On its way up the result passes the beam. A dark cloud goes with it, and is gone at both ends. */
     background: radial-gradient(
       closest-side,
-      color-mix(in srgb, var(--bg) calc(var(--way) * (1 - var(--way)) * 320%), transparent) 50%,
+      color-mix(in srgb, var(--bg) min(76%, calc(var(--way) * (1 - var(--way)) * 700%)), transparent) 50%,
       transparent
     );
     text-shadow: 0 1px 16px var(--bg);

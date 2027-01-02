@@ -36,6 +36,8 @@ export interface Helm {
   tower: number;
   /** Have the words of the first result a place beside the tower? */
   fits: boolean;
+  /** The page asks for the picture of the first screen, wherever it stands now. Answered with the next picture. */
+  asks: boolean;
   /** Somebody who wants less motion gets a light that waits for them and does not move by itself */
   calm: boolean;
 }
@@ -56,6 +58,8 @@ export interface Sight {
   room: boolean;
   /** How large the picture is beside the one that was planned. 1 is as planned. */
   size: number;
+  /** The width of the picture that this is about, in pixels */
+  wide: number;
 }
 
 /** Keeps both lights in the free part of the page, and turns the viewer around the tower until the near light is where the hand is */
@@ -68,6 +72,7 @@ export function takeThePilot(lampHigh: number, roof: Vector3[]) {
     left: 0,
     tower: 0,
     fits: true,
+    asks: false,
     calm: false,
   };
   const sight: Sight = {
@@ -80,6 +85,7 @@ export function takeThePilot(lampHigh: number, roof: Vector3[]) {
     found: COURSES.map(() => false),
     room: true,
     size: 1,
+    wide: 0,
   };
   const top = new Vector3(0, lampHigh + 6, 0),
     lamp = new Vector3(0, lampHigh, 0),
@@ -89,9 +95,24 @@ export function takeThePilot(lampHigh: number, roof: Vector3[]) {
     foot = new Vector3();
   let pair = -1;
 
-  return {
+  const pilot = {
     helm,
     sight,
+    /** What is seen on the first screen. The words are laid there, also when somebody turns their tablet further down. */
+    first: { ...sight },
+    /** Called while the camera stands at the very beginning. What the pilot knows about the place of the visitor stays as it was. */
+    lookBack(camera: PerspectiveCamera, target: Vector3, seconds: number) {
+      const kept = { ...sight, found: [...sight.found] },
+        { hand } = helm,
+        was = pair;
+      helm.hand = undefined;
+      pilot.steer(camera, target, 0, 0, seconds);
+      pilot.first = { ...sight };
+      Object.assign(sight, kept, { room: pilot.first.room });
+      helm.hand = hand;
+      helm.asks = false;
+      pair = was;
+    },
     /** Called once the camera stands where the flight puts it. It looks at a point above the middle of the tower's foot. */
     steer(camera: PerspectiveCamera, target: Vector3, at: number, step: number, seconds: number) {
       const view = camera.view,
@@ -155,6 +176,7 @@ export function takeThePilot(lampHigh: number, roof: Vector3[]) {
         two = stand(MOST);
       sight.rest = stand(0);
       sight.size = size;
+      sight.wide = w;
       if (at < 0.02) sight.room = helm.fits && size > SMALLEST && Math.abs(sight.rest) > CLOSE * 1.5;
       const middle = seen(lamp).x,
         // Both stay in the picture, and the near one beside the first words
@@ -197,14 +219,15 @@ export function takeThePilot(lampHigh: number, roof: Vector3[]) {
         right: Math.max(...corners.map(({ x }) => x)),
         top: Math.min(...corners.map(({ y }) => y)),
       };
-      sight.met = Math.abs(now) < CLOSE && (sight.room || at > 0.5);
-      // Nobody finds what they cannot see: both have to be in the free part of the picture
+      // Nobody meets what they cannot see: both have to be in the free part of the picture
       const free = [sight.lamp, sight.near].every(
         ({ x, y }) => x > 16 && x < w - 16 && y > ceiling - 1 && y < floor + 1,
       );
-      if (steers && sight.met && free) sight.found[which] = true;
+      sight.met = Math.abs(now) < CLOSE && (sight.room || at > 0.5) && free;
+      if (steers && sight.met) sight.found[which] = true;
     },
   };
+  return pilot;
 }
 export type Pilot = ReturnType<typeof takeThePilot>;
 

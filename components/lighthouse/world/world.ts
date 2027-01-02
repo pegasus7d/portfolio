@@ -486,7 +486,14 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       const away = place > 0;
       station = nearer(station, world.project, 1.7, step);
       if (away) stand(place);
-      else flight.pose(at, world.landing);
+      else {
+        if (pilot.helm.asks) {
+          flight.pose(0, world.landing);
+          camera.lookAt(target);
+          pilot.lookBack(camera, target, seconds);
+        }
+        flight.pose(at, world.landing);
+      }
       // On the map everything holds still, or the island would slide off its mark
       const sway = away ? smooth(SUNRISE - 0.6, SUNRISE, place) : 1 - smooth(LEGS - 1, LEGS - 0.4, at);
       lean.x += (world.pointer.x - lean.x) * 0.04;

@@ -28,6 +28,9 @@ const DRAG = 4,
   /** A boat that is let go this close to a light goes in there, as a share of the way between two */
   CLOSE = 0.14;
 
+/** The longest that a page glides to a chapter, in milliseconds */
+const ON_THE_WAY = 1500;
+
 /** The keys of a slider. One press is one chapter, because nobody wants to press five hundred times. */
 function chapterFor(key: string, at: number) {
   const here = Math.floor(at + 0.01);
@@ -45,7 +48,14 @@ function chapterFor(key: string, at: number) {
  */
 export function takeTheRudder(line: HTMLElement, taken: () => void) {
   let from: number | undefined,
-    drags = false;
+    drags = false,
+    /** The chapter the page is on its way to, after a key */
+    heading: number | undefined,
+    arrives: ReturnType<typeof setTimeout> | undefined;
+  const arrived = () => {
+    clearTimeout(arrives);
+    heading = undefined;
+  };
   const placeOf = (x: number) => {
     const { left, width } = line.getBoundingClientRect();
     return share((x - left) / width) * LAST;
@@ -59,6 +69,7 @@ export function takeTheRudder(line: HTMLElement, taken: () => void) {
   const down = (e: PointerEvent) => {
     if (e.button !== 0) return;
     taken();
+    arrived();
     from = e.clientX;
     drags = false;
     line.setPointerCapture(e.pointerId);
@@ -84,11 +95,15 @@ export function takeTheRudder(line: HTMLElement, taken: () => void) {
   };
   const key = (e: KeyboardEvent) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const to = chapterFor(e.key, whereabouts()),
+    // A quick second press counts from where the page is going, and not from where it is at this moment
+    const to = chapterFor(e.key, heading ?? whereabouts()),
       light = to === undefined ? undefined : CHAPTERS[to];
     if (!light) return;
     e.preventDefault();
     taken();
+    arrived();
+    heading = to;
+    arrives = setTimeout(arrived, ON_THE_WAY);
     scrollToSectionId(light.id);
   };
   line.addEventListener("pointerdown", down);
@@ -97,7 +112,13 @@ export function takeTheRudder(line: HTMLElement, taken: () => void) {
   // The browser has taken the finger for a scroll up or down
   line.addEventListener("pointercancel", letGo);
   line.addEventListener("keydown", key);
+  // Somebody who scrolls has another way in mind
+  window.addEventListener("wheel", arrived, { passive: true });
+  window.addEventListener("touchstart", arrived, { passive: true });
   return () => {
+    arrived();
+    window.removeEventListener("wheel", arrived);
+    window.removeEventListener("touchstart", arrived);
     line.removeEventListener("pointerdown", down);
     line.removeEventListener("pointermove", move);
     line.removeEventListener("pointerup", up);

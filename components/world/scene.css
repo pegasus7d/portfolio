@@ -5,10 +5,10 @@
   cut by it on arrival. An empty [data-view] marks the free part of the picture; components/world/course.ts measures it
   and the camera puts the lighthouse and the boat there.
 */
-  /* by hand: the menu with a little air, and the bar with its boat */
+  /* by hand: the menu with a little air, and the bar with its boat, which is 24px high and may not lie on a button */
   :root {
     --menu-room: 80px;
-    --bar-room: 104px;
+    --bar-room: 116px;
     --scene: calc(100svh - var(--menu-room) - var(--bar-room));
   }
   /* A phone turned sideways: the bar lies in the menu, see guide.css */
@@ -21,7 +21,7 @@
   /* by hand: a low, wide window, like a small laptop with its browser bars. The guide bar lies closer to the foot, see guide.css */
   @media (min-width: 1024px) and (min-height: 500px) and (max-height: 699px) {
     :root {
-      --bar-room: 84px;
+      --bar-room: 96px;
     }
   }
 
@@ -133,6 +133,10 @@
         & .vy .vy-jobs {
           margin-top: 0;
         }
+        /* As high as the room above the bar, also where the card beside it is higher: that one pushed the slider under the bar */
+        & .vy .scene {
+          align-self: start;
+        }
       }
       /* by hand: turned sideways, and wide enough for two columns. The map lies beside its title, and the card has its own stop below */
       @media (min-width: 640px) and (max-width: 1023px) and (max-height: 499px) {
@@ -236,7 +240,8 @@
         }
       }
       /* Everything else I built is part of the first view, under the picture. On a low window the card needs that room. */
-      @media (min-width: 1024px) and (min-height: 800px) {
+      /* by hand: on a lower one the buttons under the picture would lie under the guide bar */
+      @media (min-width: 1024px) and (min-height: 860px) {
         & #projects {
           display: grid;
           grid-template-columns: auto minmax(0, 1fr);

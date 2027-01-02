@@ -17,7 +17,19 @@ import {
 import { BOXES, chest, glassOf, harbourIs, lightOn, loseTheChip, partIsStill, worldIs } from "./world";
 
 /** The same promises as in the flat picture, on a real graphics chip. Machines without one, like GitHub's, skip these. */
-test.beforeEach(({ page }) => needsChip(page));
+/** For a test that moves the clock of the page itself */
+const OWN_CLOCK = "@own-clock";
+test.beforeEach(async ({ page }, { tags }) => {
+  await needsChip(page);
+  // On a busy computer the world would give up for a slow device, and then a test fails for nothing
+  // on purpose: where a clock comes later, this one would stand still and the world would never start. See ownClock()
+  if (!tags.includes(OWN_CLOCK)) await steady(page);
+});
+/** The clock of the test first, and the steady one around it. The other way round the time of the page stands still. */
+async function ownClock(page: Page) {
+  await page.clock.install();
+  await steady(page);
+}
 
 test("the island is drawn, and the opening is gone once the map is up", async ({ page }) => {
   await page.goto("/");
@@ -103,49 +115,55 @@ async function beamRunsAlong(page: Page, box: string) {
   ).toBeGreaterThan(10);
 }
 
-test("the real light moves over a box, and a box goes calm when the world gives up", async ({ page }) => {
-  test.setTimeout(60_000);
-  await page.clock.install();
-  await page.goto("/");
-  await jumpTo(page, `${BOXES.contact} a`);
-  await worldIs(page, "afloat");
-  const light = (part: string) =>
-    lightOn(page, BOXES.contact, part).evaluate((el) => Number(getComputedStyle(el).opacity));
-  await expect
-    .poll(
-      () => light("dawn"),
-      "It is morning in the world but not on the box. See lightBoxes() in components/world/boxes.ts.",
-    )
-    .toBeGreaterThan(0.95);
-  await beamRunsAlong(page, BOXES.contact);
-  const pane = () =>
-    glassOf(page, BOXES.contact).evaluate(
-      (el) => getComputedStyle(el).backgroundImage + getComputedStyle(el, "::before").content,
-    );
-  expect(await pane(), "With the world behind it a box lets some of it through").toContain("rgba(");
-  await page.emulateMedia({ contrast: "more" });
-  await expect
-    .poll(
-      pane,
-      "Someone who asks for more contrast still gets see-through glass. A rule in components/world/boxes.css is stronger than the calm version.",
-    )
-    .toBe("nonenone");
-  await page.emulateMedia({ contrast: "no-preference" });
-  const transparency = await page.context().newCDPSession(page);
-  await transparency.send("Emulation.setEmulatedMedia", {
-    features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
-  });
-  await expect.poll(pane, "Someone who asks for less transparency still gets see-through glass").not.toContain("rgba(");
-  await transparency.send("Emulation.setEmulatedMedia", { features: [] });
-  await loseTheChip(page);
-  await worldIs(page, "flat");
-  await expect
-    .poll(
-      () => light("gleam"),
-      "The world is gone and its beam still lies on the box. See stop() in components/world/boxes.ts.",
-    )
-    .toBe(0);
-});
+test(
+  "the real light moves over a box, and a box goes calm when the world gives up",
+  { tag: OWN_CLOCK },
+  async ({ page }) => {
+    test.setTimeout(60_000);
+    await ownClock(page);
+    await page.goto("/");
+    await jumpTo(page, `${BOXES.contact} a`);
+    await worldIs(page, "afloat");
+    const light = (part: string) =>
+      lightOn(page, BOXES.contact, part).evaluate((el) => Number(getComputedStyle(el).opacity));
+    await expect
+      .poll(
+        () => light("dawn"),
+        "It is morning in the world but not on the box. See lightBoxes() in components/world/boxes.ts.",
+      )
+      .toBeGreaterThan(0.95);
+    await beamRunsAlong(page, BOXES.contact);
+    const pane = () =>
+      glassOf(page, BOXES.contact).evaluate(
+        (el) => getComputedStyle(el).backgroundImage + getComputedStyle(el, "::before").content,
+      );
+    expect(await pane(), "With the world behind it a box lets some of it through").toContain("rgba(");
+    await page.emulateMedia({ contrast: "more" });
+    await expect
+      .poll(
+        pane,
+        "Someone who asks for more contrast still gets see-through glass. A rule in components/world/boxes.css is stronger than the calm version.",
+      )
+      .toBe("nonenone");
+    await page.emulateMedia({ contrast: "no-preference" });
+    const transparency = await page.context().newCDPSession(page);
+    await transparency.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+    });
+    await expect
+      .poll(pane, "Someone who asks for less transparency still gets see-through glass")
+      .not.toContain("rgba(");
+    await transparency.send("Emulation.setEmulatedMedia", { features: [] });
+    await loseTheChip(page);
+    await worldIs(page, "flat");
+    await expect
+      .poll(
+        () => light("gleam"),
+        "The world is gone and its beam still lies on the box. See stop() in components/world/boxes.ts.",
+      )
+      .toBe(0);
+  },
+);
 
 test("a reader keeps their place when the graphics chip gives out", async ({ page }) => {
   await page.goto("/");
@@ -195,8 +213,6 @@ function onBoth(tests: (device: "a computer" | "a phone") => void) {
 
 test.describe("the chest with the resume", () => {
   test.beforeEach(async ({ page }) => {
-    // On a busy computer the world gives up, and the chest goes with it
-    await steady(page);
     await page.goto("/");
     // The rest of the night loads when a visitor comes near, and the chest is part of it
     await jumpTo(page, "#contact");
@@ -289,7 +305,6 @@ test.describe("Resume in the menu leads to the chest", () => {
       ["/blog", (page: Page) => expect(page.locator("h1")).toBeVisible()],
     ] as const)
       test(`from ${start}, where the resume opens, and Back leads to where the visitor was`, async ({ page }) => {
-        await steady(page);
         await page.goto(start);
         await ready(page);
         await scrollToY(page, 300);
@@ -313,8 +328,8 @@ test.describe("Resume in the menu leads to the chest", () => {
 
   test.describe("on a phone with a slow connection", () => {
     test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-    test("a world that is late keeps nobody waiting for two seconds", async ({ page }) => {
-      await page.clock.install();
+    test("a world that is late keeps nobody waiting for two seconds", { tag: OWN_CLOCK }, async ({ page }) => {
+      await ownClock(page);
       await page.goto("/");
       await worldIs(page, "drawn");
       // by words that only stand in the code of the night, where the chest is
@@ -332,7 +347,7 @@ test.describe("Resume in the menu leads to the chest", () => {
 
   /** The page's own clock stands still, so the visitor is under way for as long as the test needs */
   const underWay = async (page: Page) => {
-    await page.clock.install();
+    await ownClock(page);
     await page.goto("/");
     await worldIs(page, "drawn");
     await page.clock.pauseAt(Date.now() + 60_000);
@@ -346,7 +361,7 @@ test.describe("Resume in the menu leads to the chest", () => {
     ["a key", (page: Page) => page.keyboard.press("ArrowUp")],
     ["a press on the page", (page: Page) => page.mouse.click(700, 500)],
   ] as const)
-    test(`${what} on the way to the chest opens the resume at once`, async ({ page }) => {
+    test(`${what} on the way to the chest opens the resume at once`, { tag: OWN_CLOCK }, async ({ page }) => {
       await underWay(page);
       await act(page);
       // React shows a part that has just loaded after up to 300 ms
@@ -359,7 +374,7 @@ test.describe("Resume in the menu leads to the chest", () => {
     ["Back", (page: Page) => page.goBack()],
     ["another link", (page: Page) => page.getByRole("link", { name: "Debayan.dev" }).first().click()],
   ] as const)
-    test(`${what} on the way to the chest calls the resume off`, async ({ page }) => {
+    test(`${what} on the way to the chest calls the resume off`, { tag: OWN_CLOCK }, async ({ page }) => {
       await underWay(page);
       await act(page);
       await page.clock.runFor(3000);
@@ -368,9 +383,9 @@ test.describe("Resume in the menu leads to the chest", () => {
     });
 });
 
-test("no light falls on a box before React has it", async ({ page }) => {
+test("no light falls on a box before React has it", { tag: OWN_CLOCK }, async ({ page }) => {
   test.setTimeout(60_000);
-  await page.clock.install();
+  await ownClock(page);
   await page.goto("/#contact");
   await worldIs(page, "drawn");
   await jumpTo(page, BOXES.contact);
@@ -459,42 +474,44 @@ test("two presses on two links open one resume", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Resume" }), "A second resume lay under the first").toHaveCount(0);
 });
 
-test("at the end of the page the sign on the chest leaves the footer free, and the panel the menu", async ({
-  page,
-}) => {
-  await page.clock.install();
-  await page.goto("/#contact");
-  await worldIs(page, "afloat");
-  const sign = chest(page).getByText("Open my resume"),
-    link = page.locator("footer").getByRole("link", { name: "LinkedIn" });
-  for (const [width, height] of [
-    [1112, 834],
-    [1180, 820],
-    [1194, 834],
-    [1280, 800],
-    [800, 700],
-    [1170, 700],
-  ] as const) {
-    await resizeTo(page, width, height);
-    await scrollToY(page, 1e6);
-    // Until the sign has found its place. It never stands quite still: the view sways a little all the time
-    await page.clock.runFor(500);
-    await expect(chest(page)).toBeVisible({ timeout: 20_000 });
-    const [a, b] = [await sign.boundingBox(), await link.boundingBox()];
-    expect(
-      a && b ? Math.round(b.y - a.y - a.height) : "not there",
-      `The sign lies on the links of the footer at ${width}x${height}. See [data-view] of #contact in components/sections/contact.css.`,
-    ).toBeGreaterThanOrEqual(0);
-    const [menu, panel] = [
-      await page.locator("header nav").first().boundingBox(),
-      await page.getByRole("heading", { name: "Shall we talk?" }).locator("..").boundingBox(),
-    ];
-    expect(
-      menu && panel ? Math.round(panel.y - menu.y - menu.height) : "not there",
-      `The panel lies against the menu at ${width}x${height}. The room below it in contact.css may not be higher than the footer.`,
-    ).toBeGreaterThanOrEqual(16);
-  }
-});
+test(
+  "at the end of the page the sign on the chest leaves the footer free, and the panel the menu",
+  { tag: OWN_CLOCK },
+  async ({ page }) => {
+    await ownClock(page);
+    await page.goto("/#contact");
+    await worldIs(page, "afloat");
+    const sign = chest(page).getByText("Open my resume"),
+      link = page.locator("footer").getByRole("link", { name: "LinkedIn" });
+    for (const [width, height] of [
+      [1112, 834],
+      [1180, 820],
+      [1194, 834],
+      [1280, 800],
+      [800, 700],
+      [1170, 700],
+    ] as const) {
+      await resizeTo(page, width, height);
+      await scrollToY(page, 1e6);
+      // Until the sign has found its place. It never stands quite still: the view sways a little all the time
+      await page.clock.runFor(500);
+      await expect(chest(page)).toBeVisible({ timeout: 20_000 });
+      const [a, b] = [await sign.boundingBox(), await link.boundingBox()];
+      expect(
+        a && b ? Math.round(b.y - a.y - a.height) : "not there",
+        `The sign lies on the links of the footer at ${width}x${height}. See [data-view] of #contact in components/sections/contact.css.`,
+      ).toBeGreaterThanOrEqual(0);
+      const [menu, panel] = [
+        await page.locator("header nav").first().boundingBox(),
+        await page.getByRole("heading", { name: "Shall we talk?" }).locator("..").boundingBox(),
+      ];
+      expect(
+        menu && panel ? Math.round(panel.y - menu.y - menu.height) : "not there",
+        `The panel lies against the menu at ${width}x${height}. The room below it in contact.css may not be higher than the footer.`,
+      ).toBeGreaterThanOrEqual(16);
+    }
+  },
+);
 
 /** How far the near light is from the far one, in pixels. The world writes it down for a test: both are drawings. */
 const apart = (page: Page) =>
@@ -560,36 +577,117 @@ test("the arrow keys find the result with few presses, and the page does not mov
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test.describe("on a phone", () => {
-  test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
-  test("a finger sideways moves the light, and up and down still scrolls the page", async ({ page }) => {
+for (const height of [664, 844])
+  test.describe(`on a phone ${height} high`, () => {
+    test.use({ viewport: { width: 390, height }, isMobile: true, hasTouch: true });
+    test("a finger sideways moves the light, and up and down still scrolls the page", async ({ page }) => {
+      await page.goto("/");
+      await worldIs(page, "drawn");
+      await lightsAreReady(page);
+      const hand = await finger(page);
+      let x = 195;
+      await hand.down(x, 470);
+      for (let i = 0; i < 60 && (await firstResult(page).isHidden()); i++) {
+        // As a visitor does it: towards the line, slower when it is near, and holding still on it
+        const left = await apart(page);
+        x -= Math.sign(left) * Math.min(6, Math.abs(left));
+        await hand.move(x, 470);
+        await page.evaluate(() => new Promise(requestAnimationFrame));
+      }
+      await expect(firstResult(page)).toBeVisible();
+      await hand.up();
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      // On its way up the result grows, and stays whole on the screen all the time
+      const way = await page.evaluate(() => (document.getElementById("intro")?.offsetHeight ?? 0) - window.innerHeight);
+      for (const share of [0.07, 0.08, 0.085, 0.09, 0.095, 0.1, 0.12]) {
+        await scrollToY(page, way * share);
+        await expect(firstResult(page)).toBeInViewport({ ratio: 0.999 });
+        await expect
+          .poll(
+            () => lowest(page, '[data-stop="1"]'),
+            `At ${share} of the opening the words lie on the lamp or its beam`,
+          )
+          .toBeGreaterThanOrEqual(4.5);
+      }
+      await backToTop(page);
+      await hand.drag(195, 560, 0, -300);
+      await expect.poll(() => page.evaluate(() => window.scrollY), "The finger no longer scrolls").toBeGreaterThan(100);
+    });
+  });
+
+test("a result that was found finds its new place when the tablet is turned, also a little further down", async ({
+  page,
+}) => {
+  /** How far from the left and from the top the words were laid, in pixels */
+  const laidAt = () =>
+    firstResult(page).evaluate((el) =>
+      ["--lay-x", "--lay-y"].map((name) => parseFloat(el.style.getPropertyValue(name))),
+    );
+  /** The tower sways a little, so the place is never the same to the pixel */
+  const isAt = async (place: number[]) => (await laidAt()).every((px, i) => Math.abs(px - (place[i] ?? NaN)) < 8);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/");
+  await worldIs(page, "drawn");
+  await lightsAreReady(page);
+  const upright = await laidAt();
+  await resizeTo(page, 1024, 768);
+  await expect.poll(() => isAt(upright)).toBe(false);
+  const way = (await apart(page)) > 0 ? "ArrowLeft" : "ArrowRight";
+  for (let i = 0; i < 2; i++) await page.keyboard.press(way);
+  await expect(firstResult(page)).toBeVisible();
+  await scrollToY(page, 60);
+  await resizeTo(page, 768, 1024);
+  await expect
+    .poll(() => isAt(upright), "The words stay where the tower stood before. See lookBack() in pilot.ts.")
+    .toBe(true);
+  await expect(firstResult(page)).toBeVisible();
+});
+
+/** What can be pressed and lies partly under the guide bar, its line or its boat, while the page rests here */
+const covered = (page: Page) =>
+  page.evaluate(() => {
+    // by class: this is about what lies on top, whatever it says
+    const bar = document.querySelector(".gu")?.getBoundingClientRect(),
+      boat = document.querySelector(".gu-boat svg")?.getBoundingClientRect();
+    if (!bar || !boat) return ["the bar or its boat is not there"];
+    // The line above the bar takes presses as well
+    const tops = [new DOMRect(bar.x, bar.y - 7, bar.width, bar.height + 7), boat];
+    return [...document.querySelectorAll("main :is(a, button, input, summary, [role=slider]), footer a")].flatMap(
+      (el) => {
+        const at = el.getBoundingClientRect(),
+          under = tops.map((top) =>
+            Math.min(at.right, top.right) - Math.max(at.left, top.left) > 1
+              ? Math.min(at.bottom, top.bottom) - Math.max(at.top, top.top)
+              : 0,
+          );
+        // Also what has not faded in yet: it will be there in a moment
+        return Math.max(...under) > 1 && at.width > 2 && el.checkVisibility({ visibilityProperty: true })
+          ? [
+              `${(el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 40)}, ${Math.round(Math.max(...under))} px`,
+            ]
+          : [];
+      },
+    );
+  });
+for (const [width, height] of [
+  [360, 740],
+  [390, 844],
+  [768, 1024],
+  [1024, 768],
+  [1280, 720],
+  [1280, 800],
+  [1366, 650],
+  [1440, 900],
+] as const)
+  test(`where a chapter rests, nothing to press lies under the guide bar, at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
     await page.goto("/");
     await worldIs(page, "drawn");
-    await lightsAreReady(page);
-    const hand = await finger(page);
-    let x = 195;
-    await hand.down(x, 470);
-    for (let i = 0; i < 60 && (await firstResult(page).isHidden()); i++) {
-      // As a visitor does it: towards the line, slower when it is near, and holding still on it
-      const left = await apart(page);
-      x -= Math.sign(left) * Math.min(6, Math.abs(left));
-      await hand.move(x, 470);
-      await page.evaluate(() => new Promise(requestAnimationFrame));
+    for (const id of ["about", "projects", "skills", "graph", "contact"]) {
+      await jumpTo(page, `#${id}`);
+      await expect.soft.poll(() => covered(page), `At the beginning of "${id}"`).toEqual([]);
     }
-    await expect(firstResult(page)).toBeVisible();
-    await hand.up();
-    expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    // On its way up the result grows, and stays whole on the screen all the time
-    const way = await page.evaluate(() => (document.getElementById("intro")?.offsetHeight ?? 0) - window.innerHeight);
-    for (const share of [0.07, 0.08, 0.09, 0.1, 0.12]) {
-      await scrollToY(page, way * share);
-      await expect(firstResult(page)).toBeInViewport({ ratio: 1 });
-    }
-    await backToTop(page);
-    await hand.drag(195, 560, 0, -300);
-    await expect.poll(() => page.evaluate(() => window.scrollY), "The finger no longer scrolls").toBeGreaterThan(100);
   });
-});
 
 /** Where the results can be read by scrolling alone, in shares of the opening */
 const RESULTS = [0.233, 0.467, 0.7];
@@ -623,6 +721,38 @@ const lit = (page: Page) =>
     .locator("#intro")
     .getByRole("link", { name: "View projects", includeHidden: true })
     .evaluate((el) => getComputedStyle(el).backgroundColor);
+for (const [width, height] of [
+  [390, 664],
+  [320, 640],
+] as const)
+  test(`on a low phone "Email me" is lit too, although the box hides the tower: ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await jumpTo(page, "#graph");
+    await worldIs(page, "afloat");
+    const button = page.locator("#contact").getByRole("link", { name: "Email me" }),
+      gold = await lit(page);
+    for (const go of [
+      async () => {
+        await page.getByRole("button", { name: "Open menu" }).click();
+        // by class: the page has links with this name in other places too
+        await page.locator("#mobile-menu").getByRole("link", { name: "Contact", exact: true }).click();
+      },
+      () => jumpTo(page, "#contact"),
+    ]) {
+      await expect(button).not.toHaveCSS("background-color", gold);
+      await go();
+      await landsOn(page, "contact");
+      await expect(button, "The main button looks switched off. See PATIENCE in last-light.ts.").toHaveCSS(
+        "background-color",
+        gold,
+        { timeout: 5000 },
+      );
+      await jumpTo(page, "#graph");
+    }
+  });
 for (const [name, width, height] of [
   ["a computer", 1440, 900],
   ["a phone", 390, 664],

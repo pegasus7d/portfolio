@@ -135,6 +135,17 @@ test("no result is found while one of its two lights is outside of the free part
   expect([...found].toSorted(), "Both can still be found by hand").toEqual([1, 2]);
 });
 
+test("the words of a result come together with its light, and never later", () => {
+  for (const screen of SCREENS)
+    for (const at of [1.52, 1.56, 1.6, 1.66, 2.52, 2.56, 2.6, 2.64, 2.68, 2.72]) {
+      const ship = sail(screen),
+        { lamp } = ship.look(at),
+        sight = ship.look(at, lamp.x);
+      // The lamps and the sparks light up when the two meet
+      expect(sight.found[at < 2 ? 1 : 2], `At ${at} on ${screen.name}`).toBe(sight.met);
+    }
+});
+
 test("the viewer is never turned far", () => {
   const ship = sail(SCREENS[0]),
     from = Math.atan2(-34, 98);

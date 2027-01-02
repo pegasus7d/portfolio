@@ -6,7 +6,7 @@ import type { Helm, Sight } from "./pilot";
 
 /** What the page needs from the world: where the lights are, and where to say what it knows */
 interface Ship {
-  pilot: { helm: Helm; sight: Sight };
+  pilot: { helm: Helm; sight: Sight; first: Sight };
 }
 /** How near the edge of the screen words may come, in pixels */
 const EDGE = 16;
@@ -31,9 +31,8 @@ export function takeTheHelm(stage: HTMLElement) {
     at = 0,
     screen = "",
     frames = 0,
-    /** How long the lights have been where they belong, in frames. Before that the words would be put beside a tower that still moves. */
-    still = 0,
     laid = "",
+    asked = "",
     finger: number | undefined;
 
   const mayMove = () =>
@@ -83,6 +82,16 @@ export function takeTheHelm(stage: HTMLElement) {
   window.addEventListener("pointercancel", up);
   window.addEventListener("keydown", key);
 
+  /** Where something stands in the stage, without the way it has moved */
+  const placed = (el: HTMLElement) => {
+    let left = 0,
+      top = 0;
+    for (let e: Element | null = el; e instanceof HTMLElement && e !== stage; e = e.offsetParent) {
+      left += e.offsetLeft;
+      top += e.offsetTop;
+    }
+    return { left, top, right: left + el.offsetWidth, bottom: top + el.offsetHeight };
+  };
   /** What the page leaves free for the two lights. Read only now and then: it changes with the window, not with each frame. */
   const read = ({ helm }: Ship["pilot"], width: number, height: number) => {
     const box = (el: Element | null) => el?.getBoundingClientRect(),
@@ -99,9 +108,8 @@ export function takeTheHelm(stage: HTMLElement) {
       upright ? (stop.dataset.lay ? SKY : stop.offsetTop) + stop.offsetHeight + 20 : top + EDGE,
       low - 40,
     ]);
-    // The first words leave with the first bit of scrolling, so their place is only true at the top of the page
-    if (at > 0.01) return;
-    const words = [...stage.querySelectorAll(".hero-words h1, .hero-do > *")].map((el) => el.getBoundingClientRect()),
+    // From the layout alone: the first words leave with the first bit of scrolling, and their place has to be known after that too
+    const words = [...stage.querySelectorAll<HTMLElement>(".hero-words h1, .hero-do > *")].map(placed),
       buttons = Math.max(top, ...words.map(({ bottom }) => bottom));
     helm.left = upright ? 0 : Math.max(0, ...words.map(({ right }) => right));
     helm.start = [
@@ -114,7 +122,7 @@ export function takeTheHelm(stage: HTMLElement) {
    * Puts the first result beside the tower: between the name and the tower on a wide screen, under the buttons on a phone. There it
    * stays, or on an upright screen it rises into the sky once the name has left, so nobody reads the same result twice. Says if it has room.
    */
-  const lay = ({ helm, sight }: Ship["pilot"], width: number, height: number) => {
+  const lay = ({ helm, first: sight }: Ship["pilot"], width: number, height: number) => {
     if (!first) return false;
     const phone = helm.tower > 0,
       upright = width < height,
@@ -154,23 +162,27 @@ export function takeTheHelm(stage: HTMLElement) {
       ship = next;
       at = place;
       const { helm, sight } = ship.pilot,
-        width = window.innerWidth,
-        height = window.innerHeight,
+        width = stage.offsetWidth,
+        // The stage and not the window: on a phone that one grows when the address bar goes, and the words would jump
+        height = stage.offsetHeight,
         now = `${width} ${height}`;
       if (now !== screen || frames++ % 30 === 0) {
-        if (now !== screen) {
-          laid = "";
-          still = 0;
-        }
+        if (now !== screen) laid = "";
         screen = now;
         read(ship.pilot, width, height);
       }
-      // Tried out once for each size of the window, and put in its final place when the lights have met
+      // Tried out once for each size of the window, and put in its final place when the lights have met. The pilot looks at the first
+      // screen for that, so it is right as well for somebody who turns their tablet a little further down
       const state = `${screen} ${sight.found[0]}`;
-      if (laid !== state && at < 0.02 && still++ > 4) {
-        helm.fits = lay(ship.pilot, width, height);
-        read(ship.pilot, width, height);
-        laid = state;
+      if (laid !== state && !helm.asks) {
+        // The picture gets its new size a moment after the page
+        if (asked === state && ship.pilot.first.wide === width) {
+          helm.fits = lay(ship.pilot, width, height);
+          read(ship.pilot, width, height);
+          laid = state;
+        }
+        asked = state;
+        helm.asks = true;
       }
       // A result that was found by hand is there before the scroll brings it, and only until then
       const early = COURSES.findIndex((_, i) => sight.found[i] && at > (i ? i + 0.36 : -1) && at < i + 1);
