@@ -178,7 +178,8 @@ test("a file that is lost only once comes back without a word", async ({ page, t
   code.back();
   const list = page.getByRole("region", { name: "Work highlights" });
   await expect(async () => {
-    await page.getByRole("button", { name: "Work highlights" }).click({ timeout: 500 });
+    // On a busy computer the list opens later than the half second below. The button is called "Close" by then
+    if (!(await list.isVisible())) await page.getByRole("button", { name: "Work highlights" }).click({ timeout: 500 });
     await expect(list).toBeVisible({ timeout: 500 });
   }, "The button is still dead").toPass();
   await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
