@@ -8,9 +8,9 @@
  * PORT=3702 bun run test:mutants  when somebody else is already using it
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { copyProject, shortFolder } from "./copy.mjs";
 import { mistakes } from "./health/read.mjs";
 import { load, print, save } from "./health/saved.mjs";
 import { MISTAKES } from "./mutants/mistakes.mjs";
@@ -21,17 +21,8 @@ if (!wanted.length) {
   process.exit(1);
 }
 
-const copy = mkdtempSync(path.join(tmpdir(), "portfolio-mutants-"));
-const clean = () => rmSync(copy, { recursive: true, force: true });
-process.on("exit", clean);
-for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(1));
-
-for (const name of readdirSync(".")) {
-  if ([".git", ".next"].includes(name)) continue;
-  // On a Mac this takes no extra space: both folders share the files until one is changed
-  if (process.platform === "darwin") spawnSync("cp", ["-Rc", name, copy]);
-  else cpSync(name, path.join(copy, name), { recursive: true, verbatimSymlinks: true });
-}
+const copy = shortFolder("mutants");
+copyProject(copy);
 
 /** Runs one test in the copy: did it pass, did it fail, and what did it say */
 function run(test) {
