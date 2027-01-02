@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "test:dev": "playwright test -c tests/dev/playwright.config.ts",
     "test:near": "node scripts/near.mjs",
+    "same": "node scripts/same.mjs",
     "test:mutants": "node scripts/mutants.mjs",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && bun run format:check && eslint --max-warnings 0 && bun run honest && node scripts/resume.mjs --check && node scripts/icons.mjs --check && bun run dead && bun run twice",
