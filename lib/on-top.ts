@@ -1,4 +1,4 @@
-const canBeSeen = (el: Element | null) => el?.checkVisibility({ visibilityProperty: true }) ?? false;
+const canBeSeen = (el: Element | null | undefined) => el?.checkVisibility({ visibilityProperty: true }) ?? false;
 
 /**
  * Gives the keyboard back to a link without the mark around it. Somebody who came with the mouse or a finger knows where they are,
@@ -18,6 +18,9 @@ function focusQuietly(link: HTMLElement) {
 
 /** The browser tells of a step back a moment later. Then everything that listens has to know that the step was ours, not the reader's. */
 let ourStep: "coming" | PopStateEvent | undefined;
+
+/** Looks after the keyboard for a moment when something has closed. Ends when the next one opens. */
+let caring = 0;
 
 interface OnTop {
   /** The name of its step in the history of the browser */
@@ -70,8 +73,13 @@ export function keepOnTop({ name, box, alone, otherwise, isOpen, close, onClosed
   const addStep = () => {
     window.history.pushState({ ...window.history.state, [name]: true }, "");
   };
+  /** Who may get the keyboard, the best first. What has left the page is not asked. */
+  const ways = () =>
+    [from instanceof HTMLElement && from !== document.body ? from : null, ...otherwise()].filter(
+      (el) => el?.isConnected,
+    );
   const giveBack = () => {
-    const way = [from instanceof HTMLElement && from !== document.body ? from : null, ...otherwise()].find(canBeSeen);
+    const way = ways().find(canBeSeen);
     if (withKeyboard) way?.focus({ preventScroll: true });
     else if (way) focusQuietly(way);
   };
@@ -90,17 +98,26 @@ export function keepOnTop({ name, box, alone, otherwise, isOpen, close, onClosed
     if (held) rest(false);
     held = false;
   };
+  /** What goes out of the picture loses the keyboard, even for one frame, as the chest can. Then it gets it once more. */
+  const stay = (frames = 30) => {
+    caring = requestAnimationFrame(() => {
+      if (document.activeElement === document.body && (!frames || canBeSeen(ways().at(0)))) giveBack();
+      if (frames) stay(frames - 1);
+    });
+  };
   let frame = 0;
   // After a step back to an address like /#contact the browser takes the keyboard to that section, so it is given back a moment later.
-  // It also shows the beginning of the section for a moment, and there the chest is out of the picture. That passes, so it waits for it.
-  const over = (frames = 10) => {
+  // It also shows the beginning of the section for a moment, and there the chest is out of the picture. That passes, so it waits for
+  // it, for half a second at most.
+  const over = (frames = 30) => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      if (frames && from?.isConnected && !canBeSeen(from)) {
+      if (frames && !canBeSeen(ways().at(0))) {
         over(frames - 1);
         return;
       }
       giveBack();
+      stay();
       onClosed();
     });
   };
@@ -116,6 +133,7 @@ export function keepOnTop({ name, box, alone, otherwise, isOpen, close, onClosed
 
   box.addEventListener("keydown", key);
   window.addEventListener("popstate", stepped);
+  cancelAnimationFrame(caring);
   rest(true);
   // Still there after loading the page again, or when React starts this twice in development
   if (!onOwnStep()) addStep();

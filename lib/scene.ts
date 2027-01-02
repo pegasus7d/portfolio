@@ -24,7 +24,7 @@ interface Options<P extends Picture> {
 }
 
 /** A real graphics chip, or a processor pretending to be one? */
-function canDraw3D() {
+export function canDraw3D() {
   const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
   if (!gl) return false;
   const info = gl.getExtension("WEBGL_debug_renderer_info");

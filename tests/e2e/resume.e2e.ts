@@ -34,28 +34,32 @@ async function keyboardStaysInside(page: Page, link: ReturnType<Page["locator"]>
 test("the resume keeps the keyboard inside and gives it back", async ({ page }) => {
   await page.goto("/");
   await keyboardStaysInside(page, page.locator("header").getByRole("link", { name: "Resume", exact: true }));
+  expect(await page.evaluate(() => window.scrollY), "Without the 3D world there is no chest to go to").toBe(0);
 });
 
-test("the keyboard comes back also when the link shows itself only a moment after the resume is closed", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const link = page.locator("header").getByRole("link", { name: "Resume", exact: true });
-  await link.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "Resume" })).toBeVisible();
-  // Like the chest, which is out of the picture for a few frames while the browser steps back in its history
-  await link.evaluate((el: HTMLElement) => {
-    el.style.visibility = "hidden";
-    const showSoon = () => {
-      el.style.visibility = "";
-      el.animate({ visibility: ["hidden", "hidden"] }, 70);
-    };
-    addEventListener("popstate", showSoon, { once: true });
+for (const [when, delay] of [
+  ["shows itself only a moment after the resume is closed", 0],
+  ["has the keyboard already, and goes out of the picture for a moment", 80],
+] as const)
+  test(`the keyboard comes back also when the link ${when}`, async ({ page }) => {
+    await page.goto("/");
+    const link = page.locator("header").getByRole("link", { name: "Resume", exact: true });
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog", { name: "Resume" })).toBeVisible();
+    // Like the chest, which is out of the picture for a few frames while the browser steps back in its history
+    await link.evaluate((el: HTMLElement, delay) => {
+      const goAway = () => el.animate({ visibility: ["hidden", "hidden"] }, { delay, duration: 100 });
+      addEventListener("popstate", goAway, { once: true });
+    }, delay);
+    const step = page.evaluate(() =>
+      new Promise((done) => addEventListener("popstate", done, { once: true })).then(() => 0),
+    );
+    await page.keyboard.press("Escape");
+    await step;
+    await link.evaluate((el) => Promise.all(el.getAnimations().map((away) => away.finished)).then(() => 0));
+    await expect(link, "The link came back into the picture, but the keyboard did not go to it").toBeFocused();
   });
-  await page.keyboard.press("Escape");
-  await expect(link, "The link came back into the picture, but the keyboard did not go to it").toBeFocused();
-});
 
 test("a press beside the paper closes the resume, a press on it does not", async ({ page }) => {
   await page.goto("/blog");
@@ -124,6 +128,13 @@ test.describe("on a phone", () => {
   test("the resume opens from the menu, and Escape closes only the resume", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Open menu" }).tap();
+    const [contact, resume] = await page.locator("#mobile-menu li a").evaluateAll((all) =>
+      all.slice(-2).map((a) => {
+        const { color, backgroundColor, height, textAlign } = getComputedStyle(a);
+        return { color, backgroundColor, height, textAlign, left: a.getBoundingClientRect().left };
+      }),
+    );
+    expect(resume, "Resume should look like every other entry of the menu").toEqual(contact);
     await keyboardStaysInside(page, page.locator("#mobile-menu").getByRole("link", { name: "Resume", exact: true }));
     await expect(page.locator("#mobile-menu")).toBeVisible();
   });
