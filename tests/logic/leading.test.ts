@@ -97,11 +97,18 @@ test("a hand that only rushes past finds nothing, and the viewer is never turned
   ship.look(0, -1e5);
   expect(turned()).toBeLessThan(14.5);
 
-  const quick = sail(SCREENS[0]);
+  const quick = sail(SCREENS[0]),
+    flight = openingFlight(quick.camera);
+  flight.resize(1440, 900);
   quick.look(0);
   quick.helm.hand = quick.sight.lamp.x;
   quick.helm.held = true;
-  quick.steer(quick.camera, new Vector3(0, 19, 0), 0, 0.05, 0);
+  for (let i = 0; i < 4; i++) {
+    flight.pose(0, null);
+    quick.camera.lookAt(flight.target);
+    quick.steer(quick.camera, flight.target, 0, 0.03, 0);
+  }
+  expect(quick.sight.met, "The hand never came over the line, so this says nothing").toBe(true);
   expect(quick.sight.found[0]).toBe(false);
 });
 

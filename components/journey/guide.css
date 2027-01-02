@@ -31,31 +31,87 @@
   .gu:is([data-start], [data-end])::before {
     opacity: 0;
   }
+  /* The course of the whole page, as on a sea chart. It swings around the edge of the bar, and bends at every chapter. */
   .gu-line {
     position: absolute;
     left: 40px;
     right: 40px;
     top: 0;
-    height: 2px;
-    background: var(--fill-strong);
+    height: 0;
+    cursor: grab;
+    /* A finger sideways drags the boat. Up and down stays the scroll. */
+    touch-action: pan-y;
+    user-select: none;
   }
-  .gu-done {
+  .gu-line[data-held] {
+    cursor: grabbing;
+  }
+  /* The mark of the keyboard is around the boat */
+  .gu .gu-line:focus-visible {
+    outline: none;
+  }
+  /* by hand: what a finger can press: from above the boat down to the buttons of the bar, and past both ends */
+  .gu-line::before {
+    content: "";
     position: absolute;
-    inset: 0;
-    background: var(--gold);
-    transform-origin: 0 50%;
-    transform: scaleX(calc(var(--at, 0) / (var(--n) - 1)));
+    inset: -24px -20px -14px;
+  }
+  .gu-way {
+    position: absolute;
+    left: 0;
+    top: -6px;
+    width: 100%;
+    height: 12px;
+  }
+  .gu-way svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  /* Still ahead: small dashes. Behind the boat: a line of light. */
+  .gu-way path {
+    fill: none;
+    stroke: var(--text-quiet);
+    stroke-width: 2;
+    stroke-dasharray: 2 6;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .gu-way[data-sailed] {
+    clip-path: inset(-8px calc(100% - var(--at, 0) / (var(--n) - 1) * 100%) -8px -8px);
+  }
+  .gu-way[data-sailed] path {
+    stroke: var(--gold);
+    stroke-dasharray: none;
+  }
+  /* The three pairs of leading lights of the opening: two small lights, one behind the other */
+  .gu-pair {
+    position: absolute;
+    left: calc(var(--i) / (var(--n) - 1) * 100%);
+    top: 6px;
+    width: 4px;
+    height: 4px;
+    margin: -2px 0 0 -2px;
+    border-radius: 50%;
+    background: var(--text-soft);
+    transform: translateY(var(--low));
+  }
+  .gu-way[data-sailed] .gu-pair {
+    background: var(--gold-bright);
   }
   /* by hand: a harbour nobody has reached yet */
   .gu-stop {
     position: absolute;
     left: calc(var(--i) / (var(--n) - 1) * 100%);
-    top: -3px;
-    width: 8px;
-    height: 8px;
-    margin-left: -4px;
+    top: -5px;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border: 2px solid var(--bg);
     border-radius: 50%;
-    background: #45557a;
+    background: #7d8db3;
+    transform: translateY(var(--low));
     transition: background-color var(--time-normal) ease;
   }
   .gu-stop[data-past] {
@@ -67,14 +123,31 @@
     left: 0;
     top: -21px;
     width: 100%;
-    transform: translateX(calc(var(--at, 0) / (var(--n) - 1) * 100%));
+    transform: translate(calc(var(--at, 0) / (var(--n) - 1) * 100%), var(--low, 0));
+    pointer-events: none;
   }
   /* by hand: half of the boat's 32px, so its middle marks the place */
   .gu-boat svg {
     display: block;
     margin-left: -16px;
+    rotate: var(--lean, 0deg);
     filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gold) 60%, transparent));
     animation: gu-bob 2.6s ease-in-out infinite;
+    transition: scale var(--time-fast) var(--ease-out-strong);
+  }
+  .gu-line[data-held] .gu-boat svg {
+    scale: 1.2;
+    animation: none;
+  }
+  @media (hover: hover) {
+    .gu-line:hover .gu-boat svg {
+      scale: 1.12;
+    }
+  }
+  .gu-line:focus-visible .gu-boat svg {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-small);
   }
   @keyframes gu-bob {
     50% {
@@ -236,10 +309,11 @@
       display: none;
     }
     .gu-stop {
-      width: 6px;
-      height: 6px;
-      top: -2px;
-      margin-left: -3px;
+      width: 8px;
+      height: 8px;
+      top: -4px;
+      margin-left: -4px;
+      border-width: 1px;
     }
     .gu .gu-trip {
       min-height: 40px;

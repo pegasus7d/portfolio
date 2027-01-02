@@ -9,12 +9,14 @@ import { useScroll } from "@/hooks/useScroll";
 import { CHAPTERS, scrollToSectionId } from "@/lib/journey";
 import { gently, scrollPageTo } from "@/lib/scroll";
 import Lit from "@/components/world/Lit";
+import CourseLine from "./CourseLine";
+import { putTheBoat, takeTheRudder } from "./rudder";
 import { startTrip, whereabouts } from "./trip";
 import "@/components/world/boxes.css";
 import "./guide.css";
 
 /**
- * The boat that goes with you. It shows which question is being answered, and what comes next.
+ * The boat that goes with you. It shows which question is being answered, and what comes next. It can be dragged along its course.
  * Asked to, it sails the whole way; any scroll, tap or key hands the page back at once. It never sets off by itself.
  */
 export default function Guide() {
@@ -43,9 +45,11 @@ export default function Guide() {
     const along = Math.round(whereabouts() * 500) / 500;
     setAt(Math.floor(along));
     // imperative: the boat moves on every step of a scroll. React only hears of a new chapter.
-    line.current?.style.setProperty("--at", `${along}`);
+    if (line.current) putTheBoat(line.current, along);
   }, home);
   useEffect(() => stop, [stop, pathname]);
+  // Who takes the boat ends the trip
+  useEffect(() => (home && line.current ? takeTheRudder(line.current, stop) : undefined), [home, stop]);
   // Less motion can also be asked for on the way
   useEffect(() => {
     if (calm) stop();
@@ -62,23 +66,7 @@ export default function Guide() {
       style={{ "--n": CHAPTERS.length }}
     >
       <Lit over />
-      <div ref={line} className="gu-line" aria-hidden="true">
-        <i className="gu-done" />
-        {CHAPTERS.map((c, i) => (
-          <i key={c.id} className="gu-stop" data-past={i <= at || undefined} style={{ "--i": i }} />
-        ))}
-        <span className="gu-boat">
-          <svg width="32" height="24" viewBox="0 0 32 24">
-            {/* by hand: the paint of a small boat */}
-            <path d="M4 14h24l-4 7H8z" fill="#c9503f" />
-            {/* by hand: the paint of a small boat */}
-            <path d="M9 7h8v7H9z" fill="#f4ecdb" />
-            <path d="M11 9h4v3h-4z" fill="var(--gold)" />
-            {/* by hand: the paint of a small boat */}
-            <path d="M20 3v11M20 4l6 8h-6z" stroke="#f4ecdb" strokeWidth="1.4" fill="#f4ecdb" strokeLinejoin="round" />
-          </svg>
-        </span>
-      </div>
+      <CourseLine ref={line} at={at} />
       {!calm && (
         <Button look="line" className="gu-trip" onClick={trip ? stop : go}>
           <PlaySign is={trip ? "stop" : "play"} />

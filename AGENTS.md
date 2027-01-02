@@ -51,6 +51,7 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | `components/harbour/pier.ts` | The names over the ships |
 | `components/demos/player.ts` | "Play it for me" |
 | `components/journey/trip.ts` | The guided trip through the page |
+| `components/journey/rudder.ts` | The boat on the course line: dragging it, a press on the line, and the arrow keys |
 | `components/journey/hold.ts` | Keeps the reader at the same place when the window changes size |
 | `lib/on-top.ts` | What lies over the page, such as the resume and the phone menu: the keyboard stays inside and comes back, and Back closes it |
 | `components/resume/sheet.ts` | Opening and closing the resume |

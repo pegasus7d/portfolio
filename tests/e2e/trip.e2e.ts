@@ -162,3 +162,91 @@ test("the page stays where it is until somebody presses the button", async ({ pa
   await expect(sailing(page), "The trip took the page away from somebody who pressed nothing").toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+/** The line at the foot of the page, with the boat on it, and where a place on it is: 2.5 is half way from the third light to the fourth */
+const course = (page: Page) => page.getByRole("slider", { name: "Your place on this page" });
+async function placeOn(page: Page, at: number) {
+  const box = await course(page).boundingBox();
+  if (!box) throw new Error("The course line has no place on the screen. See CourseLine.tsx.");
+  return { x: box.x + (box.width * at) / (CHAPTERS.length - 1), y: box.y };
+}
+/** Where the boat is on its line, from 0 to 5 */
+const boatAt = (page: Page) => course(page).evaluate((line) => Number(line.style.getPropertyValue("--at")));
+
+test("the boat can be dragged, and the page goes with it", async ({ page }) => {
+  await page.clock.install();
+  await start(page);
+  await moving(page);
+  const from = await placeOn(page, await boatAt(page)),
+    to = await placeOn(page, 2.5);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await expect(sailing(page), "Who takes the boat ends the trip").not.toBeAttached();
+  await page.mouse.move(to.x, to.y, { steps: 5 });
+  await expect.poll(() => boatAt(page), "The boat is not under the mouse").toBeCloseTo(2.5, 1);
+  await expect(course(page)).toHaveAttribute("aria-valuetext", CHAPTERS.at(2)?.question ?? "");
+  await page.mouse.up();
+  const stays = await page.evaluate(() => window.scrollY);
+  // The mouse is free again, and the boat does not follow it any more
+  await page.mouse.move(from.x, from.y);
+  expect(await page.evaluate(() => window.scrollY)).toBe(stays);
+  // Let go right beside a light, it goes in there
+  await page.mouse.move(to.x, to.y);
+  await page.mouse.down();
+  const light = await placeOn(page, 3.05);
+  await page.mouse.move(light.x, light.y, { steps: 5 });
+  await page.mouse.up();
+  await landsOn(page, "skills");
+});
+
+test("a press on the line goes to that light, and the arrow keys go from light to light", async ({ page }) => {
+  await page.goto("/");
+  const light = await placeOn(page, 1);
+  await page.mouse.click(light.x, light.y);
+  await landsOn(page, "about");
+  const water = await placeOn(page, 2.5);
+  await page.mouse.click(water.x, water.y);
+  await expect.poll(() => boatAt(page), "Between two lights the boat goes to the very place").toBeCloseTo(2.5, 1);
+  await course(page).focus();
+  for (const [key, id] of [
+    // First back to the beginning of the chapter one is in
+    ["ArrowLeft", "projects"],
+    ["ArrowRight", "skills"],
+    ["ArrowLeft", "projects"],
+    ["End", "contact"],
+  ] as const) {
+    await page.keyboard.press(key);
+    await landsOn(page, id);
+  }
+  await page.keyboard.press("Home");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  // Other keys stay with the page
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+});
+
+test.describe("the boat under a finger", () => {
+  test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
+  test("a finger drags it sideways, and up and down still scrolls", async ({ page }) => {
+    await page.goto("/");
+    const hand = await page.context().newCDPSession(page),
+      touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0, y = 0) =>
+        hand.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    const from = await placeOn(page, 0.1),
+      to = await placeOn(page, 1.5);
+    await touch("touchStart", from.x, from.y);
+    for (let i = 1; i <= 8; i++) await touch("touchMove", from.x + ((to.x - from.x) * i) / 8, from.y);
+    await touch("touchEnd");
+    await expect.poll(() => boatAt(page)).toBeCloseTo(1.5, 1);
+    const before = await page.evaluate(() => window.scrollY);
+    await touch("touchStart", to.x, to.y);
+    for (let i = 1; i <= 12; i++) await touch("touchMove", to.x, to.y - i * 25);
+    await touch("touchEnd");
+    await expect
+      .poll(
+        async () => (await page.evaluate(() => window.scrollY)) - before,
+        "The finger on the line no longer scrolls",
+      )
+      .toBeGreaterThan(100);
+  });
+});

@@ -29,6 +29,14 @@ export function whereabouts() {
   return i + (Number.isFinite(span) && span > 0 ? Math.min(0.999, Math.max(0, (line - here) / span)) : 0);
 }
 
+/** The other way round: how far the page has to be scrolled for the boat to be there. 2.5 is half way from the third chapter to the fourth. */
+export function scrollFor(at: number) {
+  const i = Math.min(CHAPTERS.length - 2, Math.max(0, Math.floor(at))),
+    here = window.scrollY + top(itemAt(CHAPTERS, i).id),
+    next = window.scrollY + top(itemAt(CHAPTERS, i + 1).id);
+  return here + (next - here) * (at - i) - window.innerHeight * LINE;
+}
+
 /**
  * How far on the card of a chapter stands whole, together with the buttons that change it. On a wide screen it is
  * there from the start, and this is 0. On a phone the first half of the wait shows the picture, the second half the card.

@@ -78,6 +78,13 @@ export const MISTAKES = [
     test: "the arrow keys find the result",
   },
   {
+    name: "the boat stays where it is when somebody drags it",
+    file: "components/journey/rudder.ts",
+    from: "scrollPageTo(onPage(scrollFor(placeOf(e.clientX))));",
+    to: "",
+    test: "the boat can be dragged",
+  },
+  {
     name: "ships may pass through each other",
     file: "components/harbour/traffic.ts",
     from: "const CLEAR = 12.2;",
