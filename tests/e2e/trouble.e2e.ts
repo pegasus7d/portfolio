@@ -204,6 +204,9 @@ test("a picture that cannot load just stays away", async ({ page, troubles }) =>
   await expect.poll(code.times, "The picture was never asked for, so this test saw nothing").toBeGreaterThan(0);
   await expect(page.locator("#projects").getByRole("heading", { level: 3, name: "AI Workspace" })).toBeVisible();
   await expect(page.getByRole("alert").filter({ hasText: "This page did not load" })).toHaveCount(0);
+  // The picture may be asked for once more at any time, and the console tells of it a moment later. So no more is lost, and all of it is told
+  code.back();
+  await expect.poll(() => troubles.filter((t) => t.includes("ERR_FAILED")).length).toBeGreaterThanOrEqual(code.times());
   troubles.length = 0;
 });
 
