@@ -364,6 +364,7 @@ What a visitor should see where a chapter starts, in its middle and at its end. 
 | 2 Jan 2027 | The words of the whole site, 40 rows approved by the owner: shorter, plainer, each term explained in passing, one name for one thing. Three sentences that were not true are right now. The handling of words with a hyphen in titles is gone, because no title has one any more | `unslop`, `taste-copywriting` | `content/`, `lib/jobs.ts`, `components/demos/tours.ts` |
 | 2 Jan 2027 | Resume stands in the phone menu like every other entry. From the menu it leads to the chest at sunrise, and the chest opens by itself within two seconds. With less motion or without the 3D world it opens at once, as before | accessible-animation, mobile-native, agentation-self-driving | `components/resume/walk.ts`, `ResumeLink.tsx`, `Navbar.tsx` |
 | 2 Jan 2027 | A closed resume can be opened again at once. In a low, wide window the sign of the chest no longer lies on the links of the footer. The integrations are called what they are, the work of a team | None | `lib/on-top.ts`, `contact.css`, `GraphSection.tsx`, `integrations.md` |
+| 2 Jan 2027 | On a phone connection the page can be seen about 1.6 s before its buttons work, and a press in that time was lost. Now the last one is remembered, shows at once, and is done when the page is awake | benchmark-checklist, principle-explain-the-number | `lib/early-press.ts`, `Awake.tsx`, `app/layout.tsx` |
 >>=======
 
 ## The design rules

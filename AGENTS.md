@@ -143,6 +143,8 @@ sizes, then writes. `bun run test:dev` finds a server and a browser that made di
 so it fails alone. With `say` the reader gets a sentence in its place; without it a picture just stays away.
 A part that a visitor would miss is asked for with `again()` from `components/ui/again.tsx`, inside `next/dynamic`: then its `<Safe>` says "This part
 did not load." and "Try again" brings it back in its place. Give that `<Safe>` a `room`, a name of its own, so the page keeps its height.
+A press before React is there is kept by `lib/early-press.ts` and done when the page is awake. A new button that opens or switches something
+and stands on a first screen goes into its list `MAY`; never one that leaves the page or sends.
 The files that come with the page itself are watched by `lib/lost-files.ts`: one lost file leaves every button dead, and React says nothing.
 In a `catch` that hides one of our own mistakes, call `report(error)` from `lib/report.ts`: it writes one line to the
 server log, marked `[problem]`. For something that must always be true, use `holds(ok, "what is wrong and where to fix it")`
@@ -204,7 +206,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | A screen size is one of the list in `lib/screens.ts`, in styles and in `matchMedia` | `named-screen` |
 | A paint that two things in the 3D world wear is in `world/paints.ts`, a colour of the page for where no style can be read in `lib/site.ts` | `one-paint`, `one-home.test.ts` |
 | One name for one value, and a variable gets its first value once | `one-name`, `real-variable` |
-| Everything in a style file of ours stands inside `@layer parts { … }`. Only `app/calm.css` stands outside, for less motion and the colours of a device, so it wins by itself. Nobody writes `!important` | `in-layer`, `important-reason` |
+| Everything in a style file of ours stands inside `@layer parts { … }`. Only `app/calm.css` stands outside, for less motion, the colours of a device and a press that came too early, so it wins by itself. Nobody writes `!important` | `in-layer`, `important-reason` |
 | No file grows without an end: 400 lines of code, 600 of styles, and a ceiling of its own for seven older ones | `file-size`, `scripts/health/limits.json` |
 | Everything one presses is `<Button look="main, second, line, round">`. Filled gold is the lamp that is on: one main button at a time. A look of its own needs a reason | `one-button`, `one-lamp` |
 | Who lies on top has a name: `var(--layer-behind)`, `-front` and `-over` inside a part, `-bar`, `-guide` and `-menu` over the page | `named-layer` |
@@ -220,6 +222,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | The resume says what the PDF says, and every icon is the same drawing | `bun run check` |
 | The resume prints whole, on two sheets | `resume.e2e.ts` |
 | The page is whole without 3D, and when something breaks | `3d-trouble.e2e.ts`, `flat.e2e.ts`, `trouble.e2e.ts` |
+| A press before the page is awake is not lost, and is done once | `early.e2e.ts`, `early-press.test.ts` |
 | A lost file is told to the reader and to us, and can be asked for again | `trouble.e2e.ts`, `lost-files.test.ts` |
 | Every line of our code runs in a test | `bun run coverage`, in the push |
 | Every field in `content/` is right | `lib/contract.ts`, in the build |

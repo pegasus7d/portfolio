@@ -1,9 +1,12 @@
+import { REACT_STARTS } from "@/lib/early-press";
 import { report } from "@/lib/report";
 
 /** Next.js runs this file once, before the page comes alive. It listens for as long as the page is open. */
 
 /** Milliseconds until everything has loaded. Above this a visitor has probably left. */
 const VERY_SLOW = 10_000;
+
+window.dispatchEvent(new Event(REACT_STARTS));
 
 // Without an error inside, it is a notice from the browser or a script that is not ours
 window.addEventListener("error", (e) => {

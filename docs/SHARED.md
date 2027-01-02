@@ -47,6 +47,9 @@ words are the comment above each function. Something shared that is missing here
 | `POST` | The fields of a file in content/blog/ | `lib/contract.ts` |
 | `agreed` | Gives the fields back with their type, or stops with every problem in the file | `lib/contract.ts` |
 | `shortDate` | One way to write a date everywhere: 1 Mar 2026 | `lib/date.ts` |
+| `REACT_STARTS` | Said by instrumentation-client.ts just before React starts: from then on React hears every press itself | `lib/early-press.ts` |
+| `AWAKE` | Said by components/layout/Awake.tsx when React has taken over the page, so every button works | `lib/early-press.ts` |
+| `keepPress` | On a phone connection a page can be seen more than a second before its buttons work, and a press in that time was lost. | `lib/early-press.ts` |
 | `enter` | Hides the parts of an element, and brings them in one after another as soon as it comes on screen. | `lib/entrance.ts` |
 | `FACTS` | Facts about my work that are told in more than one place. | `lib/facts.ts` |
 | `inter` | Fonts live in the project, so a build never has to download them. | `lib/fonts.ts` |

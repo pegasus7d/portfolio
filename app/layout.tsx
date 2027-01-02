@@ -2,8 +2,10 @@ import "./layers.css";
 import type { Metadata, Viewport } from "next";
 import { NAME } from "@/lib/address";
 import { inter, jetbrainsMono } from "@/lib/fonts";
+import { AWAKE, REACT_STARTS, keepPress } from "@/lib/early-press";
 import { heedLostFiles } from "@/lib/lost-files";
 import { nightBlue, oneLine, siteUrl, siteUrlObject } from "@/lib/site";
+import Awake from "@/components/layout/Awake";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Guide from "@/components/journey/Guide";
@@ -58,8 +60,12 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <head>
-        {/* First in the page, so it hears of every file that gets lost. See lib/lost-files.ts */}
-        <script dangerouslySetInnerHTML={{ __html: `(${String(heedLostFiles)})(document)` }} />
+        {/* First in the page, so they hear of every lost file and of the first press. See lib/lost-files.ts and lib/early-press.ts */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(${String(heedLostFiles)})(document);(${String(keepPress)})(document,"${REACT_STARTS}","${AWAKE}")`,
+          }}
+        />
       </head>
       <body>
         {/* The sky */}
@@ -80,6 +86,7 @@ export default function RootLayout({
           <Resume />
         </Safe>
         <DevAnnotations />
+        <Awake />
       </body>
     </html>
   );

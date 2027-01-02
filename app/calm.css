@@ -1,4 +1,10 @@
-/* What the device of a visitor asks for. This file stands in no @layer, so it wins over every part, whatever state that part is in */
+/* What the device of a visitor asks for, and a press that came too early. This file stands in no @layer, so it wins over every part, whatever state that part is in */
+
+/* Pressed before the page was awake: it stays as if under the finger until it is done, see lib/early-press.ts. Here, because
+   many buttons have a look of their own, and each of them has to show it */
+button[data-felt] {
+  background: var(--pressed);
+}
 
 /* Less motion. Nothing in these parts moves: demos, guide, chapters, systems, sentences, career.
    A part that fades softly keeps its fade: harbour and ideas lose only what follows a press, and the projects only what moves by itself */
