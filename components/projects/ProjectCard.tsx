@@ -9,8 +9,8 @@ import Safe from "@/components/ui/Safe";
 import Lit from "@/components/world/Lit";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { hasDemo } from "@/components/demos/slugs";
 import type { ProjectMeta } from "@/lib/types";
+import { LEADS } from "@/lib/links";
 import { FLAT, tilt } from "./tilt";
 import "@/components/world/boxes.css";
 import "./project-card.css";
@@ -99,7 +99,7 @@ export default function ProjectCard({ project, lead }: ProjectCardProps) {
           </div>
 
           <div className="project-card-more">
-            <span>{hasDemo(project.slug) ? "Try the demo" : "Read case study"}</span>
+            <span>{LEADS.demo}</span>
             <span aria-hidden="true" className="card-arrow">
               &rarr;
             </span>

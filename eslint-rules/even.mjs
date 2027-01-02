@@ -1,7 +1,7 @@
 /** Each thing in the code is done in one way, and these rules keep it so. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { attribute, excused, rule, say } from "./tree.mjs";
+import { attribute, childrenOf, excused, rule, say } from "./tree.mjs";
 
 const isFile = (context, name) => context.filename.endsWith(`/${name}`);
 
@@ -126,6 +126,42 @@ export const evenRules = {
           const first = lit.find((one) => together(one, node));
           if (first) context.report({ node, messageId: "two", data: { line: first.loc.start.line } });
           lit.push(node);
+        },
+      };
+    },
+  ),
+
+  "link-words": rule(
+    {
+      typed: say(
+        "The words of this link are typed by hand ({{words}}).",
+        "One project page had five names until 2 Jan 2027: How I built it, How I built this, Try it, Try the demo and See the project. Nobody could know that they lead to the same place.",
+        "Take them from LEADS in lib/links.ts. A new destination gets one line there. Is it a name and not an invitation, such as the name of the site? Then say so in the line above: // own words: and the reason.",
+      ),
+    },
+    (context) => {
+      const text = (n) => context.sourceCode.getText(n);
+      /** The typed words in a part of the page, each with the part they stand in */
+      const typed = (node, holder = node) =>
+        node.type === "JSXText" || (node.type === "Literal" && typeof node.value === "string")
+          ? /[a-z]{2}/i.test(node.value.replaceAll(/&\w+;/g, ""))
+            ? [{ node, holder }]
+            : []
+          : childrenOf(node)
+              .filter((n) => !/^JSX(Opening|Closing)Element$/.test(n.type))
+              .flatMap((n) => typed(n, node.type === "JSXElement" ? node : holder));
+      return {
+        JSXElement(link) {
+          const href = attribute(link.openingElement, "href")?.value;
+          // Only pages of this site. Another site, a file or a mail has its own words
+          if (!href || !/^(\{[`"'])?["']?\//.test(text(href)) || excused(context, link, "own words")) return;
+          const card = /<(h\d|p|div|small)\b/.test(text(link));
+          for (const { node, holder } of typed(link)) {
+            // In a card only the line with the arrow invites. Everything else tells what the page is about
+            const row = holder.parent === link || holder === link ? holder : holder.parent;
+            if (!card || (row !== link && /→|&rarr;/.test(text(row))))
+              context.report({ node, messageId: "typed", data: { words: String(node.value).trim() } });
+          }
         },
       };
     },

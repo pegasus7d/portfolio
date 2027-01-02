@@ -183,7 +183,7 @@
   - paragraph: Send something through, and follow the light.
   - button "Ask the question"
   - button "What if the admin says no?"
-  - link "How I built it":
+  - link "See the project":
     - /url: /projects/integrations
   - paragraph:
     - text: I also write about how I decide these things.

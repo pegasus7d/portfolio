@@ -9,6 +9,7 @@ import { FACTS } from "@/lib/facts";
 import { followScroll } from "@/components/lighthouse/flight";
 import { orders } from "@/components/world/orders";
 import { useWorldMode } from "@/components/world/useWorldMode";
+import { LEADS } from "@/lib/links";
 import "@/components/world/world.css";
 import "./hero.css";
 
@@ -73,10 +74,10 @@ export default function Hero() {
           </p>
           <div className="rise hero-do" style={{ "--rise-delay": "180ms" }}>
             <Button look="main" href="/#projects">
-              View projects
+              {LEADS.projects}
             </Button>
             <Button look="second" href="/#contact">
-              Contact
+              {LEADS.contact}
             </Button>
           </div>
           {/* The flight shows these one at a time; without it, they are listed here */}

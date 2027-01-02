@@ -181,6 +181,16 @@ const CASES = [
   ["important-reason", "b4d4dee", "app/calm.css", "The last seven", "added", "today"],
   ["one-button", "7b1a2c1", "components/journey/Guide.tsx", "Three of fourteen looks", "added", "today"],
   ["one-button", "7b1a2c1", "components/play/Voyage.tsx", "One of five looks for play and pause", "added", "today"],
+  ["link-words", "0e31319", "components/play/Playground.tsx", "How I built this", "added", "today"],
+  ["link-words", "0e31319", "components/graph/SystemFlow.tsx", "How I built it", "added", "today"],
+  [
+    "link-words",
+    "0e31319",
+    "components/projects/ProjectCard.tsx",
+    "Read case study, which nobody ever saw",
+    "added",
+    "today",
+  ],
   ["in-layer", "b4d4dee", "components/play/race.css", "Every style of ours, until the layer", "added", "today"],
   ["one-name", "fd8917a", "components/resume/chest.css", "The size of the chest, typed three times", "added", "today"],
 ];
@@ -743,6 +753,13 @@ const SMALL = [
     2,
     "const a = <p><Button look='main' /><Button look='main' /></p>; const b = () => <><Button look='main' />{on && <Button look='main' href='/' />}</>;",
     "const a = <p><Button look='main' /><Button look='second' /></p>; const b = () => <p>{on ? <Button look='main' /> : <Button look='main' href='/' />}</p>; const c = () => <Button look='main' />;",
+  ],
+  [
+    "link-words",
+    "components/x/part.tsx",
+    5,
+    "const a = <Link href='/blog'>All posts</Link>; const b = <Button look='main' href={`/projects/${slug}`}>{on ? 'Try the demo' : 'Read case study'}</Button>; const c = <Link href='/blog/x'><h3>Title</h3><div><span>Read it</span><span>&rarr;</span></div></Link>; const d = <Link href='/'>\n  Home <i>&rarr;</i></Link>;",
+    "const a = <Link href='/blog'>{LEADS.blog} <i>&rarr;</i></Link>; const b = <a href='https://a.b'>Another site</a>; const c = <Link href='/blog/x'><h3>Title</h3><p>What it is good for</p></Link>; const d = <Button look='main' onClick={go}>Send</Button>;\n// own words: the name of this site\nconst e = <Link href='/'>Debayan.dev</Link>;",
   ],
   [
     "busy-button",

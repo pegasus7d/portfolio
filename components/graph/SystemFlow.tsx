@@ -13,6 +13,7 @@ import Lit from "@/components/world/Lit";
 import { useWhileInView } from "@/hooks/useInView";
 import { useTimer } from "@/hooks/useTimer";
 import { useTurn } from "@/hooks/useTurn";
+import { LEADS } from "@/lib/links";
 import { SYSTEMS } from "./systems";
 import type { Beat, Glyph } from "./systems";
 import "@/components/world/boxes.css";
@@ -175,7 +176,7 @@ export default function SystemFlow({ children }: { children: ReactNode }) {
             {system.twist.ask}
           </Button>
           <Link className="on-sea" href={`/projects/${system.slug}`}>
-            How I built it <span aria-hidden="true">&rarr;</span>
+            {LEADS.project} <span aria-hidden="true">&rarr;</span>
           </Link>
         </div>
       </div>

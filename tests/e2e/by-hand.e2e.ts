@@ -146,7 +146,10 @@ test.describe("on the home page", () => {
     ] as const) {
       await tabs.getByRole("button", { name }).click();
       await expect(page.getByText(words)).toBeVisible();
-      await expect(page.getByRole("link", { name: "How I built this" })).toHaveAttribute("href", path);
+      await expect(page.locator("#projects").getByRole("link", { name: "See the project" })).toHaveAttribute(
+        "href",
+        path,
+      );
     }
   });
 

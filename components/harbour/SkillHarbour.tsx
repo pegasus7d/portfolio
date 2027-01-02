@@ -12,6 +12,7 @@ import Choices from "@/components/ui/Choices";
 import Fold from "@/components/ui/Fold";
 import Lit from "@/components/world/Lit";
 import { useTurn } from "@/hooks/useTurn";
+import { LEADS } from "@/lib/links";
 import { FACES, ROLES, SHORT, hasWhy, why } from "./cargo";
 import { openPier } from "./pier";
 import "@/components/world/boxes.css";
@@ -134,7 +135,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
                   <b>{best.title}</b> used {best.crates.length} of the {shown.picks.length} skills you need
                 </p>
                 <Link href={`/projects/${best.slug}`}>
-                  See the project <span aria-hidden="true">&rarr;</span>
+                  {LEADS.project} <span aria-hidden="true">&rarr;</span>
                 </Link>
               </header>
               <ul>

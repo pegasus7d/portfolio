@@ -8,6 +8,7 @@ import PlaySign from "@/components/ui/PlaySign";
 import Safe from "@/components/ui/Safe";
 import { useInView } from "@/hooks/useInView";
 import type { PostMeta } from "@/lib/types";
+import { LEADS } from "@/lib/links";
 import "./post-card.css";
 
 const PostScene = dynamic(() => import("@/components/stageshow/PostScene"), { ssr: false });
@@ -30,7 +31,7 @@ export default function PostCard({ post }: { post: PostMeta }) {
           <h3>{post.title}</h3>
           <p>{post.summary}</p>
           <span className="post-card-more">
-            {"Read and try it "}
+            {`${LEADS.post} `}
             <span aria-hidden="true" className="card-arrow">
               &rarr;
             </span>
