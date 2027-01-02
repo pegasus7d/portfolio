@@ -4,6 +4,7 @@ import { Component, createRef, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { report } from "@/lib/report";
 import { useTimer } from "@/hooks/useTimer";
+import { LEADS } from "@/lib/links";
 import Button from "./Button";
 import { wayBack } from "./again";
 import "./broken.css";
@@ -89,7 +90,7 @@ function Broken({
         </Button>
         {page && (
           <Button look="second" href="/" fresh>
-            Back to home
+            {LEADS.home}
           </Button>
         )}
       </section>

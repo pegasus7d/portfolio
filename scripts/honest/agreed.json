@@ -105,6 +105,7 @@
    "house/keep-the-role": "",
    "house/keys-reach-it": "",
    "house/layers": "",
+   "house/link-words": "",
    "house/motion-gate": "",
    "house/named-events": "",
    "house/named-screen": "",
@@ -185,6 +186,7 @@
    "house/first-words-visible": "",
    "house/important-reason": "",
    "house/in-layer": "",
+   "house/lit-button": "",
    "house/named-screen": "",
    "house/one-name": "",
    "house/one-rhythm": "",
@@ -194,7 +196,8 @@
    "house/shared-colour": "",
    "house/shared-step": "",
    "house/type-scale": "",
-   "house/whole-selector": ""
+   "house/whole-selector": "",
+   "house/word-colour": ""
   },
   "the kit": {
    "@typescript-eslint/ban-ts-comment": "[{\"ts-nocheck\":true,\"ts-ignore\":true,\"ts-expect-error\":true}]"
@@ -307,6 +310,7 @@
    "house/keep-the-role": "",
    "house/keys-reach-it": "",
    "house/layers": "",
+   "house/link-words": "",
    "house/motion-gate": "",
    "house/named-events": "",
    "house/named-screen": "",
@@ -473,7 +477,7 @@
  },
  "mayNotFall": {
   "coverage, in percent": 100,
-  "mistakes on purpose": 107
+  "mistakes on purpose": 111
  },
  "mayNotRise": {
   "home page, in KB": 346,

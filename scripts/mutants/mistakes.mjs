@@ -288,6 +288,27 @@ export const MISTAKES = [
     test: "the keyboard stays on a button that is busy",
   },
   {
+    name: "the 3D world hides what the mouse does to a button",
+    file: "components/world/world.css",
+    from: ':where(body:has(.world:not([data-world="flat"]))) .btn-line {',
+    to: 'body:has(.world:not([data-world="flat"])) .btn-line {',
+    test: "on a strong device every state of a button looks different and can be read",
+  },
+  {
+    name: "a press in a row of choices cannot be seen",
+    file: "components/ui/choices.css",
+    from: "background: var(--pressed);",
+    to: "",
+    test: "on a weak device every state in a row of choices looks different and can be read",
+  },
+  {
+    name: "the words of a busy button are too pale",
+    file: "components/ui/button.css",
+    from: "color: var(--text-quiet);",
+    to: "color: var(--fill-strong);",
+    test: "on a weak device every state of a button looks different and can be read",
+  },
+  {
     name: "a press on a busy button counts",
     file: "components/ui/Button.tsx",
     from: "onClick={busy ? undefined : onClick}",

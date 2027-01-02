@@ -143,6 +143,7 @@ export default function Navbar() {
         <nav className="box menu-bar">
           <Lit round="bar" over />
 
+          {/* own words: the name of the site leads home, as on every site */}
           <Link href="/" className="menu-name">
             Debayan<span>.dev</span>
           </Link>

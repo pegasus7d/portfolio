@@ -12,6 +12,7 @@ import Choices from "@/components/ui/Choices";
 import Fold from "@/components/ui/Fold";
 import Lit from "@/components/world/Lit";
 import { useTurn } from "@/hooks/useTurn";
+import { LEADS } from "@/lib/links";
 import { FACES, ROLES, SHORT, hasWhy, why } from "./cargo";
 import { openPier } from "./pier";
 import "@/components/world/boxes.css";
@@ -106,7 +107,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
       <div className="scene">
         {children}
         <Choices
-          className="choices-press hb-roles"
+          className="hb-roles"
           label="What are you hiring for?"
           names={ROLES.map((r) => r.name)}
           before={<span className="on-sea">I need someone for</span>}
@@ -134,7 +135,7 @@ export default function SkillHarbour({ groups, projects, used, children }: Props
                   <b>{best.title}</b> used {best.crates.length} of the {shown.picks.length} skills you need
                 </p>
                 <Link href={`/projects/${best.slug}`}>
-                  See the project <span aria-hidden="true">&rarr;</span>
+                  {LEADS.project} <span aria-hidden="true">&rarr;</span>
                 </Link>
               </header>
               <ul>

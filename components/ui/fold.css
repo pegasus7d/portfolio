@@ -24,20 +24,31 @@
   :is(.fold, .fold-words)[open] > summary::before {
     rotate: 45deg;
   }
-  @media (prefers-reduced-motion: reduce) {
-    :is(.fold, .fold-words) > summary::before {
-      transition: none;
-    }
-  }
   .fold-words > summary {
     min-height: 48px;
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
     color: var(--link);
+    transition:
+      color var(--time-fast) ease,
+      transform var(--time-fast) var(--ease-out-strong);
   }
   @media (hover: hover) {
     .fold-words > summary:hover {
       color: var(--link-soft);
+    }
+  }
+  .fold-words > summary:active {
+    color: var(--text-primary);
+    transform: scale(0.97);
+    transition: transform var(--time-fast) var(--ease-out-strong);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.fold, .fold-words) > summary::before {
+      transition: none;
+    }
+    .fold-words > summary:active {
+      transform: none;
     }
   }
 }

@@ -32,7 +32,7 @@
     margin-top: var(--spacing-2);
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
-    color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+    color: var(--text-soft);
   }
   .post-card-more {
     margin-top: auto;

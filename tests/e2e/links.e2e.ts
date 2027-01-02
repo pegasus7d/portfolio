@@ -11,6 +11,7 @@ import {
   MENU,
   playUntil,
   scrollToY,
+  solid,
   standsStill,
   staysAt,
   test,
@@ -165,15 +166,7 @@ test("every section is seen after a jump, also when the page got shorter on the 
     ).toBeVisible();
     await expect
       .poll(
-        () =>
-          page
-            .locator(`#${id} h2`)
-            .first()
-            .evaluate((el) => {
-              let seen = 1;
-              for (let e: Element | null = el; e; e = e.parentElement) seen *= Number(getComputedStyle(e).opacity);
-              return seen;
-            }),
+        () => solid(page.locator(`#${id} h2`).first()),
         `#${id} stays invisible after a jump to it. See lib/entrance.ts.`,
       )
       .toBe(1);

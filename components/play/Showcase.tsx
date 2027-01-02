@@ -17,6 +17,7 @@ import Lit from "@/components/world/Lit";
 import { useInView } from "@/hooks/useInView";
 import { useTimer } from "@/hooks/useTimer";
 import { useTurn } from "@/hooks/useTurn";
+import { LEADS } from "@/lib/links";
 import "@/components/world/boxes.css";
 import "@/components/world/scene.css";
 import "./showcase.css";
@@ -132,7 +133,7 @@ export default function Showcase({ projects, children }: { projects: ProjectMeta
                 {p.note}
               </p>
               <Button look="main" href={`/projects/${p.slug}`}>
-                Try it
+                {LEADS.demo}
               </Button>
             </div>
           ))}

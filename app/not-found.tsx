@@ -1,5 +1,6 @@
 import Button from "@/components/ui/Button";
 import Scene from "@/components/ui/Scene";
+import { LEADS } from "@/lib/links";
 import "@/components/ui/scene.css";
 import "./not-found.css";
 
@@ -22,7 +23,7 @@ export default function NotFound() {
           <h1>Page not found</h1>
           <p>There is no page at this address. It may have moved.</p>
           <Button look="main" href="/">
-            Back to home
+            {LEADS.home}
           </Button>
         </div>
       </div>

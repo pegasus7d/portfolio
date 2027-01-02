@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { lowest } from "./contrast";
-import { bringUp, expect, jumpTo, landsOn, needsChip, resizeTo, scrollToY, test } from "./site";
+import { bringUp, expect, finger, jumpTo, landsOn, needsChip, resizeTo, scrollToY, test } from "./site";
 import { BOXES, chest, glassOf, harbourIs, lightOn, loseTheChip, partIsStill, worldIs } from "./world";
 
 /** The same promises as in the flat picture, on a real graphics chip. Machines without one, like GitHub's, skip these. */
@@ -434,24 +434,20 @@ test.describe("on a phone", () => {
     await page.goto("/");
     await worldIs(page, "drawn");
     await lightsAreReady(page);
-    const hand = await page.context().newCDPSession(page),
-      touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0, y = 0) =>
-        hand.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    const hand = await finger(page);
     let x = 195;
-    await touch("touchStart", x, 470);
+    await hand.down(x, 470);
     for (let i = 0; i < 60 && (await firstResult(page).isHidden()); i++) {
       // As a visitor does it: towards the line, slower when it is near, and holding still on it
       const left = await apart(page);
       x -= Math.sign(left) * Math.min(6, Math.abs(left));
-      await touch("touchMove", x, 470);
+      await hand.move(x, 470);
       await page.evaluate(() => new Promise(requestAnimationFrame));
     }
     await expect(firstResult(page)).toBeVisible();
-    await touch("touchEnd");
+    await hand.up();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    await touch("touchStart", 195, 560);
-    for (let i = 1; i <= 12; i++) await touch("touchMove", 195, 560 - i * 25);
-    await touch("touchEnd");
+    await hand.drag(195, 560, 0, -300);
     await expect.poll(() => page.evaluate(() => window.scrollY), "The finger no longer scrolls").toBeGreaterThan(100);
   });
 });

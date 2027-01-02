@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { itemAt } from "@/lib/list";
 import { CHAPTERS } from "@/lib/journey";
-import { expect, jumpTo, landsOn, playUntil, test } from "./site";
+import { expect, finger, jumpTo, landsOn, playUntil, test } from "./site";
 
 const sailing = (page: Page) => page.locator("html[data-trip-on]"); // by class: the whole page is under way, not one part
 const start = async (page: Page) => {
@@ -229,19 +229,13 @@ test.describe("the boat under a finger", () => {
   test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
   test("a finger drags it sideways, and up and down still scrolls", async ({ page }) => {
     await page.goto("/");
-    const hand = await page.context().newCDPSession(page),
-      touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0, y = 0) =>
-        hand.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    const hand = await finger(page);
     const from = await placeOn(page, 0.1),
       to = await placeOn(page, 1.5);
-    await touch("touchStart", from.x, from.y);
-    for (let i = 1; i <= 8; i++) await touch("touchMove", from.x + ((to.x - from.x) * i) / 8, from.y);
-    await touch("touchEnd");
+    await hand.drag(from.x, from.y, to.x - from.x, 0);
     await expect.poll(() => boatAt(page)).toBeCloseTo(1.5, 1);
     const before = await page.evaluate(() => window.scrollY);
-    await touch("touchStart", to.x, to.y);
-    for (let i = 1; i <= 12; i++) await touch("touchMove", to.x, to.y - i * 25);
-    await touch("touchEnd");
+    await hand.drag(to.x, to.y, 0, -300);
     await expect
       .poll(
         async () => (await page.evaluate(() => window.scrollY)) - before,

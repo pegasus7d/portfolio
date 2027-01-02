@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ChapterTitle from "@/components/journey/ChapterTitle";
 import SectionWrapper from "@/components/layout/SectionWrapper";
+import { LEADS } from "@/lib/links";
 import SystemFlow from "./SystemFlow";
 import "@/components/world/world.css";
 import "@/components/world/scene.css";
@@ -17,7 +18,7 @@ export default function GraphSection() {
       <p className="on-sea fl-more">
         {"I also write about how I decide these things. "}
         <Link href="/blog">
-          Two short reads <span aria-hidden="true">&rarr;</span>
+          {LEADS.blog} <span aria-hidden="true">&rarr;</span>
         </Link>
       </p>
       <i data-view="" aria-hidden="true" />

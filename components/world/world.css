@@ -59,11 +59,12 @@
   body:has(.world:not([data-world="flat"])) :is(.box, .demo, .sw-tabs, .hb-roles, .fl-tabs, .fl-do button) {
     text-shadow: none;
   }
-  body:has(.world:not([data-world="flat"])) :is(.sw-tabs, .hb-roles, .fl-tabs) button:not([aria-pressed="true"]) {
+  /* :where() weighs nothing, so the mouse still changes them: see choices.css and button.css */
+  :where(body:has(.world:not([data-world="flat"]))) :is(.sw-tabs, .hb-roles, .fl-tabs) button[aria-pressed="false"] {
     background: var(--glass-chip);
     box-shadow: var(--shadow-chip);
   }
-  body:has(.world:not([data-world="flat"])) :is(.btn-line) {
+  :where(body:has(.world:not([data-world="flat"]))) .btn-line {
     background: var(--glass-chip);
   }
 
@@ -79,9 +80,6 @@
   @media (max-width: 767px) {
     .on-shore {
       background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 45%, transparent), transparent);
-    }
-    #intro .btn-second {
-      background: var(--glass-chip);
     }
   }
 

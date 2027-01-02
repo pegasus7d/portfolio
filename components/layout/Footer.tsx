@@ -32,6 +32,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="page footer-row">
         <div className="footer-name">
+          {/* own words: the name of the site leads home, as on every site */}
           <Link href="/">Debayan.dev</Link>
           <span>/</span>
           <p>{`© 2027 ${NAME}`}</p>

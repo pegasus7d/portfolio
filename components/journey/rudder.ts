@@ -5,8 +5,8 @@ import { scrollFor, whereabouts } from "./trip";
 
 const LAST = CHAPTERS.length - 1;
 /** How high the course swings to each side of the edge of the bar, in pixels, and how far the boat leans into a turn, in degrees */
-export const SWING = 5,
-  LEAN = 7;
+export const SWING = 5;
+const LEAN = 7;
 /** Two places behind the point, so the server and every browser write the same number */
 const short = (x: number) => Math.round(x * 100) / 100 || 0;
 /** Where the boat is on the course: how far below the edge of the bar, and how it lies. Every chapter is at a turn. */

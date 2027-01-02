@@ -176,6 +176,13 @@ export async function bringUp(part: Locator) {
   await part.waitFor(); // as in jumpTo
   await part.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
 }
+/** How far a part has come up, from 0 to 1: it fades in together with everything around it */
+export const solid = (part: Locator) =>
+  part.evaluate((el) => {
+    let seen = 1;
+    for (let e: Element | null = el; e; e = e.parentElement) seen *= Number(getComputedStyle(e).opacity);
+    return seen;
+  });
 /**
  * Gives the window another size, and waits until the page has heard of it. The browser lays the page out first and tells
  * it after that. A test that scrolls in between is taken back, because the page still holds the place from before.
@@ -272,3 +279,21 @@ export const slowFrames = (page: Page) =>
 
 /** A demo with its "Play it for me" bar */
 export const demoOn = (page: Page, which = 0) => page.locator(".gd").nth(which); // by class: only some demos stand in a region with a name
+
+/** A finger on the glass: it goes down, moves and lets go, as on a phone. Playwright itself can only tap. */
+export async function finger(page: Page) {
+  const glass = await page.context().newCDPSession(page),
+    say = (type: "touchStart" | "touchMove" | "touchEnd", x = 0, y = 0) =>
+      glass.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  return {
+    down: (x: number, y: number) => say("touchStart", x, y),
+    move: (x: number, y: number) => say("touchMove", x, y),
+    up: () => say("touchEnd"),
+    /** From here this many pixels sideways and down, in small steps, and then it lets go */
+    async drag(x: number, y: number, across: number, down: number) {
+      await say("touchStart", x, y);
+      for (let i = 1; i <= 12; i++) await say("touchMove", x + (across * i) / 12, y + (down * i) / 12);
+      await say("touchEnd");
+    },
+  };
+}

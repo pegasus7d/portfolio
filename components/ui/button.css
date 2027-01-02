@@ -24,8 +24,14 @@
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
+  /* Under a finger: another colour at once, for a phone and for less motion too, and then it gives way a little */
   .btn:not([aria-disabled="true"]):active {
+    background: var(--pressed);
     transform: scale(0.97);
+    transition: transform var(--time-fast) var(--ease-out-strong);
+  }
+  .btn-main:not([aria-disabled="true"]):active {
+    background: var(--gold-pressed);
   }
   @media (prefers-reduced-motion: reduce) {
     .btn:not([aria-disabled="true"]):active {
@@ -40,7 +46,7 @@
   }
   /* Second: what else can be done there */
   .btn-second {
-    background: var(--fill);
+    background: var(--second, var(--fill));
     box-shadow: var(--shadow-button);
     color: var(--text-primary);
   }
@@ -63,7 +69,7 @@
       box-shadow: var(--shadow-glow);
     }
     .btn-second:hover {
-      background: var(--fill-strong);
+      background: var(--second-hover, var(--fill-strong));
     }
     .btn-line:hover {
       background: var(--raised);

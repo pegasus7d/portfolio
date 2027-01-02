@@ -1,5 +1,5 @@
 @layer parts {
-  /* A row of buttons where one is chosen: 48 high, round, and the chosen one is lighter glass with a bright edge. What a row has of its own, such as its
+  /* A row of buttons where one is chosen: 48 high, round, each gives way a little under the finger, and the chosen one is lighter glass with a bright edge. What a row has of its own, such as its
    columns, stands in the style file of that row, and always wins over this: :where() weighs nothing. */
   :where(.choices) {
     display: flex;
@@ -16,7 +16,8 @@
     font-weight: var(--font-weight-semibold);
     transition:
       background-color var(--time-fast) ease,
-      color var(--time-fast) ease;
+      color var(--time-fast) ease,
+      transform var(--time-fast) var(--ease-out-strong);
   }
   .choices > button[aria-pressed="true"] {
     background: var(--chosen);
@@ -28,19 +29,20 @@
       background: var(--raised);
     }
   }
+  /* Under a finger: another colour at once, and then it gives way a little */
+  .choices > button[aria-pressed]:active {
+    background: var(--pressed);
+    transform: scale(0.97);
+    transition: transform var(--time-fast) var(--ease-out-strong);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .choices > button[aria-pressed]:active {
+      transform: none;
+    }
+  }
   :where(.choices) > button:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
-  }
-  /* They give way a little under the finger */
-  :where(.choices-press) > button {
-    transition:
-      background-color var(--time-fast) ease,
-      color var(--time-fast) ease,
-      transform var(--time-fast) var(--ease-out-strong);
-  }
-  :where(.choices-press) > button:active {
-    transform: scale(0.97);
   }
   /* All of them lie in one tray, for two or three that belong closely together */
   :where(.choices-tray) {

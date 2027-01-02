@@ -26,6 +26,7 @@
     --glass-dawn-low: rgba(84, 44, 40, 0.88);
     --glass-line: rgba(160, 190, 230, 0.3); /* its edge, before any light falls on it */
     --chosen: rgba(62, 88, 130, 0.94); /* the lighter glass of what is chosen in a row */
+    --pressed: rgba(48, 70, 108, 0.94); /* under a finger, at this moment */
     --glass-chip: rgba(22, 42, 70, 0.94); /* small things: tabs, folds, the names over the ships */
     --pane: linear-gradient(
       180deg,
@@ -49,6 +50,7 @@
     /* Gold is the light of the lamp: it guides, and filled it is the one button to press. Change --gold and the rest follows. */
     --gold: #ffd79a;
     --gold-bright: #fff3d8;
+    --gold-pressed: #e5b872; /* the lamp under a finger */
     --gold-ink: #1c1406; /* words on gold */
     --gold-line: color-mix(in srgb, var(--gold) 50%, transparent);
     --gold-wash: color-mix(in srgb, var(--gold) 16%, transparent);

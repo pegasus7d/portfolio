@@ -11,6 +11,7 @@ import Guided from "@/components/demos/Guided";
 import Choices from "@/components/ui/Choices";
 import { useInView } from "@/hooks/useInView";
 import type { TourName } from "@/components/demos/tours";
+import { LEADS } from "@/lib/links";
 import "./playground.css";
 
 const DEMOS: Filled<{ slug: TourName; name: string; Play: ComponentType; hash?: string }> = [
@@ -78,7 +79,7 @@ export default function Playground() {
         )}
       </div>
       <Link href={`/projects/${slug}${hash}`} className="pg-more">
-        How I built this <span aria-hidden="true">&rarr;</span>
+        {LEADS.project} <span aria-hidden="true">&rarr;</span>
       </Link>
     </div>
   );

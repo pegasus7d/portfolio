@@ -85,7 +85,7 @@
   .project-next small {
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
-    color: color-mix(in srgb, var(--text-primary) 65%, transparent);
+    color: var(--text-quiet);
   }
   .project-next .card-arrow {
     color: var(--link);
