@@ -154,4 +154,10 @@
       height: 220px;
     }
   }
+  /* The names have one size everywhere, so on the smallest phones the photos take the whole width of the desk */
+  @media (max-width: 359px) {
+    .ph-desk {
+      width: calc(100% - 4px);
+    }
+  }
 }

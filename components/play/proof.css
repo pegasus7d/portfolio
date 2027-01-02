@@ -98,6 +98,19 @@
     fill: color-mix(in srgb, var(--bad) 60%, transparent);
   }
 
+  /* On the smallest phones the words and their picture need every pixel */
+  @media (max-width: 359px) {
+    .pf {
+      padding: var(--spacing-4);
+    }
+    .pf dl > div {
+      column-gap: var(--spacing-2);
+    }
+    .pf dd p {
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+    }
+  }
   /* A number always stands beside its picture. Only a wide window has room for both in large */
   @media (min-width: 1024px) {
     .pf dd {

@@ -249,7 +249,7 @@ for (const { name, path } of STORIES) {
 
 test("the holiday photos leave the line below them free, and every file name stands on one line", async ({ page }) => {
   const { story } = await openStory(page, "/projects/intentflow");
-  for (const width of [360, 375, 560, 714, 767, 768]) {
+  for (const width of [320, 344, 360, 375, 560, 714, 767, 768]) {
     await page.setViewportSize({ width, height: 844 });
     // by class: the photos and their desk are only drawn
     const wrong = await story.locator(".tale-picture").evaluate((picture) => {
@@ -265,6 +265,7 @@ test("the holiday photos leave the line below them free, and every file name sta
           at.bottom > desk.bottom && "is cut off",
           at.bottom > line.top && at.right > line.left && "lies on the line below",
           (name?.offsetHeight ?? 0) > 16 && "has its name on two lines",
+          (name?.scrollWidth ?? 0) > (name?.clientWidth ?? 0) && "is narrower than its name",
         ].flatMap((what) => (what ? [`${name?.textContent ?? "a photo"} ${what}`] : []));
       });
     });

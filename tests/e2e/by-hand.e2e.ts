@@ -59,19 +59,23 @@ test("what takes less time is done first, and a share shows what is missing", as
 });
 
 for (const path of ["/projects/distributed-encode", "/projects/cimba"])
-  test(`each number stands beside its picture on a tablet: ${path}`, async ({ page }) => {
+  test(`each number stands beside its picture, and in its column: ${path}`, async ({ page }) => {
     await page.goto(path);
     await bringUp(page.getByRole("heading", { name: "What changed" }));
-    for (const width of [768, 844, 899, 1024]) {
+    for (const width of [320, 344, 360, 768, 844, 899, 1024]) {
       await page.setViewportSize({ width, height: 844 });
       // by class: dials, squares and sheets, only drawn
       const below = await page.locator(".pf dd").evaluateAll((all) =>
         all.flatMap((one) => {
           const [picture, words] = ["svg", "p"].map((part) => one.querySelector(part)?.getBoundingClientRect());
-          return picture && words && words.left >= picture.right ? [] : [one.textContent];
+          const inside = one.getBoundingClientRect().right + 1;
+          return picture && words && words.left >= picture.right && words.right <= inside ? [] : [one.textContent];
         }),
       );
-      expect(below, `Below its picture in a window ${width} wide. See .pf dd in proof.css.`).toEqual([]);
+      expect(
+        below,
+        `Below its picture or outside of its column in a window ${width} wide. See .pf dd in proof.css.`,
+      ).toEqual([]);
     }
   });
 
