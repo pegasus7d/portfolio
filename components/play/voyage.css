@@ -136,6 +136,10 @@
   .vy-port[aria-pressed="true"] b {
     color: var(--gold);
   }
+  .vy-port:active b {
+    border-radius: var(--radius-full);
+    background: var(--pressed);
+  }
   /* No rectangle in the picture. The name carries the mark for the keyboard. */
   .vy-port:focus-visible {
     outline: none;

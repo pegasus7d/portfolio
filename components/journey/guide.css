@@ -86,7 +86,8 @@
     transition: transform var(--time-fast) var(--ease-out-strong);
   }
   .gu button:active {
-    transform: scale(0.97);
+    background: var(--pressed);
+    transform: var(--press);
   }
   .gu button:focus-visible {
     outline: 2px solid var(--focus);

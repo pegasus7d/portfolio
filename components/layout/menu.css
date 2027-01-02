@@ -115,6 +115,12 @@
       background: var(--starlight);
     }
   }
+  /* White, so under a finger they get darker and not lighter */
+  .menu-bar .menu-resume.pressable:active,
+  .menu-list > a.pressable:active {
+    background: var(--white);
+    filter: brightness(0.8);
+  }
   /* As wide for "Opening…" as for "Resume". :where, so that the width for a finger in app/globals.css still wins */
   :where(.menu-resume) {
     min-width: var(--spacing-24);

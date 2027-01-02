@@ -86,6 +86,30 @@ for (const device of ["weak", "strong"] as const)
     });
   });
 
+/** The colours of a thing and of everything in it */
+const colours = (thing: Locator) =>
+  thing.evaluate((e) =>
+    [e, ...e.querySelectorAll("*")]
+      .map((n) => getComputedStyle(n))
+      .map((s) => s.color + s.backgroundColor + s.filter)
+      .join(),
+  );
+
+async function aPressIsSeen(page: Page, name: string, at: string) {
+  await test.step(name, async () => {
+    const thing = page.locator(at).first();
+    if (!/^(header|\.gu)/.test(at)) await bringUp(thing);
+    await expect.poll(() => solid(thing)).toBe(1);
+    const before = await colours(thing);
+    const box = (await thing.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await expect.poll(() => colours(thing), `${name}: nobody sees that it was pressed`).not.toBe(before);
+    await page.mouse.move(1, 1);
+    await page.mouse.up();
+  });
+}
+
 test.describe("with a finger", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   test("a press can be seen on every button", async ({ page }) => {
@@ -94,6 +118,16 @@ test.describe("with a finger", () => {
     await eachStateIsClear(page, "second button", "#intro .btn-second", "busy");
     await eachStateIsClear(page, "gold line", "#projects .more-work > summary", "busy");
     await eachStateIsClear(page, "my best projects", row("#projects .sw-tabs"), "chosen");
+  });
+  test("a press can be seen on everything with a look of its own", async ({ page }) => {
+    await page.goto("/");
+    await aPressIsSeen(page, "the menu button", "header .menu-button");
+    await aPressIsSeen(page, "the next question", ".gu .gu-next");
+    await aPressIsSeen(page, "a port of the voyage", ".vy-port");
+    await aPressIsSeen(page, "a stop of a system", "#graph li button");
+    await aPressIsSeen(page, "a way to write to me", "#contact .contact-link");
+    await page.goto("/blog");
+    await aPressIsSeen(page, "the card of a post", ".post-card a");
   });
 });
 

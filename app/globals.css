@@ -202,8 +202,16 @@
       box-shadow var(--time-fast) ease;
   }
 
-  .pressable:active {
-    transform: scale(0.97);
+  .pressable:not(.card-glow, .project-card):active {
+    background: var(--pressed);
+    transform: var(--press);
+    transition: transform var(--time-fast) var(--ease-out-strong);
+  }
+  /* A card holds a picture, so all of it lights up */
+  .pressable:is(.card-glow, .project-card):active {
+    filter: brightness(1.3);
+    transform: var(--press);
+    transition: transform var(--time-fast) var(--ease-out-strong);
   }
 
   .nav-link {
@@ -270,7 +278,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pressable:active,
     .card-lift:hover,
     .group:hover .card-arrow {
       transform: none;
@@ -536,9 +543,6 @@
       background-color var(--time-fast) ease,
       transform var(--time-fast) var(--ease-out-strong);
   }
-  .pb a:active {
-    transform: scale(0.96);
-  }
   .pb-back {
     padding-right: var(--spacing-4);
   }
@@ -557,6 +561,11 @@
     .pb-back:hover span {
       transform: translateX(-3px);
     }
+  }
+  .pb a:active {
+    background: var(--pressed);
+    transform: var(--press);
+    transition: transform var(--time-fast) var(--ease-out-strong);
   }
   .pb > div {
     display: flex;

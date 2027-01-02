@@ -199,6 +199,16 @@
     --mouse-y: 50%;
   }
 
+  /* Under a finger everything gives way a little. With less motion only its colour changes */
+  :root {
+    --press: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --press: none;
+    }
+  }
+
   /* How movement starts and ends. The words ease and linear are fine too. */
   :root {
     --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1); /* arrives */

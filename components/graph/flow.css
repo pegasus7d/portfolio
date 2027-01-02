@@ -96,6 +96,10 @@
       color: var(--text-primary);
     }
   }
+  .fl li button:active .fl-icon {
+    background: var(--pressed);
+    transition: none;
+  }
   .fl-name b {
     display: block;
     font-size: var(--text-base);

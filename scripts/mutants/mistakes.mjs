@@ -274,6 +274,13 @@ export const MISTAKES = [
     test: "on a weak device every state of a button looks different and can be read",
   },
   {
+    name: "nobody sees a press in the guide bar",
+    file: "components/journey/guide.css",
+    from: "background: var(--pressed);",
+    to: "",
+    test: "a press can be seen on everything with a look of its own",
+  },
+  {
     name: "a press on a busy button counts",
     file: "components/ui/Button.tsx",
     from: "onClick={busy ? undefined : onClick}",

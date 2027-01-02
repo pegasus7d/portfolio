@@ -27,16 +27,11 @@
   /* Under a finger: another colour at once, for a phone and for less motion too, and then it gives way a little */
   .btn:not([aria-disabled="true"]):active {
     background: var(--pressed);
-    transform: scale(0.97);
+    transform: var(--press);
     transition: transform var(--time-fast) var(--ease-out-strong);
   }
   .btn-main:not([aria-disabled="true"]):active {
     background: var(--gold-pressed);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .btn:not([aria-disabled="true"]):active {
-      transform: none;
-    }
   }
 
   /* Main: the lamp is on. The one thing to do in a view */

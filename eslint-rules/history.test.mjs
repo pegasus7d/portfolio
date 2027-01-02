@@ -181,6 +181,8 @@ const CASES = [
   ["important-reason", "b4d4dee", "app/calm.css", "The last seven", "added", "today"],
   ["one-button", "7b1a2c1", "components/journey/Guide.tsx", "Three of fourteen looks", "added", "today"],
   ["one-button", "7b1a2c1", "components/play/Voyage.tsx", "One of five looks for play and pause", "added", "today"],
+  ["one-press", "5fe6c5d", "app/globals.css", "0.97 and 0.96, and no colour", "added", "today"],
+  ["one-press", "5fe6c5d", "components/journey/guide.css", "The bar moved with less motion too", "added", "today"],
   ["lit-button", "7b1a2c1", "components/ui/choices.css", "Chosen tabs shone like the main button", "added", "today"],
   ["lit-button", "7b1a2c1", "components/harbour/harbour.css", "So did two things in the harbour", "added", "today"],
   ["word-colour", "0e31319", "components/sections/contact.css", "Five whites in one part", "added", "today"],
@@ -732,6 +734,13 @@ const SMALL = [
     2,
     "import plugin from 'tailwindcss/plugin'; const a = () => import('@tailwindcss/browser');",
     "import './part.css'; const a = 'Tailwind CSS';",
+  ],
+  [
+    "one-press",
+    "components/x/part.css",
+    3,
+    ".a:active { background: var(--pressed); transform: scale(0.96); } .b:active { transform: var(--press); } .c button:active { color: red; scale: 0.9; }",
+    ".a:active { background: var(--pressed); transform: var(--press); } .b:active { cursor: grabbing; } .c { transform: scale(0.96); } .d:active { color: var(--gold-pressed); }",
   ],
   [
     "lit-button",

@@ -131,6 +131,10 @@
       background: var(--raised);
     }
   }
+  /* It stays in its place: the engine moves it with its ship */
+  .hb-names button[aria-pressed]:not(:disabled):active {
+    background: var(--pressed);
+  }
   /* The same ranking without 3D. It follows the world and not data-mode, which comes late: see OneWorld.tsx */
   body:has(.world[data-world="flat"]) .hb-stage {
     height: auto;
@@ -312,9 +316,6 @@
       background-color var(--time-fast) ease,
       transform var(--time-fast) var(--ease-out-strong);
   }
-  .sk:active {
-    transform: scale(0.97);
-  }
   .sk[aria-pressed="true"] {
     background: var(--chosen);
     box-shadow: var(--shadow-chosen);
@@ -325,5 +326,10 @@
     .sk:hover:not([aria-pressed="true"]) {
       background: var(--fill-strong);
     }
+  }
+  .sk[aria-pressed]:active {
+    background: var(--pressed);
+    transform: var(--press);
+    transition: transform var(--time-fast) var(--ease-out-strong);
   }
 }
