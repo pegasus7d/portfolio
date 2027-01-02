@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import PlaySign from "@/components/ui/PlaySign";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScroll } from "@/hooks/useScroll";
-import { CHAPTERS, scrollToSectionId } from "@/lib/journey";
+import { CHAPTERS, chapterHere, scrollToSectionId } from "@/lib/journey";
 import { gently, scrollPageTo } from "@/lib/scroll";
 import Lit from "@/components/world/Lit";
 import CourseLine from "./CourseLine";
@@ -43,7 +43,9 @@ export default function Guide() {
   useScroll(() => {
     // Whole part: the chapter. Fraction: how far on to the next one.
     const along = Math.round(whereabouts() * 500) / 500;
-    setAt(Math.floor(along));
+    // The words change a little before the boat arrives: as soon as somebody reads the title of a chapter, they are in it
+    const reads = CHAPTERS.findIndex(({ id }) => id === chapterHere()?.id);
+    setAt(Math.max(Math.floor(along), reads));
     // imperative: the boat moves on every step of a scroll. React only hears of a new chapter.
     if (line.current) putTheBoat(line.current, along);
   }, home);

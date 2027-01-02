@@ -87,8 +87,8 @@ export const MISTAKES = [
   {
     name: "the lamp burns on at sunrise",
     file: "components/lighthouse/last-light.ts",
-    from: "done = seen > MOMENT || at.bottom < MENU;",
-    to: "done = false;",
+    from: "return both > MOMENT || rests > PATIENCE || now.button.bottom < MENU;",
+    to: "return false;",
     test: "at sunrise the light of the lamp",
   },
   {
