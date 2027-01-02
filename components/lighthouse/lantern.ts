@@ -37,7 +37,7 @@ const QUIET = 6;
 /** How much of the chart the island takes (see .vy-landing in voyage.css) */
 const SHARE = { wide: 0.15, tall: 0.22 };
 
-/** Everything that moves each frame in the one world behind the home page: the camera, the boat, the leading lights, and the steered light */
+/** Everything that moves each frame in the one world behind the home page: the camera, the boat and the leading lights */
 export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMode: (mode: WorldMode) => void) {
   const phone = window.matchMedia(TOUCH).matches;
   // on purpose: written on only after a visitor has moved the light, long after React has it
@@ -266,32 +266,16 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     },
   });
 
-  let letGo: ReturnType<typeof setTimeout> | undefined;
-  const steer = (e: PointerEvent) => {
+  /** At sunrise the view leans a little towards the mouse */
+  const lean = (e: PointerEvent) => {
     const world = scene.picture();
-    if (!world || !scene.visible() || wantsCalm() || orders.reading || place < 3.9) return;
-    if (e.type === "pointermove" && e.pointerType !== "mouse") return;
-    if (e.pointerType === "mouse") {
-      world.pointer.x = e.clientX / window.innerWidth - 0.5;
-      world.pointer.y = 0.5 - e.clientY / window.innerHeight;
-    }
-    // The light follows a mouse, or goes to a tap, then returns to its own rhythm
-    const box = host.getBoundingClientRect();
-    const x = ((e.clientX - box.left) / box.width) * 2 - 1,
-      y = 1 - ((e.clientY - box.top) / box.height) * 2;
-    if (Math.abs(x) > 1 || Math.abs(y) > 1) return;
-    world.steer = { x, y };
-    clearTimeout(letGo);
-    letGo = setTimeout(() => {
-      world.steer = null;
-    }, 2600);
+    if (!world || !scene.visible() || wantsCalm() || orders.reading || place < 3.9 || e.pointerType !== "mouse") return;
+    world.pointer.x = e.clientX / window.innerWidth - 0.5;
+    world.pointer.y = 0.5 - e.clientY / window.innerHeight;
   };
-  window.addEventListener("pointermove", steer, { passive: true });
-  window.addEventListener("pointerdown", steer, { passive: true });
+  window.addEventListener("pointermove", lean, { passive: true });
   return () => {
-    window.removeEventListener("pointermove", steer);
-    window.removeEventListener("pointerdown", steer);
-    clearTimeout(letGo);
+    window.removeEventListener("pointermove", lean);
     helm?.stop();
     lastLight?.stop();
     gone = true;

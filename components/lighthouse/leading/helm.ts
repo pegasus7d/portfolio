@@ -122,8 +122,7 @@ export function takeTheHelm(stage: HTMLElement) {
    * Puts the first result beside the tower: between the name and the tower on a wide screen, under the buttons on a phone. There it
    * stays, or on an upright screen it rises into the sky once the name has left, so nobody reads the same result twice. Says if it has room.
    */
-  const lay = ({ helm, first: sight }: Ship["pilot"], width: number, height: number) => {
-    if (!first) return false;
+  const lay = (first: HTMLElement, { helm, first: sight }: Ship["pilot"], width: number, height: number) => {
     const phone = helm.tower > 0,
       upright = width < height,
       letters = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16,
@@ -177,7 +176,7 @@ export function takeTheHelm(stage: HTMLElement) {
       if (laid !== state && !helm.asks) {
         // The picture gets its new size a moment after the page
         if (asked === state && ship.pilot.first.wide === width) {
-          helm.fits = lay(ship.pilot, width, height);
+          helm.fits = first !== undefined && lay(first, ship.pilot, width, height);
           read(ship.pilot, width, height);
           laid = state;
         }

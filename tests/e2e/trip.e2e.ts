@@ -255,6 +255,25 @@ test("the boat rests exactly on a light while the page rests at the beginning of
   }
 });
 
+test("the line leaves alone what is not meant for it: a mouse that only lets go there, and keys of the browser", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const far = await placeOn(page, 4);
+  // Pressed on the sea above, and let go over the line: as when somebody marks some words
+  await page.mouse.move(far.x, far.y - 200);
+  await page.mouse.down();
+  await page.mouse.move(far.x, far.y, { steps: 4 });
+  await page.mouse.up();
+  await course(page).focus();
+  // With Shift an arrow marks words, and with Alt it goes back
+  await page.keyboard.press("Shift+ArrowRight");
+  // The same key alone goes one chapter further, and only one: nothing before it has moved the page
+  await page.keyboard.press("ArrowRight");
+  await landsOn(page, "about");
+  expect(await boatAt(page)).toBe(1);
+});
+
 test("each of three quick presses of an arrow key counts", async ({ page }) => {
   await page.goto("/");
   await course(page).focus();

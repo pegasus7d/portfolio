@@ -91,8 +91,6 @@ export interface World {
   /** Where the island has to lie at the end of the climb: its middle and width, as shares of the frame's width and height */
   landing: { x: number; y: number; wide: number } | null;
   pointer: { x: number; y: number };
-  /** Point the light at a spot in the frame (-1 to 1 each way), or null to let it turn by itself */
-  steer: { x: number; y: number } | null;
   /** Keeps the two leading lights in the picture, and turns the viewer as the visitor wants */
   pilot: Pilot;
   /** The line of the sea chart in metres from the island, for the sparks that lie down along it */
@@ -200,8 +198,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     wanted = new Vector3(),
     beam = new Vector3(0, 0, 1);
   let turn = 0.9,
-    before = -1,
-    hold = 0;
+    before = -1;
 
   const end = new Vector3();
   const flight = openingFlight(camera),
@@ -469,7 +466,6 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     },
     landing: null,
     pointer: { x: 0, y: 0 },
-    steer: null,
     resize(w, h, ratio) {
       width = w;
       height = h;
@@ -538,12 +534,10 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
 
       if (world.reading > 0) besideThePaper(world.reading);
 
-      // The beam turns by itself until someone takes hold of it, and carries on from where they let go
+      // The beam turns by itself
       if (before < 0) turn += (seconds / TURN) * Math.PI * 2;
       before = seconds;
-      const ease = nearer(0, 1, 5, step);
-      hold = nearer(hold, world.steer ? 1 : 0, 5, step);
-      turn += (step / TURN) * Math.PI * 2 * (1 - hold) * (1 - world.reading);
+      turn += (step / TURN) * Math.PI * 2 * (1 - world.reading);
       // At a result the lamp comes to rest beside the words, and only sways a little
       const stop = Math.round(at),
         words = !away && Math.abs(at - stop) < 0.3 ? WORDS[stop] : undefined;
@@ -578,15 +572,11 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
           short = far - Math.PI * Math.round(far / Math.PI),
           a = turn + short * smooth(0, 1, world.reading);
         beam.set(Math.sin(a), -0.022, Math.cos(a)).normalize();
-      } else if (world.steer) {
-        pointAt(world.steer.x, world.steer.y, wanted).sub(u.uLamp.value).normalize();
-        beam.lerp(wanted, ease).normalize();
-        turn = Math.atan2(beam.x, beam.z);
-      } else beam.lerp(free, before < 0 || (hold < 0.02 && !lead) ? 1 : lead ? ease * 0.4 : ease).normalize();
+      } else beam.lerp(free, lead ? nearer(0, 1, 5, step) * 0.4 : 1).normalize();
       u.uTime.value = seconds;
       u.uBeamA.value.copy(beam);
       u.uBeamB.value.copy(beam).negate();
-      if (hold < 0.02) u.uBeamB.value.y = beam.y;
+      u.uBeamB.value.y = beam.y;
       for (const { beam, way } of beams) aim(beam, way);
 
       // Not before the last words of the storm have left: they need the night behind them

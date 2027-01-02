@@ -92,6 +92,20 @@ export const MISTAKES = [
     test: "at sunrise the light of the lamp",
   },
   {
+    name: "a mouse that only lets go on the course line moves the page",
+    file: "components/journey/rudder.ts",
+    from: "if (from === undefined) return;\n    const at",
+    to: "const at",
+    test: "the line leaves alone what is not meant for it",
+  },
+  {
+    name: "the course line takes the keys of the browser",
+    file: "components/journey/rudder.ts",
+    from: "if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;",
+    to: "",
+    test: "the line leaves alone what is not meant for it",
+  },
+  {
     name: "ships may pass through each other",
     file: "components/harbour/traffic.ts",
     from: "const CLEAR = 12.2;",
