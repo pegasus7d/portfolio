@@ -203,6 +203,7 @@
     - img
     - text: GitHub github.com/pegasus7d
 - complementary "Your guide through this page":
+  - slider "Your place on this page"
   - button "Next Where have I worked?"
 - contentinfo:
   - link "Debayan.dev":

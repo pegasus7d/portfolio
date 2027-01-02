@@ -88,28 +88,61 @@ test("on the first screen the lights stand apart, and the hand brings them toget
   }
 });
 
-test("a hand that only rushes past finds nothing, and the viewer is never turned far", () => {
+/** A mouse that goes once across the whole window in this many seconds, at 60 pictures a second */
+function sweep(screen: (typeof SCREENS)[number], at: number, seconds: number, toLeft: boolean) {
+  const ship = sail(screen),
+    flight = openingFlight(ship.camera),
+    steps = Math.round(seconds * 60);
+  flight.resize(screen.w, screen.h);
+  ship.look(at);
+  // A quick hand is gone again before the light has followed it, so it gets another half a second
+  for (let i = 0; i <= steps + 30; i++) {
+    const way = Math.min(1, i / steps);
+    ship.helm.hand = (toLeft ? 1 - way : way) * screen.w;
+    flight.pose(at, null);
+    ship.camera.lookAt(flight.target);
+    ship.steer(ship.camera, flight.target, at, 1 / 60, 0);
+    if (ship.sight.found.some(Boolean)) return ship.sight;
+  }
+  return undefined;
+}
+test("whoever moves the mouse once across the window finds the line, slowly or quickly", () => {
+  for (const screen of SCREENS)
+    for (const seconds of [0.5, 1, 1.75, 2.5, 3.5])
+      for (const toLeft of [true, false])
+        expect(
+          sweep(screen, 0, seconds, toLeft)?.found[0],
+          `Across ${screen.name} in ${seconds} s, to the ${toLeft ? "left" : "right"}`,
+        ).toBe(true);
+});
+
+test("no result is found while one of its two lights is outside of the free part of the picture", () => {
+  const found = new Set<number>();
+  for (const screen of SCREENS)
+    for (let at = 1.4; at < 3; at += 0.05) {
+      const sight = sweep(screen, at, 0.5, false);
+      // on purpose: between two results there is nothing to find. What has to be found is counted below
+      if (!sight) continue;
+      found.add(sight.found.indexOf(true));
+      for (const { x, y } of [sight.lamp, sight.near]) {
+        const where = `At ${at.toFixed(2)} on ${screen.name}`;
+        expect(x, where).toBeGreaterThan(0);
+        expect(x, where).toBeLessThan(screen.w);
+        expect(y, where).toBeGreaterThan(screen.stop[0] - 2);
+        expect(y, where).toBeLessThan(screen.stop[1] + 2);
+      }
+    }
+  expect([...found].toSorted(), "Both can still be found by hand").toEqual([1, 2]);
+});
+
+test("the viewer is never turned far", () => {
   const ship = sail(SCREENS[0]),
     from = Math.atan2(-34, 98);
-  ship.look(0, 1e5);
   const turned = () => Math.abs(Math.atan2(ship.camera.position.x, ship.camera.position.z) - from) * (180 / Math.PI);
-  expect(turned(), "So much turning could make somebody dizzy").toBeLessThan(14.5);
-  ship.look(0, -1e5);
-  expect(turned()).toBeLessThan(14.5);
-
-  const quick = sail(SCREENS[0]),
-    flight = openingFlight(quick.camera);
-  flight.resize(1440, 900);
-  quick.look(0);
-  quick.helm.hand = quick.sight.lamp.x;
-  quick.helm.held = true;
-  for (let i = 0; i < 4; i++) {
-    flight.pose(0, null);
-    quick.camera.lookAt(flight.target);
-    quick.steer(quick.camera, flight.target, 0, 0.03, 0);
+  for (const hand of [1e5, -1e5]) {
+    ship.look(0, hand);
+    expect(turned(), "So much turning could make somebody dizzy").toBeLessThan(14.5);
   }
-  expect(quick.sight.met, "The hand never came over the line, so this says nothing").toBe(true);
-  expect(quick.sight.found[0]).toBe(false);
 });
 
 test("without room there is nothing to steer, and the result comes with the scroll", () => {
@@ -126,7 +159,8 @@ test("without room there is nothing to steer, and the result comes with the scro
 
 test("the second and the third result can be found earlier by hand, and a pair forgets the hand of the one before", () => {
   const ship = sail(SCREENS[0]);
-  ship.look(0, 300);
+  // On its own side of the tower, so the first pair does not meet
+  ship.look(0, 1200);
   ship.look(1.62);
   expect(ship.helm.hand).toBeUndefined();
   expect(Math.abs(ship.sight.apart), "It is in line before the visitor has come there").toBeGreaterThan(CLOSE);
@@ -157,7 +191,7 @@ test("somebody who has not moved yet sees the light move by itself, but never al
 test("one pair leaves before the next comes, and a hand can only find what has not been brought by the scroll", () => {
   expect([0, 0.4, 1, 1.4, 1.6, 2, 2.6, 3, 4].map(pairAt)).toEqual([0, 0, 0, 0, 1, 1, 2, 2, 2]);
   for (const at of [1.5, 2.5]) expect(shownAt(at), `Two pairs at ${at}`).toBe(0);
-  expect([1, 2, 3].map(shownAt)).toEqual([1, 1, 1]);
+  expect([1, 2, 3].map((at) => shownAt(at))).toEqual([1, 1, 1]);
   expect([1, 2, 3].map(ledAt)).toEqual([1, 1, 1]);
   expect([0, 0.4, 0.9, 1.1, 1.7, 2, 2.7, 3.2].map(openAt)).toEqual([
     true,
@@ -187,7 +221,7 @@ test("the beams of the first screen pass over the words, and the two lights take
 const build = () => {
   const lights = buildLeadingLights(shared() as Shared, new Texture(), new Float32Array(360).fill(40), LAMP_Y);
   lights.chart = Array.from({ length: CHART_POINTS }, (_, i) => [i * 10, 0]);
-  const scene = { met: true, seconds: 1, step: 0, calm: false, upright: false, high: 900 };
+  const scene = { met: true, room: true, seconds: 1, step: 0, calm: false, upright: false, high: 900 };
   return {
     lights,
     at(at: number, met = true) {
@@ -213,6 +247,16 @@ test("each pair brings its own light: a lane, a lamp for each integration, a spa
   expect(at(3.7).drawn.length, "The pair itself is gone").toBe(1);
 });
 
+test("where two lights have no room on the first screen, nothing of them is drawn there", () => {
+  const { lights } = build(),
+    seen = (at: number) => {
+      lights.move(at, { met: false, room: false, seconds: 1, step: 0, calm: false, upright: true, high: 900 });
+      return lights.group.children.some((part) => part.visible);
+    };
+  expect(seen(0), "The cord ends behind the button of the highlights").toBe(false);
+  expect(seen(1), "They come with the result").toBe(true);
+});
+
 test("the leading lights stay inside their budget, and bring no real light", () => {
   const { at, lights } = build();
   for (const place of [0, 1, 2, 3]) {
@@ -230,11 +274,13 @@ test("the leading lights stay inside their budget, and bring no real light", () 
 test("the lamp of the tower gives way while the near light shines, and both burn steadily in line", () => {
   const { lights } = build(),
     lamp = (seconds: number, met: boolean, calm = false) =>
-      lights.move(0, { met, seconds, step: 0, calm, upright: false, high: 900 });
+      lights.move(0, { met, room: true, seconds, step: 0, calm, upright: false, high: 900 });
   const turns = Array.from({ length: 34 }, (_, i) => lamp(i / 10, false));
   expect(Math.min(...turns)).toBeLessThan(0.5);
   expect(Math.max(...turns)).toBeGreaterThan(0.95);
   expect(lamp(0.5, true)).toBeCloseTo(lamp(2.4, true), 3);
   expect(lamp(0.5, false, true)).toBe(lamp(2.4, false, true));
-  expect(lights.move(4, { met: false, seconds: 0, step: 0, calm: false, upright: false, high: 900 })).toBe(1);
+  expect(lights.move(4, { met: false, room: true, seconds: 0, step: 0, calm: false, upright: false, high: 900 })).toBe(
+    1,
+  );
 });

@@ -210,10 +210,18 @@ export function buildLeadingLights(u: Shared, glow: Texture, shore: Float32Array
     /** Every frame, once the viewer stands. It answers how bright the lamp of the tower is: the two take turns. */
     move(
       at: number,
-      scene: { met: boolean; seconds: number; step: number; calm: boolean; upright: boolean; high: number },
+      scene: {
+        met: boolean;
+        room: boolean;
+        seconds: number;
+        step: number;
+        calm: boolean;
+        upright: boolean;
+        high: number;
+      },
     ) {
       const which = pairAt(at),
-        shown = shownAt(at);
+        shown = shownAt(at, scene.room);
       pair.rotation.y = degToRad(itemAt(COURSES, which));
       pair.visible = shown > 0.01;
       high.value = scene.high;

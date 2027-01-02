@@ -244,3 +244,50 @@ test.describe("the boat under a finger", () => {
       .toBeGreaterThan(100);
   });
 });
+
+test("the boat rests exactly on a light while the page rests at the beginning of a chapter", async ({ page }) => {
+  await page.goto("/");
+  expect(await boatAt(page)).toBe(0);
+  for (const [i, { id }] of [...CHAPTERS.entries()].slice(1)) {
+    await page.getByRole("button", { name: /^Next/ }).click();
+    await landsOn(page, id);
+    expect(await boatAt(page), `The page rests at "${id}", and the boat is somewhere else`).toBe(i);
+  }
+});
+
+for (const [width, height] of [
+  [390, 844],
+  [320, 640],
+  [768, 1024],
+  [1440, 900],
+] as const)
+  test(`the whole height of the highlights button opens its list at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const button = page.getByRole("button", { name: "Work highlights" }),
+      box = await button.boundingBox();
+    if (!box) throw new Error("The button has no place on the screen");
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height - 2);
+    await expect(
+      page.getByRole("region", { name: "Work highlights" }),
+      "Something invisible lies over its lower edge. See .gu-line::before in guide.css.",
+    ).toBeVisible();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+  [844, 390],
+] as const)
+  test(`somebody with a keyboard sees the boat they steer at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await course(page).focus();
+    await page.keyboard.press("ArrowRight");
+    await landsOn(page, "about");
+    // by class: the boat is a drawing, and it carries the mark of the keyboard
+    const boat = page.locator(".gu-boat svg");
+    await expect(boat).toBeInViewport({ ratio: 0.9 });
+    await expect(boat).toHaveCSS("outline-style", "solid");
+  });

@@ -498,6 +498,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
         ? 1
         : lights.move(at, {
             met: pilot.sight.met,
+            room: pilot.sight.room,
             seconds,
             step,
             calm: pilot.helm.calm,

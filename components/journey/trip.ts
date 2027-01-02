@@ -10,31 +10,31 @@ import { RESULTS, middleOf, pacing } from "@/components/lighthouse/results";
 const ON_TRIP = "data-trip-on";
 export const onTrip = () => document.documentElement.hasAttribute(ON_TRIP);
 
-/** The part of the screen that decides which chapter you are in */
-const LINE = 0.45;
-const top = (id: JourneyStepId) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity;
+/** A page that has arrived can be this far off, in pixels */
+const NEAR = 6;
+/** Where the page stands at the beginning of each chapter. The boat is at a light exactly when the page is there. */
+const rests = () => CHAPTERS.map(({ id }) => restOf(id) ?? Infinity);
 
 /** Where along the chapters the reader is: 2.5 is half way from the third to the fourth */
 export function whereabouts() {
-  const line = window.innerHeight * LINE,
-    tops = CHAPTERS.map((c) => top(c.id)),
-    last = tops.length - 1;
-  if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) return last;
+  const all = rests(),
+    last = all.length - 1,
+    y = window.scrollY;
+  if (y + window.innerHeight >= document.documentElement.scrollHeight - 4) return last;
   const i = Math.max(
     0,
-    tops.findLastIndex((t) => t <= line),
+    all.findLastIndex((rest) => rest <= y + NEAR),
   );
-  const here = tops[i] ?? 0,
-    span = (tops[i + 1] ?? here) - here;
-  return i + (Number.isFinite(span) && span > 0 ? Math.min(0.999, Math.max(0, (line - here) / span)) : 0);
+  const here = all[i] ?? 0,
+    way = (all[i + 1] ?? here) - here;
+  return i + (Number.isFinite(way) && way > 0 && y - here > NEAR ? Math.min(0.999, (y - here) / way) : 0);
 }
-
-/** The other way round: how far the page has to be scrolled for the boat to be there. 2.5 is half way from the third chapter to the fourth. */
+/** The other way round: how far the page has to be scrolled for the boat to be there */
 export function scrollFor(at: number) {
-  const i = Math.min(CHAPTERS.length - 2, Math.max(0, Math.floor(at))),
-    here = window.scrollY + top(itemAt(CHAPTERS, i).id),
-    next = window.scrollY + top(itemAt(CHAPTERS, i + 1).id);
-  return here + (next - here) * (at - i) - window.innerHeight * LINE;
+  const all = rests(),
+    i = Math.min(all.length - 2, Math.max(0, Math.floor(at))),
+    here = all[i] ?? 0;
+  return here + ((all[i + 1] ?? here) - here) * (at - i);
 }
 
 /**

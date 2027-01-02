@@ -1,7 +1,7 @@
 import { orders } from "@/components/world/orders";
 import { wantsCalm } from "@/lib/motion";
 import { share } from "@/lib/smooth";
-import { COURSES, openAt, pairAt } from "./marks";
+import { COURSES, openAt } from "./marks";
 import type { Helm, Sight } from "./pilot";
 
 /** What the page needs from the world: where the lights are, and where to say what it knows */
@@ -74,8 +74,6 @@ export function takeTheHelm(stage: HTMLElement) {
       // Two presses bring them together, from either side
       size = Math.max(40, Math.abs(sight.rest) * 0.55),
       next = far + way * size;
-    // Pressed twice in a hurry: the first press has brought them in line, and the second may not take that away again
-    if (helm.hand !== undefined && Math.abs(far) < 2 && !sight.found[pairAt(at)]) return;
     // A press that comes close, or would jump over the line, stops on it
     helm.hand = x + (Math.abs(next) < size * 0.6 || (far && Math.sign(next) !== Math.sign(far)) ? 0 : next);
   };

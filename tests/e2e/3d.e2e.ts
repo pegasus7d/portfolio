@@ -1,7 +1,19 @@
 import type { Locator, Page } from "@playwright/test";
 import { steady } from "@/scripts/scroll/look.mjs";
 import { lowest } from "./contrast";
-import { bringUp, expect, finger, jumpTo, landsOn, loseTheCode, needsChip, resizeTo, scrollToY, test } from "./site";
+import {
+  backToTop,
+  bringUp,
+  expect,
+  finger,
+  jumpTo,
+  landsOn,
+  loseTheCode,
+  needsChip,
+  resizeTo,
+  scrollToY,
+  test,
+} from "./site";
 import { BOXES, chest, glassOf, harbourIs, lightOn, loseTheChip, partIsStill, worldIs } from "./world";
 
 /** The same promises as in the flat picture, on a real graphics chip. Machines without one, like GitHub's, skip these. */
@@ -524,6 +536,20 @@ test("the mouse brings the two lights in line, the result appears, and it stays"
   expect(box && job && box.x > job.x + 300, "The result lies on the first words").toBe(true);
 });
 
+for (const seconds of [0.5, 1, 1.75, 2.5, 3.5])
+  test(`a mouse that crosses the window in ${seconds} s finds the first result`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await worldIs(page, "drawn");
+    await lightsAreReady(page);
+    const began = Date.now();
+    for (let way = 0; way < 1;) {
+      way = Math.min(1, (Date.now() - began) / (seconds * 1000));
+      await page.mouse.move(20 + way * 1400, 300);
+    }
+    await expect(firstResult(page)).toBeVisible();
+  });
+
 test("the arrow keys find the result with few presses, and the page does not move", async ({ page }) => {
   await page.goto("/");
   await worldIs(page, "drawn");
@@ -553,6 +579,13 @@ test.describe("on a phone", () => {
     await expect(firstResult(page)).toBeVisible();
     await hand.up();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    // On its way up the result grows, and stays whole on the screen all the time
+    const way = await page.evaluate(() => (document.getElementById("intro")?.offsetHeight ?? 0) - window.innerHeight);
+    for (const share of [0.07, 0.08, 0.09, 0.1, 0.12]) {
+      await scrollToY(page, way * share);
+      await expect(firstResult(page)).toBeInViewport({ ratio: 1 });
+    }
+    await backToTop(page);
     await hand.drag(195, 560, 0, -300);
     await expect.poll(() => page.evaluate(() => window.scrollY), "The finger no longer scrolls").toBeGreaterThan(100);
   });

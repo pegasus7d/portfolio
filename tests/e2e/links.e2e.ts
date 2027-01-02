@@ -278,8 +278,8 @@ test("the line above the menu and the boat show how far the reader is", async ({
   await expect
     .poll(async () => {
       const now = await howFar(page);
-      // Skills is the fourth of six chapters, so the boat is between the fourth and the fifth of six places
-      return now && Math.abs(now.line - now.page) < 0.01 && now.boat >= 0.6 && now.boat < 0.8;
+      // Skills is the fourth of six chapters, so the boat stands on the fourth of six lights
+      return now && Math.abs(now.line - now.page) < 0.01 && Math.abs(now.boat - 0.6) < 0.01;
     }, "The line or the boat does not follow the reader. See useHomeJourney() in Navbar.tsx and useScroll() in Guide.tsx.")
     .toBe(true);
   await jumpTo(page, "footer");

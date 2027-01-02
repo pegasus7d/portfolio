@@ -10,10 +10,10 @@ const COURSE = Array.from({ length: LEGS * 12 + 1 }, (_, i) => {
   return `${i ? "L" : "M"}${Math.round(at * 1000) / 10} ${(courseAt(at).low + SWING + 1).toFixed(2)}`;
 }).join("");
 /** Where the boat is when the opening shows a result: its three pairs of leading lights are three small marks on the first leg */
-const PAIRS = [0.35, 0.59, 0.82];
+const PAIRS = [0.24, 0.48, 0.72];
 
 const Way = ({ sailed }: { sailed?: boolean }) => (
-  <span className="gu-way" data-sailed={sailed || undefined}>
+  <span className="gu-way" data-sailed={sailed || undefined} aria-hidden="true">
     <svg viewBox={`0 0 ${LEGS * 100} ${SWING * 2 + 2}`} preserveAspectRatio="none">
       <path d={COURSE} />
     </svg>
@@ -52,7 +52,7 @@ export default function CourseLine({ ref, at }: CourseLineProps) {
           style={{ "--i": i, "--low": `${courseAt(i).low}px` }}
         />
       ))}
-      <span className="gu-boat">
+      <span className="gu-boat" aria-hidden="true">
         <svg width="32" height="24" viewBox="0 0 32 24">
           {/* by hand: the paint of a small boat */}
           <path d="M4 14h24l-4 7H8z" fill="#c9503f" />

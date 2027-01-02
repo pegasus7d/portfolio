@@ -22,11 +22,12 @@ export const pairAt = (at: number) => Math.min(COURSES.length - 1, Math.max(0, M
 
 /**
  * How much of a pair is there, from 0 to 1. The first one is there from the start. Each one leaves with its result.
- * In one piece: nothing of it depends on how long somebody has been there.
+ * In one piece: nothing of it depends on how long somebody has been there. Where the first screen has no room for two lights,
+ * it stays as it is, and they come with the result.
  */
-export function shownAt(at: number) {
+export function shownAt(at: number, room = true) {
   const stop = pairAt(at) + 1,
-    comes = stop === 1 ? 1 : smooth(stop - 0.48, stop - 0.3, at);
+    comes = stop === 1 ? (room ? 1 : smooth(0.35, 0.8, at)) : smooth(stop - 0.5, stop - 0.36, at);
   return comes * (1 - smooth(stop + 0.24, stop + 0.46, at));
 }
 

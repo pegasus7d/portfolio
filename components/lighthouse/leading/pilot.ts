@@ -12,8 +12,8 @@ const MOST = 14;
 const ROUND = -5;
 /** In line, in pixels */
 export const CLOSE = 14;
-/** How long they have to stand in line. A hand on its way to the menu only rushes past. */
-const MOMENT = 0.12;
+/** This near to the far light, as a share of the window, the near one is drawn towards it. So it also feels right, not only look right. */
+const PULL = 0.035;
 /** Below this size the two lights could hardly be told apart, so then nobody is asked to bring them together */
 const SMALLEST = 0.5;
 
@@ -87,8 +87,7 @@ export function takeThePilot(lampHigh: number, roof: Vector3[]) {
     from = new Vector3(),
     flame = new Vector3(),
     foot = new Vector3();
-  let inLine = 0,
-    pair = -1;
+  let pair = -1;
 
   return {
     helm,
@@ -97,9 +96,11 @@ export function takeThePilot(lampHigh: number, roof: Vector3[]) {
     steer(camera: PerspectiveCamera, target: Vector3, at: number, step: number, seconds: number) {
       const view = camera.view,
         which = pairAt(at),
-        shown = shownAt(at);
+        // How much the viewer may be turned, and how much the camera looks for room. They differ where only one light is there
+        turns = shownAt(at),
+        shown = shownAt(at, sight.room);
       sight.met = false;
-      if (!view || !shown || !helm.start[1]) return;
+      if (!view || !turns || !helm.start[1]) return;
       const { fullWidth: w, fullHeight: h, offsetX: across, offsetY: down } = view,
         { fov } = camera,
         course = degToRad(itemAt(COURSES, which));
@@ -117,8 +118,6 @@ export function takeThePilot(lampHigh: number, roof: Vector3[]) {
         beside = helm.stops[which] ?? helm.start,
         ceiling = lerp(helm.start[0], beside[0], there),
         floor = lerp(helm.start[1], beside[1], there);
-      // Where there is no room for two lights, the first screen stays as it is, and the lights come with the result
-      const much = shown * (which || sight.room ? 1 : smooth(0.35, 0.8, at));
       const seen = (v: Vector3): Spot => {
         point.copy(v).project(camera);
         return { x: (point.x * 0.5 + 0.5) * w, y: (0.5 - point.y * 0.5) * h };
@@ -132,7 +131,7 @@ export function takeThePilot(lampHigh: number, roof: Vector3[]) {
       const stand = (degrees: number) => {
         camera.position
           .copy(from)
-          .applyAxisAngle(UP, degToRad(degrees + (upright && !which ? ROUND * (1 - there) : 0)) * shown);
+          .applyAxisAngle(UP, degToRad(degrees + (upright && !which ? ROUND * (1 - there) : 0)) * turns);
         camera.lookAt(target);
         camera.fov = fov;
         frame(across, down);
@@ -140,7 +139,7 @@ export function takeThePilot(lampHigh: number, roof: Vector3[]) {
           low = seen(foot).y;
         // A phone has room below the tower on the first screen, so there it may also be a little larger
         size = Math.min(upright ? lerp(1.28, 1, there) : 1, Math.max(10, floor - ceiling) / (low - high));
-        const k = lerp(1, size, much);
+        const k = lerp(1, size, shown);
         camera.fov = radToDeg(2 * Math.atan(Math.tan(degToRad(fov) / 2) / k));
         frame(across, down);
         high = seen(top).y;
@@ -149,7 +148,7 @@ export function takeThePilot(lampHigh: number, roof: Vector3[]) {
         const rise = upright ? (ceiling - high) * (1 - there) : 0,
           lift = high < ceiling ? ceiling - high : low > floor ? floor - low : rise,
           aside = helm.tower ? (helm.tower * w - seen(lamp).x) * (1 - there) : 0;
-        frame(across - aside * much, down - lift * much);
+        frame(across - aside * shown, down - lift * shown);
         return seen(flame).x - seen(lamp).x;
       };
       const one = stand(-MOST),
@@ -164,13 +163,22 @@ export function takeThePilot(lampHigh: number, roof: Vector3[]) {
         { hand } = helm;
       let goal = sight.rest;
       if (sight.found[which]) goal = hand === undefined ? 0 : clamp((hand - middle) * 0.05, -9, 9);
-      else if (hand !== undefined && (which || sight.room)) goal = hand - middle;
+      else if (hand !== undefined && (which || sight.room)) {
+        goal = hand - middle;
+        goal *= smooth(0.2, 1, Math.abs(goal) / (w * PULL));
+      }
       // Nobody has moved yet: the light itself shows that it can, and never goes all the way
       else if (!which && sight.room && !helm.calm)
         goal *= 1 - 0.42 * (0.5 - 0.5 * Math.cos(Math.max(0, seconds - 5) * 0.9));
       goal = clamp(lerp(goal, 0, ledAt(at)), Math.min(least, 0), Math.max(most, 0));
       // With no hand on it, it is where it belongs at once, so the same place on the page always gives the same picture
-      sight.apart = step && (hand !== undefined || !which) ? nearer(sight.apart, goal, helm.held ? 30 : 8, step) : goal;
+      const before = sight.apart;
+      sight.apart =
+        step && (hand !== undefined || !which) ? nearer(sight.apart, goal, helm.held ? 30 : 14, step) : goal;
+
+      // A quick hand takes the light over the line in one step. There the two catch each other, or nobody would ever find it
+      const steers = hand !== undefined && openAt(at) && (which > 0 || sight.room);
+      if (steers && !sight.found[which] && before * sight.apart < 0) sight.apart = 0;
 
       // The turn that puts the near light there
       let a = -MOST,
@@ -190,8 +198,11 @@ export function takeThePilot(lampHigh: number, roof: Vector3[]) {
         top: Math.min(...corners.map(({ y }) => y)),
       };
       sight.met = Math.abs(now) < CLOSE && (sight.room || at > 0.5);
-      inLine = sight.met && hand !== undefined && openAt(at) ? inLine + step : 0;
-      if (inLine > MOMENT) sight.found[which] = true;
+      // Nobody finds what they cannot see: both have to be in the free part of the picture
+      const free = [sight.lamp, sight.near].every(
+        ({ x, y }) => x > 16 && x < w - 16 && y > ceiling - 1 && y < floor + 1,
+      );
+      if (steers && sight.met && free) sight.found[which] = true;
     },
   };
 }

@@ -258,6 +258,12 @@
       inset: var(--spacing-24) 0 auto;
     }
   }
+  /* In the flat picture the lighthouse always stands on the right, so there all words stay on the left */
+  @media (orientation: landscape) {
+    body:has(.world[data-world="flat"]) .hero-stop[data-right] .on-shore {
+      margin-left: 0;
+    }
+  }
   /* A finger moves the near light sideways. Up and down stays the scroll. */
   #intro {
     touch-action: pan-y;
@@ -266,9 +272,13 @@
    grows into the sky once the name has left: --glide goes from 0 to 1 on the way. */
   #intro [data-lay] {
     --way: var(--glide, 0);
-    --x: calc(var(--lay-x) + (var(--end-x) - var(--lay-x)) * var(--way) * var(--way) * var(--way));
-    --y: calc(var(--lay-y) + (var(--end-y, var(--spacing-24)) - var(--lay-y)) * var(--way));
     --size: calc(1 / var(--lay-grow) + (1 - 1 / var(--lay-grow)) * var(--way));
+    /* They grow faster than they come to the left, so the edge of the screen holds them back */
+    --x: min(
+      calc(var(--lay-x) + (var(--end-x) - var(--lay-x)) * var(--way) * var(--way) * var(--way)),
+      calc(100vw - var(--spacing-3) - var(--lay-wide) * var(--lay-grow) * var(--size))
+    );
+    --y: calc(var(--lay-y) + (var(--end-y, var(--spacing-24)) - var(--lay-y)) * var(--way));
     inset: 0 auto auto 0;
     width: calc(var(--lay-wide) * var(--lay-grow));
     padding: 0;
@@ -281,7 +291,12 @@
     max-width: none;
     margin: 0;
     text-wrap: balance;
-    background: none;
+    /* On its way up the result passes the beam. A dark cloud goes with it, and is gone at both ends. */
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--bg) calc(var(--way) * (1 - var(--way)) * 320%), transparent) 50%,
+      transparent
+    );
     text-shadow: 0 1px 16px var(--bg);
   }
   /* by hand: the sizes beside the tower. They grow with the words, so the lines break at the same places all the way */

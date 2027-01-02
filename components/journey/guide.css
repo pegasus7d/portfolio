@@ -50,11 +50,11 @@
   .gu .gu-line:focus-visible {
     outline: none;
   }
-  /* by hand: what a finger can press: from above the boat down to the buttons of the bar, and past both ends */
+  /* by hand: what a finger can press. It ends where the buttons begin, 8px above the line and 16px below it */
   .gu-line::before {
     content: "";
     position: absolute;
-    inset: -24px -20px -14px;
+    inset: -7px -20px -16px;
   }
   .gu-way {
     position: absolute;
@@ -97,6 +97,11 @@
     background: var(--text-soft);
     transform: translateY(var(--low));
   }
+  @media (prefers-reduced-motion: reduce) {
+    .gu-pair {
+      display: none;
+    }
+  }
   .gu-way[data-sailed] .gu-pair {
     background: var(--gold-bright);
   }
@@ -130,6 +135,8 @@
   .gu-boat svg {
     display: block;
     margin-left: -16px;
+    /* The boat itself can always be taken, also above the area of the line */
+    pointer-events: auto;
     rotate: var(--lean, 0deg);
     filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gold) 60%, transparent));
     animation: gu-bob 2.6s ease-in-out infinite;
@@ -306,8 +313,21 @@
       top: auto;
       bottom: 1px;
     }
+    /* by hand: small, and in front of the buttons, whose lower edge it just reaches. Only the line can be pressed here */
+    .gu-line {
+      z-index: var(--layer-front);
+    }
+    .gu-line::before {
+      top: -6px;
+    }
     .gu-boat {
-      display: none;
+      top: -13px;
+    }
+    .gu-boat svg {
+      width: 20px;
+      height: 15px;
+      margin-left: -10px;
+      pointer-events: none;
     }
     .gu-stop {
       width: 8px;
