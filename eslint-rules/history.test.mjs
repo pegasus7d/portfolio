@@ -181,6 +181,8 @@ const CASES = [
   ["important-reason", "b4d4dee", "app/calm.css", "The last seven", "added", "today"],
   ["one-button", "7b1a2c1", "components/journey/Guide.tsx", "Three of fourteen looks", "added", "today"],
   ["one-button", "7b1a2c1", "components/play/Voyage.tsx", "One of five looks for play and pause", "added", "today"],
+  ["named-layer", "4574af0", "components/sections/contact.css", "10 and 1 for the same thing", "added", "today"],
+  ["named-layer", "4574af0", "components/resume/resume.css", "1 and 2, without a word why", "added", "today"],
   ["one-press", "5fe6c5d", "app/globals.css", "0.97 and 0.96, and no colour", "added", "today"],
   ["one-press", "5fe6c5d", "components/journey/guide.css", "The bar moved with less motion too", "added", "today"],
   ["lit-button", "7b1a2c1", "components/ui/choices.css", "Chosen tabs shone like the main button", "added", "today"],
@@ -734,6 +736,13 @@ const SMALL = [
     2,
     "import plugin from 'tailwindcss/plugin'; const a = () => import('@tailwindcss/browser');",
     "import './part.css'; const a = 'Tailwind CSS';",
+  ],
+  [
+    "named-layer",
+    "components/x/part.css",
+    2,
+    ".a { z-index: 3; } .b { z-index: calc(var(--layer-menu) + 1); }",
+    ".a { z-index: var(--layer-front); } .b { z-index: auto; }",
   ],
   [
     "one-press",

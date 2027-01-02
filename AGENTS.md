@@ -199,6 +199,7 @@ would pass in silence, not everywhere. Never put what a visitor typed into a mes
 | Everything in a style file of ours stands inside `@layer parts { … }`. Only `app/calm.css` stands outside, for less motion and the colours of a device, so it wins by itself. Nobody writes `!important` | `in-layer`, `important-reason` |
 | No file grows without an end: 400 lines of code, 600 of styles, and a ceiling of its own for seven older ones | `file-size`, `scripts/health/limits.json` |
 | Everything one presses is `<Button look="main, second, line, round">`. Filled gold is the lamp that is on: one main button at a time. A look of its own needs a reason | `one-button`, `one-lamp` |
+| Who lies on top has a name: `var(--layer-behind)`, `-front` and `-over` inside a part, `-bar`, `-guide` and `-menu` over the page | `named-layer` |
 | Everything gives way in one way: `transform: var(--press)` together with a colour, such as `var(--pressed)` | `one-press` |
 | Every state of a button can be seen and read, a press also without movement: it changes the colour. A rule from outside about a shared part goes into `:where( )`, or it beats the mouse and the press | `buttons.e2e.ts` |
 | The words of a link to a page of this site come from `LEADS` in `lib/links.ts`: one page, one name | `link-words` |

@@ -204,6 +204,7 @@ From the talk [Multiplayer Software Factories](https://www.youtube.com/watch?v=j
 Open, for the owner: not testing exactly the same commit a second time before a push, and one page that shows who does what and what waits for a yes.
 
 ## Change log
+| 2 Jan 2027 | Who lies on top of whom has a name in 24 more places, and no number is left. Nothing looks different | None | `app/names.css` (`--layer-…`), `eslint-rules/even.mjs` |
 | 2 Jan 2027 | One press for everything: it gives way by the same small step, changes its colour at once, and does not move for somebody who wants less motion. Cards light up, white buttons get darker | emil-design-eng | `app/names.css` (`--press`), `app/globals.css`, seven style files, `eslint-rules/even.mjs` |
 | 2 Jan 2027 | A press changes the colour at once, on every button, row and fold of words. So it can be seen on a phone and with less motion too, where nothing moves | emil-design-eng | `app/names.css`, `components/ui/button.css`, `choices.css`, `fold.css`, `tests/e2e/buttons.e2e.ts` |
 | 2 Jan 2027 | Words have four whites instead of twelve, and filled gold stands behind words only on the main button. The difference is a few percent | None | `eslint-rules/even.mjs`, eight style files |

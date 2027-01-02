@@ -258,7 +258,7 @@
       @media (max-width: 1023px) {
         & .sw-tabs {
           position: sticky;
-          z-index: 2;
+          z-index: var(--layer-over);
           bottom: var(--bar-room);
           margin-bottom: var(--spacing-3);
         }
@@ -379,7 +379,7 @@
       @media (max-width: 767px) {
         & .fl-tabs {
           position: sticky;
-          z-index: 2;
+          z-index: var(--layer-over);
           bottom: var(--bar-room);
         }
         & .fl .scene {
@@ -402,7 +402,7 @@
       & .fl-card::before {
         content: "";
         position: absolute;
-        z-index: -1;
+        z-index: var(--layer-behind);
         inset: 45% -10% -72px -20%;
         background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 84%, transparent) 45%, transparent);
         pointer-events: none;

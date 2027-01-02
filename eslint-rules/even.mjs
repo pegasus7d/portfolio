@@ -37,6 +37,22 @@ const NO_TAILWIND = {
 const TAILWIND = /tailwind/i;
 export const evenCssRules = {
   "file-size": fileSize,
+  "named-layer": rule(
+    {
+      typed: say(
+        "Who lies on top is a number here (z-index: {{got}}).",
+        "On 2 Jan 2027 there were -10, -1, 1, 2, 3 and 10 in 24 places. A number says nothing by itself, so the next one is always a bigger one.",
+        "Use a name from app/names.css: var(--layer-behind), --layer-front or --layer-over inside one part, and --layer-bar, --layer-guide or --layer-menu for what lies over the whole page.",
+      ),
+    },
+    (context) => ({
+      Declaration(node) {
+        const got = context.sourceCode.getText(node.value).trim();
+        if (node.property === "z-index" && !/^(auto|inherit|var\(--layer-[\w-]+\))$/.test(got))
+          context.report({ node, messageId: "typed", data: { got } });
+      },
+    }),
+  ),
   "one-press": rule(
     {
       typed: say(

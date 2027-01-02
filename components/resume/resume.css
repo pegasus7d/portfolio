@@ -30,7 +30,7 @@
   .rs-bar {
     position: sticky;
     top: 0;
-    z-index: 2;
+    z-index: var(--layer-over);
     padding: max(var(--spacing-2), env(safe-area-inset-top)) var(--spacing-4) var(--spacing-2);
     background: var(--bg);
     box-shadow: 0 1px 0 var(--line);
@@ -65,7 +65,7 @@
   /* The paper, a little warmer where the light falls */
   .rs-paper {
     position: relative;
-    z-index: 1;
+    z-index: var(--layer-front);
     width: calc(100% - var(--spacing-12));
     max-width: 800px;
     margin: var(--spacing-6) auto max(var(--spacing-12), env(safe-area-inset-bottom));

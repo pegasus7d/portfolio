@@ -21,7 +21,7 @@
   /* The words lie on the glass */
   .contact-box > :not(.lit) {
     position: relative;
-    z-index: 10;
+    z-index: var(--layer-front);
   }
   .contact-box h2 {
     display: inline-block;
@@ -114,7 +114,7 @@
     body:has(.world:not([data-world="flat"])) {
       /* Shall we talk? The lighthouse is beside the panel, or below it on a tall screen. The footer lies on the end of it. */
       & #contact .scene > div {
-        z-index: 1;
+        z-index: var(--layer-front);
       }
       & #contact {
         display: block;

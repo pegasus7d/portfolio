@@ -72,7 +72,7 @@
   /* Play it for me */
   .gd-hand {
     position: absolute;
-    z-index: 3;
+    z-index: var(--layer-over);
     left: 0;
     top: 0;
     opacity: 0;
