@@ -101,9 +101,23 @@ export const MISTAKES = [
   {
     name: "a link that was out of the picture for a moment does not get the keyboard again",
     file: "lib/on-top.ts",
-    from: "      stay();\n",
+    from: "      care(document.activeElement);\n",
     to: "",
     test: "has the keyboard already, and goes out of the picture",
+  },
+  {
+    name: "a closed resume still counts as open while the keyboard waits",
+    file: "lib/on-top.ts",
+    from: "      onClosed();\n    });",
+    to: "      setTimeout(onClosed, CARE);\n    });",
+    test: "a closed resume can be opened again at once",
+  },
+  {
+    name: "the care for the keyboard is over too soon on a quick screen",
+    file: "lib/on-top.ts",
+    from: "now + CARE) <= now",
+    to: "now + CARE / 3) <= now",
+    test: "on a screen with many pictures a second",
   },
   {
     name: "the resume lets the keyboard out",
@@ -342,6 +356,13 @@ export const MISTAKES = [
     from: "  if (!onOwnStep()) addStep();\n",
     to: "",
     test: "Back closes the resume",
+  },
+  {
+    name: "the sign of the chest lies on the footer in a low, wide window",
+    file: "components/sections/contact.css",
+    from: "          bottom: 224px;\n          height: calc(100svh - 296px);",
+    to: "",
+    test: "in a low, wide window the sign",
   },
   {
     name: "the sign of the chest lies on the footer",

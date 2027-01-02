@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { steady } from "@/scripts/scroll/look.mjs";
 import { lowest } from "./contrast";
-import { bringUp, expect, jumpTo, landsOn, loseTheCode, needsChip, resizeTo, scrollToY, test } from "./site";
+import { bringUp, expect, jumpTo, landsOn, loseTheCode, needsChip, playUntil, resizeTo, scrollToY, test } from "./site";
 import { BOXES, chest, glassOf, harbourIs, lightOn, loseTheChip, partIsStill, worldIs } from "./world";
 
 /** The same promises as in the flat picture, on a real graphics chip. Machines without one, like GitHub's, skip these. */
@@ -337,9 +337,8 @@ test.describe("Resume in the menu leads to the chest", () => {
     test(`${what} on the way to the chest opens the resume at once`, async ({ page }) => {
       await underWay(page);
       await act(page);
-      // React shows a part that has just loaded after up to 300 ms
-      await page.clock.runFor(400);
-      await expect(sheetOf(page)).toBeVisible();
+      // React may wait up to 300 ms on the page's clock before it shows a part that has just loaded, and begins to count when it can
+      await playUntil(page, 2, () => sheetOf(page).isVisible(), `The resume did not open after ${what}.`);
       expect(await atTheEnd(page), "It only opened because the visitor had arrived").toBe(false);
     });
   for (const [what, act] of [
@@ -447,14 +446,28 @@ test("two presses on two links open one resume", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Resume" }), "A second resume lay under the first").toHaveCount(0);
 });
 
+/** At the end of the page the sign of the chest stands above the links of the footer. Needs page.clock.install() and a world afloat */
+async function signLeavesFooterFree(page: Page, width: number, height: number) {
+  const sign = chest(page).getByText("Open my resume"),
+    link = page.locator("footer").getByRole("link", { name: "LinkedIn" });
+  await resizeTo(page, width, height);
+  await scrollToY(page, 1e6);
+  // Until the sign has found its place. It never stands quite still: the view sways a little all the time
+  await page.clock.runFor(500);
+  await expect(chest(page)).toBeVisible({ timeout: 20_000 });
+  const [a, b] = [await sign.boundingBox(), await link.boundingBox()];
+  expect(
+    a && b ? Math.round(b.y - a.y - a.height) : "not there",
+    `The sign lies on the links of the footer at ${width}x${height}. See [data-view] of #contact in components/sections/contact.css.`,
+  ).toBeGreaterThanOrEqual(0);
+}
+
 test("at the end of the page the sign on the chest leaves the footer free, and the panel the menu", async ({
   page,
 }) => {
   await page.clock.install();
   await page.goto("/#contact");
   await worldIs(page, "afloat");
-  const sign = chest(page).getByText("Open my resume"),
-    link = page.locator("footer").getByRole("link", { name: "LinkedIn" });
   for (const [width, height] of [
     [1112, 834],
     [1180, 820],
@@ -463,16 +476,7 @@ test("at the end of the page the sign on the chest leaves the footer free, and t
     [800, 700],
     [1170, 700],
   ] as const) {
-    await resizeTo(page, width, height);
-    await scrollToY(page, 1e6);
-    // Until the sign has found its place. It never stands quite still: the view sways a little all the time
-    await page.clock.runFor(500);
-    await expect(chest(page)).toBeVisible({ timeout: 20_000 });
-    const [a, b] = [await sign.boundingBox(), await link.boundingBox()];
-    expect(
-      a && b ? Math.round(b.y - a.y - a.height) : "not there",
-      `The sign lies on the links of the footer at ${width}x${height}. See [data-view] of #contact in components/sections/contact.css.`,
-    ).toBeGreaterThanOrEqual(0);
+    await signLeavesFooterFree(page, width, height);
     const [menu, panel] = [
       await page.locator("header nav").first().boundingBox(),
       await page.getByRole("heading", { name: "Shall we talk?" }).locator("..").boundingBox(),
@@ -482,6 +486,13 @@ test("at the end of the page the sign on the chest leaves the footer free, and t
       `The panel lies against the menu at ${width}x${height}. The room below it in contact.css may not be higher than the footer.`,
     ).toBeGreaterThanOrEqual(16);
   }
+});
+
+test("in a low, wide window the sign on the chest can be read, and the links below it pressed", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/#contact");
+  await worldIs(page, "afloat");
+  for (const width of [1024, 1440, 1920]) await signLeavesFooterFree(page, width, 480);
 });
 
 /** Where the star stands, and by how many pixels its words leave the screen. A star that has moved out of view says nothing. */

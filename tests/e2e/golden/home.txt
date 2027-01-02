@@ -152,7 +152,7 @@
       - button "DataDog"
   - paragraph: Rough weather
   - heading "What if things go wrong?" [level=2]
-  - paragraph: Send something through a system I built. Then see what happens when it goes wrong.
+  - paragraph: Send something through a system I worked on. Then see what happens when it goes wrong.
   - group "Pick a system":
     - button "Answer a question" [pressed]
     - button "Encode a video"

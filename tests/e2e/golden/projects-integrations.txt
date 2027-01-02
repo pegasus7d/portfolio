@@ -107,6 +107,7 @@
       - listitem: 28 built-in integrations, covering ads, commerce, finance, sales, support, files and data
       - listitem: Business apps such as Shopify, QuickBooks, Salesforce and SAP S/4HANA
       - listitem: Data sources including BigQuery, Snowflake, Databricks, PostgreSQL and MySQL
+    - paragraph: These integrations are team work at Cimba.
     - group:
       - text: Read the full story
       - heading "Problem" [level=2]

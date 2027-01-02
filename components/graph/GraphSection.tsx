@@ -12,7 +12,7 @@ export default function GraphSection() {
     <SectionWrapper id="graph">
       <SystemFlow>
         <ChapterTitle id="graph">
-          Send something through a system I built. Then see what happens when it goes wrong.
+          Send something through a system I worked on. Then see what happens when it goes wrong.
         </ChapterTitle>
       </SystemFlow>
       <p className="on-sea fl-more">

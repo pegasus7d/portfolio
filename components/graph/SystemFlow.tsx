@@ -33,7 +33,7 @@ const PATHS: Record<Glyph, string> = {
 };
 const STEP = 1900;
 
-/** Pick a system I built, send something through it, then ask what happens when it goes wrong. `children` is the chapter's title. */
+/** Pick a system I worked on, send something through it, then ask what happens when it goes wrong. `children` is the chapter's title. */
 export default function SystemFlow({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);

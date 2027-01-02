@@ -1,5 +1,5 @@
 import { devices } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, landsOn, scrollToY, staysAt, test } from "./site";
 
 /** Opens the resume by keyboard, tries to leave it by keyboard, closes it, and looks for the way back */
@@ -37,21 +37,30 @@ test("the resume keeps the keyboard inside and gives it back", async ({ page }) 
   expect(await page.evaluate(() => window.scrollY), "Without the 3D world there is no chest to go to").toBe(0);
 });
 
+/** Opens the resume from the menu with the keyboard, and gives back the link */
+async function openedByKeyboard(page: Page) {
+  await page.goto("/");
+  const link = page.locator("header").getByRole("link", { name: "Resume", exact: true });
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Resume" })).toBeVisible();
+  return link;
+}
+/** Takes a link out of the picture for a moment when the browser steps back in its history, as it happens to the chest. Times in ms */
+const hideAfterBack = (link: Locator, time: { delay: number; duration: number }) =>
+  link.evaluate((el: HTMLElement, time) => {
+    const goAway = () => el.animate({ visibility: ["hidden", "hidden"] }, time);
+    addEventListener("popstate", goAway, { once: true });
+  }, time);
+
 for (const [when, delay] of [
   ["shows itself only a moment after the resume is closed", 0],
   ["has the keyboard already, and goes out of the picture for a moment", 80],
 ] as const)
   test(`the keyboard comes back also when the link ${when}`, async ({ page }) => {
-    await page.goto("/");
-    const link = page.locator("header").getByRole("link", { name: "Resume", exact: true });
-    await link.focus();
-    await page.keyboard.press("Enter");
-    await expect(page.getByRole("dialog", { name: "Resume" })).toBeVisible();
+    const link = await openedByKeyboard(page);
     // Like the chest, which is out of the picture for a few frames while the browser steps back in its history
-    await link.evaluate((el: HTMLElement, delay) => {
-      const goAway = () => el.animate({ visibility: ["hidden", "hidden"] }, { delay, duration: 100 });
-      addEventListener("popstate", goAway, { once: true });
-    }, delay);
+    await hideAfterBack(link, { delay, duration: 100 });
     const step = page.evaluate(() =>
       new Promise((done) => addEventListener("popstate", done, { once: true })).then(() => 0),
     );
@@ -60,6 +69,53 @@ for (const [when, delay] of [
     await link.evaluate((el) => Promise.all(el.getAnimations().map((away) => away.finished)).then(() => 0));
     await expect(link, "The link came back into the picture, but the keyboard did not go to it").toBeFocused();
   });
+
+test("on a screen with many pictures a second the keyboard is looked after just as long", async ({ page }) => {
+  // Every picture says that it took 5 ms, so 30 of them are soon over and half a second is not
+  await page.addInitScript(() => {
+    const real = window.requestAnimationFrame.bind(window);
+    let now = 0,
+      last = 0;
+    window.requestAnimationFrame = (then) =>
+      real((picture) => {
+        // Several parts of the page ask for the same picture
+        if (picture > last) now += 5;
+        last = picture;
+        then(now);
+      });
+  });
+  const link = await openedByKeyboard(page);
+  await hideAfterBack(link, { delay: 0, duration: 1300 });
+  await page.keyboard.press("Escape");
+  await expect(link, "Count the time in ms in lib/on-top.ts, and not the pictures").toBeFocused();
+});
+
+test("a closed resume can be opened again at once, also while the keyboard waits for its link", async ({ page }) => {
+  const link = await openedByKeyboard(page),
+    sheet = page.getByRole("dialog", { name: "Resume" });
+  await link.evaluate((el: HTMLElement) => {
+    const goAway = () => {
+      el.animate({ visibility: ["hidden", "hidden"] }, 2000);
+      // Any link to the resume would do, and this page has only one
+      void el.animate([], 100).finished.then(() => {
+        el.click();
+      });
+    };
+    addEventListener("popstate", goAway, { once: true });
+  });
+  // It may be open again before anybody can look, so the page counts. And closed it can still be seen: the paper fades away
+  const seen = await sheet.evaluateHandle((dialog: HTMLDialogElement) => {
+    const notes = { dialog, closed: 0 },
+      onClose = () => notes.closed++;
+    dialog.addEventListener("close", onClose, { once: true });
+    return notes;
+  });
+  await page.keyboard.press("Escape");
+  await expect.poll(() => seen.evaluate(({ closed }) => closed)).toBe(1);
+  await expect
+    .poll(() => seen.evaluate(({ dialog }) => dialog.open), "It still counted as open, so the press did nothing")
+    .toBe(true);
+});
 
 test("a press beside the paper closes the resume, a press on it does not", async ({ page }) => {
   await page.goto("/blog");
