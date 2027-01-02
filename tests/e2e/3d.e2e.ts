@@ -378,61 +378,106 @@ test("at the end of the page the sign on the chest leaves the footer free, and t
   }
 });
 
-/** Where the star stands, and by how many pixels its words leave the screen. A star that has moved out of view says nothing. */
-const starNow = (star: Locator) =>
-  star.evaluate((el) => {
-    // by class: drawn in the sky. A screen reader finds the same words in a list
-    const [light, words] = [".hl-star", ".hl-words"].map((name) => el.querySelector(name)?.getBoundingClientRect());
-    if (!light || !words) throw new Error("A star has lost its light or its words. See Highlights.tsx.");
-    const over = Math.max(-words.left, words.right - window.innerWidth, -words.top, words.bottom - window.innerHeight);
-    const seen = getComputedStyle(el).visibility === "visible";
-    return {
-      x: light.left + light.width / 2,
-      y: light.top + light.height / 2,
-      seen,
-      cutOff: seen ? Math.round(Math.max(0, over)) : 0,
-    };
+/** How far the near light is from the far one, in pixels. The world writes it down for a test: both are drawings. */
+const apart = (page: Page) =>
+  // by class: the stage of the opening has no words of its own
+  page.locator("[data-opening]").evaluate((el) => (el.dataset.apart === undefined ? NaN : Number(el.dataset.apart)));
+/** The first result. It is a picture of words, and a screen reader meets it with the scroll. */
+// by class: the same words stand on the page a second time, for whoever wants less motion
+const firstResult = (page: Page) => page.locator('[data-stop="1"]');
+const lightsAreReady = (page: Page) =>
+  expect(
+    firstResult(page),
+    "The first result has found no place beside the tower. See lay() in helm.ts.",
+  ).toHaveAttribute("data-lay", /large|small/);
+
+test("the mouse brings the two lights in line, the result appears, and it stays", async ({ page }) => {
+  await page.goto("/");
+  await worldIs(page, "drawn");
+  await lightsAreReady(page);
+  expect(Math.abs(await apart(page))).toBeGreaterThan(20);
+  await expect(firstResult(page)).toBeHidden();
+  // An open list has the mouse for itself
+  await page.getByRole("button", { name: "Work highlights" }).click();
+  await page.mouse.move(300, 300);
+  await page.keyboard.press("Escape");
+  await expect(firstResult(page)).toBeHidden();
+  // The light stands where the mouse is, so the far one is that many pixels further
+  let x = 1000;
+  await page.mouse.move(x, 560);
+  await expect(async () => {
+    x -= await apart(page);
+    await page.mouse.move(x, 560);
+    await expect(firstResult(page)).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+  await page.mouse.move(200, 400);
+  await scrollToY(page, 200);
+  await expect(firstResult(page), "What was found is gone again").toBeVisible();
+  const box = await firstResult(page).boundingBox(),
+    job = await page.locator("#intro").getByText("Backend engineer").boundingBox();
+  expect(box && job && box.x > job.x + 300, "The result lies on the first words").toBe(true);
+});
+
+test("the arrow keys find the result with few presses, and the page does not move", async ({ page }) => {
+  await page.goto("/");
+  await worldIs(page, "drawn");
+  await lightsAreReady(page);
+  const way = (await apart(page)) > 0 ? "ArrowLeft" : "ArrowRight";
+  for (let i = 0; i < 2; i++) await page.keyboard.press(way);
+  await expect(firstResult(page), "Two presses are not enough").toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
+  test("a finger sideways moves the light, and up and down still scrolls the page", async ({ page }) => {
+    await page.goto("/");
+    await worldIs(page, "drawn");
+    await lightsAreReady(page);
+    const hand = await page.context().newCDPSession(page),
+      touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0, y = 0) =>
+        hand.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    let x = 195;
+    await touch("touchStart", x, 470);
+    for (let i = 0; i < 60 && (await firstResult(page).isHidden()); i++) {
+      // As a visitor does it: towards the line, slower when it is near, and holding still on it
+      const left = await apart(page);
+      x -= Math.sign(left) * Math.min(6, Math.abs(left));
+      await touch("touchMove", x, 470);
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+    }
+    await expect(firstResult(page)).toBeVisible();
+    await touch("touchEnd");
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await touch("touchStart", 195, 560);
+    for (let i = 1; i <= 12; i++) await touch("touchMove", 195, 560 - i * 25);
+    await touch("touchEnd");
+    await expect.poll(() => page.evaluate(() => window.scrollY), "The finger no longer scrolls").toBeGreaterThan(100);
   });
-/** A phone, upright and on its side. Every other size is tried in tests/logic/starwords.test.ts, in no time. */
+});
+
+/** Where the results can be read by scrolling alone, in shares of the opening */
+const RESULTS = [0.233, 0.467, 0.7];
 for (const [width, height] of [
-  [390, 844],
-  [844, 390],
+  [1440, 900],
+  [1280, 600],
+  [390, 664],
+  [320, 568],
 ] as const)
-  test.describe(`on a touch screen of ${width}x${height}`, () => {
-    test.use({ viewport: { width, height }, isMobile: true, hasTouch: true });
-    test("the words of every star are whole on the screen", async ({ page }) => {
-      // The fast clock draws every picture, and that takes longer while others use the graphics chip
-      test.setTimeout(60_000);
-      await page.clock.install();
-      await page.goto("/");
-      await worldIs(page, "drawn");
-      const way = await page.evaluate(() => (document.getElementById("intro")?.offsetHeight ?? 0) - window.innerHeight);
-      const stars = page.locator("[data-secret]"); // by class: see starNow() above
-      await expect(stars).toHaveCount(7);
-      // The visitor's own light opens the first one. It marks a star as found, and that is what shows its words. So the others get the mark at once
-      const first = stars.first();
-      await expect(first).toHaveCSS("visibility", "visible");
-      await expect(async () => {
-        const { x, y } = await starNow(first);
-        await page.touchscreen.tap(x, y);
-        await expect(first).toHaveAttribute("data-found", "", { timeout: 1500 });
-      }).toPass({ timeout: 15_000 });
-      await stars.evaluateAll((all) => {
-        for (const star of all) star.setAttribute("data-found", "");
-      });
-      for (let i = 0; i < 7; i++) {
-        // One star at the start, and two for each of the three results
-        const place = (i / 6) * 0.7,
-          starAt = async (place: number) => {
-            await scrollToY(page, way * place);
-            // The flight follows the scroll softly. The page's own clock runs ahead until the camera is there
-            await page.clock.runFor(900);
-            return starNow(stars.nth(i));
-          },
-          wrong = `So many pixels of the words of star ${i + 1} are cut off. See components/lighthouse/starwords.ts.`;
-        expect(await starAt(place), wrong).toMatchObject({ seen: true, cutOff: 0 });
-        // Also a little further on: the star goes on moving with the camera
-        expect((await starAt(place + 0.04)).cutOff, wrong).toBe(0);
-      }
-    });
+  test(`all three results come by scrolling alone, and can be read, at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await worldIs(page, "drawn");
+    const way = await page.evaluate(() => (document.getElementById("intro")?.offsetHeight ?? 0) - window.innerHeight);
+    for (const [i, share] of RESULTS.entries()) {
+      await scrollToY(page, way * share);
+      // by class: a picture of words, one at a time
+      const words = page.locator(`[data-stop="${i + 1}"] p`);
+      await expect(words.first()).toBeVisible();
+      await expect.poll(() => apart(page), `The lights of result ${i + 1} are not in line`).toBe(0);
+      for (const part of await words.all()) await expect(part).toBeInViewport({ ratio: 1 });
+      expect(await lowest(page, `[data-stop="${i + 1}"]`), `Result ${i + 1} is hard to read`).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
   });

@@ -54,7 +54,6 @@ words are the comment above each function. Something shared that is missing here
 | `whenMotionAllowed` | For a scene with many steps, like FilmStory.tsx. | `lib/gsap.ts` |
 | `whenIdle` | Runs something once the page has a free moment, and returns the way to call that off. | `lib/idle.ts` |
 | `holds` | For something that must always be true, where a mistake would otherwise pass in silence. | `lib/invariant.ts` |
-| `LOGOS` | Their logos. | `lib/jobs.ts` |
 | `JOBS` | My degree and my jobs, oldest first: the order the boat sails in | `lib/jobs.ts` |
 | `CHAPTERS` | The page as one night at sea. | `lib/journey.ts` |
 | `SCROLL_SPY_IDS` | Sections the menu and the address follow | `lib/journey.ts` |

@@ -14,9 +14,6 @@ declare global {
   interface WindowEventMap {
     "portfolio:journey": CustomEvent<JourneyDetail>;
   }
-  interface HTMLElementEventMap {
-    "star-found": CustomEvent<number>;
-  }
   /** Only some browsers tell this */
   interface Navigator {
     readonly connection?: { saveData?: boolean; effectiveType?: string };

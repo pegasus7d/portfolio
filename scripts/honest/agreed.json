@@ -7,7 +7,6 @@
   "bun run twice leaves out eslint-rules/names.mjs#toPx and eslint-rules/names.mjs#toMs",
   "bun run twice leaves out components/play/Voyage.tsx#Sea",
   "bun run twice leaves out components/lighthouse/world/island.ts#buildTower",
-  "bun run twice leaves out components/lighthouse/world/island.ts#tint and components/lighthouse/world/life.ts#buildBoat",
   "bun run twice leaves out components/demos/Posts.tsx#MergeFiles and components/stageshow/PostScene.tsx#Merge",
   "coverage does not count components/stageshow/kit/",
   "coverage does not count components/DevAnnotations.tsx",
@@ -474,7 +473,7 @@
  },
  "mayNotFall": {
   "coverage, in percent": 100,
-  "mistakes on purpose": 103
+  "mistakes on purpose": 107
  },
  "mayNotRise": {
   "home page, in KB": 346,

@@ -46,6 +46,7 @@ Components stay declarative: they hold state, render it, and start or stop the e
 | `components/world/boxes.ts` | The light of the world on the boxes: the moon or sun on their edge, the passing beam, storm and sunrise |
 | `components/world/course.ts` | Which chapter the world shows at each place of the scroll |
 | `components/lighthouse/flight.ts` | The opening: the camera, and what is visible at each place of the scroll |
+| `components/lighthouse/leading/helm.ts` | The hand on the near light of the opening, and the place of the first result |
 | `components/lighthouse/flat.ts` | The flat lighthouse for weak devices |
 | `components/harbour/pier.ts` | The names over the ships |
 | `components/demos/player.ts` | "Play it for me" |
@@ -89,6 +90,11 @@ one lap around the lighthouse; places are in `components/lighthouse/world/places
 the visitor chose with `tell({ … })` from `components/world/orders.ts`. `useWorldMode()` says whether the world is there; on "flat" the
 page has to be complete without it. A weak device gets that mark before the first paint, and React hears of it later: so what gives a part its height
 asks in CSS, `body:has(.world[data-world="flat"])`, and never `useWorldMode()`. Everything after the map loads later, in `world/night.ts`: keep it out of `world/world.ts`.
+
+**Leading lights.** The opening is steered: a small light on a rock has to stand below the lamp of the tower, as in a real harbour. `components/lighthouse/leading/`
+has the three pairs (`marks.ts`), the camera that keeps both lights between the menu, the words and the bar (`pilot.ts`), what lights up (`lights.ts`), and the
+hand on the page (`helm.ts`). Three promises: scrolling alone shows every result, nothing ever holds the scroll, and where there is no room for two lights nobody
+is asked to steer. The camera of the opening is `world/opening.ts`. After a change there run `bun test tests/logic/leading.test.ts`: it sails through five screens in a second.
 
 **More to look at.** What the picture is whole without lives in `world/extras/`: stars, swell, harbour wall, storm cloud, birds. Each says where it
 belongs (`here`) and how much of it is there (`show`, nothing drawn at 0). It fades, brings no real light, and no words depend on it. The list begins

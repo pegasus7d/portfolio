@@ -5,16 +5,15 @@ import { wantsCalm } from "@/lib/motion";
 import { TOUCH } from "@/lib/screens";
 import { nearer } from "@/lib/smooth";
 import { TALL, along, shown } from "@/components/play/chart";
+import type { Chart } from "@/components/play/chart";
 import { plotCourse } from "@/components/world/course";
 import { lightBoxes } from "@/components/world/boxes";
 import { orders, told } from "@/components/world/orders";
 import type { WorldMode } from "@/components/world/orders";
-import { placeWords } from "./starwords";
+import { takeTheHelm } from "./leading/helm";
+import { CHART_POINTS, LEGS } from "./leading/marks";
 import { ISLAND } from "./tower";
 import type { World } from "./world/world";
-
-/** Sent on the scene's parent when the visitor's light opens a star. `detail` is which one. */
-export const STAR_FOUND = "star-found";
 
 /** Where a thing lies inside its section, from the layout alone, so an entrance animation does not disturb it */
 function within(el: HTMLElement, section: HTMLElement) {
@@ -37,18 +36,12 @@ const QUIET = 6;
 /** How much of the chart the island takes (see .vy-landing in voyage.css) */
 const SHARE = { wide: 0.15, tall: 0.22 };
 
-/** What the words of a star keep free, in pixels: the edge of the screen, the menu, and the button that lists them all */
-const EDGE = 16,
-  MENU = 80,
-  LIST = 72;
-
-/** Everything that moves each frame in the one world behind the home page: the camera, the boat, the stars' places, and the steered light */
+/** Everything that moves each frame in the one world behind the home page: the camera, the boat, the leading lights, and the steered light */
 export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMode: (mode: WorldMode) => void) {
   const phone = window.matchMedia(TOUCH).matches;
   // on purpose: written on only after a visitor has moved the light, long after React has it
   const stage = document.querySelector<HTMLElement>("[data-opening]");
-  holds(stage, "The world has no opening: Hero.tsx needs an element with data-opening around its words and stars");
-  const stars = [...(stage?.querySelectorAll<HTMLElement>("[data-secret]") ?? [])];
+  holds(stage, "The world has no opening: Hero.tsx needs an element with data-opening around its words");
   // The one thing the beam colours. Set on the host instead, every element inside would be restyled each frame.
   const name = stage?.querySelector<HTMLElement>(".beam-text");
   /**
@@ -57,9 +50,12 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
    */
   const mark = document.querySelector<HTMLElement>("[data-landing]"),
     map = mark?.closest("section");
+  const helm = stage ? takeTheHelm(stage) : undefined;
   const course = plotCourse(),
     boxes = lightBoxes();
   let fleet: typeof orders.ships | undefined;
+  /** Which sea chart the world knows */
+  let drawn: Chart | undefined;
   let place = -1,
     before = 0,
     clock = 3,
@@ -72,9 +68,6 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     gone = false;
   /** Asked again after every wait: the visitor can leave in the meantime */
   const left = () => gone;
-  /** How large the words of each star are, for a screen of this size, and which place they have */
-  let words: { screen: string; sizes: { wide: number; high: number }[] } = { screen: "", sizes: [] };
-  const chosen: number[] = [];
   /** Where the button over the chest stands now, in pixels */
   let sign: { on?: HTMLElement; x: number; y: number; wide: number } = { x: 0, y: 0, wide: 0 };
 
@@ -121,13 +114,6 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     async load() {
       const { createWorld } = await import("./world/world");
       const world = await createWorld(canvas, { phone });
-      const tall = host.clientWidth < host.clientHeight;
-      world.hide(
-        stars.map((el) => {
-          const [stop = 0, x = 0, y = 0, tx = 0, ty = 0] = (el.dataset.secret ?? "").split(" ").map(Number);
-          return tall ? { stop, x: tx, y: ty } : { stop, x, y };
-        }),
-      );
       return world;
     },
     draw(world, seconds, extras) {
@@ -182,6 +168,17 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
           }),
           [px, py] = chart.ports[0],
           boat = along(chart, orders.port);
+        // The sparks of the last result lie down along this line
+        if (chart !== drawn) {
+          drawn = chart;
+          const scale = ISLAND / (chart.w * (chart === TALL ? SHARE.tall : SHARE.wide));
+          world.chart(
+            Array.from({ length: CHART_POINTS }, (_, i) => {
+              const { x, y } = along(chart, (i / (CHART_POINTS - 1)) * (chart.ports.length - 1));
+              return [(x - px) * scale, (y - py) * scale];
+            }),
+          );
+        }
         const metres = ISLAND / (chart.w * (chart === TALL ? SHARE.tall : SHARE.wide)),
           turn = (boat.turn * Math.PI) / 180;
         world.route = {
@@ -203,15 +200,6 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
           tall: window.innerWidth < 768,
         };
       boxes.find(width, height);
-      const screen = `${width} ${height}`;
-      if (words.screen !== screen)
-        words = {
-          screen,
-          sizes: stars.map((el) => {
-            const box = el.querySelector<HTMLElement>(".hl-words");
-            return { wide: box?.offsetWidth ?? 0, high: box?.offsetHeight ?? 0 };
-          }),
-        };
       world.extras = extras;
       // How much this device carries now, written down beside data-world, so it can be seen from outside
       if (host.dataset.carries !== `${world.extras}`) host.dataset.carries = `${world.extras}`;
@@ -230,6 +218,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
         harbour.choose(orders.chosen);
       }
       world.render(clock);
+      if (place === 0) helm?.follow(world, world.progress * LEGS);
       const { chestButton: button, paper } = orders,
         around = button?.offsetParent?.getBoundingClientRect(),
         sheet = orders.reading ? paper?.getBoundingClientRect() : undefined;
@@ -270,44 +259,13 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
           `${Math.round(Math.min(100, Math.max(0, ((world.lampX() * width - sheet.left) / sheet.width) * 100)))}%`,
         );
       name?.style.setProperty("--beam-x", world.beamX().toFixed(3));
-      const tower = world.tower();
-      stars.forEach((el, i) => {
-        const spot = world.found[i],
-          size = words.sizes[i];
-        if (!spot) return;
-        el.style.visibility = spot.seen ? "visible" : "hidden";
-        if (spot.seen)
-          el.style.transform = `translate(-50%, -16px) translate(${(spot.x * width).toFixed(1)}px, ${(spot.y * height).toFixed(1)}px)`;
-        el.style.setProperty("--light", spot.light.toFixed(2));
-        if (spot.seen && size && el.dataset.found !== undefined) {
-          const at = placeWords(
-            { x: spot.x * width, y: spot.y * height },
-            size,
-            { left: EDGE, top: MENU, right: width - EDGE, bottom: (bar > height / 2 ? bar : height) - LIST },
-            {
-              left: tower.left * width,
-              right: tower.right * width,
-              top: tower.top * height,
-              bottom: tower.bottom * height,
-            },
-            chosen[i],
-          );
-          chosen[i] = at.which;
-          el.style.setProperty("--words", `${at.x.toFixed(1)}px ${at.y.toFixed(1)}px`);
-        }
-        // Only the visitor's own light opens a star, not the lamp turning by itself
-        if (world.steer && spot.seen && spot.light > 0.5 && el.dataset.found === undefined) {
-          el.dataset.found = "";
-          stage?.dispatchEvent(new CustomEvent(STAR_FOUND, { detail: i }));
-        }
-      });
     },
   });
 
   let letGo: ReturnType<typeof setTimeout> | undefined;
   const steer = (e: PointerEvent) => {
     const world = scene.picture();
-    if (!world || !scene.visible() || wantsCalm() || orders.reading || (place > 0.02 && place < 3.9)) return;
+    if (!world || !scene.visible() || wantsCalm() || orders.reading || place < 3.9) return;
     if (e.type === "pointermove" && e.pointerType !== "mouse") return;
     if (e.pointerType === "mouse") {
       world.pointer.x = e.clientX / window.innerWidth - 0.5;
@@ -319,7 +277,6 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
       y = 1 - ((e.clientY - box.top) / box.height) * 2;
     if (Math.abs(x) > 1 || Math.abs(y) > 1) return;
     world.steer = { x, y };
-    if (stage) stage.dataset.steered = "";
     clearTimeout(letGo);
     letGo = setTimeout(() => {
       world.steer = null;
@@ -331,6 +288,7 @@ export function lightLantern(canvas: HTMLCanvasElement, host: HTMLElement, onMod
     window.removeEventListener("pointermove", steer);
     window.removeEventListener("pointerdown", steer);
     clearTimeout(letGo);
+    helm?.stop();
     gone = true;
     course.stop();
     boxes.stop();

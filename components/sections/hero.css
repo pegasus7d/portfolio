@@ -84,25 +84,6 @@
     font-weight: var(--font-weight-semibold);
     white-space: nowrap;
   }
-  .hero-hint {
-    position: absolute;
-    inset: auto 0 var(--spacing-28);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    color: color-mix(in srgb, var(--text-primary) 80%, transparent);
-    text-align: center;
-  }
-  .hero-finger {
-    display: none;
-  }
-  @media (pointer: coarse) {
-    .hero-mouse {
-      display: none;
-    }
-    .hero-finger {
-      display: inline;
-    }
-  }
   .hero-stop {
     position: absolute;
     /* by hand: above the guide and the small hint */
@@ -140,11 +121,6 @@
     }
     .hero-stop[data-right] .on-shore {
       margin-left: auto;
-    }
-  }
-  @media (max-width: 767px) {
-    .hero-hint {
-      bottom: 10rem;
     }
   }
   @media (max-width: 639px) {
@@ -245,18 +221,10 @@
       margin-top: min(var(--spacing-8), max(32px, 4svh));
     }
   }
-  #intro .steer-hint {
-    overflow: hidden;
-    max-height: max(0px, (20px - 1rem) * 100);
-  }
   /* A phone turned sideways has no bar at the foot, so the small things move down there, out of the way of the words */
   @media (max-height: 499px) and (max-width: 1023px) and (orientation: landscape) {
-    #intro .hl-box,
-    #intro .steer-hint {
+    #intro .hl-box {
       bottom: var(--spacing-4);
-    }
-    #intro .steer-hint {
-      line-height: var(--spacing-12);
     }
     #intro h1 {
       font-size: var(--text-4xl);
@@ -274,10 +242,78 @@
     visibility: var(--seen, hidden);
     transform: var(--move, none);
   }
-  /* On an upright screen the cottage and the tower stand right above this line, so it only fades and does not climb over them */
+
+  /* With the 3D world the results stand in the sky, and the lights below them can be seen down to the water */
   @media (orientation: portrait) {
-    #intro .steer-hint {
-      transform: none;
+    body:has(.world:not([data-world="flat"])) .hero-ground {
+      --middle: transparent;
+      height: 10rem;
     }
+    body:has(.world:not([data-world="flat"])) .hero-stop {
+      inset: var(--spacing-24) 0 auto;
+    }
+  }
+  /* A finger moves the near light sideways. Up and down stays the scroll. */
+  #intro {
+    touch-action: pan-y;
+  }
+  /* The first result has found a place beside the tower (components/lighthouse/leading/helm.ts). It stays there, or on a phone it
+   grows into the sky once the name has left: --glide goes from 0 to 1 on the way. */
+  #intro [data-lay] {
+    --way: var(--glide, 0);
+    --x: calc(var(--lay-x) + (var(--end-x) - var(--lay-x)) * var(--way) * var(--way) * var(--way));
+    --y: calc(var(--lay-y) + (var(--end-y, var(--spacing-24)) - var(--lay-y)) * var(--way));
+    --size: calc(1 / var(--lay-grow) + (1 - 1 / var(--lay-grow)) * var(--way));
+    inset: 0 auto auto 0;
+    width: calc(var(--lay-wide) * var(--lay-grow));
+    padding: 0;
+    translate: none;
+    transform: translate(var(--x), var(--y)) scale(var(--size));
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+  #intro [data-lay] .on-shore {
+    max-width: none;
+    margin: 0;
+    text-wrap: balance;
+    background: none;
+    text-shadow: 0 1px 16px var(--bg);
+  }
+  /* by hand: the sizes beside the tower. They grow with the words, so the lines break at the same places all the way */
+  #intro [data-lay] p:first-child {
+    font-size: calc(3rem * var(--lay-grow));
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  #intro [data-lay] p + p {
+    margin-top: calc(4px * var(--lay-grow));
+    font-size: calc(1.125rem * var(--lay-grow));
+    line-height: 1.5;
+    letter-spacing: normal;
+  }
+  #intro [data-lay^="small"] p:first-child {
+    font-size: calc(1.875rem * var(--lay-grow));
+  }
+  #intro [data-lay^="small"] p + p {
+    margin-top: calc(2px * var(--lay-grow));
+    font-size: calc(0.875rem * var(--lay-grow));
+    line-height: 1.35;
+  }
+  #intro [data-lay="smaller"] p:first-child {
+    font-size: calc(1.625rem * var(--lay-grow));
+  }
+  #intro [data-lay="smaller"] p + p {
+    font-size: calc(0.8125rem * var(--lay-grow));
+  }
+  /* Found by hand: there before the scroll brings it */
+  #intro[data-early="1"] [data-stop="1"],
+  #intro[data-early="2"] [data-stop="2"],
+  #intro[data-early="3"] [data-stop="3"] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--time-long) ease;
+  }
+  #intro:is([data-early="2"], [data-early="3"]) [data-stop] {
+    transform: none;
   }
 }

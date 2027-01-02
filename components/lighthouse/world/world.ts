@@ -1,6 +1,5 @@
 import {
   ACESFilmicToneMapping,
-  CatmullRomCurve3,
   Color,
   DirectionalLight,
   HemisphereLight,
@@ -16,20 +15,24 @@ import { itemAt } from "@/lib/list";
 import type { Filled } from "@/lib/list";
 import { nearer, smooth } from "@/lib/smooth";
 import { HARBOUR, MAP, MIDNIGHT, STORM, SUNRISE, rooms } from "@/components/world/course";
-import { ISLAND, TURN } from "@/components/lighthouse/tower";
+import { TURN } from "@/components/lighthouse/tower";
+import { buildLeadingLights } from "@/components/lighthouse/leading/lights";
+import { LEGS } from "@/components/lighthouse/leading/marks";
+import { clearOfWords, takeThePilot } from "@/components/lighthouse/leading/pilot";
+import type { Pilot } from "@/components/lighthouse/leading/pilot";
 import { shared } from "./glsl";
 import type { Shared } from "./glsl";
 import { LAMP_Y, TOP, buildIsland } from "./island";
 import { aim, buildBeams, buildGlare, buildSea, buildSky } from "./scenery";
-import { buildBirds, buildBoat, buildMist, halo } from "./life";
+import { buildBirds, buildMist, halo } from "./life";
 import { slices } from "./breathe";
 import { clear } from "./clear";
 import { buildLightning, swell } from "./weather";
 import { between, boatAt, cameraAt } from "./way";
 import type { Pose } from "./way";
 import { MIDDLE, down, fit, up } from "./framing";
-import { LEGS, SHOTS, WORDS } from "./shots";
-import type { Shot } from "./shots";
+import { SHOTS, WORDS } from "./shots";
+import { openingFlight } from "./opening";
 import { inHarbour, LOOKOUT, MORNING, seenFrom, spot, STATIONS, SUN, towards } from "./places";
 import type { Night } from "./night";
 import type { Extra } from "./extras";
@@ -72,8 +75,6 @@ export interface World {
   reading: number;
   /** Where the lamp is across the frame, 0 left to 1 right. Beyond that it is out of the picture. */
   lampX(): number;
-  /** The place of the tower in the frame, from 0 to 1 in both directions */
-  tower(): { left: number; right: number; top: number; bottom: number };
   /** Brings in what the boat meets after the map */
   welcome(night: Night): Promise<void>;
   night(): Night | undefined;
@@ -88,10 +89,10 @@ export interface World {
   pointer: { x: number; y: number };
   /** Point the light at a spot in the frame (-1 to 1 each way), or null to let it turn by itself */
   steer: { x: number; y: number } | null;
-  /** Things hidden in the sky: which stop they belong to, and where in that view (-1 to 1) */
-  hide(spots: { stop: number; x: number; y: number }[]): void;
-  /** Where each hidden thing is on screen (0 to 1), and how much light is on it */
-  found: { x: number; y: number; light: number; seen: boolean }[];
+  /** Keeps the two leading lights in the picture, and turns the viewer as the visitor wants */
+  pilot: Pilot;
+  /** The line of the sea chart in metres from the island, for the sparks that lie down along it */
+  chart(line: [x: number, z: number][]): void;
   resize(width: number, height: number, ratio: number): void;
   render(seconds: number): void;
   /** Called when nothing is drawn for a while. The next render wakes everything. */
@@ -126,15 +127,13 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   const { glare, map } = buildGlare();
   glare.position.copy(u.uLamp.value);
   await breathe();
-  const boat = buildBoat(u, map);
-  boat.position.set(-12, 0, 53);
-  boat.rotation.y = 1.15;
   const sea = buildSea(u, shore),
     birds = buildBirds(u, u.uLamp.value),
     mist = buildMist(u, shore);
-  scene.add(buildSky(u), sea, group, lamp, glare, boat, birds, mist);
+  scene.add(buildSky(u), sea, group, lamp, glare, birds, mist);
   // Light spilling from the windows
   const cottage = group.getObjectByName("cottage");
+  cottage?.updateWorldMatrix(true, true);
   const gable = halo(map, 3.6, 0.5);
   gable.position.set(-7.1, 1.35, -0.2);
   cottage?.add(gable);
@@ -154,6 +153,12 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     scene.add(light);
   }
 
+  const lights = buildLeadingLights(u, map, shore, LAMP_Y);
+  scene.add(lights.group);
+  // The two ends of its roof, and its chimney
+  const roof = [new Vector3(-5, 6, 0), new Vector3(5, 6, 0), new Vector3(3, 8, 0)],
+    pilot = takeThePilot(LAMP_Y, cottage ? roof.map((v) => v.applyMatrix4(cottage.matrixWorld)) : roof);
+
   const sun = new DirectionalLight(0xffffff, 1);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(options.phone ? 1024 : 2048);
@@ -163,14 +168,6 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   const fill = new HemisphereLight(0xffffff, 0x000000, 1);
   scene.add(sun, sun.target, fill);
 
-  const path = (points: [number, number, number][]) =>
-    new CatmullRomCurve3(
-      points.map((p) => new Vector3(...p)),
-      false,
-      "centripetal",
-    );
-  const wide = { from: path(SHOTS.map((s) => s.from)), to: path(SHOTS.map((s) => s.to)) },
-    upright = { from: path(SHOTS.map((s) => (s.tall ?? s).from)), to: path(SHOTS.map((s) => (s.tall ?? s).to)) };
   const moon = new Vector3(-0.72, 0.42, 0.3).normalize(),
     high = new Vector3(0.5, 0.62, -0.4).normalize(),
     late = new Vector3(-0.5, 0.55, -0.6).normalize();
@@ -190,8 +187,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     storm = 0,
     trouble = 0.78,
     speed = 0;
-  const target = new Vector3(),
-    toCamera = new Vector3();
+  const toCamera = new Vector3();
   const lean = { x: 0, y: 0 };
   const free = new Vector3(),
     wanted = new Vector3(),
@@ -201,73 +197,8 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     hold = 0;
 
   const end = new Vector3();
-  /** On a short phone the words take more of the screen, so the viewer stands further back and the tower goes up, away from them */
-  const short = () => (width < height ? Math.max(0, 740 / height - 1) : 0);
-  /** Where the middle of a shot sits in the frame */
-  const placed = (shot: Shot): [number, number] =>
-    width < height ? [shot.phone[0], shot.phone[1] + short() * (shot === SHOTS[0] ? -0.3 : 0.4)] : shot.shift;
-  /** The climb: 0 at the last shot, 1 straight above the island, with the island on its mark */
-  const climb = (part: number) => {
-    const f = smooth(0, 1, part),
-      mark = world.landing ?? { x: 0.5, y: 0.45, wide: 0.2 };
-    const lens = 40,
-      tall = Math.max(120, (ISLAND * height) / (mark.wide * width * 2 * Math.tan(MathUtils.degToRad(lens / 2))));
-    // Height grows by the same factor each moment, so the climb feels even. A little to the south keeps north up.
-    end.set(0, tall, tall * 0.02);
-    const from = camera.position;
-    from.set(MathUtils.lerp(from.x, end.x, f), from.y * (end.y / from.y) ** f, MathUtils.lerp(from.z, end.z, f));
-    target.multiplyScalar(1 - f);
-    const last = itemAt(SHOTS, SHOTS.length - 1),
-      [x, y] = placed(last);
-    camera.fov = MathUtils.lerp(last.lens, lens, f);
-    camera.setViewOffset(
-      width,
-      height,
-      -MathUtils.lerp(x, mark.x - 0.5, f) * width,
-      MathUtils.lerp(y, 0.5 - mark.y, f) * height,
-      width,
-      height,
-    );
-  };
-  /** Puts the camera where it stands for a point on the flight, without any sway */
-  const pose = (at: number) => {
-    const last = SHOTS.length - 1;
-    if (at > last) {
-      pose(last);
-      climb(at - last);
-      return;
-    }
-    const i = Math.min(Math.floor(at), last - 1);
-    // Hold still where there are words, travel in between
-    // The head turns first and the body follows, as people do
-    // Except at the very start, where the camera sets off with the first bit of scrolling: standing still there feels broken.
-    const s = Math.min(1, (at - i) / 0.8),
-      f = i === 0 ? 0.5 * s + 2 * s ** 2 - 1.5 * s ** 3 : smooth(0.24, 0.84, at - i),
-      look = i === 0 ? f : smooth(0.16, 0.74, at - i);
-    const k = (i + f) / last;
-    const tall = width < height,
-      paths = tall ? upright : wide;
-    paths.from.getPoint(k, camera.position);
-    paths.to.getPoint((i + look) / last, target);
-    if (tall)
-      camera.position
-        .sub(target)
-        .multiplyScalar(1.28 * (1 + short()))
-        .add(target);
-    const a = itemAt(SHOTS, i),
-      b = itemAt(SHOTS, i + 1);
-    const [ax, ay] = placed(a),
-      [bx, by] = placed(b);
-    camera.fov = MathUtils.lerp(a.lens, b.lens, f);
-    camera.setViewOffset(
-      width,
-      height,
-      -MathUtils.lerp(ax, bx, f) * width,
-      MathUtils.lerp(ay, by, f) * height,
-      width,
-      height,
-    );
-  };
+  const flight = openingFlight(camera),
+    { target } = flight;
   /** The direction of the boat while it passes the three lights, in degrees around the lighthouse */
   const bearing = () => {
     const i = Math.min(STATIONS.length - 2, Math.floor(station));
@@ -277,7 +208,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   const rest = (chapter: number): Pose => {
     const tall = width < height;
     if (chapter === MAP) {
-      pose(LEGS);
+      flight.pose(LEGS, world.landing);
       return {
         angle: 0,
         far: camera.position.z,
@@ -484,26 +415,12 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
   };
   let extras: { extra: Extra; much: number }[] = [],
     fading = false;
-  let spots: { stop: number; x: number; y: number }[] = [];
-  let places: Vector3[] = [];
-  const settle = () => {
-    places = spots.map((s) => {
-      pose(s.stop);
-      camera.lookAt(target);
-      return pointAt(s.x, s.y, new Vector3());
-    });
-  };
   const look = new Vector3(),
     shine = new Vector3(),
     far = new Vector3();
 
   const world: World = {
-    found: [],
-    hide(list) {
-      spots = list;
-      world.found = list.map(() => ({ x: 0, y: 0, light: 0, seen: false }));
-      settle();
-    },
+    pilot,
     progress: 0,
     place: 0,
     project: 0,
@@ -513,15 +430,6 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
     lampX: () => {
       const v = u.uLamp.value.clone().project(camera);
       return v.z > 1 ? 0.5 : v.x * 0.5 + 0.5;
-    },
-    tower() {
-      const middle = look.set(0, LAMP_Y + 3, 0).project(camera).x * 0.5 + 0.5,
-        top = 0.5 - look.y * 0.5,
-        bottom = 0.5 - look.set(0, TOP, 0).project(camera).y * 0.5;
-      // Four metres to the side of the lamp, as the viewer sees it: a little more than the gallery
-      look.setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(4).add(u.uLamp.value).project(camera);
-      const half = Math.abs(look.x * 0.5 + 0.5 - middle);
-      return { left: middle - half, right: middle + half, top, bottom };
     },
     route: { x: 0, z: 0, turn: 0 },
     window: { x: 0.5, y: 0.5, high: 0.5, tall: false },
@@ -548,6 +456,9 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       Boolean(night?.chest.moving(world.chest.open, world.chest.found)) ||
       (world.place > 1.4 && world.place < 2.6 && Boolean(night?.harbour.busy())) ||
       fading,
+    chart(line) {
+      lights.chart = line;
+    },
     landing: null,
     pointer: { x: 0, y: 0 },
     steer: null,
@@ -558,7 +469,7 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       renderer.setSize(w, h, false);
       renderer.getDrawingBufferSize(u.uRes.value);
       camera.aspect = w / h;
-      settle();
+      flight.resize(w, h);
     },
     render(seconds) {
       const at = MathUtils.clamp(world.progress, 0, 1) * LEGS,
@@ -567,15 +478,33 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       const away = place > 0;
       station = nearer(station, world.project, 1.7, step);
       if (away) stand(place);
-      else pose(at);
+      else flight.pose(at, world.landing);
       // On the map everything holds still, or the island would slide off its mark
       const sway = away ? smooth(SUNRISE - 0.6, SUNRISE, place) : 1 - smooth(LEGS - 1, LEGS - 0.4, at);
       lean.x += (world.pointer.x - lean.x) * 0.04;
       lean.y += (world.pointer.y - lean.y) * 0.04;
-      camera.position.x += (lean.x * 3 + Math.sin(seconds * 0.23) * 0.35) * sway;
+      // In the opening the hand moves the near light, so there the viewer does not lean as well
+      camera.position.x += away
+        ? (lean.x * 3 + Math.sin(seconds * 0.23) * 0.35) * sway
+        : Math.sin(seconds * 0.23) * 0.06 * sway;
       camera.position.y += (lean.y * 1.4 + Math.sin(seconds * 0.31) * 0.22) * sway;
       camera.position.y = Math.max(camera.position.y, 2.2);
-      if (!away) camera.lookAt(target);
+      if (!away) {
+        camera.lookAt(target);
+        pilot.steer(camera, target, at, step, seconds);
+      }
+      lights.group.visible = !away;
+      const glow = away
+        ? 1
+        : lights.move(at, {
+            met: pilot.sight.met,
+            seconds,
+            step,
+            calm: pilot.helm.calm,
+            upright: width < height,
+            high: u.uRes.value.y,
+          });
+      glare.material.opacity = Math.min(1, glow);
       if (place > 2.5 && place < 3.6) {
         // The viewer is at sea as well
         camera.position.y += swell(u, camera.position.x, camera.position.z) * 0.45;
@@ -598,7 +527,12 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       // At a result the lamp comes to rest beside the words, and only sways a little
       const stop = Math.round(at),
         words = !away && Math.abs(at - stop) < 0.3 ? WORDS[stop] : undefined;
-      if (words && !world.steer) {
+      if (!away && at < 1.5) {
+        // The lamp swings where no words stand. The near beam has to be the one that rises, so here a whole turn counts and not half of one
+        const far = clearOfWords(camera.position, seconds, pilot.helm.tower > 0) - turn,
+          short = far - 2 * Math.PI * Math.round(far / (2 * Math.PI));
+        turn += step ? nearer(0, short, 3, step) : short;
+      } else if (words) {
         look.set(target.x - camera.position.x, 0, target.z - camera.position.z).normalize();
         const [side, lean] = words,
           aside = Math.cos(lean) * side,
@@ -633,9 +567,6 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       u.uBeamA.value.copy(beam);
       u.uBeamB.value.copy(beam).negate();
       if (hold < 0.02) u.uBeamB.value.y = beam.y;
-      boat.position.y = Math.sin(seconds * 0.9) * 0.14 - 0.12;
-      boat.rotation.z = Math.sin(seconds * 0.7) * 0.05;
-      boat.rotation.x = Math.sin(seconds * 0.53 + 1) * 0.03;
       for (const { beam, way } of beams) aim(beam, way);
 
       // Not before the last words of the storm have left: they need the night behind them
@@ -686,7 +617,6 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       // From above, the rocks in front of the opening camera would lie on the map like dirt
       meadow(camera.position.distanceTo(u.uLamp.value), away ? place > 0.35 : at < LEGS - 0.3);
       birds.visible = mist.visible = place < 0.6 || place > 3.4;
-      boat.visible = !asea;
       if (night) {
         night.boat.group.visible = asea;
         if (asea) voyage(night, place, seconds, step);
@@ -737,19 +667,6 @@ export async function createWorld(canvas: HTMLCanvasElement, options: { phone: b
       const facing = Math.max(toCamera.dot(u.uBeamA.value), toCamera.dot(u.uBeamB.value), 0);
       glare.scale.setScalar((7 + facing ** 40 * 46) * MathUtils.lerp(1, 0.4, lit) * Math.min(1.1, near / 60 + 0.25));
       renderer.render(scene, camera);
-      places.forEach((place, n) => {
-        const spot = world.found[n],
-          home = spots[n];
-        if (!spot || !home) return;
-        look.copy(place).project(camera);
-        spot.x = look.x * 0.5 + 0.5;
-        spot.y = 0.5 - look.y * 0.5;
-        // Only near the stop it belongs to, so far-off views stay clean
-        spot.seen =
-          look.z < 1 && Math.abs(look.x) < 1.1 && Math.abs(look.y) < 1.1 && !away && Math.abs(at - home.stop) < 0.36;
-        look.copy(place).sub(u.uLamp.value).normalize();
-        spot.light = smooth(0.965, 0.992, Math.max(look.dot(u.uBeamA.value), look.dot(u.uBeamB.value)));
-      });
     },
     rest() {
       night?.film.show(false);

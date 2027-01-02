@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback } from "react";
 import dynamic from "next/dynamic";
 import Button from "@/components/ui/Button";
 import Highlights from "@/components/play/Highlights";
@@ -27,31 +27,30 @@ const STOPS = [
   {
     value: MONTH,
     text: "to open a month of questions at Cimba.ai, measured on my own computer.",
-    right: true,
+    right: false,
   },
   {
     value: `${FACTS.integrations} integrations`,
     text: "so one question can reach a company's ads, sales and finance.",
-    right: false,
+    right: true,
   },
   {
     value: `${FACTS.commits} commits`,
     text: "at Cimba.ai since May 2025, across the product, the backend and the AI agents.",
-    right: true,
+    right: false,
   },
 ];
 
 /** Scrolling flies the camera from the sea up to the lamp, stopping at each result, then high above the island. */
 export default function Hero() {
   const flat = useWorldMode() === "flat";
-  const stage = useRef<HTMLDivElement>(null);
 
   // Given to the section itself, so a new section element always gets its own start and stop
   const follow = useCallback((section: HTMLElement) => followScroll(section, orders.flight, STOPS.length), []);
 
   return (
     <section id="intro" ref={follow} className="hero">
-      <div ref={stage} data-opening="" className="hero-stage">
+      <div data-opening="" className="hero-stage">
         <div className="night world-end hero-back" aria-hidden="true" />
         {flat && (
           <Safe>
@@ -90,17 +89,12 @@ export default function Hero() {
           </dl>
         </div>
 
-        <Highlights stage={stage} />
-
-        <p data-intro className="steer-hint hero-hint" aria-hidden="true">
-          <span className="hero-mouse">Point the light at a star to see what I achieved</span>
-          <span className="hero-finger">Tap a star to see what I achieved</span>
-        </p>
+        <Highlights />
 
         {STOPS.map((stop, i) => (
           <div
             key={stop.value}
-            data-stop
+            data-stop={i + 1}
             data-right={stop.right || undefined}
             style={{
               "--shown": `var(--stop-${i + 1})`,

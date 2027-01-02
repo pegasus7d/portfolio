@@ -329,23 +329,6 @@
     mask-image: linear-gradient(transparent, black 38%);
   }
 
-  /* There from the start, and gone as soon as someone has tried it */
-  .steer-hint span {
-    transition: opacity var(--time-long) ease;
-  }
-  [data-steered] .steer-hint span {
-    opacity: 0;
-  }
-  /* The flat picture cannot be steered */
-  canvas:not([data-scene]) ~ .steer-hint {
-    display: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .steer-hint {
-      display: none;
-    }
-  }
-
   /* The name is moonlit until the beam crosses it, then warm. --beam-x comes from the scene */
   .beam-text {
     /* by hand: moonlight on the letters, and the edge of the beam */

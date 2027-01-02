@@ -1,28 +1,21 @@
 import {
   AdditiveBlending,
-  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   Color,
-  CylinderGeometry,
   DoubleSide,
-  Group,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   Mesh,
-  MeshBasicMaterial,
   PlaneGeometry,
   ShaderMaterial,
   Sprite,
   SpriteMaterial,
 } from "three";
 import type { Texture, Vector3 } from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { COMMON } from "./glsl";
 import type { Shared } from "./glsl";
-import { PLAIN, surface } from "./materials";
 import { random } from "./noise";
-import { COAT } from "./paints";
 
 const OUTPUT = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n";
 
@@ -115,48 +108,6 @@ export function buildBirds(u: Shared, centre: Vector3) {
   );
   birds.frustumCulled = false;
   return birds;
-}
-
-/** A small fishing boat at anchor, with a lantern */
-export function buildBoat(u: Shared, glow: Texture) {
-  const hull = new BoxGeometry(2.2, 1.15, 6.4, 6, 3, 14);
-  const p = hull.getAttribute("position");
-  for (let i = 0; i < p.count; i++) {
-    const t = p.getZ(i) / 3.2,
-      y = p.getY(i) / 0.575;
-    const pinch = Math.sqrt(Math.max(0.02, 1 - Math.max(0, t) ** 2.4)) * (t < 0 ? 1 - 0.18 * t * t : 1);
-    p.setX(i, p.getX(i) * pinch * (0.66 + 0.34 * (y * 0.5 + 0.5)));
-    p.setY(i, p.getY(i) + 0.55 * Math.max(0, t) ** 2 * (y * 0.5 + 0.5));
-  }
-  hull.computeVertexNormals();
-  const paint = (g: BufferGeometry, hex: number) => {
-    const c = new Color(hex),
-      n = g.getAttribute("position").count,
-      colors = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) colors.set([c.r, c.g, c.b], i * 3);
-    g.setAttribute("color", new BufferAttribute(colors, 3));
-    g.deleteAttribute("uv");
-    return g.toNonIndexed();
-  };
-  const parts = [
-    paint(hull, COAT.red),
-    paint(new BoxGeometry(1.95, 0.12, 5.2).translate(0, 0.6, -0.4), COAT.plaster),
-    paint(new BoxGeometry(1.3, 1.35, 1.7).translate(0, 1.25, -1.1), COAT.cream),
-    paint(new BoxGeometry(1.6, 0.12, 2.0).translate(0, 1.98, -1.1), COAT.dark),
-    paint(new CylinderGeometry(0.045, 0.06, 3.6, 6).translate(0, 2.4, 0.5), 0x3a3026),
-  ];
-  const body = new Mesh(mergeGeometries(parts), surface(u, "plain", { vertexColors: true, roughness: 0.8 }, PLAIN));
-  body.castShadow = body.receiveShadow = true;
-  const pane = new Mesh(
-    new BoxGeometry(1.34, 0.42, 0.9).translate(0, 1.5, -1.1),
-    new MeshBasicMaterial({ color: new Color(2.4, 1.25, 0.42) }),
-  );
-  const lantern = halo(glow, 3.4, 0.8);
-  lantern.position.set(0, 1.5, -0.6);
-  const boat = new Group();
-  boat.add(body, pane, lantern);
-  boat.scale.setScalar(1.25);
-  return boat;
 }
 
 /** Soft light around something bright, without the cost of a full-screen glow */

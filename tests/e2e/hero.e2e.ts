@@ -3,7 +3,7 @@ import { expect, jumpTo, landsOn, resizeTo, scrollToY, test } from "./site";
 
 /** Once the map is up, the words and buttons of the opening must be gone: they once stayed on top of the map */
 async function openingIsGone(page: Page, when: string) {
-  for (const part of ["h1", ".steer-hint", ".hl-box"])
+  for (const part of ["h1", ".hl-box"])
     await expect(page.locator(`#intro ${part}`), `${part} is still on top of the map ${when}`).toBeHidden();
   // by class: the results of the flight are pictures of words, hidden from a screen reader
   for (const stop of await page.locator("[data-stop]").all())
@@ -42,7 +42,7 @@ test("the opening stays gone when React swaps its parts for new ones", async ({ 
   await page.goto("/#about");
   // by class: whatever the opening is made of, all of it has to go
   const parts = page.locator("#intro [data-intro], #intro [data-ends]");
-  await expect(parts).toHaveCount(4);
+  await expect(parts).toHaveCount(3);
   for (const part of await parts.all()) await expect(part).toBeHidden();
   // A new element has none of the styles that an animation wrote on the old one
   await parts.evaluateAll((all) => {
@@ -66,28 +66,6 @@ test("the opening comes back at the top of the page", async ({ page }) => {
   await page.keyboard.press("Home");
   await expect(page.locator("#intro h1")).toBeVisible();
   await expect(page.getByRole("button", { name: "Work highlights" })).toBeVisible();
-});
-
-test("the hint about the stars and the highlights button leave each other room at every width", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("button", { name: "Work highlights" })).toBeVisible();
-  // The plain picture of these tests cannot be steered and hides the hint. Its place is the same as in the 3D world
-  await page.addStyleTag({ content: "#intro .steer-hint.hero-hint { display: block; }" });
-  for (const width of [390, 560, 639, 640, 700, 760, 768]) {
-    await resizeTo(page, width, 800);
-    const room = await page.locator("#intro").evaluate((intro) => {
-      // by class: the hint is only for people who see the stars
-      const hint = intro.querySelector(".hero-mouse"),
-        button = intro.querySelector(".hl-button")?.getBoundingClientRect();
-      if (!hint || !button) return "one of them is not there";
-      const words = document.createRange();
-      words.selectNodeContents(hint);
-      const { left, right, top, bottom, width } = words.getBoundingClientRect();
-      if (!width) return "the hint has no place";
-      return Math.round(Math.max(button.left - right, left - button.right, button.top - bottom, top - button.bottom));
-    });
-    expect(room, `They touch in a window ${width} wide. See .hero-hint in hero.css.`).toBeGreaterThanOrEqual(16);
-  }
 });
 
 test("the highlights button opens the list, and Escape closes it", async ({ page }) => {

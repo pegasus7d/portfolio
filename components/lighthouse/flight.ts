@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { whileMotionIsFine } from "@/lib/motion";
-import { share } from "@/lib/smooth";
+import { share, slowEnds } from "@/lib/smooth";
 import { catchUp, soften } from "@/lib/soften";
 import { RESULTS_END, middleOf, pacing } from "./results";
 
@@ -26,6 +26,8 @@ function pictureAt(at: number, stops: number) {
     "--ends-seen": seen(ends),
     "--dusk": dusk.toFixed(3),
     "--dusk-seen": seen(dusk),
+    // The first result grows from beside the tower into the sky, between the first words and the place where everybody reads it
+    "--glide": slowEnds(part(at, first.gone, (middleOf(1) - read.before - first.gone) * 0.8)).toFixed(3),
   };
   for (let i = 1; i <= stops; i++) {
     const middle = middleOf(i),

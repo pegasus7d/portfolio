@@ -13,7 +13,7 @@ export interface Job {
 }
 
 /** Their logos. A new picture gets a new file name, and then it changes only here. */
-export const LOGOS = {
+const LOGOS = {
   iit: "/logos/iitkgp-white.webp",
   onelot: "/logos/onelot-295.webp",
   ittiam: "/logos/ittiam-white-276.webp",

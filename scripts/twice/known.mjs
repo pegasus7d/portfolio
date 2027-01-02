@@ -12,10 +12,6 @@ export const KNOWN = [
   { places: ["components/play/Voyage.tsx#Sea"], why: WORLD },
   { places: ["components/lighthouse/world/island.ts#buildTower"], why: WORLD },
   {
-    places: ["components/lighthouse/world/island.ts#tint", "components/lighthouse/world/life.ts#buildBoat"],
-    why: WORLD,
-  },
-  {
     places: ["components/demos/Posts.tsx#MergeFiles", "components/stageshow/PostScene.tsx#Merge"],
     why: "A demo to play with and a film of it on the card. Four lines of drawing, and the film has its own sizes and may change alone",
   },
